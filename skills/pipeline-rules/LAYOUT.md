@@ -22,7 +22,7 @@ features/<ID>/
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
   CHANGELOG.md                  generated entries
   map.md                        index: State, Destination, Notes, Decisions so far, Not yet specified
-  reasons.md                    one entry per decision: title, reason, status, topics, targets, link
+  reasons.md                    one entry per decision with a PM-given reason: title, reason, status, topics, targets, link
   out-of-scope.md               every exclusion of this feature, with its reason
   tickets/NN-<slug>.md          decision tickets
   issues/NN-<slug>.md           implementation tickets, only with the local issue tracker

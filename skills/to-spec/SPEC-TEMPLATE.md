@@ -125,8 +125,9 @@ flowchart LR
 
 ## Spec timestamp
 
-- The header's `{YYYY-MM-DD HH:MM}` is the moment of the `to-spec` run that wrote the file
-- Every record with a `Spec as of:` line (check run record, test plan, test run) copies that string exactly
+- The header's `{YYYY-MM-DD HH:MM}` is `date '+%Y-%m-%d %H:%M'` at the `to-spec` write moment
+- Never estimated, rounded, or taken at session start
+- Every record with a `Spec as of:` line (check run record, test plan, test run) copies that string exactly, with no clock read of its own
 - "The spec changed since": the two strings differ; never file times, never days
 
 ## What a good rule looks like

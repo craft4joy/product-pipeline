@@ -73,7 +73,7 @@ Behaviour rules: [<ID>-spec.md](<ID>-spec.md). This file shows how a user meets 
 
 | Section | Source | Rule |
 |---|---|---|
-| Header | map: id, title, `Frozen:` | the same header and the same timestamp string as the spec of this run ([SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), "Spec timestamp"); then the line that links the behaviour spec |
+| Header | map: id, title, `Frozen:` | the same header and the same timestamp string as the spec of this run, reused with no second clock read ([SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), "Spec timestamp"); then the line that links the behaviour spec |
 | Navigation | Answers of active decisions with the topic `interaction` | every way in: menu, link, notification, direct address; who is kept out refers to the permission rule by id |
 | Screen states | the same | all four fixed rows, per screen, plus one row per state of its own that an Answer names; a state the records rule out reads `not applicable: <as the Answer says>`; a state no decision covers gets `_(nothing on record yet)_` |
 | Click-through | the same | one heading per element a user can act on, named by its label; one row per action; labels as the glossary and the Answers give them |

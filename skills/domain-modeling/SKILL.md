@@ -18,7 +18,7 @@ What this skill writes, each in its one home ([../pipeline-rules/LAYOUT.md](../p
 | `GLOSSARY.md`; with a map also `glossary/<context>/GLOSSARY.md` | terms | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
 | `GLOSSARY-MAP.md` | contexts, their glossaries and repos, relationships; a new relationship found while grilling is added here | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
 | `features/<ID>/tickets/NN-<slug>.md`, `## Answer` | what was decided, what was rejected; facts with their source | [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) |
-| `features/<ID>/reasons.md` | every decision: title, reason, status | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
+| `features/<ID>/reasons.md` | every decision with a PM-given reason: title, reason, status | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
 | `rules/<topic>.md` | product rules across features | [RULE-FORMAT.md](./RULE-FORMAT.md) |
 | `features/<ID>/out-of-scope.md` | every exclusion of the feature | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
 
@@ -57,14 +57,20 @@ When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up:
 
 ### Ask for the reason
 
-Every decision gets its reason before the conversation moves on, not only the rare ones. What counts as a reason, and what happens when none is given: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Entry".
+Ask for the reason of every decision before the conversation moves on, not only the rare ones. A reason the PM did not give is never recorded.
+
+- Still none after the ask → no entry
+- The decision stands in its Answer, complete
+- Its id counts as used and is never reused
+
+What counts as a PM-given reason, and what never counts: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Entry".
 
 ### Record on resolving a decision ticket
 
 Written when the decision ticket resolves, in one go, in this order:
 
 1. **Answer** in the decision ticket, per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md): what was decided, in full; the rejected options, each with what spoke against it; one heading per decision, tagged with its id; facts under `### Facts`, each with its source
-2. **One entry per decision** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state
+2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A decision still without a PM-given reason after the ask gets no entry and stands in its Answer
 3. **Core**: mark the entry when the three bars of "Core" in that file hold
 4. **Superseding**: a decision that reverses an active one follows "Superseding" in that file; the old Answer stays as written
    - Write the old decision ticket's `Superseded by:` mapping and this decision ticket's reciprocal `Supersedes:` claim ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Header lines"), even with no entry
@@ -98,7 +104,7 @@ A settled decision or fact rarely lands in one file. Before moving on, walk the 
 
 - A term it coins or sharpens → `GLOSSARY.md`
 - What was decided → the decision ticket's Answer
-- Its reason → `reasons.md`
+- Its PM-given reason → `reasons.md`; no PM-given reason → no entry, the Answer is the record
 - An active entry it reverses → that entry's status
 - A decision it supersedes → the old decision ticket's header `Superseded by:` mapping (nothing there when that feature is frozen)
 - Its own claim on the decision it supersedes → this decision ticket's header `Supersedes:` line, even with no entry

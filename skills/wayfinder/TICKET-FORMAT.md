@@ -64,7 +64,7 @@ Same rule; replaces the half-month rule.
 | `Driver:` | `HITL` (worked with a human) or `AFK` (the agent alone) |
 | `Blocked by:` | numbers of decision tickets that must be resolved first; empty = none |
 | `Status:` | `open`, `claimed`, `resolved`, `out-of-scope` |
-| `Resolved:` | `YYYY-MM-DD HH:MM`, written together with `Status: resolved` or `Status: out-of-scope`; what tells a spec generated before it from one generated after it |
+| `Resolved:` | `YYYY-MM-DD HH:MM` from `date '+%Y-%m-%d %H:%M'` at the write moment, written together with `Status: resolved` or `Status: out-of-scope`; what tells a spec generated before it from one generated after it; never estimated, rounded, or taken at session start |
 | `Requested by:` | only when the round kind records a requester |
 | `Superseded by:` | exactly one `Superseded by:` line, in the header before the first `##`; only when a decision held here is superseded; one mapping per superseded id held here, mappings separated by ` · `: `D-01 → D-22 · D-02 → D-22`; only superseded ids are listed — unlisted ids are unaffected; the successor is qualified `F-03 D-01` when it sits in another feature; a later supersession extends that same line, never a second one |
 | `Supersedes:` | exactly one `Supersedes:` line, in the header before the first `##`; only when a decision here supersedes another; one claim per superseded decision, claims separated by ` · `: `D-11`; qualified `F-01 D-02` when the old decision sits in another feature; written even with no entry — this decision needs no `reasons.md` entry for the claim to stand |
@@ -117,6 +117,6 @@ The frontier is every decision ticket with `Status: open` whose `Blocked by:` ar
 ## Claim and resolve
 
 - Claim: set `Status: claimed` and save, before any work
-- Resolve: write the Answer, write one `reasons.md` entry per decision (none for an Answer of facts only), set `Status: resolved` and `Resolved:` to now, add the line to the map's Decisions so far
+- Resolve: write the Answer, write one `reasons.md` entry per decision (none for an Answer of facts only), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far
 - Supersede: in the same resolve, write this decision ticket's `Supersedes:` claim and, on the old decision ticket, its `Superseded by:` mapping; both lines stand even when the new decision has no entry; a frozen old feature's decision ticket is left untouched — its claim here stays qualified
-- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to now, add the entry to the feature's `out-of-scope.md`
+- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`
