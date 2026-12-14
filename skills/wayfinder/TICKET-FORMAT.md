@@ -62,7 +62,7 @@ Same rule; replaces the half-month rule.
 | `Driver:` | `HITL` (worked with a human) or `AFK` (the agent alone) |
 | `Blocked by:` | numbers of decision tickets that must be resolved first; empty = none |
 | `Status:` | `open`, `claimed`, `resolved`, `out-of-scope` |
-| `Resolved:` | `YYYY-MM-DD HH:MM`, written together with `Status: resolved` or `Status: out-of-scope`; what tells a spec generated before it from one generated after it |
+| `Resolved:` | `YYYY-MM-DD HH:MM` from `date '+%Y-%m-%d %H:%M'` at the write moment, written together with `Status: resolved` or `Status: out-of-scope`; what tells a spec generated before it from one generated after it; never estimated, rounded, or taken at session start |
 | `Requested by:` | only when the round kind records a requester |
 
 `## Context` may hold `Consulted: <who>, <date>`: the question was already put to that person; read by `grill-with-docs` before it offers a questionnaire.
@@ -111,5 +111,5 @@ The frontier is every decision ticket with `Status: open` whose `Blocked by:` ar
 ## Claim and resolve
 
 - Claim: set `Status: claimed` and save, before any work
-- Resolve: write the Answer, write one `reasons.md` entry per decision (none for an Answer of facts only), set `Status: resolved` and `Resolved:` to now, add the line to the map's Decisions so far
-- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to now, add the entry to the feature's `out-of-scope.md`
+- Resolve: write the Answer, write one `reasons.md` entry per decision (none for an Answer of facts only), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far
+- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`
