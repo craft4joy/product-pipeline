@@ -27,7 +27,7 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 The spec is the feature's generated spec, `features/<ID>/<ID>-spec.md`. Find the feature, in this order:
 
 1. The branch name, when it carries a feature id.
-2. The implementation ticket referenced in the commit messages or passed by the user: a file under `features/<ID>/issues/`, or an issue fetched via the workflow in the tracker doc, whose parent is the feature's spec issue.
+2. The implementation ticket referenced in the commit messages or passed by the user: a file under `features/<band>/<ID>/implementation-ticket/<band>/`, or an issue fetched via the workflow in the tracker doc, whose parent is the feature's spec issue.
 3. A feature id or path the user passed as an argument.
 4. If nothing is found, ask the user which feature this is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 

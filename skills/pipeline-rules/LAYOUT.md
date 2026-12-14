@@ -26,7 +26,7 @@ features/<band>/<ID>/            band from State: open/ before released, closed/
   reasons.md                    one entry per decision with a PM-given reason: title, reason, status, topics, targets, link
   out-of-scope.md               every exclusion of this feature, with its reason
   tickets/NN-<slug>.md          decision tickets
-  issues/NN-<slug>.md           implementation tickets, only with the local issue tracker
+  implementation-ticket/<band>/NN-<slug>.md  implementation tickets, only with the local issue tracker
   tests/test-plan.md            from the spec alone
   tests/test-run-N.md           verdict per test, never overwritten
   user-docs/<audience>.md       user documentation, one per audience of the profile; written from the spec, completed by the PM

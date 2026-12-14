@@ -1095,7 +1095,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
                 add(optional, f"no user docs yet for: {', '.join(missing)}", f"/user-docs create {fid}")
 
     # implementation tickets
-    issues = sorted((folder / "issues").glob("*.md"))
+    issues = sorted((folder / "implementation-ticket/open").glob("*.md")) + sorted((folder / "implementation-ticket/closed").glob("*.md"))
     if profile["issue-tracker"] == "local":
         open_issues, named = [], set()
         for path in issues:

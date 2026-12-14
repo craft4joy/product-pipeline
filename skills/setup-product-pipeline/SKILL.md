@@ -111,7 +111,7 @@ Dependencies, cloning and secrets are not settings: they follow from the answers
 
 Recommendation: local markdown; GitHub when a `git remote` points at GitHub; GitLab when one points at GitLab (`gitlab.com` or a self-hosted host); Jira when an Atlassian MCP server (`jira_*` tools) is available or `JIRA_URL` is set. Options:
 
-- **Local markdown** (`local`): ideas are files in `ideas/open/` and `ideas/closed/`, implementation tickets are files in `features/<ID>/issues/` (good for solo work or repos without a remote)
+- **Local markdown** (`local`): ideas are files in `ideas/open/` and `ideas/closed/`, implementation tickets are files in `features/<band>/<ID>/implementation-ticket/<band>/` (good for solo work or repos without a remote)
 - **GitHub** (`github`): issues live in the repo's GitHub Issues (uses the `gh` CLI)
 - **GitLab** (`gitlab`): issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
 - **Jira** (`jira`): issues live in a Jira project (Atlassian Cloud, Server or Data Center), through an Atlassian MCP server or the REST API
