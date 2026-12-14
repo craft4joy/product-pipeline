@@ -30,7 +30,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - Atlassian: is an MCP server with `jira_*` or `confluence_*` tools available? Are `JIRA_URL` or `CONFLUENCE_URL` set in the environment (only whether they are set: `[ -n "$JIRA_URL" ]`; never print a value, never open an env file)?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
 - `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, `rules/`, `baseline/`
-- `ideas/`, `features/`: is the pipeline already in use? Which ids do the feature folders carry?
+- `ideas/open/`, `ideas/closed/`, `features/`: is the pipeline already in use? Which ids do the feature folders carry?
 - `docs/agents/`: does this skill's prior output already exist?
 - `repos.txt`, `repos/`, `scripts/pull-repos.sh`: code repos listed or already cloned? They decide the recommendations of settings 3, 10, 17 and 21e.
 - `scripts/install-deps.sh`, `DEPENDENCIES.md`, `scripts/start.sh`, `.env.example`: which already exist? When the pipeline is installed as a plugin, none of them is in this folder yet; step 4 writes the ones the answers need.
@@ -111,7 +111,7 @@ Dependencies, cloning and secrets are not settings: they follow from the answers
 
 Recommendation: local markdown; GitHub when a `git remote` points at GitHub; GitLab when one points at GitLab (`gitlab.com` or a self-hosted host); Jira when an Atlassian MCP server (`jira_*` tools) is available or `JIRA_URL` is set. Options:
 
-- **Local markdown** (`local`): ideas are files in `ideas/`, implementation tickets are files in `features/<ID>/issues/` (good for solo work or repos without a remote)
+- **Local markdown** (`local`): ideas are files in `ideas/open/` and `ideas/closed/`, implementation tickets are files in `features/<ID>/issues/` (good for solo work or repos without a remote)
 - **GitHub** (`github`): issues live in the repo's GitHub Issues (uses the `gh` CLI)
 - **GitLab** (`gitlab`): issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
 - **Jira** (`jira`): issues live in a Jira project (Atlassian Cloud, Server or Data Center), through an Atlassian MCP server or the REST API

@@ -10,7 +10,7 @@ Order: spec-first
 Spec weight: full
 Interaction spec: required · pages: invoice-list, invoice
 Targets: product-part: B · customer: Acme
-Ideas: [0012](../../ideas/0012-partial-months.md), [0031](../../ideas/0031-proration.md)
+Ideas: [0012](../../ideas/closed/0012-partial-months.md), [0031](../../ideas/closed/0031-proration.md)
 Depends on: F-7
 Spec issue: <URL or id, only with a published spec>
 Wiki page: <URL, only with a published wiki copy>

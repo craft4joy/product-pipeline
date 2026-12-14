@@ -2,7 +2,7 @@
 
 Across the whole repo: do the records still agree with each other.
 
-Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`; `rules/`; `GLOSSARY.md` (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
+Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`; `rules/`; `GLOSSARY.md` (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
 
 ## Groups
 

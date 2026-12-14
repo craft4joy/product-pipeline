@@ -12,7 +12,7 @@ ruled out: 2026-12-10 · source: tickets/09-draft-invoices.md · kind: not done
 - Reason: drafts are never sent, so rounding them changes nothing a customer sees
 
 ## Yearly plans
-ruled out: 2026-12-02 · source: map (Destination) · kind: deferred → ideas/0044-yearly-plans.md
+ruled out: 2026-12-02 · source: map (Destination) · kind: deferred → ideas/open/0044-yearly-plans.md
 - Reason: different billing cycle, own feature
 ```
 

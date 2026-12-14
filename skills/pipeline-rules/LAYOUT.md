@@ -12,7 +12,8 @@ repos.txt                       code repos: name, clone URL, branch; cloned by s
 .mcp.json                       MCP servers, e.g. atlassian; secrets as ${VAR} only
 .env.example                    only with Atlassian: secret names; the filled copy stays out of git
 scripts/                        install-deps.sh, pull-repos.sh; start.sh only with Atlassian
-ideas/NNNN-<slug>.md            one file per idea
+ideas/open/NNNN-<slug>.md       one file per idea
+ideas/closed/NNNN-<slug>.md     one file per idea
 .out-of-scope/<concept>.md      declined concepts, with prior requests
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
