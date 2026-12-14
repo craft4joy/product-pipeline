@@ -1,6 +1,6 @@
 # Review file format
 
-`features/<ID>/material/review-<reviewer>.md`. One per reviewer, written only by that reviewer's `spec-review` session. Append-only. Holds open remarks only.
+`features/<band>/<ID>/material/review-<reviewer>.md`. One per reviewer, written only by that reviewer's `spec-review` session. Append-only. Holds open remarks only.
 
 ```markdown
 # Review — F-12 — dana

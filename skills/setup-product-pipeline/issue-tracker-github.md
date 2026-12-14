@@ -1,6 +1,6 @@
 # Issue tracker: GitHub
 
-Ideas, the spec issue and implementation tickets for this repo live as GitHub issues. Use the `gh` CLI for all operations. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets for this repo live as GitHub issues. Use the `gh` CLI for all operations. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 ## Conventions
 

@@ -13,7 +13,7 @@ Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 
 ## Reference
 
-- Expected results come from the generated spec alone: `features/<ID>/<ID>-spec.md`, its interaction spec files when the feature has them (`../to-spec/INTERACTION-TEMPLATE.md`), with `GLOSSARY.md` for the terms
+- Expected results come from the generated spec alone: `features/<band>/<ID>/<ID>-spec.md`, its interaction spec files when the feature has them (`../to-spec/INTERACTION-TEMPLATE.md`), with `GLOSSARY.md` for the terms
 - Implementation tickets, merge requests and developer notes point to where the code is; they are never an expectation
 - Spec silent or contradicting itself → the case is SPEC UNCLEAR; the gap is never filled from the build
 - The code is read, never written
@@ -45,7 +45,7 @@ Read the feature's `map.md`:
    - From each interaction spec file: every way in under Navigation, every screen state, every row under Click-through, every item under Shown on interaction
    - Every entry under "Spec rules without a case" in the newest `tests/test-run-N.md`
    - Expected result undefined → the case is kept, marked unclear, with the precise question
-3. Write `features/<ID>/tests/test-plan.md`: [TEST-PLAN-FORMAT.md](TEST-PLAN-FORMAT.md)
+3. Write `features/<band>/<ID>/tests/test-plan.md`: [TEST-PLAN-FORMAT.md](TEST-PLAN-FORMAT.md)
    - A full rewrite each time the spec changed
    - A case whose rule is unchanged keeps its id
 4. Report: number of cases, what changed against the previous plan, the unclear cases; offer to file the unclear ones now ([../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`), then offer `run`
@@ -60,7 +60,7 @@ Needs read access to the code of the delivered build. None → say so and stop.
 2. **Due cases**: when implementation tickets are readable, a case whose implementation tickets are all unfinished is `not due` and gets no verdict; otherwise every case is due
 3. **Fan out**: one read-only sub-agent per spec area, in parallel, each with a fresh context window: [RUN-BRIEF.md](RUN-BRIEF.md)
 4. **Verdict** per due case, exactly one: [VERDICTS.md](VERDICTS.md); an area that came back with verdicts lacking evidence is dispatched again
-5. **Write** `features/<ID>/tests/test-run-N.md`, next free `N`: [TEST-RUN-FORMAT.md](TEST-RUN-FORMAT.md)
+5. **Write** `features/<band>/<ID>/tests/test-run-N.md`, next free `N`: [TEST-RUN-FORMAT.md](TEST-RUN-FORMAT.md)
 6. **Settle**, with the PM:
 
 | Verdict | PM picks | Then |

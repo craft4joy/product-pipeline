@@ -14,7 +14,7 @@ Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.m
 
 ### 1. Gather context
 
-The PM passes a feature id. Read `features/<ID>/map.md` first:
+The PM passes a feature id. Read `features/<band>/<ID>/map.md` first:
 
 - `State:` before `finished` → say which state it is in and that the spec is not final; stop
 - `Frozen:` present → the code is the source of truth; stop and offer a linked idea, as [../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature" says
@@ -22,11 +22,11 @@ The PM passes a feature id. Read `features/<ID>/map.md` first:
 
 Then read:
 
-- `features/<ID>/<ID>-spec.md`: the generated spec, the only input for what to build
-- `features/<ID>/<ID>-interaction*.md`: the interaction spec, when the feature has one: how a user meets those rules, screen by screen (`../to-spec/INTERACTION-TEMPLATE.md`)
-- `features/<ID>/reasons.md`: the active decisions and their ids
+- `features/<band>/<ID>/<ID>-spec.md`: the generated spec, the only input for what to build
+- `features/<band>/<ID>/<ID>-interaction*.md`: the interaction spec, when the feature has one: how a user meets those rules, screen by screen (`../to-spec/INTERACTION-TEMPLATE.md`)
+- `features/<band>/<ID>/reasons.md`: the active decisions and their ids
 - `GLOSSARY.md`: the vocabulary for titles and descriptions
-- `features/<ID>/tests/test-plan.md`: when it exists. When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
+- `features/<band>/<ID>/tests/test-plan.md`: when it exists. When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
 - Implementation tickets that already exist for the feature (`features/<band>/<ID>/implementation-ticket/<band>/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet, and name the ones a superseded decision has made stale
 
 ### 2. Explore the codebase (optional)

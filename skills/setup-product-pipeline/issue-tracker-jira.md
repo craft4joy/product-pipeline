@@ -1,6 +1,6 @@
 # Issue tracker: Jira
 
-Ideas, the spec issue and implementation tickets for this repo live as Jira issues. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets for this repo live as Jira issues. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 Fill every `<…>` during setup; delete what does not apply.
 

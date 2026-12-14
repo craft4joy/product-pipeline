@@ -1,6 +1,6 @@
 # Feature out-of-scope format
 
-`features/<ID>/out-of-scope.md`. The single list of everything ruled out of this feature. The spec's Out of Scope section is rendered from it; the map only points here.
+`features/<band>/<ID>/out-of-scope.md`. The single list of everything ruled out of this feature. The spec's Out of Scope section is rendered from it; the map only points here.
 
 Not to be confused with `.out-of-scope/` at the repo root, which holds declined ideas (see `../triage/OUT-OF-SCOPE.md`).
 
@@ -8,7 +8,7 @@ Not to be confused with `.out-of-scope/` at the repo root, which holds declined 
 # Out of scope — F-12
 
 ## Draft invoices
-ruled out: 2026-12-10 · source: tickets/09-draft-invoices.md · kind: not done
+ruled out: 2026-12-10 · source: tickets/closed/09-draft-invoices.md · kind: not done
 - Reason: drafts are never sent, so rounding them changes nothing a customer sees
 
 ## Yearly plans

@@ -25,17 +25,17 @@ Higher tiers first.
 
 ```bash
 # active entries on a topic, across features
-grep -l "topics:.*billing" features/*/reasons.md
-grep -h -B1 "topics:.*billing" features/*/reasons.md | grep "^## D-" | grep -v "superseded"
+grep -l "topics:.*billing" features/*/*/reasons.md
+grep -h -B1 "topics:.*billing" features/*/*/reasons.md | grep "^## D-" | grep -v "superseded"
 
 # core entries
-grep -h "^## D-.*active · core" features/*/reasons.md
+grep -h "^## D-.*active · core" features/*/*/reasons.md
 
 # features sharing a target
-grep -l "^Targets:.*product-part: B" features/*/map.md
+grep -l "^Targets:.*product-part: B" features/*/*/map.md
 
 # no-reason markers in resolved Answers (a marked id's reason is settled, entry or no entry)
-grep -rn "no reason recorded" features/*/tickets/*.md
+grep -rn "no reason recorded" features/*/*/tickets/*/*.md
 ```
 
 ## What to do with what is found

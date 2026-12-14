@@ -28,7 +28,7 @@ How a partial billing period is charged.
 
 - A subscription starting mid-month is charged per full day [seen] `billing-api/src/invoice/proration.py:42`
 - The day of the start counts as a full day [code] `billing-api/src/invoice/proration.py:57`
-- Downgrades use the same rule [spec: F-12] [spec](../../features/F-12/F-12-spec.md#downgrade)
+- Downgrades use the same rule [spec: F-12] [spec](../../features/open/F-12/F-12-spec.md#downgrade)
 - Invoices of resellers are prorated by the reseller's own system [person: Dana, 2026-12-10]
 - Rounding of the last cent [conflict]
   - Rounded half up [code] `billing-api/src/money.py:18`

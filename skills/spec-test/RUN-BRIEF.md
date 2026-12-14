@@ -14,8 +14,8 @@ The prompt for each area sub-agent of `spec-test run`. Fill `<…>`. Never pass 
 READ-ONLY. Change no file in the code; write nothing to the issue tracker.
 
 Goal: one verdict per case for <AREA> of <ID>, judged against the SPEC.
-Spec, the only reference: <abs path>/features/<ID>/<ID>-spec.md, sections <list>; interaction spec: <abs path of each file for this area, or "none">.
-Cases to judge: <abs path>/features/<ID>/tests/test-plan.md, ids <T…–T…>.
+Spec, the only reference: <abs path>/features/<band>/<ID>/<ID>-spec.md, sections <list>; interaction spec: <abs path of each file for this area, or "none">.
+Cases to judge: <abs path>/features/<band>/<ID>/tests/test-plan.md, ids <T…–T…>.
 Verdicts, evidence and tie-breaks: <abs path of VERDICTS.md>; follow it exactly.
 Code: <paths> on <branch @ commit>. Branches to inspect when the default branch lacks the code: <list>; mark such evidence @branch.
 Run commands available: <the profile's write-code.run commands, or "none: judge from the code">.
