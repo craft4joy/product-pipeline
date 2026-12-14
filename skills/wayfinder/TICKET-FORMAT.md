@@ -1,0 +1,115 @@
+# Decision ticket format
+
+`features/<ID>/tickets/NN-<slug>.md`, numbered from `01`, never renumbered. One question, sized to one session.
+
+```markdown
+# 07 Rounding of partial months
+
+Type: grilling
+Origin: review
+Round: change-1 · state: review
+Driver: HITL
+Blocked by: 04
+Status: resolved
+Resolved: 2026-12-10 14:30
+Requested by: Dana
+
+## Question
+
+How is a partial month rounded when a subscription starts mid-month?
+
+## Context
+
+<optional: pointers to what the question came from: a review remark, a collected dev decision, a test deviation, an idea. Links, not copies>
+<in a round whose kind has a gate: the line `Gate: passed` once the item passed it>
+<when someone outside the session was already asked: the line `Consulted: <who>, <date>`>
+<in a catch-up, for what is specified without a decision record: the line `Taken over: <link>, "<heading>"`>
+
+## Answer
+
+### Rounding rule (D-23)
+
+Partial months are charged per full day.
+
+| Start | Charged |
+|---|---|
+| day 1 | full month |
+| day 16 of 30 | 15 days |
+
+Rejected: half-month steps — hard to explain on the invoice.
+
+### Proration on downgrade (D-24)
+
+Same rule; replaces the half-month rule.
+
+### Facts
+
+- Three of the four tools compared charge per day — [research findings](../material/research-rounding.md)
+- Invoices are produced on the first day of the month — stated by Dana, 2026-12-08
+
+## Assets
+
+- [prototype](../prototypes/rounding.html)
+```
+
+## Header lines
+
+| Line | Values |
+|---|---|
+| `Type:` | how it is resolved: `research`, `prototype`, `grilling` (default), `task` |
+| `Origin:` | where it came from: `pm`, `idea`, `review`, `check`, `collected`, `test`, `questionnaire`, `build` |
+| `Round:` | round id `{kind}-{n}` and the state stamp |
+| `Driver:` | `HITL` (worked with a human) or `AFK` (the agent alone) |
+| `Blocked by:` | numbers of decision tickets that must be resolved first; empty = none |
+| `Status:` | `open`, `claimed`, `resolved`, `out-of-scope` |
+| `Resolved:` | `YYYY-MM-DD HH:MM`, written together with `Status: resolved` or `Status: out-of-scope`; what tells a spec generated before it from one generated after it |
+| `Requested by:` | only when the round kind records a requester |
+
+`## Context` may hold `Consulted: <who>, <date>`: the question was already put to that person; read by `grill-with-docs` before it offers a questionnaire.
+
+`## Context` may hold `Taken over: <link>, "<heading>"`: the passage of a spec written outside the pipeline, or an earlier Answer, whose decisions have no record yet; written by [CATCH-UP.md](CATCH-UP.md), read by `grill-with-docs`.
+
+## Types
+
+- `research` (AFK): a fact a decision waits on, found in primary sources; resolved by a background agent through the `research` skill; findings saved in `material/` and linked
+- `prototype` (HITL): "how should it look or behave" is the question; resolved through the `prototype` skill; the prototype is linked under Assets
+- `grilling` (HITL): the default; resolved through `grill-with-docs`
+- `task` (HITL or AFK): work that must happen before a decision can be made; the answer records what was done
+
+## Answer
+
+Written on resolving, and only then.
+
+Two kinds of content: decisions and facts.
+
+**Decisions**
+
+- What was decided, in full: prose, tables, diagrams
+- One `###` heading per decision, tagged with its id: `### <title> (D-23)`
+- `Rank: should` or `Rank: could` as the first line under that heading, only when the PM ranked the decision below must ([../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Requirement ranking")
+- The rejected options, each with what spoke against it
+- Never the reason for the decision taken; it lives only in `reasons.md`
+- Something that should hold as behaviour is a decision, never a fact
+
+**Facts**
+
+- One `### Facts` heading per Answer, one bullet per fact
+- Each bullet names its source: a link (research findings, baseline, code), or `stated by <who>, <date>`
+- A fact gets no id and no `reasons.md` entry
+- A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
+- A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`
+
+**Both**
+
+- An Answer of facts only is complete: no ids, no `reasons.md` entry
+- An Answer is not rewritten later; a reversal is a new decision ticket whose decision supersedes the old one
+
+## Frontier
+
+The frontier is every decision ticket with `Status: open` whose `Blocked by:` are all resolved. It is what can be worked now. Scan `tickets/`; first by number wins.
+
+## Claim and resolve
+
+- Claim: set `Status: claimed` and save, before any work
+- Resolve: write the Answer, write one `reasons.md` entry per decision (none for an Answer of facts only), set `Status: resolved` and `Resolved:` to now, add the line to the map's Decisions so far
+- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to now, add the entry to the feature's `out-of-scope.md`

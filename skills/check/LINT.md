@@ -1,0 +1,61 @@
+# Knowledge lint
+
+Across the whole repo: do the records still agree with each other.
+
+Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`; `rules/`; `GLOSSARY.md` (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
+
+## Groups
+
+### contradiction
+
+| Between | Finding when |
+|---|---|
+| Two active decisions | they state opposite behaviour for the same thing, and neither entry has `supersedes` or `Deviates:` for the other |
+| An active decision and a product rule | the decision goes against the rule without a `Deviates:` line |
+| A product rule and the baseline | the rule states what the shipped behaviour does not do |
+
+- Candidates: active entries sharing a topic (`../domain-modeling/CONTEXT-LOOKUP.md` → Finding entries); read the decision ticket's Answer before calling a contradiction
+
+### orphan
+
+| Orphan | Found by |
+|---|---|
+| `reasons.md` entry without a decision ticket | its `source:` names no existing file, or the Answer has no heading with that id |
+| Decision ticket resolved without entry | `Status: resolved`, an id in the Answer, no such id in `reasons.md` |
+| Resolved decision ticket missing from the map | no line under Decisions so far |
+| Idea `selected` without feature | `Status: selected`, no `Picked up by:` and no feature's map lists the idea in `Ideas:`; or the feature folder named is missing |
+| Idea related to a missing feature | `Related to:` names a feature id without a folder in `features/` |
+| Map line pointing nowhere | a link, `Ideas:` or `Depends on:` target that does not exist |
+| `out-of-scope.md` entry `deferred →` an idea that does not exist | link target missing |
+
+### overtaken
+
+| Claim | Found by |
+|---|---|
+| Rule whose source decisions are all superseded | every id under `Source:` is `superseded by` in its `reasons.md` |
+| `Rule:` line pointing at a retired or missing section | follow the link |
+| Glossary term no longer used | the term appears in no spec, decision ticket, rule or idea |
+| Same term, two meanings, no cross-reference | two context glossaries define a term differently and neither names the other |
+| Map out of step | a context in `GLOSSARY-MAP.md` names a repo missing from `repos.txt`, or a repo in `repos.txt` has no context (multi-repo) |
+| Round marked open with every decision ticket resolved or out of scope | compare the Rounds table with `tickets/` |
+
+## Where a finding goes
+
+| Finding | Goes to |
+|---|---|
+| About one feature | a decision ticket there |
+| Contradiction between two features' decisions | a decision ticket on the feature with the newer entry, linking the other |
+| Decision against a rule | a decision ticket on the decision's feature |
+| Repo-wide: rule against baseline, overtaken rule, unused term, idea without feature, idea related to a missing feature | the list reported to the PM |
+| About a frozen feature | the list reported to the PM, marked frozen |
+
+- A repair with nothing to decide (a dead link, a missing map line) is a decision ticket of `Type: task`
+
+## Report
+
+- Per feature: findings and the decision tickets they became
+- Then the repo-wide list: one line per finding, with the file and what the PM could do about it
+
+## Completion criterion
+
+Every row of every group was checked against every feature, rule file, glossary and idea; every finding names both sides by file and id.

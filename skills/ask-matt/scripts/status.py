@@ -1,0 +1,1072 @@
+#!/usr/bin/env python3
+"""Derived status of the product pipeline. Reads files, writes nothing.
+
+Usage:
+  status.py F-12                 one feature: where it stands, what is still to do
+  status.py status               every feature, the ideas and the backlog
+  status.py status --target "customer: Acme"
+Options:
+  --root DIR   repo root (default: current directory)
+  --target T   only features and ideas carrying this "type: value" pair
+  --json       machine-readable output
+
+Formats read: pipeline-rules/PROFILE.md, pipeline-rules/CHANGELOG-RULES.md, wayfinder/MAP-FORMAT.md,
+wayfinder/TICKET-FORMAT.md, triage/IDEA-FORMAT.md, to-spec/SPEC-TEMPLATE.md (header lines),
+to-spec/INTERACTION-TEMPLATE.md (header lines), domain-modeling/REASONS-FORMAT.md (headings, topics),
+wayfinder/CATCH-UP.md, check/RUN-RECORD.md, spec-test/TEST-PLAN-FORMAT.md, spec-test/TEST-RUN-FORMAT.md,
+collect/COLLECT-LOG-FORMAT.md, to-tickets/SKILL.md, user-docs/DOC-TEMPLATE.md (header lines, placeholders),
+user-docs/AUDIENCES.md, baseline/BASELINE-FORMAT.md (sources.md), UPSTREAM.md.
+
+Time: the spec's timestamp is its own `Generated YYYY-MM-DD HH:MM` line (file time only without one).
+A record is current when its `Spec as of:` equals that string; an interaction spec file when its own
+`Generated` string does. A decision ticket's `Resolved:` line is compared against the spec's timestamp;
+without that line, its file or commit time.
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+FIXED_STATES = ["idea", "backlog", "selected", "specification", "review", "finished"]
+DEFAULTS = {
+    "downstream": ["delivery", "approval", "released"],
+    "tracking-from": "review",
+    "build-state": "delivery",
+    "truth-handover": "released",
+    "round-kinds": {
+        "step": {"opens-in": ["specification"]},
+        "change": {"opens-in": ["specification", "review", "finished", "downstream"],
+                   "fed-by": ["idea", "review", "collected", "test", "questionnaire", "build"]},
+        "request": {"opens-in": "any", "changelog": "always", "records": "requester"},
+        "check": {"opens-in": "any", "fed-by": ["check"]},
+    },
+    "target-types": {},
+    "grilling": "frontier",
+    "deferred-outcome": "new idea",
+    "issue-tracker": "local",
+    "publish": {"spec-issue": "off", "wiki": "off"},
+    "baseline": {"use": "off", "kept-current-by": "spec"},
+    "write-code": "off",
+    "git": {"commits": "by-hand"},
+    "user-docs": {"audiences": {
+        "end-user": {"language": "en", "internal-notes": "off"},
+        "internal": {"language": "en", "internal-notes": "on", "reasons": "on"},
+    }},
+    # in the Keys table of PROFILE.md, not in its default block
+    "feature-word": "feature",
+    "id-pattern": "F-{n}",
+}
+MARKERS = ["tracking-from", "build-state", "truth-handover"]
+DONE_WORDS = {"done", "closed"}
+CHECK_KINDS = ("cross-effects", "quality")  # the per-feature kinds of the check skill
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+SETTLED = ("resolved", "out-of-scope")  # both change the spec: an exclusion lands in its Out of Scope
+IDEA_EXITS = ("wontfix", "already-exists", "merged")
+GENERATED = re.compile(r"^Generated\s+(\d{4}-\d{2}-\d{2})(?:[ T]+(\d{1,2}:\d{2}))?", re.M)
+TRUE_AS_OF = re.compile(r"^True as of\s+(\d{4}-\d{2}-\d{2})", re.M)
+CHANGELOG_ENTRY = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+[—–-]+\s+(\S+)", re.M)
+DECISION_ID = re.compile(r"\b[A-Za-z]+-\d+\b")
+REASON_HEAD = re.compile(r"^## ([A-Za-z]+-\d+)\s+(.*?)\s+[—–-]+\s+((?:active|superseded)[^\n]*)\n?([^\n]*)", re.M)
+REASON_ID = re.compile(r"^## ([A-Za-z]+-\d+)\b", re.M)
+ANSWER_ID = re.compile(r"^### .*\(([A-Za-z]+-\d+)\)\s*$", re.M)
+PLACEHOLDER = re.compile(r"\[(SCREENSHOT|LABEL|PATH|TO COMPLETE): [^\]]*\]")
+DOCS_CLOSING = re.compile(r"^## To complete before publishing\s*$", re.M)
+
+
+# ---------- tolerant parser for the YAML subset a profile uses ----------
+
+def _strip_comment(line):
+    out, quote = [], None
+    for i, ch in enumerate(line):
+        if quote:
+            if ch == quote:
+                quote = None
+        elif ch in "\"'":
+            quote = ch
+        elif ch == "#" and (i == 0 or line[i - 1] in " \t"):
+            break
+        out.append(ch)
+    return "".join(out).rstrip()
+
+
+def _split_top(text, sep=","):
+    parts, depth, quote, cur = [], 0, None, []
+    for ch in text:
+        if quote:
+            cur.append(ch)
+            if ch == quote:
+                quote = None
+            continue
+        if ch in "\"'":
+            quote = ch
+        elif ch in "[{":
+            depth += 1
+        elif ch in "]}":
+            depth -= 1
+        if ch == sep and depth == 0:
+            parts.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    if "".join(cur).strip():
+        parts.append("".join(cur))
+    return parts
+
+
+def _scalar(text):
+    text = text.strip()
+    if text.startswith("[") and text.endswith("]"):
+        return [_scalar(p) for p in _split_top(text[1:-1])]
+    if text.startswith("{") and text.endswith("}"):
+        out = {}
+        for part in _split_top(text[1:-1]):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                out[k.strip().strip("\"'")] = _scalar(v)
+        return out
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in "\"'":
+        return text[1:-1]
+    if text.lower() in ("true", "yes"):
+        return "on"
+    if text.lower() in ("false", "no"):
+        return "off"
+    return text
+
+
+def parse_yaml(text):
+    lines = []
+    for raw in text.splitlines():
+        line = _strip_comment(raw)
+        if line.strip() and line.strip() != "---":
+            lines.append((len(line) - len(line.lstrip(" ")), line.strip()))
+
+    def block(i, indent):
+        if i < len(lines) and lines[i][1].startswith("- "):
+            items = []
+            while i < len(lines) and lines[i][0] == indent and lines[i][1].startswith("- "):
+                items.append(_scalar(lines[i][1][2:]))
+                i += 1
+            return items, i
+        out = {}
+        while i < len(lines) and lines[i][0] == indent:
+            body = lines[i][1]
+            if ":" not in body:
+                i += 1
+                continue
+            key, rest = body.split(":", 1)
+            key, rest = key.strip().strip("\"'"), rest.strip()
+            i += 1
+            if rest:
+                out[key] = _scalar(rest)
+            elif i < len(lines) and lines[i][0] > indent:
+                out[key], i = block(i, lines[i][0])
+            elif i < len(lines) and lines[i][0] == indent and lines[i][1].startswith("- "):
+                out[key], i = block(i, indent)
+            else:
+                out[key] = ""
+        return out, i
+
+    return block(0, lines[0][0])[0] if lines else {}
+
+
+def load_profile(root):
+    path = root / "pipeline.yaml"
+    notes, given = [], {}
+    if path.is_file():
+        try:
+            given = parse_yaml(path.read_text(encoding="utf-8"))
+            if not isinstance(given, dict):
+                given = {}
+        except Exception as exc:  # a broken profile must not hide the status
+            notes.append(f"pipeline.yaml could not be read ({exc}); defaults used")
+    else:
+        notes.append("no pipeline.yaml: defaults used; /setup-product-pipeline writes one")
+    profile = dict(DEFAULTS)
+    for key, value in given.items():
+        if isinstance(DEFAULTS.get(key), dict) and isinstance(value, dict) and key != "round-kinds":
+            profile[key] = {**DEFAULTS[key], **value}
+        else:
+            profile[key] = value
+    docs = profile.get("user-docs")
+    audiences = docs.get("audiences") if isinstance(docs, dict) else None
+    if not isinstance(audiences, dict) or not audiences:  # no key, or no audience named: the built-in two
+        audiences = DEFAULTS["user-docs"]["audiences"]
+    profile["_audiences"] = [str(a) for a in audiences]
+    if not isinstance(profile["downstream"], list):
+        profile["downstream"] = [profile["downstream"]] if profile["downstream"] else []
+    states = FIXED_STATES + [s for s in profile["downstream"] if s not in FIXED_STATES]
+    for marker in MARKERS:
+        if profile.get(marker) not in states:
+            if marker in given:
+                notes.append(f"profile error: {marker} names '{profile.get(marker)}', which is not a state")
+            else:
+                notes.append(f"{marker} is not set in the profile and its default is not one of the states")
+            profile[marker] = None
+    profile["_states"] = states
+    profile["_notes"] = notes
+    return profile
+
+
+# ---------- file helpers ----------
+
+class Times:
+    """Last change of a file: commit time when tracked and unchanged, else mtime."""
+
+    def __init__(self, root):
+        self.root, self.commit = root, {}
+        dirty = set()
+        try:
+            top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+                                 capture_output=True, text=True, timeout=20)
+            if top.returncode != 0:
+                return
+            top_dir = Path(top.stdout.strip())
+            st = subprocess.run(["git", "-C", str(root), "status", "--porcelain", "--", "."],
+                                capture_output=True, text=True, timeout=30)
+            for line in st.stdout.splitlines():
+                dirty.add(line[3:].split(" -> ")[-1].strip('"'))
+            log = subprocess.run(["git", "-C", str(root), "log", "--format=@%ct", "--name-only", "--", "."],
+                                 capture_output=True, text=True, timeout=60)
+            stamp = None
+            for line in log.stdout.splitlines():
+                if line.startswith("@"):
+                    stamp = int(line[1:])
+                elif line and line not in dirty:
+                    self.commit.setdefault((top_dir / line).resolve(), stamp)
+        except (OSError, subprocess.SubprocessError):
+            self.commit = {}
+
+    def of(self, path):
+        path = Path(path)
+        if not path.exists():
+            return None
+        return self.commit.get(path.resolve()) or int(path.stat().st_mtime)
+
+    def committed(self, path):
+        """True when of() answers with a commit time, which is only an upper bound of the change."""
+        return bool(self.commit.get(Path(path).resolve()))
+
+
+def day(ts):
+    return datetime.date.fromtimestamp(ts).isoformat() if ts else None
+
+
+def stamp_of(ts, spec=None):
+    """A file time, as precise as the spec's own timestamp allows comparing."""
+    if not ts:
+        return "?"
+    if spec and spec["source"] == "header" and spec["minute"] is None:
+        return day(ts)
+    return datetime.datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")
+
+
+def read(path):
+    try:
+        return Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def header(text):
+    """Title and the `Key: value` lines before the first `##` heading."""
+    title, fields = "", {}
+    for line in text.splitlines():
+        if line.startswith("## "):
+            break
+        if line.startswith("# ") and not title:
+            title = line[2:].strip()
+        m = re.match(r"^([A-Z][A-Za-z -]+):\s*(.*)$", line)
+        if m:
+            fields[m.group(1).strip().lower()] = m.group(2).strip()
+    return title, fields
+
+
+def section(text, name):
+    out, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("## "):
+            inside = line[3:].strip().lower() == name.lower()
+            continue
+        if inside:
+            out.append(line)
+    return "\n".join(out)
+
+
+def table(text):
+    rows, head = [], None
+    for line in text.splitlines():
+        line = line.strip()
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        if all(re.fullmatch(r":?-+:?", c) for c in cells if c) and head:
+            continue
+        if head is None:
+            head = [c.lower() for c in cells]
+        else:
+            rows.append(dict(zip(head, cells)))
+    return rows
+
+
+def targets_of(value):
+    return [t.strip().lower() for t in re.split(r"[·,;]", value or "") if t.strip()]
+
+
+def has_target(value, wanted):
+    return not wanted or re.sub(r"\s+", " ", wanted.strip().lower()) in [re.sub(r"\s+", " ", t) for t in targets_of(value)]
+
+
+# ---------- spec header, ideas ----------
+
+def spec_info(path, times):
+    """The spec's own timestamp: its `Generated` line; file time only without one."""
+    if not Path(path).is_file():
+        return None
+    head = re.split(r"^## ", read(path), maxsplit=1, flags=re.M)[0]
+    file_time = times.of(path)
+    gen, true = GENERATED.search(head), TRUE_AS_OF.search(head)
+    info = {"file_time": file_time, "true_as_of": true.group(1) if true else None,
+            "date": None, "minute": None}
+    if gen:
+        info["date"] = gen.group(1)
+        if gen.group(2):
+            info["stamp"], info["source"] = f"{gen.group(1)} {gen.group(2).zfill(5)}", "header"
+            try:
+                info["minute"] = datetime.datetime.strptime(info["stamp"], "%Y-%m-%d %H:%M").timestamp()
+            except ValueError:
+                info["minute"] = None
+        else:
+            info["stamp"], info["source"] = gen.group(1), "header"
+    else:
+        info["stamp"], info["source"] = day(file_time), "file time"
+    info["label"] = (f"generated {info['stamp']}" if gen else f"{info['stamp']}, file time: no Generated line")
+    return info
+
+
+def squash(value):
+    return " ".join((value or "").split())
+
+
+def changed_after_spec(ticket, spec, times):
+    """'yes', 'no', or 'same-day' (spec dated to the day only: the files cannot tell)."""
+    done = ticket.get("resolved_at")
+    if done:
+        # the decision ticket's own Resolved: line beats any file or commit time
+        if spec["source"] == "file time":
+            return "yes" if done.timestamp() > (spec["file_time"] or 0) else "no"
+        if spec["minute"] is not None:
+            return "yes" if done.timestamp() > spec["minute"] else "no"
+        if done.date().isoformat() > spec["date"]:
+            return "yes"
+        return "same-day" if done.date().isoformat() == spec["date"] else "no"
+    changed = ticket["changed"]
+    if not changed:
+        return "no"
+    file_time = spec["file_time"] or 0
+    # a commit time is only an upper bound of the change: a spec committed with or after it may hold it
+    if times.committed(ticket["path"]) and changed <= file_time:
+        return "no"
+    if spec["source"] == "file time":
+        return "yes" if changed > file_time else "no"
+    if spec["minute"] is not None:
+        return "yes" if changed >= spec["minute"] + 60 else "no"
+    if day(changed) > spec["date"]:
+        return "yes"
+    return "same-day" if day(changed) == spec["date"] and changed > file_time else "no"
+
+
+def id_regex(profile):
+    pattern = str(profile.get("id-pattern") or DEFAULTS["id-pattern"])
+    return r"\d+".join(re.escape(p) for p in pattern.split("{n}"))
+
+
+def read_ideas(root, profile):
+    fid_re = id_regex(profile)
+    is_feature = re.compile(rf"^{fid_re}(?![\w-])", re.I)
+    types = profile.get("target-types") if isinstance(profile.get("target-types"), dict) else {}
+    feature_types = {str(profile.get("feature-word") or "feature").lower(), "feature"}
+    feature_types |= {str(k).lower() for k, v in types.items() if isinstance(v, dict) and v.get("route") == "existing-feature"}
+    ideas = []
+    for path in sorted((root / "ideas").glob("*.md")):
+        text = read(path)
+        title, f = header(text)
+        demand = [r for r in table(section(text, "Demand")) if DATE.search(" ".join(r.values()))]
+        who = [r.get("who", "").strip() for r in demand]
+        follow = None
+        for line in section(text, "Triage notes").splitlines():
+            if re.search(r"follow[- ]?up", line, re.I) and DATE.search(line):
+                follow = DATE.search(line).group(0)
+        points = {}
+        for m in re.finditer(rf"(?<![\w-]){fid_re}(?![\w-])", f.get("related to", ""), re.I):
+            points.setdefault(m.group(0).upper(), []).append("Related to")
+        for t in targets_of(f.get("targets", "")):
+            kind, _, value = t.partition(":")
+            if kind.strip() in feature_types and re.fullmatch(fid_re, value.strip(), re.I):
+                points.setdefault(value.strip().upper(), []).append(f"target {kind.strip()}")
+        num = re.match(r"(\d+)", path.name)
+        ideas.append({"file": f"ideas/{path.name}", "number": num.group(1) if num else path.stem, "title": title,
+                      "status": (f.get("status") or "needs-triage").lower(),
+                      "scope": f.get("scope", ""), "targets": f.get("targets", ""), "picked_up_by": f.get("picked up by", ""),
+                      "related_to": f.get("related to", ""), "points_at": points,
+                      "demand": len(demand),
+                      "reporters": len({w.lower() for w in who if w and not is_feature.match(w)}),
+                      "from_features": sorted({w for w in who if is_feature.match(w)}),
+                      "newest": max((DATE.search(" ".join(r.values())).group(0) for r in demand), default=""),
+                      "follow_up": follow})
+    return ideas
+
+
+def ideas_status(ideas, wanted, today):
+    ideas = [i for i in ideas if has_target(i["targets"], wanted)]
+    counts = {}
+    for i in ideas:
+        counts[i["status"]] = counts.get(i["status"], 0) + 1
+    backlog = sorted((i for i in ideas if i["status"] == "ready"),
+                     key=lambda i: (i["demand"], i["reporters"], i["newest"]), reverse=True)
+    overdue = [i for i in ideas if i["status"] == "needs-info" and i["follow_up"] and i["follow_up"] <= today]
+    return {"counts": counts, "needs_triage": [i for i in ideas if i["status"] == "needs-triage"],
+            "backlog": backlog, "needs_info_overdue": overdue}
+
+
+# ---------- feature ----------
+
+def parse_when(text):
+    """A `Resolved:` value: YYYY-MM-DD HH:MM, or a date alone (taken as the end of that day)."""
+    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?", text or "")
+    if not m:
+        return None
+    try:
+        return datetime.datetime.strptime(f"{m.group(1)} {m.group(2) or '23:59'}", "%Y-%m-%d %H:%M")
+    except ValueError:
+        return None
+
+
+def read_tickets(folder, times):
+    tickets = []
+    for path in sorted((folder / "tickets").glob("*.md")):
+        text = read(path)
+        title, f = header(text)
+        m = re.match(r"(\d+)", path.name)
+        tickets.append({
+            "number": m.group(1) if m else path.stem,
+            "title": re.sub(r"^\d+\s+", "", title) or path.stem,
+            "file": f"tickets/{path.name}",
+            "path": path,
+            "type": (f.get("type") or "grilling").lower(),
+            "origin": (f.get("origin") or "").lower(),
+            "round": (f.get("round") or "").split("·")[0].strip(),
+            "driver": f.get("driver", ""),
+            "blocked_by": re.findall(r"\d+", f.get("blocked by", "")),
+            "status": (f.get("status") or "open").lower(),
+            "changed": times.of(path),
+            "resolved_at": parse_when(f.get("resolved", "")),
+            "taken_over": bool(re.search(r"^\s*Taken over:", section(text, "Context"), re.M)),
+            "answer_ids": [i.upper() for i in ANSWER_ID.findall(section(text, "Answer"))],
+        })
+    return tickets
+
+
+def read_reasons(folder):
+    """The entries of reasons.md: id, active or not, topics, meta line; and every id that has a heading."""
+    text = read(folder / "reasons.md")
+    entries = []
+    for m in REASON_HEAD.finditer(text):
+        meta = m.group(4) or ""
+        topics = re.search(r"\btopics:\s*(.*)$", meta, re.I)
+        entries.append({"id": m.group(1).upper(), "active": m.group(3).lower().startswith("active"), "meta": meta,
+                        "topics": [t.strip().lower() for t in re.split(r"[,;]", topics.group(1).split("·")[0]) if t.strip()]
+                        if topics else []})
+    return entries, {i.upper() for i in REASON_ID.findall(text)}
+
+
+def interaction_line(value):
+    """The map's `Interaction spec:` value → (required, pages, value when it is neither `required` nor `none`)."""
+    value = squash(value)
+    first = value.split("·")[0].strip().lower()
+    pages = re.search(r"pages:\s*(.*)$", value, re.I)
+    pages = [p.strip() for p in re.split(r"[,·]", pages.group(1)) if p.strip()] if pages else []
+    if first.split(" ")[0] == "required":
+        return True, pages, None
+    return False, [], None if first in ("", "none") else value
+
+
+def bullets(text):
+    """The content lines of a section: its bullets, or its plain lines when it has none; comments dropped."""
+    lines = [l.strip() for l in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines() if l.strip()]
+    items = [re.sub(r"^[-*]\s+", "", l) for l in lines if re.match(r"[-*]\s+", l)]
+    return items or [l for l in lines if not l.startswith("#")]
+
+
+def missing_changelog(folder, rounds, tickets, profile):
+    """Resolved rounds the changelog rules require an entry for, without one."""
+    states, kinds = profile["_states"], profile.get("round-kinds")
+    kinds = kinds if isinstance(kinds, dict) else {}
+    have = {m.group(1).lower() for m in CHANGELOG_ENTRY.finditer(read(folder / "CHANGELOG.md"))}
+    start = profile.get("tracking-from")
+    out = []
+    for r in rounds:
+        rid = r.get("round", "").strip()
+        if not rid or r.get("status", "").lower() != "resolved" or rid.lower() in have:
+            continue
+        if not any(t["round"].lower() == rid.lower() for t in tickets):
+            continue
+        kind = (r.get("kind") or rid.rsplit("-", 1)[0]).strip().lower()
+        stamp = r.get("state stamp", "").strip().lower()
+        rule = kinds.get(kind) if isinstance(kinds.get(kind), dict) else {}
+        if str(rule.get("changelog", "")).lower() == "always":
+            out.append(f"{rid} (kind {kind}: changelog always)")
+        elif start and stamp in states and states.index(stamp) >= states.index(start):
+            out.append(f"{rid} (state stamp {stamp}, at or past {start})")
+    return out
+
+
+def feature_status(folder, profile, times, root, ideas=()):
+    fid = folder.name
+    states = profile["_states"]
+    map_text = read(folder / "map.md")
+    title, head = header(map_text)
+    state = head.get("state", "").lower()
+    out = {"id": fid, "title": re.sub(rf"^{re.escape(fid)}\s*", "", title), "state": state or None,
+           "frozen": head.get("frozen") or None, "order": head.get("order") or "spec-first",
+           "targets": head.get("targets", ""), "spec_issue": head.get("spec issue") or None,
+           "wiki_page": head.get("wiki page") or None,
+           "spec_weight": "light" if head.get("spec weight", "").lower().startswith("light") else "full",
+           "act": [], "optional": [], "waiting": [], "leftover": [], "related_ideas": [], "unknown": [], "facts": []}
+    act, optional, waiting, leftover, unknown, facts = (out[k] for k in ("act", "optional", "waiting", "leftover", "unknown", "facts"))
+    frozen = bool(out["frozen"])
+
+    def add(bucket, text, command=None):
+        bucket.append({"text": text, "command": command})
+
+    def todo(bucket, text, command=None):
+        """Something a skill repairs; on a frozen feature a leftover, without a command."""
+        if frozen:
+            add(leftover, text)
+        else:
+            add(bucket, text, command)
+
+    # ideas pointing at this feature
+    for i in ideas:
+        how = i["points_at"].get(fid.upper())
+        if how and i["status"] not in IDEA_EXITS:
+            out["related_ideas"].append({"text": f"{i['title']} ({i['status']}; {', '.join(how)})", "file": i["file"],
+                                         "status": i["status"],
+                                         "command": "/triage" if i["status"] in ("needs-triage", "needs-info") else None})
+
+    if not map_text:
+        add(act, "no map.md in the feature folder", f"/wayfinder {fid}")
+        return out
+    if state not in states:
+        add(act, f"State '{state}' on the map is not a state of the profile ({', '.join(states)})", f"/wayfinder {fid}")
+        pos = -1
+    else:
+        pos = states.index(state)
+
+    def at_or_past(marker):
+        name = profile.get(marker)
+        return name is not None and pos >= states.index(name)
+
+    out["tracked"] = at_or_past("tracking-from")
+    out["in_build"] = at_or_past("build-state")
+
+    # decision tickets
+    tickets = read_tickets(folder, times)
+    settled = {t["number"] for t in tickets if t["status"] in SETTLED}
+    open_ = [t for t in tickets if t["status"] == "open"]
+    frontier = [t for t in open_ if all(b.zfill(2) in settled or b in settled for b in t["blocked_by"])]
+    blocked = [t for t in open_ if t not in frontier]
+    claimed = [t for t in tickets if t["status"] == "claimed"]
+    resolved = [t for t in tickets if t["status"] == "resolved"]
+    in_spec = [t for t in tickets if t["status"] in SETTLED]  # an exclusion changes the spec's Out of Scope
+    out["tickets"] = {"open": len(open_), "claimed": len(claimed), "blocked": len(blocked),
+                      "resolved": len(resolved), "out_of_scope": sum(t["status"] == "out-of-scope" for t in tickets),
+                      "frontier": [f"{t['number']} {t['title']} ({t['type']})" for t in frontier]}
+    label = lambda ts: ", ".join(f"{t['number']} {t['title']}" for t in ts)
+
+    rounds = table(section(map_text, "Rounds"))
+    open_rounds = [r for r in rounds if r.get("status", "").lower() == "open"]
+    out["open_rounds"] = [r.get("round", "") for r in open_rounds]
+
+    spec = spec_info(folder / f"{fid}-spec.md", times)
+    out["spec"] = spec["stamp"] if spec else None
+    out["spec_source"] = spec["source"] if spec else None
+    out["spec_label"] = spec["label"] if spec else None
+    out["true_as_of"] = spec["true_as_of"] if spec else None
+
+    if frozen:
+        facts.append(f"frozen on {out['frozen']}: the code is the source of truth; no round opens here")
+        add(optional, "a later wish for this feature is a new idea linked to it", "/triage")
+        if open_ or claimed:
+            add(unknown, f"{len(open_) + len(claimed)} decision ticket(s) still open on a frozen feature: {label(open_ + claimed)}")
+        if not spec:
+            add(act, "frozen without a spec file; the last run renders it with the frozen header", f"/to-spec {fid}")
+        elif not spec["true_as_of"]:
+            add(act, f"spec lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
+        base = profile["baseline"]
+        if base.get("use") == "on" and base.get("kept-current-by") == "spec":
+            tag = f"[spec: {fid}"
+            folded = any(tag in read(p) for p in (root / "baseline").rglob("*.md")) if (root / "baseline").is_dir() else False
+            if not folded:
+                add(act, "spec facts are not folded into the baseline yet", f"/baseline fold {fid}")
+    else:
+        # what can be worked now
+        if not tickets and pos <= states.index("specification"):
+            add(act, "map has no decision tickets yet", f"/wayfinder {fid}")
+        grill = [t for t in frontier if t["type"] == "grilling"]
+        other = [t for t in frontier if t["type"] != "grilling"]
+        if grill:
+            add(act, f"{len(grill)} decision ticket(s) on the frontier to grill: {label(grill)}", f"/grill-with-docs {fid}")
+        if other:
+            kinds = ", ".join(f"{t['number']} {t['title']} ({t['type']}, {t['driver'] or 'driver not set'})" for t in other)
+            add(act, f"{len(other)} decision ticket(s) on the frontier of another type: {kinds}", f"/wayfinder {fid}")
+        reviews = [t for t in open_ + claimed if t["origin"] == "review"]
+        if reviews:
+            facts.append(f"{len(reviews)} open review remark(s): {label(reviews)}")
+        for t in claimed:
+            add(waiting, f"decision ticket {t['number']} {t['title']} is claimed (changed {day(t['changed'])})")
+        for t in blocked:
+            missing = [b for b in t["blocked_by"] if b.zfill(2) not in settled and b not in settled]
+            add(waiting, f"decision ticket {t['number']} {t['title']} is blocked by {', '.join(missing)}")
+
+    for r in open_rounds:
+        rid = r.get("round", "")
+        mine = [t for t in tickets if t["round"] == rid]
+        left = [t for t in mine if t["status"] in ("open", "claimed")]
+        if mine and not left:
+            # the Rounds row is wayfinder's; to-spec reads it, it does not set it
+            todo(act, f"round {rid} is open on the map but all its decision tickets are settled: its row needs `resolved`", f"/wayfinder {fid}")
+        elif frozen:
+            add(leftover, f"round {rid} is still open on the map: {len(left)} of {len(mine)} decision tickets to go")
+        else:
+            facts.append(f"round {rid} open since {r.get('opened', '?')} (state stamp {r.get('state stamp', '?')}): {len(left)} of {len(mine)} decision tickets to go")
+
+    fog = bullets(section(map_text, "Not yet specified"))
+    out["not_yet_specified"] = fog
+    if fog:
+        shown = "; ".join(fog[:3]) + (f"; … {len(fog) - 3} more" if len(fog) > 3 else "")
+        todo(optional, f"{len(fog)} item(s) under Not yet specified on the map: {shown}", f"/wayfinder {fid}")
+
+    # spec
+    stale = False
+    if not spec:
+        if not frozen and in_spec and not open_ and not claimed:
+            add(act, "every decision ticket is settled and there is no spec yet", f"/to-spec {fid}")
+        elif not frozen and in_spec:
+            add(optional, "no spec yet; a draft can be generated from what is settled so far", f"/to-spec {fid}")
+    else:
+        verdicts = [(t, changed_after_spec(t, spec, times)) for t in in_spec]
+        newer = [t for t, v in verdicts if v == "yes"]
+        same_day = [t for t, v in verdicts if v == "same-day"]
+        # the time that decided: the ticket's own Resolved: line, else its file or commit time
+        when = lambda t: stamp_of(t["resolved_at"].timestamp() if t["resolved_at"] else t["changed"], spec)
+        tell = lambda ts: ", ".join(f"{t['number']} ({t['status']}, changed {when(t)})" for t in ts)
+        if newer:
+            stale = True
+            todo(act, f"spec ({spec['label']}) does not hold {len(newer)} decision ticket(s) settled since: {tell(newer)}", f"/to-spec {fid}")
+        elif same_day:
+            add(unknown, f"spec is dated to the day only ({spec['stamp']}) and {len(same_day)} decision ticket(s) changed that day after "
+                         f"the spec file did: {label(same_day)}; whether the spec holds them" + ("" if frozen else f"; if not → /to-spec {fid}"))
+
+    gaps = missing_changelog(folder, rounds, tickets, profile)
+    out["changelog_missing"] = gaps
+    if gaps:
+        text = f"{len(gaps)} resolved round(s) without the changelog entry the rules require: {', '.join(gaps)}"
+        if frozen and spec and spec["true_as_of"]:
+            add(leftover, text)
+        else:
+            add(act, text, f"/to-spec {fid}")
+
+    def current(as_of):
+        return bool(spec) and bool(as_of) and squash(as_of) == squash(spec["stamp"])
+
+    # spec weight, interaction spec
+    light = out["spec_weight"] == "light"
+    wants, pages, odd = interaction_line(head.get("interaction spec", ""))
+    reasons, reason_ids = read_reasons(folder)
+    grilled = [r["id"] for r in reasons if r["active"] and "interaction" in r["topics"]]
+    required = wants and not light  # a light spec has no interaction spec, whatever the line says
+    expected = ([f"{fid}-interaction-{p}.md" for p in pages] or [f"{fid}-interaction.md"]) if required else []
+    present = sorted(q.name for q in folder.glob("*-interaction*.md") if q.name.startswith(f"{fid}-interaction"))
+    out["interaction_spec"] = {"line": "required" if wants else "none", "pages": pages, "required": required,
+                               "expected": expected, "present": present, "grilled": bool(grilled)}
+    if light and out["order"].strip().lower() != "build-first":
+        facts.append("`Spec weight: light` on the map without `Order: build-first`: a light spec is allowed only "
+                     "for a feature that is built first; /to-spec writes a full one and says so")
+    if odd:
+        add(unknown, f"what `Interaction spec: {odd}` on the map means: neither `required` nor `none`; read as none")
+    if required and not grilled:
+        todo(act, "interaction not grilled yet: the map requires an interaction spec and no active decision in "
+                  "reasons.md has the topic `interaction`", f"/grill-with-docs {fid}")
+    if grilled and not wants and not odd:
+        todo(optional, f"{len(grilled)} active decision(s) with the topic `interaction` ({', '.join(grilled)}) while the map "
+                       f"{'says `Interaction spec: none`' if head.get('interaction spec') else 'has no `Interaction spec:` line'}: "
+                       "the map should say whether an interaction spec is required", f"/wayfinder {fid}")
+    if spec:
+        for name in expected:
+            info = spec_info(folder / name, times)
+            if not info:
+                todo(act, f"interaction spec file {name} is missing although the map requires it", f"/to-spec {fid}")
+            elif frozen and not info["true_as_of"]:
+                # like the spec itself: the last /to-spec run renders the frozen header in every file
+                add(act, f"{name} lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
+            elif info["source"] != "header" or spec["source"] != "header" or squash(info["stamp"]) != squash(spec["stamp"]):
+                was = f"generated {info['stamp']}" if info["source"] == "header" else "it has no Generated line"
+                todo(act, f"interaction spec file {name} is not of the spec's run: {was}; the spec is {spec['label']}", f"/to-spec {fid}")
+    extra = [n for n in present if n not in expected]
+    if extra:
+        cause = " (a light spec has none)" if light and wants else ""
+        if frozen:
+            add(leftover, f"interaction spec file(s) the map does not call for{cause}: {', '.join(extra)}")
+        else:
+            facts.append(f"interaction spec file(s) the map does not call for{cause}: {', '.join(extra)}; the next /to-spec removes them")
+
+    if spec and not frozen:
+        due, out["checks"] = [], {}
+        for kind in CHECK_KINDS:
+            records = sorted((folder / "material").glob(f"check-{kind}-*.md"),
+                             key=lambda p: int(re.findall(r"\d+", p.stem)[-1]) if re.findall(r"\d+", p.stem) else 0)
+            as_of = squash(header(read(records[-1]))[1].get("spec as of", "")) if records else None
+            out["checks"][kind] = as_of
+            if not current(as_of):
+                due.append(f"{kind} ({'never run' if not records else 'last on the spec of ' + as_of if as_of else 'last record names no spec'})")
+        if due and not stale:
+            add(act if pos >= states.index("review") else optional,
+                f"spec ({spec['label']}) has no check on this version: {', '.join(due)}", f"/check {fid}")
+        if state == "review" and not list((folder / "material").glob("review-*.md")):
+            add(optional, "no peer review on record yet", f"/spec-review {fid}")
+
+    # tests
+    plan_path = folder / "tests" / "test-plan.md"
+    runs = sorted((folder / "tests").glob("test-run-*.md"),
+                  key=lambda p: int(re.findall(r"\d+", p.stem)[-1]) if re.findall(r"\d+", p.stem) else 0)
+    out["test_plan"], out["test_runs"] = None, len(runs)
+    plan_as_of = None
+    if plan_path.is_file():
+        plan_text = read(plan_path)
+        plan_as_of = squash(header(plan_text)[1].get("spec as of", "")) or None
+        unclear = bullets(section(plan_text, "Unclear in the spec"))
+        if not unclear:
+            unclear = [m.group(1).strip() for m in re.finditer(r"^### (.+)\n(?:(?!^#).*\n)*?- Expected:\s*unclear", plan_text, re.M | re.I)]
+        out["test_plan"] = {"spec_as_of": plan_as_of, "current": current(plan_as_of), "unclear": unclear}
+        if spec and not current(plan_as_of):
+            was = f"written on the spec of {plan_as_of}" if plan_as_of else "names no spec (`Spec as of:`)"
+            todo(act, f"test plan is not current: {was}; the spec is {spec['label']}", f"/spec-test plan {fid}")
+        if unclear:
+            shown = "; ".join(unclear[:3]) + (f"; … {len(unclear) - 3} more" if len(unclear) > 3 else "")
+            todo(act, f"{len(unclear)} test case(s) unclear in the spec: {shown}", f"/spec-test plan {fid}")
+    elif spec and not frozen:
+        add(act if pos >= states.index("finished") else optional, "no test plan", f"/spec-test plan {fid}")
+    if spec and (frozen or out["in_build"]):
+        if not runs:
+            todo(act, "no test run" if frozen else f"at or past the build state ({profile['build-state']}) without a test run", f"/spec-test run {fid}")
+        elif not frozen:
+            run_head = header(read(runs[-1]))[1]
+            ran_spec, ran_plan = squash(run_head.get("spec as of", "")), squash(run_head.get("plan as of", ""))
+            out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None, "plan_as_of": ran_plan or None}
+            if ran_spec:
+                if not current(ran_spec):
+                    add(optional, f"newest test run ({runs[-1].stem}) ran on the spec of {ran_spec}; the spec is {spec['label']}", f"/spec-test run {fid}")
+            elif ran_plan:
+                if ran_plan != (plan_as_of or ""):
+                    add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the plan is of {plan_as_of or '?'}", f"/spec-test run {fid}")
+                elif not current(plan_as_of):
+                    add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the spec is {spec['label']}", f"/spec-test run {fid}")
+            else:
+                add(unknown, f"which spec the newest test run ({runs[-1].stem}) ran on: it has no `Spec as of:` line")
+
+    # catch-up
+    out["catch_up"] = None
+    catch_up = head.get("catch-up", "")
+    if catch_up:
+        cu_round = catch_up.split("·")[0].strip()
+        cu_date = DATE.search(catch_up)
+        row = next((r for r in rounds if r.get("round", "").strip().lower() == cu_round.lower()), None)
+        running = bool(row) and row.get("status", "").lower() == "open"
+        no_reason = sorted({i for t in tickets for i in t["answer_ids"]} - reason_ids,
+                           key=lambda i: (i.rsplit("-", 1)[0], int(i.rsplit("-", 1)[1])))
+        cu = out["catch_up"] = {"round": cu_round, "date": cu_date.group(0) if cu_date else None,
+                                "round_status": row.get("status", "").lower() if row else None,
+                                "without_reason": no_reason}
+        if not row:
+            add(unknown, f"whether the catch-up is running: its round {cu_round} (map line `Catch-up:`) is not in the map's Rounds table")
+        elif running and not frozen:
+            facts.append(f"catch-up running, round {cu_round}")
+            material = folder / "material"
+            opened = DATE.search(row.get("opened", "")) or cu_date
+            opened = opened.group(0) if opened else ""
+            cu["snapshot"] = any(material.glob("*-before-catch-up-*")) or any(material.glob("outside-spec-*"))
+            cu["collected_all"] = bool(re.search(r"^Since:\s*all\b", read(material / "collect-log.md"), re.M | re.I))
+            taken = [t for t in open_ if t["taken_over"]]
+            cu["taken_over_open"] = len(taken)
+            run_days = [(DATE.search(header(read(r))[1].get("date", "")) or [day(times.of(r))])[0] for r in runs]
+            cu["tested_since"] = any(d and d >= opened for d in run_days) if spec else None
+            if not cu["snapshot"]:
+                add(act, "catch-up without a snapshot: nothing in material/ matches `*-before-catch-up-*` or `outside-spec-*`",
+                    f"/wayfinder catch-up {fid}")
+            if not cu["collected_all"]:
+                add(act, "catch-up: not collected over everything yet (no collect-log section with `Since: all`)", f"/collect {fid} --all")
+            if taken:
+                add(act, f"catch-up: {len(taken)} open decision ticket(s) taken over without a decision record: {label(taken)}",
+                    f"/grill-with-docs {fid} {cu_round}")
+            if spec and not cu["tested_since"] and (runs or not out["in_build"]):  # in build without any run: said above
+                add(optional, f"catch-up: no test run since its round opened ({opened or '?'}); a deviation where the build is right enters the round",
+                    f"/spec-test run {fid}")
+        if no_reason:
+            facts.append(f"{len(no_reason)} decision(s) without a recorded reason: {', '.join(no_reason)}")
+
+    # user docs
+    audiences = profile["_audiences"]
+    finished = pos >= states.index("finished")
+    docs = out["user_docs"] = []
+    for path in sorted((folder / "user-docs").glob("*.md")):
+        text = read(path)
+        fields = header(text)[1]
+        as_of = squash(fields.get("spec as of", "")) or None
+        docs.append({"audience": path.stem, "file": f"user-docs/{path.name}",
+                     "status": (fields.get("status") or "").lower() or None, "spec_as_of": as_of,
+                     "current": current(as_of) if spec and as_of and not frozen else None,
+                     "placeholders": len(PLACEHOLDER.findall(DOCS_CLOSING.split(text, maxsplit=1)[0]))})
+    if frozen:
+        if docs:
+            facts.append("user docs: " + ", ".join(f"{d['audience']} ({d['status'] or 'no Status line'})" for d in docs)
+                         + "; they describe shipped behaviour, the spec stamp is not compared")
+    else:
+        strangers = [d["audience"] for d in docs if d["audience"] not in audiences]
+        if strangers:
+            facts.append(f"user docs for an audience the profile does not name: {', '.join(strangers)}")
+        if spec:
+            for d in docs:
+                who = f"user docs ({d['audience']})"
+                if d["audience"] not in audiences:
+                    continue
+                if not d["spec_as_of"]:
+                    add(unknown, f"whether {who} are current: {d['file']} has no `Spec as of:` line")
+                elif not d["current"]:
+                    add(act if finished else optional,
+                        f"{who} not current: written on the spec of {d['spec_as_of']}; the spec is {spec['label']}", f"/user-docs update {fid}")
+                elif d["placeholders"]:
+                    add(optional, f"{who}: {d['placeholders']} placeholder(s) to complete before publishing")
+                elif d["status"] == "draft":
+                    add(optional, f"{who} current and complete, still `Status: draft`; say so when it is ready", f"/user-docs status {fid}")
+            missing = [a for a in audiences if a not in {d["audience"] for d in docs}]
+            if missing and finished:
+                add(optional, f"no user docs yet for: {', '.join(missing)}", f"/user-docs create {fid}")
+
+    # implementation tickets
+    issues = sorted((folder / "issues").glob("*.md"))
+    if profile["issue-tracker"] == "local":
+        open_issues, named = [], set()
+        for path in issues:
+            fields = header(read(path))[1]
+            named |= {d.upper() for d in DECISION_ID.findall(fields.get("spec rules", ""))}
+            if fields.get("status", "open").lower() not in DONE_WORDS:
+                open_issues.append(path.stem)
+        out["implementation_tickets"] = {"total": len(issues), "open": len(open_issues)}
+        if open_issues:
+            text = f"{len(open_issues)} of {len(issues)} implementation tickets open: {', '.join(open_issues)}"
+            add(leftover, text) if frozen else facts.append(text)
+        if issues:
+            active = [(r["id"], "known-gap" in r["meta"].lower()) for r in reasons if r["active"]]
+            # a known gap is "left as it is": nothing to build, so no implementation ticket has to name it
+            bare = [d for d, gap in active if d not in named and not gap]
+            out["implementation_tickets"]["decisions_not_named"] = bare
+            if bare:
+                todo(act, f"{len(bare)} active decision(s) that no implementation ticket names under `Spec rules:`: {', '.join(bare)}", f"/to-tickets {fid}")
+    else:
+        links = [l for l in section(map_text, "Implementation tickets").splitlines() if l.strip().startswith(("-", "*", "|"))]
+        out["implementation_tickets"] = {"total": len(links), "open": None}
+        if links:
+            add(unknown, f"{len(links)} implementation ticket(s) linked on the map; their states are in the issue tracker (docs/agents/issue-tracker.md)")
+    if frozen:
+        return out
+    if spec and pos >= states.index("finished") and not out["implementation_tickets"]["total"]:
+        add(act, "finished spec without implementation tickets", f"/to-tickets {fid}")
+
+    # collect
+    if out["in_build"]:
+        harvested = DATE.findall(" ".join(re.findall(r"^Harvested:.*$", read(folder / "material" / "collect-log.md"), re.M)))
+        out["last_collect"] = max(harvested) if harvested else None
+        when = f"last collected {out['last_collect']}" if harvested else "never collected"
+        add(optional, f"decisions made while building: {when}", f"/collect {fid}")
+
+    # publish
+    pub = profile["publish"]
+    if spec and (pub.get("spec-issue") == "on" or pub.get("wiki") == "on"):
+        if pub.get("spec-issue") == "on" and not out["spec_issue"]:
+            add(act, "spec issue not created yet", f"/publish {fid}")
+        else:
+            add(unknown, "whether the published copy matches the spec file; publish shows old → new before writing", f"/publish {fid}")
+
+    # handover
+    if profile.get("truth-handover") and state == profile["truth-handover"]:
+        add(act, f"state is the truth handover ({state}) but the map has no Frozen: line", f"/wayfinder {fid}")
+    if not act and pos >= 0:
+        nxt = states[pos + 1] if pos + 1 < len(states) else None
+        if nxt:
+            add(optional, f"nothing open; moving on to '{nxt}' is your call", f"/wayfinder {fid}")
+    return out
+
+
+# ---------- baseline, upstream ----------
+
+def baseline_status(root):
+    notes = []
+    for src in sorted((root / "baseline").glob("*/sources.md")):
+        product = src.parent.name
+        text = read(src)
+        checked = re.search(r"^Last checked:\s*(\S+)", text, re.M)
+        rows = [r for r in table(section(text, "Source versions")) if r.get("commit")]
+        parts = []
+        for r in rows:
+            repo, sha = r.get("repo", "?").strip("`"), r.get("commit", "").strip("`")
+            where = (root / r.get("path", "").strip("`")).resolve() if r.get("path") else None
+            if not where or not (where / ".git").exists():
+                parts.append(f"{repo}: recorded {sha}, repo not found here")
+                continue
+            try:
+                n = subprocess.run(["git", "-C", str(where), "rev-list", "--count", f"{sha}..HEAD"],
+                                   capture_output=True, text=True, timeout=30)
+                parts.append(f"{repo}: {n.stdout.strip()} commit(s) since {sha}" if n.returncode == 0
+                             else f"{repo}: recorded commit {sha} not found")
+            except (OSError, subprocess.SubprocessError):
+                parts.append(f"{repo}: could not be compared")
+        drift = any(re.search(r": [1-9]\d* commit", p) for p in parts)
+        questions = len(re.findall(r"^### ", read(src.parent / "open-questions.md"), re.M))
+        notes.append({"product": product, "last_checked": checked.group(1) if checked else None,
+                      "sources": parts, "drift": drift, "open_questions": questions,
+                      "command": f"/baseline update {product}" if drift else None})
+    return notes
+
+
+def upstream_status(root):
+    text = read(root / "UPSTREAM.md")
+    if not text:
+        return None
+    checked = re.search(r"^Last checked:\s*(\S+)", text, re.M)
+    synced = re.search(r"^Synced commit:\s*(\S+)", text, re.M)
+    return {"last_checked": checked.group(1) if checked else None, "synced_commit": synced.group(1) if synced else None}
+
+
+# ---------- output ----------
+
+def print_feature(f):
+    flags = []
+    if f.get("frozen"):
+        flags.append(f"frozen {f['frozen']}")
+    if f.get("spec_weight") == "light":
+        flags.append("spec weight: light")
+    inter = f.get("interaction_spec") or {}
+    if inter.get("line") == "required":
+        flags.append("interaction spec: required" + (f" · pages: {', '.join(inter['pages'])}" if inter.get("pages") else ""))
+    if f.get("tracked"):
+        flags.append("changelog entries are written")
+    if f.get("in_build"):
+        flags.append("at or past the build state")
+    print(f"{f['id']} {f.get('title', '')} — state: {f.get('state') or 'not set'}" + (f" ({'; '.join(flags)})" if flags else ""))
+    meta = [f"order: {f.get('order')}"]
+    if f.get("targets"):
+        meta.append(f"targets: {f['targets']}")
+    if f.get("spec"):
+        meta.append(f"spec: {f.get('spec_label') or f['spec']}")
+        if f.get("true_as_of"):
+            meta.append(f"true as of {f['true_as_of']}")
+    if f.get("spec_issue"):
+        meta.append(f"spec issue: {f['spec_issue']}")
+    t = f.get("tickets")
+    if t:
+        meta.append(f"decision tickets: {t['open']} open ({t['blocked']} blocked), {t['claimed']} claimed, {t['resolved']} resolved, {t['out_of_scope']} out of scope")
+    print("  " + " · ".join(meta))
+    for fact in f.get("facts", []):
+        print(f"  - {fact}")
+    for key, name in (("act", "Act now"), ("optional", "Optional"), ("waiting", "Waiting"),
+                      ("leftover", "Left over, no longer repairable through the pipeline (frozen)"),
+                      ("related_ideas", "Ideas pointing at this feature"),
+                      ("unknown", "Not derivable from the files")):
+        if f.get(key):
+            print(f"  {name}")
+            for item in f[key]:
+                print(f"  - {item['text']}" + (f" → {item['command']}" if item.get("command") else ""))
+    print()
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Derived status of the product pipeline; reads files, writes nothing.")
+    ap.add_argument("what", nargs="?", default="status", help="a feature id, or 'status' for everything")
+    ap.add_argument("--root", default=".")
+    ap.add_argument("--target", default="")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args()
+
+    root = Path(args.root).resolve()
+    profile = load_profile(root)
+    times = Times(root)
+    today = datetime.date.today().isoformat()
+    folders = sorted((p for p in (root / "features").glob("*") if p.is_dir()), key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)] or [0])
+    result = {"date": today, "notes": profile["_notes"],
+              "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
+    ideas = read_ideas(root, profile)
+
+    if args.what.lower() != "status":
+        match = [p for p in folders if p.name.lower() == args.what.lower()]
+        if not match:
+            print(f"no feature folder features/{args.what} under {root}", file=sys.stderr)
+            return 2
+        result["features"] = [feature_status(match[0], profile, times, root, ideas)]
+    else:
+        feats = [feature_status(p, profile, times, root, ideas) for p in folders]
+        result["features"] = [f for f in feats if has_target(f.get("targets", ""), args.target)]
+        result["ideas"] = ideas_status(ideas, args.target, today)
+        result["baseline"] = baseline_status(root)
+        result["upstream"] = upstream_status(root)
+        if args.target:
+            result["target"] = args.target
+
+    if args.json:
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return 0
+
+    for note in result["notes"]:
+        print(f"Note: {note}")
+    if result["notes"]:
+        print()
+    if "ideas" in result:
+        cut = f", target {args.target}" if args.target else ""
+        print(f"Features ({len(result['features'])}{cut})\n")
+    for f in result["features"]:
+        print_feature(f)
+    if "ideas" in result:
+        ideas = result["ideas"]
+        counts = ", ".join(f"{k}: {v}" for k, v in sorted(ideas["counts"].items())) or "none"
+        print(f"Ideas — {counts}")
+        if ideas["needs_triage"]:
+            print("  To triage → /triage")
+            for i in ideas["needs_triage"]:
+                print(f"  - {i['title']}" + (f" · {i['targets']}" if i["targets"] else ""))
+        if ideas["needs_info_overdue"]:
+            print("  Follow-up date reached → /triage")
+            for i in ideas["needs_info_overdue"]:
+                print(f"  - {i['title']} (follow-up {i['follow_up']})")
+        if ideas["backlog"]:
+            print("  Backlog, ranked by demand → /triage to select")
+            for n, i in enumerate(ideas["backlog"], 1):
+                extra = f" · {i['targets']}" if i["targets"] else ""
+                part = f" · picked up by {i['picked_up_by']}" if i["picked_up_by"] else ""
+                via = f" (+ {', '.join(i['from_features'])})" if i["from_features"] else ""
+                print(f"  {n}. {i['title']} — demand {i['demand']}, {i['reporters']} reporter(s){via}, newest {i['newest'] or '?'}{extra}{part}")
+        print()
+        for b in result["baseline"]:
+            line = (f"Baseline {b['product']} — last checked {b['last_checked'] or '?'}; {b['open_questions']} open question(s); "
+                    + "; ".join(b["sources"] or ["no source versions recorded"]))
+            print(line + (f" → {b['command']}" if b["command"] else ""))
+        up = result["upstream"]
+        if up:
+            print(f"Upstream last checked on {up['last_checked'] or '?'} → /maintain upstream")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,63 @@
+# Upstream
+
+Upstream: https://github.com/mattpocock/skills
+Synced commit: de544d8daf3a6da0c6e55fee8b0c136bef0b1b8e
+Synced on: 2026-12-10
+Last checked: 2026-12-10
+
+- Skills are copied in, not installed; nothing here depends on the upstream plugin
+- All skills live in `.claude/skills/<name>/`; the `core/` and `write-code/` prefixes in the table only group them
+- **verbatim**: the folder equals upstream at the synced commit, see "Verbatim rule"
+- **adapted**: started from upstream's text and changed; the changes are listed so a later upstream change can be ported on purpose
+- The check: `/maintain upstream` (on demand only). It never applies anything on its own
+
+## Verbatim rule
+
+- A verbatim folder is byte-equal to upstream at the synced commit, including `agents/openai.yaml`
+- The repo's wording rule and vocabulary scan do not apply to verbatim folders
+- A verbatim skill that needs any change becomes adapted, with a row below
+
+## Skills
+
+| Skill | Upstream path | Kind | Changes |
+|---|---|---|---|
+| core/grilling | skills/productivity/grilling | verbatim | |
+| core/research | skills/engineering/research | verbatim | |
+| core/prototype | skills/engineering/prototype | verbatim | |
+| core/to-questionnaire | skills/productivity/to-questionnaire | verbatim | |
+| core/handoff | skills/productivity/handoff | verbatim | |
+| core/wait-what | skills/productivity/wait-what | verbatim | |
+| core/teach | skills/productivity/teach | verbatim | |
+| core/retro | skills/engineering/retro | verbatim | |
+| core/writing-for-agents | skills/productivity/writing-for-agents | verbatim | |
+| core/wizard | skills/engineering/wizard | verbatim | |
+| write-code/implement | skills/engineering/implement | verbatim | |
+| write-code/implement-spec | skills/engineering/implement-spec | adapted | one line: the setup skill it points to is `/setup-product-pipeline`; otherwise byte-equal |
+| write-code/tdd | skills/engineering/tdd | verbatim | |
+| write-code/pr | skills/engineering/pr | verbatim | |
+| write-code/diagnosing-bugs | skills/engineering/diagnosing-bugs | verbatim | |
+| write-code/codebase-design | skills/engineering/codebase-design | verbatim | |
+| write-code/improve-codebase-architecture | skills/engineering/improve-codebase-architecture | verbatim | |
+| core/triage | skills/engineering/triage | adapted | subject is ideas in `ideas/` instead of tracker issues, imported from and written back to a tracker when one is set; states `ready`, `selected`, `already-exists`, `merged` replace `ready-for-agent` / `ready-for-human`; fixed per-idea order (context lookup, verify the claim, already exists, duplicate, prior rejection, scope and targets); added capture, polish, rank, select, link, re-scope; dropped PR handling, agent briefs, bug reproduction; `OUT-OF-SCOPE.md` with product examples and idea numbers; `AGENT-BRIEF.md` not taken |
+| core/wayfinder | skills/engineering/wayfinder | adapted | map and decision tickets are local files in the feature folder, never in the tracker (labels, child issues, assignee claims, native blocking, research branch dropped); destination is always a feature ready for `to-spec`; added start from a selected idea, rounds from the profile (`ROUNDS.md`), filing by other skills (`FILING.md`), state changes with truth handover and frozen-feature refusal (`STATE.md`); the one-per-session rule binds `wayfinder` only, a grilling round resolves a frontier; out of scope goes to `out-of-scope.md`; templates moved to `MAP-FORMAT.md`, `TICKET-FORMAT.md`; added catch-up (`CATCH-UP.md`): snapshot, adoption of an outside spec as taken-over decision tickets, one round fed by `collect --all` and `spec-test run`; map header lines `Spec weight:`, `Interaction spec:`, `Catch-up:`; `Rank:` and `Taken over:` lines in the decision ticket format |
+| core/domain-modeling | skills/engineering/domain-modeling | adapted | ADR parts (`ADR-FORMAT.md`, `docs/adr`) replaced by: Answer in the decision ticket plus one `reasons.md` entry per decision, for every decision; facts kept apart under `### Facts`, with a source and without an entry; multi-repo glossary layout (`GLOSSARY-MAP.md` per code repo, shared root glossary, where a term goes; `glossary/<context>/` instead of upstream's in-code paths); added context lookup, product rules with contradiction handling, feature `out-of-scope.md`, update every home a fact touches; glossary sections unchanged |
+| core/grill-with-docs | skills/engineering/grill-with-docs | adapted | upstream's one line kept as the first line; added feature id / decision ticket / round argument, gate triage, context lookup before each round of questions, the profile's grilling mode, facts looked up, one outcome per item, fold-back into the map, nudge to `/to-spec`; interaction questions when the map requires an interaction spec, with a prototype offer; taken-over decision tickets of a catch-up |
+| core/to-spec | skills/engineering/to-spec | adapted | source is the records, not the conversation; regenerates in full; seams step and publish-to-tracker step dropped; added frozen-feature refusal, consistency check, changelog entry; template moved to `SPEC-TEMPLATE.md` as a behaviour spec; rules moved from the template to `SPEC-RULES.md` (ranking, functional boundary, language, spec weight, team rules in `rules/spec.md`); second generated file, the interaction spec (`INTERACTION-TEMPLATE.md`); light spec; a decision without a reasons entry is rendered and reported |
+| core/to-tickets | skills/engineering/to-tickets | adapted | input is the generated spec, feature at `finished` or later and not frozen; asks before cutting while decision tickets are open; vocabulary from `GLOSSARY.md` and `reasons.md`, code exploration optional; each implementation ticket names its decision ids and carries the covering test-plan cases; published per the profile's issue tracker; `ready-for-agent` label dropped; vertical-slice rules, quiz step and wide-refactor exception kept; reads the interaction spec; each implementation ticket names the interaction spec parts it delivers |
+| core/ask-matt | skills/engineering/ask-matt | adapted | main flow and side flows rewritten for this pipeline; new Status section backed by `scripts/status.py`; write-code skills in one conditional section; codebase health dropped; `PHASE-BOUNDARIES.md` with this pipeline's examples; user-docs step, catch-up and team spec rules as side flows |
+| core/setup-product-pipeline | skills/engineering/setup-matt-pocock-skills | adapted | writes `pipeline.yaml`, offers example profiles; added sections for downstream and markers, round kinds, target types, grilling mode, publish, baseline, write-code; default tracker local; tracker templates lose wayfinding operations, gain ideas, spec issue, implementation tickets; labels are the idea states; `domain.md` points at rules, reasons, baseline; new other-tracker example and `publish.md`; Jira tracker template and Confluence wiki template; every profile setting asked one at a time instead of upstream's sections; code repos with `repos.txt` and a pull script, Atlassian MCP server, dependency install, `check` mode; glossary layouts single / multi-context / multi-repo; calls `wizard`; section on git and guards (hooks); scaffolds `scripts/install-deps.sh` + `DEPENDENCIES.md`, and `scripts/start.sh` + `.env.example` only with Jira or Confluence; write-code setting adapts to whether the write-code plugin is installed |
+| write-code/code-review | skills/engineering/code-review | adapted | spec axis reads the feature's generated spec and test-plan cases; new step: each deviation offered as fix the code, or a decision ticket with origin `build`; one heading reworded; otherwise byte-equal |
+
+## Own skills, no upstream counterpart
+
+`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `baseline`, `maintain`
+
+## Looked at upstream, not taken
+
+| Upstream skill | Reason |
+|---|---|
+| `productivity/grill-me` | one line that calls `grilling`; `/grilling` can be started directly, so it adds nothing here |
+| `in-progress/`: loop-me, claude-handoff, chief-of-staff, software-factory, perfect-docs, writing-*, setup-ts-deep-modules | outside a product pipeline, bound to one harness, or unfinished upstream; two ideas were taken: a lint pass over the knowledge (in `check`) and "one home per fact, checks that keep docs true" (in `baseline`) |
+| `misc/`: git-guardrails-claude-code, setup-pre-commit, migrate-to-shoehorn, scaffold-exercises | frozen upstream, or personal tooling |
+| Upstream's decision records in `docs/adr`, deleted when reversed | here every decision keeps its entry in the feature's `reasons.md`, superseded ones included |
+| Decision tickets and the map inside the issue tracker | spec work stays in files; the tracker is inbox for ideas, home of implementation tickets and copy of the spec |

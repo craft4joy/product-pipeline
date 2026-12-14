@@ -1,0 +1,27 @@
+{
+  "name": "product-pipeline-opencode-plugin",
+  "version": "0.3.0",
+  "type": "module",
+  "description": "OpenCode plugin for the Product Pipeline: registers the shared planning and write-code skills and guards git and secret access.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/craft4joy/product-pipeline.git"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src",
+    "skills"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}

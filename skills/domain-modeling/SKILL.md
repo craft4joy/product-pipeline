@@ -1,0 +1,108 @@
+---
+name: domain-modeling
+description: Build and sharpen a project's domain model and its decision records. Use when discussing product terminology, writing or editing a GLOSSARY.md, resolving a decision ticket, or recording a decision's reason, a product rule or an out-of-scope entry.
+---
+
+# Domain Modeling
+
+Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+
+## File structure
+
+Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense: one `GLOSSARY.md` at the root. If a `GLOSSARY-MAP.md` exists at the root, there are several contexts: product parts with their own language (multi-context), or one per code repo with a shared root `GLOSSARY.md` (multi-repo); the map points to where each glossary lives and how the contexts relate. Which glossary a term goes to: [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Where a term goes".
+
+What this skill writes, each in its one home ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)):
+
+| Home | Holds | Format |
+|---|---|---|
+| `GLOSSARY.md`; with a map also `glossary/<context>/GLOSSARY.md` | terms | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
+| `GLOSSARY-MAP.md` | contexts, their glossaries and repos, relationships; a new relationship found while grilling is added here | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
+| `features/<ID>/tickets/NN-<slug>.md`, `## Answer` | what was decided, what was rejected; facts with their source | [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) |
+| `features/<ID>/reasons.md` | every decision: title, reason, status | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
+| `rules/<topic>.md` | product rules across features | [RULE-FORMAT.md](./RULE-FORMAT.md) |
+| `features/<ID>/out-of-scope.md` | every exclusion of the feature | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
+
+Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. The same holds for `reasons.md`, `out-of-scope.md` and `rules/`.
+
+## During the session
+
+### Start from what is on record
+
+Run the context lookup before a question is put to the user: [CONTEXT-LOOKUP.md](./CONTEXT-LOOKUP.md). It is the single definition of what is read, in which order, and what to do with what is found.
+
+- An active entry in `reasons.md` is settled; it is reopened only on the user's word, as a new decision ticket whose decision supersedes it
+- Every recommended answer names what it rests on: the rule, or the precedent with its reason
+
+### Challenge against the glossary
+
+When the user uses a term that conflicts with the existing language in `GLOSSARY.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
+
+### Sharpen fuzzy language
+
+When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
+
+### Discuss concrete scenarios
+
+When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
+
+### Cross-reference with the records and the code
+
+When the user states how something works, check whether the records, the baseline and the code agree. If you find a contradiction, surface it: "The baseline says entire Orders are cancelled, but you just said partial cancellation is possible. Which is right?"
+
+### Update GLOSSARY.md inline
+
+When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+
+`GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for decisions or rules. It is a glossary and nothing else.
+
+### Ask for the reason
+
+Every decision gets its reason before the conversation moves on, not only the rare ones. What counts as a reason, and what happens when none is given: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Entry".
+
+### Record on resolving a decision ticket
+
+Written when the decision ticket resolves, in one go, in this order:
+
+1. **Answer** in the decision ticket, per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md): what was decided, in full; the rejected options, each with what spoke against it; one heading per decision, tagged with its id; facts under `### Facts`, each with its source
+2. **One entry per decision** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state
+3. **Core**: mark the entry when the three bars of "Core" in that file hold
+4. **Superseding**: a decision that reverses an active one follows "Superseding" in that file; the old Answer stays as written
+
+- The reason is written only in `reasons.md`; the rejected options only in the Answer
+- A fact gets no id and no entry; an Answer of facts only (a settled fact, a glossary-only change) is complete without one
+- Status lines, the map and the round are the calling flow's to update, not this skill's
+
+### A reason holds beyond the feature → product rule
+
+Offer a rule in either case named in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a rule is written". While writing an entry, grep for its topic in other features to spot the second case.
+
+- The user confirms → write the rule at once, update `rules/README.md`, append the `Rule:` line to every source entry
+- A later decision that follows an existing rule gets `Rule:` too; the rule's `Source:` stays as it is
+
+### A decision contradicts a rule
+
+Never silent. Ask before moving on, then follow one of the three outcomes in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a decision contradicts a rule".
+
+### Something is ruled out of the feature
+
+Write the entry to the feature's `out-of-scope.md` per [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md), with its reason and its kind.
+
+- Deferred: the idea file is created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md), with `Status: needs-triage` and `Related to:` this feature, and linked from the entry
+- Not here: a declined idea; that is `.out-of-scope/` at the repo root, written by `triage`
+
+### Update every home a new fact touches
+
+A settled decision or fact rarely lands in one file. Before moving on, walk the homes and update each one it touches:
+
+- A term it coins or sharpens → `GLOSSARY.md`
+- What was decided → the decision ticket's Answer
+- Its reason → `reasons.md`
+- An active entry it reverses → that entry's status
+- A rule written from it, or changed or retired by it → the rule's `Source:` and the entry's `Rule:`
+- A rule it follows → the entry's `Rule:` only
+- A rule it deviates from → the entry's `Deviates:`
+- An exclusion it creates → `out-of-scope.md`
+- An exclusion it brings back into scope → removed from `out-of-scope.md`, as that format file says
+- A statement in the baseline it contradicts → surfaced to the user; the baseline is not written here
+
+Each home holds its own part only; everything else links.

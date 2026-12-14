@@ -1,0 +1,916 @@
+#!/usr/bin/env python3
+"""Tests of status.py. Self-contained: every fixture is built from scratch in a temp dir.
+
+  python3 test_status.py        one line per check; exit code 1 when a check fails
+"""
+import datetime
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True  # loading status.py as a module leaves no __pycache__ in the skill
+HERE = Path(__file__).resolve().parent
+SCRIPT = HERE / "status.py"
+PROFILE_DOC = HERE.parent.parent / "pipeline-rules" / "PROFILE.md"
+SPEC_AT = "2026-12-09 10:00"   # the Generated string of the F-12 spec in the base fixture
+fails, count = [], 0
+
+
+# ---------- helpers ----------
+
+def check(name, cond, shown=""):
+    global count
+    count += 1
+    print(("PASS " if cond else "FAIL ") + name)
+    if not cond:
+        fails.append(name)
+        if shown != "":
+            print("     " + str(shown).replace("\n", "\n     "))
+
+
+def ts(text):
+    return datetime.datetime.strptime(text, "%Y-%m-%d %H:%M").timestamp()
+
+
+def touch(path, when):
+    os.utime(path, (ts(when), ts(when)))
+
+
+def put(path, text, when="2026-12-09 09:00"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    touch(path, when)
+    return path
+
+
+def sub(path, old, new):
+    """Regex replace of the first match; the file time is kept."""
+    text, keep = path.read_text(encoding="utf-8"), path.stat().st_mtime
+    assert re.search(old, text, re.M), (path.name, old)
+    path.write_text(re.sub(old, new, text, count=1, flags=re.M), encoding="utf-8")
+    os.utime(path, (keep, keep))
+
+
+def run(root, *args, code=0):
+    r = subprocess.run([sys.executable, str(SCRIPT), *args, "--root", str(root)], capture_output=True, text=True)
+    assert r.returncode == code, (r.returncode, r.stderr)
+    return r.stdout
+
+
+def feat(root, fid="F-12"):
+    return json.loads(run(root, fid, "--json"))["features"][0]
+
+
+def lines(out, word):
+    return [l for l in out.splitlines() if word in l]
+
+
+def items(f, bucket, word):
+    return [i for i in f[bucket] if word in i["text"]]
+
+
+def has(f, bucket, word, command="any"):
+    """An item of that bucket holding the word; with `command`, carrying exactly that command (None = none)."""
+    found = items(f, bucket, word)
+    return bool(found) and (command == "any" or found[0]["command"] == command)
+
+
+def nowhere(f, word):
+    return not any(items(f, b, word) for b in ("act", "optional", "waiting", "leftover", "unknown")) \
+        and not [x for x in f["facts"] if word in x]
+
+
+def fact(f, word):
+    return [x for x in f["facts"] if word in x]
+
+
+# ---------- fixtures ----------
+
+PROFILE = """downstream: [delivery, approval, released]
+
+tracking-from: review
+build-state: delivery
+truth-handover: released
+
+round-kinds:
+  step:    { opens-in: [specification] }
+  change:  { opens-in: [specification, review, finished, downstream], fed-by: [idea, review, collected, test, questionnaire, build] }
+  request: { opens-in: any, changelog: always, records: requester }
+  check:   { opens-in: any, fed-by: [check] }
+
+target-types:
+  customer:     { route: tagged-backlog }
+  product-part: { route: tagged-backlog, values: [billing, checkout] }
+  feature:      { route: existing-feature }
+
+issue-tracker: local
+publish: { spec-issue: off, wiki: off }
+baseline: { use: off, kept-current-by: spec }
+write-code: off
+"""
+
+MAP_12 = """# F-12 Partial periods charged per day
+
+State: review
+Order: spec-first
+Targets: product-part: billing
+Ideas: [0001](../../ideas/0001-per-day.md)
+Depends on: F-7
+
+## Destination
+
+### Problem
+
+Half-month steps.
+
+### Proposed solution
+
+Charged per day.
+
+## Rounds
+
+| Round | Kind | State stamp | Opened | Status |
+|---|---|---|---|---|
+| step-1 | step | specification | 2026-12-01 | resolved |
+| request-1 | request | specification | 2026-12-04 | resolved |
+| change-1 | change | review | 2026-12-08 | resolved |
+| change-2 | change | review | 2026-12-10 | open |
+| check-1 | check | review | 2026-12-10 | open |
+
+## Decisions so far
+
+- [01 What counts](tickets/01-what-counts.md): start, end, plan change (D-1)
+
+## Not yet specified
+
+<!-- in-scope fog -->
+
+- How a partial period is shown in the overview
+
+## Out of scope
+
+See [out-of-scope.md](out-of-scope.md).
+"""
+
+# number, slug, title, type, origin, round, blocked by, status, decision ids of the Answer
+TICKETS_12 = [
+    ("01", "what-counts", "What counts", "grilling", "pm", "step-1 · state: specification", "", "resolved", ["D-1"]),
+    ("02", "how-others-round", "How others round", "research", "pm", "step-1 · state: specification", "", "resolved", []),
+    ("03", "rounding-rule", "Rounding rule", "grilling", "pm", "step-1 · state: specification", "02", "resolved", ["D-2", "D-3"]),
+    ("04", "plan-change", "Plan change", "grilling", "pm", "request-1 · state: specification", "", "resolved", ["D-4"]),
+    ("05", "daily-rate", "Daily rate", "grilling", "review", "change-1 · state: review", "", "resolved", ["D-5"]),
+    ("06", "month-length", "Month length", "grilling", "review", "change-1 · state: review", "", "resolved", ["D-6"]),
+    ("07", "invoice-wording", "Invoice wording", "grilling", "review", "change-2 · state: review", "", "open", []),
+    ("08", "revenue-overview", "Revenue overview", "grilling", "check", "check-1 · state: review", "07", "open", []),
+]
+
+REASONS_12 = """# Reasons — F-12
+
+## D-1 A period is partial on start, end or plan change — active
+source: tickets/01-what-counts.md · 2026-12-01 · topics: billing
+- Reason: the three events
+
+## D-2 Charged per day on a 30-day basis — superseded by D-6
+source: tickets/03-rounding-rule.md · 2026-12-02 · topics: billing
+- Reason: simplest
+
+## D-3 Amounts are rounded to cents — active · core
+source: tickets/03-rounding-rule.md · 2026-12-02 · topics: billing, rounding
+- Reason: a member can recalculate
+
+## D-4 Each plan is charged for its own days — active
+source: tickets/04-plan-change.md · 2026-12-03 · topics: billing
+- Reason: pays for what was available
+
+## D-5 The invoice line shows days × daily rate — active
+source: tickets/05-daily-rate.md · 2026-12-04 · topics: billing
+- Reason: can be checked
+
+## D-6 The daily rate uses the actual days of the period — active
+source: tickets/06-month-length.md · 2026-12-08 · supersedes D-2 · topics: billing
+- Reason: calendar
+"""
+
+CHANGELOG_12 = """# Changelog — F-12
+
+## 2026-12-08 — change-1 · state: review
+
+- The daily rate uses the actual days — [D-6](reasons.md)
+
+## 2026-12-04 — request-1 · state: specification
+
+Requested by: Dana
+
+- The invoice line shows days × daily rate — [D-5](reasons.md)
+"""
+
+
+def ticket(number, title, kind, origin, round_, blocked, status, ids, resolved="2026-12-08 15:00", context=""):
+    head = [f"# {number} {title}", "", f"Type: {kind}", f"Origin: {origin}", f"Round: {round_}", "Driver: HITL",
+            f"Blocked by: {blocked}", f"Status: {status}"]
+    if status in ("resolved", "out-of-scope") and resolved:
+        head.append(f"Resolved: {resolved}")
+    body = ["", "## Question", "", "What holds?", "", "## Context", "", context, ""]
+    if status == "resolved":
+        body += ["## Answer", ""]
+        for i in ids:
+            body += [f"### Decision {i} ({i})", "", "As decided.", ""]
+        if not ids:
+            body += ["### Facts", "", "- a fact — stated by Dana, 2026-12-01", ""]
+    return "\n".join(head + body)
+
+
+def idea(number, title, status, targets="", related="", demand=(), extra=""):
+    rows = "".join(f"| {d} | {w} | call |\n" for d, w in demand)
+    return (f"# {number} {title}\n\nStatus: {status}\nCategory: enhancement\nScope: {'specific' if targets else 'general'}\n"
+            f"Targets: {targets}\nPicked up by:\nRelated to: {related}\n\n## Demand\n\n| Date | Who | Source |\n|---|---|---|\n{rows}{extra}")
+
+
+def spec_text(fid, title, stamp=SPEC_AT, frozen=None, light=False):
+    if frozen:
+        head = f"True as of {frozen}; the code is the source of truth since.\nGenerated {stamp}."
+    else:
+        head = f"Generated {stamp} from the records. Do not edit; a change is a decision ticket."
+    if light:
+        head += "\nLight spec: the build shows screens and click paths."
+    return f"# {fid} {title}\n\n{head}\n\n## Goal\n\n### Problem\n\nx\n\n## Behaviour rules\n\n- a rule (D-1)\n"
+
+
+def interaction_text(fid, stamp=SPEC_AT, frozen=None, page=None):
+    if frozen:
+        head = f"True as of {frozen}; the code is the source of truth since.\nGenerated {stamp}."
+    else:
+        head = f"Generated {stamp} from the records. Do not edit; a change is a decision ticket."
+    return (f"# {fid} Partial periods: interaction{', ' + page if page else ''}\n\n{head}\n\n"
+            f"Behaviour rules: [{fid}-spec.md]({fid}-spec.md). This file shows how a user meets them.\n\n## Navigation\n\n- From the list (D-7)\n")
+
+
+def user_doc(audience, as_of=SPEC_AT, status="draft", placeholders=0, closing_only=0):
+    text = f"# Charge partial periods\n\nAudience: {audience}\nLanguage: en\n"
+    if as_of:
+        text += f"Spec as of: {as_of}\n"
+    text += f"Status: {status}\n\n## Tasks\n\n### Change a plan\n<!-- from: D-4 -->\n\n1. Open the plan\n"
+    kinds = ["[SCREENSHOT: the dialog]", "[LABEL: the button]", "[PATH: where plans are]", "[TO COMPLETE: a contact]"]
+    text += "".join(f"{kinds[n % 4]}\n" for n in range(placeholders))
+    if placeholders or closing_only:
+        text += "\n## To complete before publishing\n\n" + "".join("- [ ] SCREENSHOT: the dialog [SCREENSHOT: the dialog]\n"
+                                                                    for _ in range(placeholders + closing_only))
+    return text
+
+
+ROOTS = []
+
+
+def fresh():
+    """A repo with F-7 (frozen) and F-12 (in review; spec generated SPEC_AT; everything current and older)."""
+    root = Path(tempfile.mkdtemp(prefix="status-test-"))
+    ROOTS.append(root)
+    put(root / "pipeline.yaml", PROFILE)
+    f = root / "features" / "F-12"
+    put(f / "map.md", MAP_12)
+    for number, slug, title, kind, origin, round_, blocked, status, ids in TICKETS_12:
+        put(f / "tickets" / f"{number}-{slug}.md", ticket(number, title, kind, origin, round_, blocked, status, ids))
+    put(f / "reasons.md", REASONS_12)
+    put(f / "CHANGELOG.md", CHANGELOG_12)
+    put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day"))
+    for kind in ("cross-effects", "quality"):
+        put(f / "material" / f"check-{kind}-1.md", f"# Check {kind} 1 — F-12\n\nDate: 2026-12-09\nSpec as of: {SPEC_AT}\n\n## Findings\n")
+    put(f / "material" / "review-ines.md", "# Review — Ines\n")
+    put(f / "tests" / "test-plan.md", f"# Test plan — F-12\n\nSpec as of: {SPEC_AT}\n\n## 1 Area\n\n### T1.1 A case\n\n- Expected: 15 days\n\n"
+                                      "## Unclear in the spec\n\n- T4.1: how is the range written in other languages?\n")
+    g = root / "features" / "F-7"
+    old = "2026-10-01 09:00"
+    put(g / "map.md", "# F-7 Invoice PDF\n\nState: released\nFrozen: 2026-10-02\nOrder: spec-first\nTargets: product-part: billing\n\n"
+                      "## Rounds\n\n| Round | Kind | State stamp | Opened | Status |\n|---|---|---|---|---|\n"
+                      "| step-1 | step | specification | 2026-09-01 | resolved |\n", old)
+    put(g / "tickets" / "01-what-a-pdf-contains.md",
+        ticket("01", "What a PDF contains", "grilling", "pm", "step-1 · state: specification", "", "resolved", ["D-1"], "2026-09-02 10:00"), old)
+    put(g / "reasons.md", "# Reasons — F-7\n\n## D-1 The PDF holds the lines — active\nsource: tickets/01-what-a-pdf-contains.md · 2026-09-02 · topics: billing\n- Reason: x\n", old)
+    put(g / "F-7-spec.md", spec_text("F-7", "Invoice PDF", "2026-10-02 09:00", frozen="2026-10-02"), old)
+    put(root / "ideas" / "0004-pause.md", idea("0004", "Pause a subscription", "ready",
+        demand=[("2026-12-01", "Acme"), ("2026-12-02", "Bolt"), ("2026-12-08", "Core")]))
+    put(root / "ideas" / "0005-footer.md", idea("0005", "Custom invoice footer", "ready", targets="customer: Harbor Gym",
+        demand=[("2026-11-28", "Harbor Gym")]))
+    return root, f
+
+
+def freeze(f, date="2026-12-10", stamp="2026-12-10 12:00"):
+    """Bring F-12 over the handover with nothing open: rounds resolved, tickets settled, frozen spec header."""
+    sub(f / "map.md", r"^State: review", f"State: released\nFrozen: {date}")
+    for row in ("change-2", "check-1"):
+        sub(f / "map.md", rf"^(\| {row} \|.*)\| open \|", r"\1| resolved |")
+    for name in ("07-invoice-wording.md", "08-revenue-overview.md"):
+        sub(f / "tickets" / name, r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 09:00")
+    put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day", stamp, frozen=date))
+    put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-2 · state: review\n\n- x\n\n## 2026-12-10 — check-1 · state: review\n\n- x\n")
+
+
+def load_module():
+    spec = importlib.util.spec_from_file_location("status_under_test", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# ---------- existing behaviour ----------
+
+def test_base():
+    root, f = fresh()
+    out = run(root, "status")
+    check("base: spec stamp from the Generated line", f"spec: generated {SPEC_AT}" in out, out)
+    check("base: frozen spec, Generated line under True as of", "spec: generated 2026-10-02 09:00 · true as of 2026-10-02" in out, out)
+    check("base: records with the equal string are current (checks, plan)", "has no check" not in out and "test plan is not current" not in out, out)
+    check("base: Not yet specified shown, comment dropped",
+          bool(lines(out, "1 item(s) under Not yet specified on the map: How a partial period is shown in the overview → /wayfinder F-12")), out)
+    check("base: unclear test cases shown", bool(lines(out, "1 test case(s) unclear in the spec: T4.1: how is the range written in other languages? → /spec-test plan F-12")), out)
+    check("base: frontier to grill, blocked ticket waits",
+          bool(lines(out, "1 decision ticket(s) on the frontier to grill: 07 Invoice wording → /grill-with-docs F-12"))
+          and bool(lines(out, "decision ticket 08 Revenue overview is blocked by 07")), out)
+    check("base: open rounds and open review remark as facts",
+          bool(lines(out, "round change-2 open since 2026-12-10 (state stamp review): 1 of 1 decision tickets to go"))
+          and bool(lines(out, "1 open review remark(s): 07 Invoice wording")), out)
+    check("base: frozen feature has no test run as leftover, no command",
+          bool(lines(out.split("\nF-12 ")[0].split("Left over")[-1], "- no test run")) and "→ /spec-test run F-7" not in out, out)
+    check("base: ticket counts on the meta line", "decision tickets: 2 open (1 blocked), 0 claimed, 6 resolved, 0 out of scope" in out, out)
+    check("base: summary line without new flags", bool(lines(out, "F-12 Partial periods charged per day — state: review (changelog entries are written)")), out)
+    check("base: unknown feature id exits 2", run(root, "F-99", code=2) == "")
+
+
+def test_spec_time():
+    root, f = fresh()
+    spec, t06, plan = f / "F-12-spec.md", f / "tickets/06-month-length.md", f / "tests/test-plan.md"
+    touch(spec, "2026-12-10 08:00")
+    out = run(root, "F-12")
+    check("time: a later spec file time changes nothing", f"spec: generated {SPEC_AT}" in out and "does not hold" not in out and "not current" not in out, out)
+    sub(plan, r"^Spec as of:.*$", "Spec as of: 2026-12-09")
+    sub(f / "material/check-cross-effects-1.md", r"^Spec as of:.*$", "Spec as of: 2026-12-09 09:59")
+    out = run(root, "F-12")
+    check("time: plan with a same-day but different string is not current",
+          bool(lines(out, f"test plan is not current: written on the spec of 2026-12-09; the spec is generated {SPEC_AT} → /spec-test plan F-12")), out)
+    check("time: check record with another string is due", bool(lines(out, "cross-effects (last on the spec of 2026-12-09 09:59)")), out)
+
+    # --- the Resolved: line decides, whatever the file says
+    root, f = fresh()
+    spec, t06, plan = f / "F-12-spec.md", f / "tickets/06-month-length.md", f / "tests/test-plan.md"
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-09 10:30")
+    out = run(root, "F-12")
+    check("Resolved: after the Generated minute → /to-spec, although the file is older",
+          bool(lines(out, f"spec (generated {SPEC_AT}) does not hold 1 decision ticket(s) settled since: 06 (resolved, changed 2026-12-09 10:30) → /to-spec F-12")), out)
+    check("Resolved: a stale spec is not also asked for a check", "has no check on this version" not in out, out)
+    sub(t06, r"^Resolved:.*$", f"Resolved: {SPEC_AT}")
+    touch(t06, "2026-12-10 18:00")
+    check("Resolved: in the Generated minute with a much later file time → not stale", "does not hold" not in run(root, "F-12"))
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-09")
+    check("Resolved: a date alone counts as the end of that day → stale",
+          bool(lines(run(root, "F-12"), "06 (resolved, changed 2026-12-09 23:59) → /to-spec F-12")))
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-08 15:00")
+    # date-only spec
+    sub(spec, rf"^Generated {SPEC_AT}", "Generated 2026-12-09")
+    sub(plan, r"^Spec as of:.*$", "Spec as of: 2026-12-09")
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-09 23:00")
+    out = run(root, "F-12")
+    check("Resolved: spec dated to the day only, ticket of that day → not derivable, not stale",
+          "spec: generated 2026-12-09 ·" in out and "does not hold" not in out
+          and bool(lines(out.split("Not derivable")[-1], "dated to the day only (2026-12-09)")), out)
+    check("time: date-only spec, plan `Spec as of: 2026-12-09` is current", "test plan is not current" not in out, out)
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-10 00:10")
+    check("Resolved: spec dated to the day only, ticket of a later day → stale", bool(lines(run(root, "F-12"), "06 (resolved, changed 2026-12-10) → /to-spec")))
+    # no Generated line: the spec's file time stands in
+    sub(spec, r"^Generated 2026-12-09.*\n", "")
+    touch(spec, "2026-12-09 10:00")
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-09 10:01")
+    touch(t06, "2026-12-01 08:00")
+    out = run(root, "F-12")
+    check("time: no Generated line → file time, said so; Resolved: after it → stale",
+          "spec: 2026-12-09, file time: no Generated line" in out and bool(lines(out, "06 (resolved, changed 2026-12-09 10:01)")), out)
+    sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-09 09:59")
+    touch(t06, "2026-12-11 08:00")
+    check("time: no Generated line, Resolved: before the spec's file time → not stale", "does not hold" not in run(root, "F-12"))
+
+    # --- a decision ticket without a Resolved: line: its file time
+    root, f = fresh()
+    spec, t06 = f / "F-12-spec.md", f / "tickets/06-month-length.md"
+    sub(t06, r"^Resolved:.*\n", "")
+    check("no Resolved: line, file older than the spec → not stale", "does not hold" not in run(root, "F-12"))
+    touch(t06, "2026-12-09 10:30")
+    check("no Resolved: line, file time after the Generated minute → /to-spec",
+          bool(lines(run(root, "F-12"), "settled since: 06 (resolved, changed 2026-12-09 10:30) → /to-spec F-12")))
+    touch(t06, "2026-12-09 10:00")
+    check("no Resolved: line, file changed in the Generated minute → not stale", "does not hold" not in run(root, "F-12"))
+    sub(spec, rf"^Generated {SPEC_AT}", "Generated 2026-12-09")
+    touch(spec, "2026-12-09 10:00")
+    touch(t06, "2026-12-09 23:00")
+    check("no Resolved: line, date-only spec, same day after the spec file → not derivable",
+          bool(lines(run(root, "F-12").split("Not derivable")[-1], "dated to the day only (2026-12-09)")))
+
+
+def test_out_of_scope_and_rounds():
+    root, f = fresh()
+    sub(f / "tickets/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 11:00")
+    out = run(root, "F-12")
+    check("out-of-scope ticket settled after the spec → /to-spec", bool(lines(out, "08 (out-of-scope, changed 2026-12-10 11:00) → /to-spec F-12")), out)
+    check("round open on the map, all its decision tickets settled → /wayfinder",
+          bool(lines(out, "round check-1 is open on the map but all its decision tickets are settled: its row needs `resolved` → /wayfinder F-12")), out)
+
+
+def test_changelog():
+    root, f = fresh()
+    sub(f / "tickets/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-09 09:00")
+    sub(f / "tickets/07-invoice-wording.md", r"^Status: open", "Status: resolved\nResolved: 2026-12-09 09:00")
+    m = f / "map.md"
+    sub(m, r"^\| change-2 \| change \| review \| 2026-12-10 \| open \|", "| change-2 | change | review | 2026-12-10 | resolved |")
+    sub(m, r"^\| check-1 \| check \| review \| 2026-12-10 \| open \|",
+        "| check-1 | check | review | 2026-12-10 | resolved |\n| request-9 | request | review | 2026-12-10 | resolved |\n| change-9 | change | review | 2026-12-10 | resolved |")
+    out = run(root, "F-12")
+    l = lines(out, "without the changelog entry")
+    check("changelog: resolved tracked rounds without an entry → /to-spec (also the all-out-of-scope round)",
+          bool(l) and "change-2 (state stamp review, at or past review)" in l[0] and "check-1 (state stamp review" in l[0] and l[0].endswith("→ /to-spec F-12"), out)
+    check("changelog: rounds without decision tickets, untracked rounds and rounds with an entry are skipped",
+          bool(l) and "request-9" not in l[0] and "change-9" not in l[0] and "step-1" not in l[0] and "change-1 " not in l[0] and "request-1" not in l[0], out)
+    c = f / "CHANGELOG.md"
+    c.write_text(c.read_text().replace("— request-1 · state: specification", "— requestX-1 · state: specification"))
+    l = lines(run(root, "F-12"), "without the changelog entry")
+    check("changelog: a kind with `changelog: always` needs its entry before tracking-from", bool(l) and "request-1 (kind request: changelog always)" in l[0], l)
+    c.write_text(c.read_text().replace("requestX-1", "request-1") + "\n## 2026-12-10 — change-2 · state: review\n\n- x\n\n## 2026-12-10 — check-1 · state: review\n\n- Ruled out: x\n")
+    check("changelog: entries present → nothing reported", not lines(run(root, "F-12"), "without the changelog entry"))
+
+
+def test_frozen():
+    root, f = fresh()
+    sub(f / "map.md", r"^State: review", "State: released\nFrozen: 2026-12-10")
+    put(f / "issues/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1, D-3\n")
+    put(f / "issues/02-b.md", "# 02: B\n\nBlocked by: 01\nStatus: done\nSpec rules: D-4\n")
+    sub(f / "tests/test-plan.md", r"^Spec as of:.*$", "Spec as of: 2026-12-08 10:00")
+    out = run(root, "F-12")
+    left = out.split("Left over")[-1]
+    check("frozen: spec without `True as of` → /to-spec",
+          bool(lines(out, "spec lacks the frozen header (`True as of 2026-12-10; …`) although the map says Frozen → /to-spec F-12")), out)
+    check("frozen leftovers: open implementation tickets, no test run, plan not current, unclear cases; none with a command",
+          "1 of 2 implementation tickets open: 01-a" in left and "no test run" in left and "test plan is not current" in left
+          and "unclear in the spec" in left and "→" not in left.split("Ideas pointing")[0].split("Not derivable")[0], out)
+    check("frozen leftovers: open rounds and Not yet specified", "round change-2 is still open on the map" in left and "Not yet specified" in left, out)
+    l = lines(left, "that no implementation ticket names under `Spec rules:`")
+    check("frozen leftovers: active decisions no implementation ticket names (D-5, D-6; not D-1, D-3, D-4, superseded D-2)",
+          bool(l) and l[0].endswith("`Spec rules:`: D-5, D-6"), out)
+    check("frozen: open decision tickets are listed as not derivable", bool(lines(out, "2 decision ticket(s) still open on a frozen feature")), out)
+    check("frozen: a later wish is a new idea", bool(lines(out, "a later wish for this feature is a new idea linked to it → /triage")), out)
+    sub(f / "F-12-spec.md", rf"^Generated {SPEC_AT}.*$", "True as of 2026-12-10; the code is the source of truth since.\nGenerated 2026-12-10 12:00.")
+    sub(f / "tests/test-plan.md", r"^Spec as of:.*$", "Spec as of: 2026-12-10 12:00")
+    put(f / "tests/test-run-1.md", "# Test run 1 — F-12\n\nDate: 2026-12-10\nSpec as of: 2026-12-10 12:00\n")
+    sub(f / "issues/01-a.md", r"^Status: open", "Status: done")
+    out = run(root, "F-12")
+    check("frozen: repaired header, run, plan and tickets are no longer listed",
+          "lacks the frozen header" not in out and "no test run" not in out and "not current" not in out and "implementation tickets open" not in out
+          and "spec: generated 2026-12-10 12:00 · true as of 2026-12-10" in out, out)
+    # changelog gap on a frozen feature with the frozen header: a leftover
+    root, f = fresh()
+    freeze(f)
+    put(f / "CHANGELOG.md", CHANGELOG_12)
+    f12 = feat(root)
+    check("frozen with the frozen header: missing changelog entry is a leftover without command",
+          has(f12, "leftover", "resolved round(s) without the changelog entry", None) and not items(f12, "act", "changelog"), f12)
+
+
+def test_ideas():
+    root, f = fresh()
+    put(root / "ideas/0010-wish.md", idea("0010", "Wish for the invoice", "needs-triage", targets="feature: F-7", demand=[("2026-12-10", "PM")]))
+    put(root / "ideas/0011-deferred.md", idea("0011", "Deferred thing", "ready", related="F-12",
+                                             demand=[("2026-12-01", "F-12"), ("2026-12-02", "F-7"), ("2026-12-03", "Acme")]))
+    put(root / "ideas/0012-closed.md", "# 0012 Closed thing\n\nStatus: wontfix\nRelated to: F-12\n")
+    put(root / "ideas/0013-waiting.md", idea("0013", "Waiting for an answer", "needs-info", demand=[("2026-01-02", "Acme")],
+                                            extra="\n## Triage notes\n\n- asked Acme; follow-up 2026-01-10\n"))
+    put(f / "issues/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: claimed\nSpec rules: D-1\n")
+    out = run(root, "status")
+    f7, f12 = out.split("\nF-12 ")[0], out.split("\nF-12 ")[1].split("\nIdeas —")[0]
+    check("ideas: target `feature: F-7` shows under F-7", "Ideas pointing at this feature\n  - 0010 Wish for the invoice (needs-triage; target feature) → /triage" in f7, out)
+    check("ideas: `Related to: F-12` shows under F-12; a closed idea does not", "- 0011 Deferred thing (ready; Related to)" in f12 and "0012" not in f12, out)
+    check("ideas: needs-triage by number and title", "\n  - 0010 Wish for the invoice · feature: F-7\n" in out.split("To triage → /triage")[-1], out)
+    check("ideas: follow-up date reached", "Follow-up date reached → /triage\n  - 0013 Waiting for an answer (follow-up 2026-01-10)" in out, out)
+    l = lines(f12, "that no implementation ticket names under `Spec rules:`")
+    check("implementation tickets: uncovered active decisions → /to-tickets", bool(l) and l[0].endswith("`Spec rules:`: D-3, D-4, D-5, D-6 → /to-tickets F-12"), out)
+    check("implementation tickets: open ones as a fact", bool(lines(f12, "1 of 1 implementation tickets open: 01-a")), out)
+    check("ideas: feature-id rows of Demand count as demand, not as reporters", bool(lines(out, "0011 Deferred thing — demand 3, 1 reporter(s) (+ F-12, F-7)")), out)
+    check("ideas: backlog ranked by demand", out.index("0011 Deferred thing — demand 3") < out.index("0005 Custom invoice footer — demand 1")
+          and bool(lines(out, "1. 0004 Pause a subscription — demand 3, 3 reporter(s), newest 2026-12-08")), out)
+    put(root / "pipeline.yaml", PROFILE + "\nid-pattern: PROJ-{n}\n")
+    check("ideas: id-pattern from the profile is used", bool(lines(run(root, "status"), "0011 Deferred thing — demand 3, 3 reporter(s),")))
+    root, f = fresh()
+    check("implementation tickets: none yet → no uncovered-decisions line", "no implementation ticket names" not in run(root, "F-12"))
+    sub(f / "reasons.md", r"topics: billing\n- Reason: calendar", "topics: billing, known-gap\n- Reason: calendar")
+    put(f / "issues/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5\n")
+    check("implementation tickets: a known gap needs no implementation ticket", "no implementation ticket names" not in run(root, "F-12"))
+
+
+def test_profile():
+    mod = load_module()
+    block = re.search(r"## Default profile\s+```yaml\n(.*?)```", PROFILE_DOC.read_text(encoding="utf-8"), re.S).group(1)
+    doc = mod.parse_yaml(block)
+    extra = {k: v for k, v in mod.DEFAULTS.items() if k not in doc}
+    check("profile: DEFAULTS equal the default block of PROFILE.md (+ the two Keys-table defaults)",
+          all(mod.DEFAULTS.get(k) == v for k, v in doc.items()) and extra == {"feature-word": "feature", "id-pattern": "F-{n}"},
+          {k: (v, mod.DEFAULTS.get(k)) for k, v in doc.items() if mod.DEFAULTS.get(k) != v} or extra)
+    check("profile: the default block holds `git: { commits: by-hand }` and the two user-docs audiences",
+          doc.get("git") == {"commits": "by-hand"} and mod.DEFAULTS["git"] == {"commits": "by-hand"}
+          and list(doc.get("user-docs", {}).get("audiences", {})) == ["end-user", "internal"]
+          and mod.DEFAULTS["user-docs"]["audiences"]["internal"] == {"language": "en", "internal-notes": "on", "reasons": "on"}, doc)
+    root, f = fresh()
+    os.remove(root / "pipeline.yaml")
+    check("profile: runs without pipeline.yaml on the defaults", "no pipeline.yaml: defaults used" in run(root, "status"))
+    check("profile: absent user-docs key → end-user and internal", mod.load_profile(root)["_audiences"] == ["end-user", "internal"])
+    put(root / "pipeline.yaml", PROFILE + "\nuser-docs:\n  audiences:\n    admin: { language: de }\n    internal: { internal-notes: on }\n")
+    check("profile: audiences named in the profile replace the built-in two, in their order", mod.load_profile(root)["_audiences"] == ["admin", "internal"])
+    put(root / "pipeline.yaml", PROFILE + "\nuser-docs:\n  audiences:\n")
+    check("profile: user-docs key that names no audience → the built-in two", mod.load_profile(root)["_audiences"] == ["end-user", "internal"])
+    put(root / "pipeline.yaml", PROFILE.replace("build-state: delivery", "build-state: shipping"))
+    check("profile: a marker naming an unknown state is said", "profile error: build-state names 'shipping', which is not a state" in run(root, "status"))
+
+
+def test_json_and_target():
+    root, f = fresh()
+    j = json.loads(run(root, "status", "--json"))
+    f12 = [x for x in j["features"] if x["id"] == "F-12"][0]
+    check("--json: spec stamp, plan currency, checks as strings, ideas",
+          f12["spec"] == SPEC_AT and f12["spec_source"] == "header" and f12["test_plan"]["current"] is True
+          and f12["checks"]["cross-effects"] == SPEC_AT and "needs_triage" in j["ideas"], f12)
+    check("--json: the new keys are there on a feature that uses none of them",
+          f12["spec_weight"] == "full" and f12["interaction_spec"]["required"] is False and f12["catch_up"] is None and f12["user_docs"] == [], f12)
+    check("--json: one feature", [x["id"] for x in json.loads(run(root, "F-7", "--json"))["features"]] == ["F-7"])
+    out = run(root, "status", "--target", "customer: Harbor Gym")
+    check("--target cuts features and ideas", "Features (0, target customer: Harbor Gym)" in out and "0005" in out and "0004" not in out, out)
+    check("--target keeps matching features", "Features (2, target product-part: billing)" in run(root, "status", "--target", "product-part: billing"))
+
+
+def test_git():
+    if not shutil.which("git"):
+        print("SKIP git: commit times (git not found)")
+        return
+    root, f = fresh()
+    t06 = f / "tickets/06-month-length.md"
+    sub(t06, r"^Resolved:.*\n", "")
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t.invalid",
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+
+    def git(*args, date=None):
+        e = dict(env)
+        if date:
+            e["GIT_COMMITTER_DATE"] = e["GIT_AUTHOR_DATE"] = date
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, env=e)
+
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "all", date="2026-12-09T11:00:00")
+    out = run(root, "F-12")
+    check("git: spec and ticket in one commit after the Generated minute → not stale", "does not hold" not in out, out)
+    t06.write_text(t06.read_text() + "\n")
+    git("add", "-A")
+    git("commit", "-qm", "t", date="2026-12-09T12:00:00")
+    out = run(root, "F-12")
+    check("git: ticket without Resolved: committed after the spec's commit → stale", bool(lines(out, "06 (resolved, changed 2026-12-09 12:00) → /to-spec F-12")), out)
+    t06.write_text(t06.read_text().replace("Status: resolved", "Status: resolved\nResolved: 2026-12-08 15:00"))
+    git("add", "-A")
+    git("commit", "-qm", "t2", date="2026-12-09T13:00:00")
+    check("git: with a Resolved: line before the spec, a later commit of the ticket does not matter", "does not hold" not in run(root, "F-12"))
+
+
+# ---------- 1 header parser, 2 flags ----------
+
+def test_header_and_flags():
+    mod = load_module()
+    title, h = mod.header("# F-1 Title\n\nState: review\nSpec weight: light\nInteraction spec: required · pages: invoice-list, invoice\n"
+                          "Spec issue: #41\nWiki page: https://wiki.invalid/f-1\nCatch-up: change-3 · 2026-12-10\n\n## Destination\n\nLater: not a header line\n")
+    check("header: `Catch-up:` parses (hyphen in the key)", h.get("catch-up") == "change-3 · 2026-12-10", h)
+    check("header: `Spec weight:`, `Interaction spec:`, `Spec issue:`, `Wiki page:` parse; lines after the first ## do not",
+          h.get("spec weight") == "light" and h.get("interaction spec") == "required · pages: invoice-list, invoice"
+          and h.get("spec issue") == "#41" and h.get("wiki page") == "https://wiki.invalid/f-1" and "later" not in h and title == "F-1 Title", h)
+    root, f = fresh()
+    sub(f / "map.md", r"^Order: spec-first", "Order: build-first\nSpec weight: light\nSpec issue: #41")
+    out = run(root, "F-12")
+    check("flags: `spec weight: light` in the summary line; spec issue still shown",
+          bool(lines(out, "— state: review (spec weight: light; changelog entries are written)")) and "spec issue: #41" in out, out)
+    check("light with `Order: build-first`: no note", "without `Order: build-first`" not in out, out)
+    sub(f / "map.md", r"^Order: build-first", "Order: spec-first")
+    f12 = feat(root)
+    check("light without `Order: build-first` → note", bool(fact(f12, "`Spec weight: light` on the map without `Order: build-first`")) and f12["spec_weight"] == "light", f12)
+    root, f = fresh()
+    sub(f / "map.md", r"^Order: spec-first", "Order: spec-first\nSpec weight: full\nInteraction spec: required · pages: invoice-list, invoice")
+    out = run(root, "F-12")
+    check("flags: `interaction spec: required` with its pages; `Spec weight: full` is no flag",
+          bool(lines(out, "— state: review (interaction spec: required · pages: invoice-list, invoice; changelog entries are written)")), out)
+    sub(f / "map.md", r"^Interaction spec:.*$", "Interaction spec: required")
+    check("flags: `interaction spec: required` without pages", bool(lines(run(root, "F-12"), "— state: review (interaction spec: required; changelog")))
+    sub(f / "map.md", r"^Interaction spec:.*$", "Interaction spec: none")
+    check("flags: `Interaction spec: none` is no flag", bool(lines(run(root, "F-12"), "— state: review (changelog entries are written)")))
+
+
+# ---------- 3 interaction spec ----------
+
+GRILLED = ("\n## D-7 The row menu opens the dialog — active\nsource: tickets/06-month-length.md · 2026-12-08 · targets: product-part: billing · topics: billing, interaction\n- Reason: one way in\n")
+
+
+def with_interaction(line="Interaction spec: required", grilled=True):
+    root, f = fresh()
+    sub(f / "map.md", r"^Order: spec-first", f"Order: spec-first\n{line}" if line else "Order: spec-first")
+    if grilled:
+        put(f / "reasons.md", REASONS_12 + GRILLED)
+    return root, f
+
+
+def test_interaction():
+    root, f = with_interaction()
+    f12 = feat(root)
+    check("interaction: required, file missing → Act now /to-spec",
+          has(f12, "act", "interaction spec file F-12-interaction.md is missing", "/to-spec F-12") and f12["interaction_spec"]["expected"] == ["F-12-interaction.md"], f12)
+    check("interaction: an active entry with the topic → not 'not grilled'", nowhere(f12, "interaction not grilled yet"), f12)
+    put(f / "F-12-interaction.md", interaction_text("F-12"))
+    f12 = feat(root)
+    check("interaction: file with the spec's Generated string → nothing to do", nowhere(f12, "interaction spec file") and nowhere(f12, "interaction not grilled"), f12)
+    put(f / "F-12-interaction.md", interaction_text("F-12", "2026-12-09 09:59"))
+    touch(f / "F-12-interaction.md", "2026-12-10 10:00")
+    f12 = feat(root)
+    check("interaction: Generated string differs from the spec's → Act now /to-spec (file time plays no part)",
+          has(f12, "act", f"interaction spec file F-12-interaction.md is not of the spec's run: generated 2026-12-09 09:59; the spec is generated {SPEC_AT}", "/to-spec F-12"), f12)
+    put(f / "F-12-interaction.md", "# F-12: interaction\n\nBehaviour rules: [F-12-spec.md](F-12-spec.md).\n\n## Navigation\n")
+    check("interaction: file without a Generated line → Act now /to-spec", has(feat(root), "act", "F-12-interaction.md is not of the spec's run: it has no Generated line", "/to-spec F-12"))
+
+    # pages
+    root, f = with_interaction("Interaction spec: required · pages: invoice-list, invoice")
+    put(f / "F-12-interaction-invoice.md", interaction_text("F-12", page="invoice"))
+    put(f / "F-12-interaction.md", interaction_text("F-12"))
+    f12 = feat(root)
+    check("interaction: one file per page expected; the missing page → /to-spec, the present one not",
+          f12["interaction_spec"]["expected"] == ["F-12-interaction-invoice-list.md", "F-12-interaction-invoice.md"]
+          and has(f12, "act", "F-12-interaction-invoice-list.md is missing", "/to-spec F-12") and nowhere(f12, "F-12-interaction-invoice.md is"), f12)
+    check("interaction: with pages, the single file is one the map does not call for → note: the next /to-spec removes it",
+          bool(fact(f12, "interaction spec file(s) the map does not call for: F-12-interaction.md; the next /to-spec removes them")), f12)
+
+    # not grilled
+    root, f = with_interaction(grilled=False)
+    put(f / "F-12-interaction.md", interaction_text("F-12"))
+    f12 = feat(root)
+    check("interaction: required, no active entry with the topic → Act now 'interaction not grilled yet' → /grill-with-docs",
+          has(f12, "act", "interaction not grilled yet", "/grill-with-docs F-12") and f12["interaction_spec"]["grilled"] is False, f12)
+    put(f / "reasons.md", REASONS_12 + GRILLED.replace("— active", "— superseded by D-8"))
+    check("interaction: a superseded entry with the topic does not count", has(feat(root), "act", "interaction not grilled yet", "/grill-with-docs F-12"))
+
+    # topic without the line
+    for line, said in ((None, "has no `Interaction spec:` line"), ("Interaction spec: none", "says `Interaction spec: none`")):
+        root, f = with_interaction(line)
+        f12 = feat(root)
+        check(f"interaction: topic `interaction` while the map {said} → Optional → /wayfinder",
+              has(f12, "optional", f"1 active decision(s) with the topic `interaction` (D-7) while the map {said}", "/wayfinder F-12")
+              and nowhere(f12, "is missing") and nowhere(f12, "not grilled"), f12)
+    put(f / "F-12-interaction.md", interaction_text("F-12"))
+    check("interaction: `none` on the map, file present → note: the next /to-spec removes it",
+          bool(fact(feat(root), "the map does not call for: F-12-interaction.md; the next /to-spec removes them")))
+    root, f = fresh()
+    check("interaction: no line, no topic → no line at all", nowhere(feat(root), "nteraction"))
+
+    # light spec
+    root, f = with_interaction()
+    sub(f / "map.md", r"^Order: spec-first", "Order: build-first\nSpec weight: light")
+    put(f / "F-12-interaction.md", interaction_text("F-12", "2026-12-01 08:00"))
+    put(f / "reasons.md", REASONS_12)
+    f12 = feat(root)
+    check("interaction: `Spec weight: light` → not required: no missing file, no stamp, no 'not grilled'",
+          f12["interaction_spec"]["required"] is False and nowhere(f12, "not of the spec's run") and nowhere(f12, "is missing") and nowhere(f12, "not grilled"), f12)
+    check("interaction: light spec, a file present → note: the next /to-spec removes it",
+          bool(fact(f12, "the map does not call for (a light spec has none): F-12-interaction.md; the next /to-spec removes them")), f12)
+    check("interaction: light spec keeps both flags as the map says them",
+          bool(lines(run(root, "F-12"), "(spec weight: light; interaction spec: required; changelog entries are written)")))
+
+    # frozen
+    root, f = with_interaction("Interaction spec: required · pages: list, invoice")
+    freeze(f)
+    put(f / "F-12-interaction-list.md", interaction_text("F-12", page="list"))                                        # no frozen header
+    put(f / "F-12-interaction-invoice.md", interaction_text("F-12", "2026-12-10 12:00", frozen="2026-12-10", page="invoice"))
+    f12 = feat(root)
+    check("interaction: frozen, a file lacks the frozen header → /to-spec",
+          has(f12, "act", "F-12-interaction-list.md lacks the frozen header (`True as of 2026-12-10; …`)", "/to-spec F-12"), f12)
+    check("interaction: frozen, a file with the frozen header and the spec's stamp → nothing", nowhere(f12, "F-12-interaction-invoice.md"), f12)
+    os.remove(f / "F-12-interaction-list.md")
+    put(f / "F-12-interaction-invoice.md", interaction_text("F-12", "2026-12-09 08:00", frozen="2026-12-10", page="invoice"))
+    put(f / "reasons.md", REASONS_12)
+    put(f / "F-12-interaction.md", interaction_text("F-12", "2026-12-10 12:00", frozen="2026-12-10"))
+    f12 = feat(root)
+    check("interaction: frozen leftovers without command: missing file, other stamp, not grilled, file not called for",
+          has(f12, "leftover", "F-12-interaction-list.md is missing", None) and has(f12, "leftover", "F-12-interaction-invoice.md is not of the spec's run", None)
+          and has(f12, "leftover", "interaction not grilled yet", None)
+          and has(f12, "leftover", "interaction spec file(s) the map does not call for: F-12-interaction.md", None)
+          and not items(f12, "act", "nteraction"), f12)
+
+    # an unknown value
+    root, f = with_interaction("Interaction spec: maybe", grilled=False)
+    check("interaction: a value that is neither `required` nor `none` → not derivable, read as none",
+          has(feat(root), "unknown", "what `Interaction spec: maybe` on the map means", None) and feat(root)["interaction_spec"]["required"] is False)
+
+
+# ---------- 4 catch-up ----------
+
+def with_catch_up(status="open"):
+    root, f = fresh()
+    sub(f / "map.md", r"^Depends on: F-7", "Depends on: F-7\nCatch-up: change-3 · 2026-12-10")
+    sub(f / "map.md", r"^(\| check-1 \|.*)$", rf"\1\n| change-3 | change | review | 2026-12-10 | {status} |")
+    return root, f
+
+
+def test_catch_up():
+    root, f = with_catch_up()
+    put(f / "tickets/09-taken-over-invoice.md", ticket("09", "Invoice area", "grilling", "pm", "change-3 · state: review", "", "open", [],
+                                                       context='Taken over: [outside spec](../material/outside-spec-2026-12-10.md), "Invoice"'))
+    put(f / "tickets/10-taken-over-plans.md", ticket("10", "Plans area", "grilling", "pm", "change-3 · state: review", "", "open", [],
+                                                     context='Taken over: [06](06-month-length.md), "Decision D-6"'))
+    put(f / "tickets/11-taken-over-done.md", ticket("11", "Done area", "grilling", "pm", "change-3 · state: review", "", "resolved", [],
+                                                    context='Taken over: [x](../material/x.md), "Done"'))
+    f12, out = feat(root), run(root, "F-12")
+    check("catch-up: named round open → one line 'catch-up running, round change-3'",
+          f12["facts"].count("catch-up running, round change-3") == 1 and "\n  - catch-up running, round change-3\n" in out, out)
+    check("catch-up: no snapshot in material/ → flagged", has(f12, "act", "catch-up without a snapshot", "/wayfinder catch-up F-12") and f12["catch_up"]["snapshot"] is False, f12)
+    check("catch-up: no collect-log section with `Since: all` → /collect F-12 --all", has(f12, "act", "no collect-log section with `Since: all`", "/collect F-12 --all"), f12)
+    check("catch-up: open decision tickets with `Taken over:` counted → /grill-with-docs F-12 change-3",
+          has(f12, "act", "catch-up: 2 open decision ticket(s) taken over without a decision record: 09 Invoice area, 10 Plans area", "/grill-with-docs F-12 change-3")
+          and f12["catch_up"]["taken_over_open"] == 2, f12)
+    check("catch-up: generated spec, no test run since the round opened → Optional /spec-test run",
+          has(f12, "optional", "catch-up: no test run since its round opened (2026-12-10)", "/spec-test run F-12") and not items(f12, "act", "test run"), f12)
+    check("catch-up: every decision has a reason → no line about it", nowhere(f12, "without a recorded reason") and f12["catch_up"]["without_reason"] == [], f12)
+
+    put(f / "material/F-12-spec-before-catch-up-2026-12-10.md", "snapshot")
+    put(f / "material/collect-log.md", "# Collect log — F-12\n\n## 2026-12-05\n\nHarvested: 2026-12-05\nSince: 2026-12-01\nRound: none\n")
+    put(f / "tests/test-run-1.md", f"# Test run 1 — F-12\n\nDate: 2026-12-09\nSpec as of: {SPEC_AT}\n")
+    f12 = feat(root)
+    check("catch-up: snapshot `*-before-catch-up-*` → no flag", nowhere(f12, "without a snapshot") and f12["catch_up"]["snapshot"] is True, f12)
+    check("catch-up: a collect log without `Since: all` still asks for --all", has(f12, "act", "Since: all", "/collect F-12 --all"), f12)
+    check("catch-up: a test run dated before the round opened does not count", has(f12, "optional", "catch-up: no test run since its round opened", "/spec-test run F-12"), f12)
+    with open(f / "material/collect-log.md", "a") as log:
+        log.write("\n## 2026-12-10\n\nHarvested: 2026-12-10\nSince: all\nRound: change-3 · state: review\n")
+    put(f / "tests/test-run-2.md", f"# Test run 2 — F-12\n\nDate: 2026-12-10\nSpec as of: {SPEC_AT}\n")
+    for name in ("09-taken-over-invoice.md", "10-taken-over-plans.md"):
+        sub(f / "tickets" / name, r"^Status: open", "Status: claimed")
+    f12 = feat(root)
+    check("catch-up: `Since: all` section, a run on the opening day, nothing open taken over → only the running line",
+          nowhere({**f12, "facts": []}, "catch-up") and nowhere(f12, "Since: all") and f12["catch_up"]["collected_all"] is True
+          and f12["catch_up"]["tested_since"] is True and bool(fact(f12, "catch-up running, round change-3")), f12)
+
+    root, f = with_catch_up()
+    put(f / "material/outside-spec-2026-12-10.md", "outside")
+    os.remove(f / "F-12-spec.md")
+    f12 = feat(root)
+    check("catch-up: snapshot `outside-spec-*` counts; without a generated spec no /spec-test run",
+          nowhere(f12, "without a snapshot") and nowhere(f12, "no test run since") and has(f12, "act", "Since: all", "/collect F-12 --all"), f12)
+
+    # decisions without a recorded reason
+    root, f = with_catch_up("resolved")
+    put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10", "D-6"]))
+    put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-3 · state: review\n\n- x\n")
+    f12, out = feat(root), run(root, "F-12")
+    check("catch-up: Answer headings whose id has no reasons.md heading → info line with the count",
+          "\n  - 2 decision(s) without a recorded reason: D-9, D-10\n" in out and f12["catch_up"]["without_reason"] == ["D-9", "D-10"], out)
+    check("catch-up: its round resolved → not running, no step asked",
+          nowhere(f12, "catch-up running") and nowhere(f12, "Since: all") and nowhere(f12, "snapshot") and nowhere(f12, "no test run since")
+          and f12["catch_up"]["round_status"] == "resolved", f12)
+    with open(f / "reasons.md", "a") as r:
+        r.write("\n## D-9 As built, nine — superseded by D-10\nsource: tickets/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n"
+                "\n## D-10 As built, ten — active\nsource: tickets/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n")
+    check("catch-up: a heading in reasons.md, active or superseded, is a recorded reason", nowhere(feat(root), "without a recorded reason"))
+
+    # no Catch-up line: nothing about catch-up, whatever the state
+    root, f = fresh()
+    sub(f / "map.md", r"^State: review", "State: delivery")
+    put(f / "issues/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5, D-6\n")
+    put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-1 · state: review", "", "resolved", ["D-9"]))
+    f12 = feat(root)
+    check("no `Catch-up:` line, in build, never collected, implementation tickets exist → no catch-up suggestion, no reason count",
+          nowhere(f12, "catch-up") and nowhere(f12, "without a recorded reason") and f12["catch_up"] is None, f12)
+    check("in build: collect is offered and a test run asked, as before",
+          has(f12, "optional", "decisions made while building: never collected", "/collect F-12")
+          and has(f12, "act", "at or past the build state (delivery) without a test run", "/spec-test run F-12"), f12)
+
+    # in build with a catch-up and no run at all: the Act now line says it, no second line
+    root, f = with_catch_up()
+    sub(f / "map.md", r"^State: review", "State: delivery")
+    f12 = feat(root)
+    check("catch-up in the build state without any test run: one line (Act now), not two",
+          has(f12, "act", "without a test run", "/spec-test run F-12") and not items(f12, "optional", "no test run since"), f12)
+
+    root, f = fresh()
+    sub(f / "map.md", r"^Depends on: F-7", "Depends on: F-7\nCatch-up: change-7 · 2026-12-10")
+    check("catch-up: its round is not in the Rounds table → not derivable", has(feat(root), "unknown", "its round change-7 (map line `Catch-up:`) is not in the map's Rounds table", None))
+
+
+# ---------- 5 user docs ----------
+
+def test_user_docs():
+    root, f = fresh()
+    put(f / "user-docs/end-user.md", user_doc("end-user", "2026-12-08 09:00"))
+    put(f / "user-docs/internal.md", user_doc("internal", as_of=None))
+    f12 = feat(root)
+    check("user docs: `Spec as of:` differs, before `finished` → Optional → /user-docs update",
+          has(f12, "optional", f"user docs (end-user) not current: written on the spec of 2026-12-08 09:00; the spec is generated {SPEC_AT}", "/user-docs update F-12")
+          and not items(f12, "act", "user docs"), f12)
+    check("user docs: no `Spec as of:` line → under Not derivable",
+          has(f12, "unknown", "whether user docs (internal) are current: user-docs/internal.md has no `Spec as of:` line", None)
+          and "Not derivable from the files\n  - whether user docs (internal)" in run(root, "F-12"), f12)
+    check("--json user_docs: audience, file, status, spec_as_of, current, placeholders",
+          f12["user_docs"] == [{"audience": "end-user", "file": "user-docs/end-user.md", "status": "draft", "spec_as_of": "2026-12-08 09:00", "current": False, "placeholders": 0},
+                               {"audience": "internal", "file": "user-docs/internal.md", "status": "draft", "spec_as_of": None, "current": None, "placeholders": 0}],
+          f12["user_docs"])
+    os.remove(f / "user-docs/internal.md")
+    check("user docs: before `finished`, a profile audience without a file → no line", nowhere(feat(root), "no user docs yet"))
+
+    sub(f / "map.md", r"^State: review", "State: finished")
+    f12 = feat(root)
+    check("user docs: not current at `finished` → Act now → /user-docs update", has(f12, "act", "user docs (end-user) not current", "/user-docs update F-12"), f12)
+    check("user docs: at `finished`, a profile audience without a file → Optional → /user-docs create",
+          has(f12, "optional", "no user docs yet for: internal", "/user-docs create F-12"), f12)
+    sub(f / "map.md", r"^State: finished", "State: delivery")
+    f12 = feat(root)
+    check("user docs: past `finished` the same two lines", has(f12, "act", "user docs (end-user) not current", "/user-docs update F-12")
+          and has(f12, "optional", "no user docs yet for: internal", "/user-docs create F-12"), f12)
+
+    put(f / "user-docs/end-user.md", user_doc("end-user", placeholders=5, closing_only=2))
+    put(f / "user-docs/internal.md", user_doc("internal", status="draft"))
+    f12 = feat(root)
+    check("user docs: current with open placeholders → Optional, no command; only those above the closing list count, all four kinds",
+          has(f12, "optional", "user docs (end-user): 5 placeholder(s) to complete before publishing", None) and f12["user_docs"][0]["placeholders"] == 5
+          and f12["user_docs"][0]["current"] is True, f12)
+    check("user docs: current, no placeholders, `Status: draft` → Optional → /user-docs status",
+          has(f12, "optional", "user docs (internal) current and complete, still `Status: draft`", "/user-docs status F-12"), f12)
+    check("user docs: every audience has a file → no create line", nowhere(f12, "no user docs yet"), f12)
+    put(f / "user-docs/end-user.md", user_doc("end-user", "2026-12-08 09:00", placeholders=2))
+    f12 = feat(root)
+    check("user docs: not current wins over placeholders", has(f12, "act", "user docs (end-user) not current", "/user-docs update F-12") and nowhere(f12, "placeholder(s)"), f12)
+    put(f / "user-docs/end-user.md", user_doc("end-user", status="ready"))
+    put(f / "user-docs/internal.md", user_doc("internal", status="ready"))
+    put(f / "user-docs/partner.md", user_doc("partner", "2026-12-01 08:00", placeholders=3))
+    f12 = feat(root)
+    check("user docs: current, complete, `Status: ready` → no line", nowhere({**f12, "facts": []}, "user docs"), f12)
+    check("user docs: a file whose stem is no profile audience → fact line only",
+          f12["facts"].count("user docs for an audience the profile does not name: partner") == 1 and nowhere({**f12, "facts": []}, "partner")
+          and [d["audience"] for d in f12["user_docs"]] == ["end-user", "internal", "partner"], f12)
+
+    put(root / "pipeline.yaml", PROFILE + "\nuser-docs:\n  audiences:\n    partner: { language: en }\n    admin: { language: de, internal-notes: off }\n")
+    f12 = feat(root)
+    check("user docs: audiences from the profile: partner now counts, end-user and internal are strangers, admin is missing",
+          has(f12, "act", "user docs (partner) not current", "/user-docs update F-12") and has(f12, "optional", "no user docs yet for: admin", "/user-docs create F-12")
+          and bool(fact(f12, "the profile does not name: end-user, internal")), f12)
+
+    root, f = fresh()
+    os.remove(f / "F-12-spec.md")
+    sub(f / "map.md", r"^State: review", "State: finished")
+    put(f / "user-docs/end-user.md", user_doc("end-user", "2026-12-08 09:00", placeholders=1))
+    f12 = feat(root)
+    check("user docs: without a spec no line, the document still in --json",
+          nowhere(f12, "user docs") and f12["user_docs"][0]["current"] is None and f12["user_docs"][0]["placeholders"] == 1, f12)
+
+    root, f = fresh()
+    freeze(f)
+    put(f / "tests/test-run-1.md", "# Test run 1 — F-12\n\nDate: 2026-12-10\nSpec as of: 2026-12-10 12:00\n")
+    put(f / "user-docs/end-user.md", user_doc("end-user", "2026-12-08 09:00", status="ready", placeholders=2))
+    put(f / "user-docs/partner.md", user_doc("partner", as_of=None))
+    f12 = feat(root)
+    docs = fact(f12, "user docs")
+    check("user docs, frozen: one fact line listing the documents",
+          len(docs) == 1 and docs[0].startswith("user docs: end-user (ready), partner (draft)"), f12["facts"])
+    check("user docs, frozen: no staleness, no placeholders, no create, nothing not derivable",
+          nowhere({**f12, "facts": []}, "user docs") and nowhere(f12, "placeholder") and [d["current"] for d in f12["user_docs"]] == [None, None], f12)
+
+
+# ---------- the whole thing on an empty and on a damaged repo ----------
+
+def test_robust():
+    root = Path(tempfile.mkdtemp(prefix="status-test-"))
+    ROOTS.append(root)
+    check("robust: an empty folder", "Features (0)" in run(root, "status"))
+    (root / "features/F-1").mkdir(parents=True)
+    check("robust: a feature folder without a map → /wayfinder", bool(lines(run(root, "status"), "no map.md in the feature folder → /wayfinder F-1")))
+    put(root / "features/F-1/map.md", "# F-1 X\n\nState: nowhere\nInteraction spec: required · pages:\nSpec weight: light\nCatch-up:\n")
+    put(root / "features/F-1/user-docs/end-user.md", "")
+    put(root / "features/F-1/F-1-interaction-x.md", "")
+    put(root / "pipeline.yaml", "user-docs: off\ngit: by-hand\n")
+    out = run(root, "status")
+    check("robust: an unknown state, empty header values, empty files and a scalar `user-docs:` do not crash",
+          "State 'nowhere' on the map is not a state of the profile" in out and "spec weight: light" in out, out)
+    json.loads(run(root, "status", "--json"))
+
+
+def main():
+    try:
+        for test in (test_base, test_spec_time, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
+                     test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs, test_robust):
+            test()
+    finally:
+        for root in ROOTS:
+            shutil.rmtree(root, ignore_errors=True)
+    print(f"\n{count - len(fails)} of {count} checks passed")
+    for name in fails:
+        print(f"FAILED: {name}")
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

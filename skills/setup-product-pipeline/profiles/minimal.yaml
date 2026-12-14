@@ -1,0 +1,24 @@
+# Smallest useful profile: one person, no downstream phase.
+# The spec is frozen the moment it is finished; whoever builds works from it as it is.
+
+downstream: []
+
+tracking-from: finished      # no changelog while drafting or reviewing
+build-state: finished
+truth-handover: finished
+
+round-kinds:
+  step: { opens-in: [specification, review] }
+
+target-types: {}
+
+grilling: one-at-a-time
+deferred-outcome: new idea
+
+issue-tracker: local
+publish: { spec-issue: off, wiki: off }
+baseline: { use: off, kept-current-by: spec }
+
+write-code: off
+
+git: { commits: by-hand }

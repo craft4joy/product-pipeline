@@ -1,0 +1,48 @@
+# Context lookup
+
+Run before a question is put to the PM, per topic the question touches. The single definition; `grill-with-docs`, `to-spec`, `wayfinder`, `check` and `triage` all use this one.
+
+## Order
+
+Higher tiers first.
+
+1. **Glossary** — `GLOSSARY.md`; with `GLOSSARY-MAP.md`, the glossary of every context the question touches, the shared one, each touched repo's own glossary, and the relationships between them ([GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Which glossary to read")
+2. **Product rules** — `rules/README.md`, then every rule file whose topic matches
+3. **This feature** — `map.md`, `reasons.md` (active entries), `out-of-scope.md`, open decision tickets, `material/`
+4. **Its ideas** — the idea files in the map's `Ideas:` line: original wording, demand, targets
+5. **Features it depends on** — active entries with a matching topic in the `reasons.md` of every feature in the map's `Depends on:` line; all of them
+6. **Core, same targets** — `active · core` entries in other features whose targets overlap this feature's
+7. **Topic precedents** — newest active entries with a matching topic from any other feature
+8. **Baseline** — `baseline/`, when the profile uses one: what ships today
+
+- Tiers 6 and 7 together: at most 5 entries per topic
+- A superseded entry is never shown, only its successor
+- Every feature counts, frozen or not; a reason can hold either way
+- To read what an entry decided, follow its `source:` to the decision ticket's Answer
+
+## Finding entries
+
+```bash
+# active entries on a topic, across features
+grep -l "topics:.*billing" features/*/reasons.md
+grep -h -B1 "topics:.*billing" features/*/reasons.md | grep "^## D-" | grep -v "superseded"
+
+# core entries
+grep -h "^## D-.*active · core" features/*/reasons.md
+
+# features sharing a target
+grep -l "^Targets:.*product-part: B" features/*/map.md
+```
+
+## What to do with what is found
+
+| Found | Then |
+|---|---|
+| The question is already answered on record | do not ask it; show the answer with its source |
+| A precedent on the same topic | make it the recommended answer and state its reason |
+| A rule that applies | recommend what the rule says; an answer against it follows RULE-FORMAT.md → contradiction |
+| A fact in the baseline that the PM's statement contradicts | surface it at once: "the baseline says X; does this feature change that?" |
+| A term used against the glossary | call it out and settle the term first |
+| Nothing | ask the question open, still with a recommended answer |
+
+A fact that none of the tiers holds is looked up (code, a `research` agent), never asked.

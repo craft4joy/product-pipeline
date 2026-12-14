@@ -1,0 +1,28 @@
+# Default profile. Copy to pipeline.yaml at the root of this folder, or let /setup-product-pipeline write it.
+# Keys: ../../pipeline-rules/PROFILE.md
+
+# fixed states, not configurable: idea, backlog, selected, specification, review, finished
+downstream: [delivery, approval, released]
+
+tracking-from: review        # from here on every round writes a changelog entry
+build-state: delivery        # where the feature is built
+truth-handover: released     # on entering: spec frozen, the code is the source of truth
+
+round-kinds:
+  step:    { opens-in: [specification] }
+  change:  { opens-in: [specification, review, finished, downstream], fed-by: [idea, review, collected, test, questionnaire, build] }
+  request: { opens-in: any, changelog: always, records: requester }
+  check:   { opens-in: any, fed-by: [check] }
+
+target-types: {}
+
+grilling: frontier           # or one-at-a-time
+deferred-outcome: new idea
+
+issue-tracker: local         # local / github / gitlab / jira / other
+publish: { spec-issue: off, wiki: off }   # wiki on: Confluence or other, details in docs/agents/publish.md
+baseline: { use: off, kept-current-by: spec }
+
+write-code: off
+
+git: { commits: by-hand }

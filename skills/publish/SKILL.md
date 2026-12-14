@@ -1,0 +1,85 @@
+---
+name: publish
+description: Keep the outward copy of a feature's spec in step - one spec issue in the issue tracker, optionally a wiki page - after the spec was regenerated.
+disable-model-invocation: true
+---
+
+# Publish
+
+The outward copy of a feature. The generated file `features/<ID>/<ID>-spec.md` stays the home, together with the feature's interaction spec files when it has them (`../to-spec/INTERACTION-TEMPLATE.md`); the spec issue and the wiki page are copies for people who do not read the repo.
+
+- One of the outward writers (`../pipeline-rules/SKILL.md`); the only skill that writes the spec outside the repo
+- Push only: never reads decisions, comments or states back from the issue tracker; that is `collect`
+- Run after every `to-spec` regeneration; `/publish F-12`, or the feature of the current conversation
+
+```mermaid
+flowchart LR
+    S["to-spec regenerated<br/>spec + changelog entry"] --> P["publish"]
+    P --> D["old → new summary"]
+    D -->|PM confirms| I["spec issue: body replaced<br/>newest changelog entry as comment"]
+    D -->|PM confirms| W["wiki page: body replaced"]
+    D -->|PM declines| X["nothing written"]
+```
+
+## 1. Preconditions
+
+Read the profile (`../pipeline-rules/PROFILE.md`). Each line that fails: say which, and stop.
+
+- `publish.spec-issue` or `publish.wiki` is `on`; both `off` → nothing to publish, `/setup-product-pipeline` switches it on
+- `publish.spec-issue: on` needs an `issue-tracker` other than `local` and `docs/agents/issue-tracker.md`
+- `publish.wiki: on` needs `docs/agents/publish.md`, the prose workflow for the wiki
+- Access works: read the spec issue, or list one issue, through the workflow file. No access → name the missing piece; call the Skill tool with "wizard" when a human has to provide it
+- `features/<ID>/<ID>-spec.md` exists
+- The spec is at least as new as the newest resolved decision ticket; otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and stop
+- Every interaction spec file carries the same `Generated` string as the spec; one that differs, or one the map calls for and that is missing → the same message, and stop
+
+## 2. Compose
+
+Nothing is written to the spec file.
+
+- **Interaction spec**: published with the spec, never alone: each file complete and unchanged, below the spec in the same body, in the order of the map's `Interaction spec:` line
+- **Body**: the spec file, complete and unchanged, below one first line added only in the copy:
+  `Home of this spec: <link to features/<ID>/<ID>-spec.md in the repo>. This copy is replaced on every change; comment here, edit there.`
+- **Title**: `Spec <ID>: <feature title>`, from the map's first line
+- **Comment**: the newest entry of `features/<ID>/CHANGELOG.md`, verbatim, when it is newer than the last one published. No new entry (see `../pipeline-rules/CHANGELOG-RULES.md` for when one is written) → no comment
+- Relative links in the body: rewritten to links into the repo, so they resolve from the copy
+- A frozen feature (map has `Frozen:`): published one last time with the spec's "true as of" header, then left alone
+
+## 3. Show old → new, ask
+
+Read the current copy and compare it with the composed body.
+
+- First run: "creates spec issue `<title>`", plus the section headings of the spec
+- Later runs: per changed section, one line old → new; the changelog entry that will be posted
+- Copy equals the composed body → say "already in step" and stop
+- The copy was edited outside (it differs from the last published spec in a way the spec file does not explain) → show the foreign edit; it will be overwritten; offer to take it to `collect` first
+- Ask once: publish, or not. No write before the yes
+
+## 4. Write
+
+Operations by their names in `docs/agents/issue-tracker.md` → "Spec issue".
+
+**Spec issue** (`publish.spec-issue: on`)
+
+- Map has no `Spec issue:` header line → create the issue, then add `Spec issue: <id or URL>` to the map's header lines; created once per feature, never a second one
+- Map has the line → replace the body of that issue
+- Post the changelog entry as a comment, first line `> *Changelog entry, generated from the feature's records.*`
+- Labels, parent links and state of the issue: as the workflow file says; nothing beyond it
+
+**Wiki page** (`publish.wiki: on`)
+
+- Follow `docs/agents/publish.md` step by step: where the page lives, how it is created, how its body is replaced
+- Map has no `Wiki page:` header line → create the page, then add `Wiki page: <id or URL>` to the map
+- Replace the page body with the same composed body; the changelog goes where the workflow says (a child page, a section, or not at all)
+- Where the workflow gives the interaction spec a page of its own, it goes there instead of into the body, replaced in the same run
+
+## 5. Report
+
+- What was written, with links; what was skipped and the reason
+- A write that failed halfway: say what is in which state; the next run compares again, so re-running is safe
+
+## Never
+
+- Anything else from the feature folder: map, decision tickets, `reasons.md`, `out-of-scope.md`, tests, material stay in the repo
+- A spec edited to fit the copy; the copy follows the file
+- Publishing unasked from another skill: other skills end with "run `/publish <ID>`" when the profile has it on

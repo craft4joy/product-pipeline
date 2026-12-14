@@ -1,0 +1,341 @@
+{
+  "skills": [
+    {
+      "name": "ask-matt",
+      "version": "2",
+      "files": [
+        "PHASE-BOUNDARIES.md",
+        "SKILL.md",
+        "scripts/status.py",
+        "scripts/test_status.py"
+      ]
+    },
+    {
+      "name": "baseline",
+      "version": "1",
+      "files": [
+        "BASELINE-FORMAT.md",
+        "RESEARCH-BRIEFS.md",
+        "SKILL.md",
+        "scripts/check_citations.py"
+      ]
+    },
+    {
+      "name": "check",
+      "version": "1",
+      "files": [
+        "CROSS-EFFECTS.md",
+        "LINT.md",
+        "QUALITY-CHECKLIST.md",
+        "RUN-RECORD.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "code-review",
+      "version": "1",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "codebase-design",
+      "version": "1",
+      "files": [
+        "DEEPENING.md",
+        "DESIGN-IT-TWICE.md",
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "collect",
+      "version": "1",
+      "files": [
+        "COLLECT-LOG-FORMAT.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "diagnosing-bugs",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/hitl-loop.template.sh"
+      ]
+    },
+    {
+      "name": "domain-modeling",
+      "version": "1",
+      "files": [
+        "CONTEXT-LOOKUP.md",
+        "GLOSSARY-FORMAT.md",
+        "OUT-OF-SCOPE-FORMAT.md",
+        "REASONS-FORMAT.md",
+        "RULE-FORMAT.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "grill-with-docs",
+      "version": "1",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "grilling",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "handoff",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "implement",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "implement-spec",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "version": "1",
+      "files": [
+        "HTML-REPORT.md",
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "maintain",
+      "version": "3",
+      "files": [
+        "PLAN-FORMAT.md",
+        "SKILL.md",
+        "UPSTREAM-CHECK.md",
+        "scripts/check_upstream.sh"
+      ]
+    },
+    {
+      "name": "pipeline-rules",
+      "version": "3",
+      "files": [
+        "CHANGELOG-RULES.md",
+        "LAYOUT.md",
+        "LIFECYCLE.md",
+        "PROFILE.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "pr",
+      "version": "1",
+      "files": [
+        "CREDITS.md",
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "prototype",
+      "version": "1",
+      "files": [
+        "LOGIC.md",
+        "SKILL.md",
+        "UI.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "publish",
+      "version": "1",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "research",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "retro",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "setup-product-pipeline",
+      "version": "3",
+      "files": [
+        "DEPENDENCIES.md",
+        "SKILL.md",
+        "domain.md",
+        "env.example",
+        "install-deps.sh",
+        "issue-tracker-github.md",
+        "issue-tracker-gitlab.md",
+        "issue-tracker-jira.md",
+        "issue-tracker-local.md",
+        "issue-tracker-other-example.md",
+        "mcp-atlassian.json",
+        "profiles/default.yaml",
+        "profiles/minimal.yaml",
+        "profiles/solo-builder.yaml",
+        "profiles/tracked-delivery.yaml",
+        "publish-confluence.md",
+        "publish.md",
+        "pull-repos.sh",
+        "repos.txt",
+        "start.sh",
+        "triage-labels.md"
+      ]
+    },
+    {
+      "name": "spec-review",
+      "version": "1",
+      "files": [
+        "REVIEW-FILE-FORMAT.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "spec-test",
+      "version": "1",
+      "files": [
+        "RUN-BRIEF.md",
+        "SKILL.md",
+        "TEST-PLAN-FORMAT.md",
+        "TEST-RUN-FORMAT.md",
+        "VERDICTS.md"
+      ]
+    },
+    {
+      "name": "tdd",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "mocking.md",
+        "tests.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "teach",
+      "version": "1",
+      "files": [
+        "LEARNING-RECORD-FORMAT.md",
+        "MISSION-FORMAT.md",
+        "RESOURCES-FORMAT.md",
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "to-questionnaire",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "to-spec",
+      "version": "1",
+      "files": [
+        "INTERACTION-TEMPLATE.md",
+        "SKILL.md",
+        "SPEC-RULES.md",
+        "SPEC-TEMPLATE.md"
+      ]
+    },
+    {
+      "name": "to-tickets",
+      "version": "1",
+      "files": [
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "triage",
+      "version": "1",
+      "files": [
+        "IDEA-FORMAT.md",
+        "OUT-OF-SCOPE.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "user-docs",
+      "version": "1",
+      "files": [
+        "AUDIENCES.md",
+        "DOC-TEMPLATE.md",
+        "SKILL.md"
+      ]
+    },
+    {
+      "name": "wait-what",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "wayfinder",
+      "version": "1",
+      "files": [
+        "CATCH-UP.md",
+        "FILING.md",
+        "MAP-FORMAT.md",
+        "ROUNDS.md",
+        "SKILL.md",
+        "STATE.md",
+        "TICKET-FORMAT.md"
+      ]
+    },
+    {
+      "name": "wizard",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "template.sh",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "writing-for-agents",
+      "version": "1",
+      "files": [
+        "SKILL-MECHANICS.md",
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    }
+  ]
+}

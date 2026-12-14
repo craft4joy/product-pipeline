@@ -1,0 +1,36 @@
+# Issue tracker: Local Markdown
+
+Ideas and implementation tickets for this repo live as markdown files next to the features. There is no spec issue: the generated file is the spec, and at most a wiki page copies it.
+
+## Conventions
+
+- One idea per file: `ideas/<NNNN>-<slug>.md`, numbered from `0001`
+- One feature per directory: `features/<ID>/`
+- The spec is `features/<ID>/<ID>-spec.md`, generated, never edited by hand
+- Implementation tickets are one file each at `features/<ID>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined file
+- State is recorded as a `Status:` line near the top of each idea and each implementation ticket (see `triage-labels.md` for the idea states)
+- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+
+## Ideas
+
+Used by `/triage`. The idea file is the idea; nothing is imported and nothing is written back.
+
+## Spec issue
+
+None. With a local issue tracker `/publish` writes no spec issue; a wiki page, when the profile has one on, follows `publish.md`.
+
+## Implementation tickets
+
+Used by `/to-tickets` to create, by `/collect` and `/ask-matt` to read.
+
+- **Blocking**: a `Blocked by: NN, NN` line near the top. An implementation ticket is unblocked when every file it lists is done.
+- **States of a feature's implementation tickets**: the `Status:` line of each file under `features/<ID>/issues/`.
+- **Decisions made while building**: written by whoever builds into the implementation ticket file, one dated line each under `## Decisions during the build`.
+
+## When a skill says "publish to the issue tracker"
+
+Create a new file under `features/<ID>/issues/` (creating the directory if needed).
+
+## When a skill says "fetch the relevant ticket"
+
+Read the file at the referenced path. The user will normally pass the path or the number directly.

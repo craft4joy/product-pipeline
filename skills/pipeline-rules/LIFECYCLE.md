@@ -1,0 +1,56 @@
+# Lifecycle
+
+## States
+
+- Fixed: `idea → backlog → selected → specification → review → finished`
+- After `finished`: the profile's `downstream` states, in order
+- Side exits of an idea: `wontfix`, `already-exists`, `merged` (see `triage`)
+
+```mermaid
+stateDiagram-v2
+    [*] --> idea
+    idea --> backlog: triaged
+    backlog --> selected
+    selected --> specification
+    specification --> review
+    review --> specification: decision tickets from review
+    review --> finished
+    finished --> downstream
+    downstream --> specification: stamped round, only before the handover
+    downstream --> frozen: truth-handover
+    frozen --> [*]
+```
+
+## Where the state is
+
+- An idea: `Status:` line of its file
+- A feature: `State:` line at the top of its `map.md`; changed only by `wayfinder`, on the PM's word
+- Everything else (what is open, what is next) is derived, see `ask-matt`
+
+## The three markers
+
+| Marker | Effect |
+|---|---|
+| `tracking-from` | from this state on, every resolved round that changed the spec writes a changelog entry |
+| `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here |
+| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further rounds |
+
+## Source of truth
+
+| Phase | Truth | Deviation is settled by |
+|---|---|---|
+| before `finished` | the records (decision tickets, `reasons.md`); the spec renders them | a decision ticket |
+| `finished` up to the handover | the spec; the build is tested against it | spec is right → fix the build; build is right → decision ticket, round, regenerated spec |
+| after the handover | the code; the baseline describes it | a new idea linked to the frozen feature |
+
+- A build never changes behaviour without a decision record
+- A spec that fell behind what was built, or a feature specified outside the pipeline: `/wayfinder catch-up <ID>` (`../wayfinder/CATCH-UP.md`); refused after the handover
+- At the handover, once:
+  - `State:` set to the handover state, `Frozen: {date}` added to the map
+  - One last `/to-spec` run renders the frozen header (`../to-spec/SPEC-TEMPLATE.md`) in the spec and in every interaction spec file; with that header present `to-spec` refuses
+  - With `baseline.use: on` and `kept-current-by: spec`: the spec's behaviour rules fold into the baseline, tagged with the feature id
+- After the handover a skill refuses to open a round on the feature and offers a linked idea instead
+
+## State stamp
+
+Every round, and every changelog entry, records the state the feature was in when the round was opened, in the profile's own state names.
