@@ -21,7 +21,7 @@ Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`;
 | Orphan | Found by |
 |---|---|
 | `reasons.md` entry without a decision ticket | its `source:` names no existing file, or the Answer has no heading with that id |
-| Decision ticket resolved without entry | `Status: resolved`, an id in the Answer, no such id in `reasons.md` |
+| Decision ticket resolved without entry and without a no-reason marker | `Status: resolved`, an id in the Answer, no such id in `reasons.md`, and no `- D-{n}: no reason recorded — …` marker bullet for that id under `### Facts` (a marked id is complete without an entry: no finding) |
 | Resolved decision ticket missing from the map | no line under Decisions so far |
 | Idea `selected` without feature | `Status: selected`, no `Picked up by:` and no feature's map lists the idea in `Ideas:`; or the feature folder named is missing |
 | Idea related to a missing feature | `Related to:` names a feature id without a folder in `features/` |

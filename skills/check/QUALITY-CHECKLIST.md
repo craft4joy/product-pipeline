@@ -6,7 +6,7 @@ The gate over the generated spec, `features/<ID>/<ID>-spec.md`, and over the fea
 
 - Read the spec end to end before writing a finding
 - Section names are those of `../to-spec/SPEC-TEMPLATE.md` and `../to-spec/INTERACTION-TEMPLATE.md`
-- Besides the spec, read only what a category names: the map's header lines, `reasons.md`, `GLOSSARY.md`, `rules/`, `out-of-scope.md`, the baseline, earlier `material/check-quality-*.md`
+- Besides the spec, read only what a category names: the map's header lines, `reasons.md`, resolved decision tickets' Answers (category C's marker lookup), `GLOSSARY.md`, `rules/`, `out-of-scope.md`, the baseline, earlier `material/check-quality-*.md`
 - Work through every category; grade each gap found
 - Every finding quotes the passage that triggered it
 - A claim about how the product behaves today is looked up (baseline, code when available); not verified → say so in the finding
@@ -44,14 +44,15 @@ Ids count per grade within one run.
 
 ## C — Traceability
 
-Read `reasons.md`. Applies to Behaviour rules only; an Assumption carries a source, not an id.
+Read `reasons.md`, and the resolved Answers' `### Facts` markers (`no reason recorded`). Applies to Behaviour rules only; an Assumption carries a source, not an id.
 
 | Check | Grade |
 |---|---|
 | Every behaviour rule traces to an active decision id | BLOCKER |
 | No rule rests on a superseded decision | BLOCKER |
 | Every active decision of the feature shows up in the spec or the interaction spec | WARNING |
-| A rule whose decision stands in an Answer without a `reasons.md` entry: the reason was not recovered; no finding under the first row | INFO, once |
+| A rule whose decision carries a no-reason marker in its Answer: the marker is consulted before any missing-reason finding; a marked id files no finding under any row here and is not re-filed | — |
+| A rule whose decision stands in an Answer without a `reasons.md` entry and without a marker: the reason was not recovered; no finding under the first row | INFO, once |
 
 ## D — Terms
 
@@ -99,7 +100,7 @@ Read `rules/README.md` and the rule files whose topic the spec covers; from `rea
 |---|---|
 | Each Known gaps item states what is accepted | INFO |
 | No Assumption states how the product should behave; that is a decision | WARNING |
-| An Assumption whose source is `stated by …`, not verified | INFO, once |
+| An Assumption whose source is `stated by …` | no finding: a PM-stated fact stands as stated, with no further verification added |
 
 ## I — Interaction spec
 
@@ -136,8 +137,9 @@ Read `../to-spec/SPEC-RULES.md`, and `rules/spec.md` when the repo has it; the m
 - Each finding becomes a decision ticket; in grilling the PM either decides it (the spec changes on the next generation) or accepts it as is
 - An accepted finding appears in the spec's Known gaps section on the next generation; that outcome is recorded in grilling, never here
 - A Known gaps item is no finding in a later run, unless the spec around it changed
-- An unverified Assumption is a finding in one run only; an earlier `check-quality-N.md` that names it → no finding, unless the bullet changed
-- The same holds for a rule whose reason was not recovered: named once, then only when the rule changed
+- An Assumption stated by the PM is never a finding for want of verification; it stands as stated
+- The same holds for a marked rule's reason: a no-reason marker is consulted first and a marked id is never filed or re-filed
+- A rule whose reason was not recovered (no entry, no marker): named once, then only when the rule changed
 
 ## Completion criterion
 

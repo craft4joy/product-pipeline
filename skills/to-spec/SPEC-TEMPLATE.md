@@ -120,8 +120,8 @@ flowchart LR
 | Prototypes | `prototypes/`, as linked under Assets in the resolved decision tickets | one line each: the link, what it shows; left out when none |
 | Out of Scope | `out-of-scope.md`, every entry | one line each: name, kind, reason; nothing added, nothing dropped |
 | Dependencies | map `Depends on:`, active decisions | as SPEC-RULES.md, "Dependencies between features" says |
-| Assumptions | the `### Facts` bullets in the Answers of resolved decision tickets | one bullet each: the fact, then its source as written; a fact corrected by a later `Corrects <NN>:` bullet appears in its newest form only; left out when none |
-| Known gaps | active `reasons.md` entries with the topic `known-gap` | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; left out when none |
+| Assumptions | the `### Facts` bullets in the Answers of resolved decision tickets | one bullet each: the fact, then its source as written; a fact corrected by a later `Corrects <NN>:` bullet appears in its newest form only; a fact stated by the PM appears as stated, unchanged; no-reason marker bullets are never rendered here or anywhere in the spec; left out when none |
+| Known gaps | active `reasons.md` entries with the topic `known-gap` | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; a reasonless-by-marker rule is complete and gets no entry here; left out when none |
 
 ## Spec timestamp
 
