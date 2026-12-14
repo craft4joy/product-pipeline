@@ -519,7 +519,8 @@ def _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec,
 
 def read_tickets(folder, times):
     tickets = []
-    for path in sorted((folder / "tickets").glob("*.md")):
+    banded = sorted((folder / "tickets").glob("open/*.md")) + sorted((folder / "tickets").glob("closed/*.md"))
+    for path in sorted(banded, key=lambda p: p.name):
         text = read(path)
         title, f = header(text)
         m = re.match(r"(\d+)", path.name)
@@ -528,7 +529,8 @@ def read_tickets(folder, times):
         tickets.append({
             "number": m.group(1) if m else path.stem,
             "title": re.sub(r"^\d+\s+", "", title) or path.stem,
-            "file": f"tickets/{path.name}",
+            "file": f"tickets/{path.parent.name}/{path.name}",
+            "band": path.parent.name,
             "path": path,
             "type": (f.get("type") or "grilling").lower(),
             "origin": (f.get("origin") or "").lower(),

@@ -16,7 +16,7 @@ Round: check-3 · state: review
 - Passage: "A refund is paid within 5 days"
 - Finding: no active entry in `reasons.md` covers the 5 days
 - Needed: a decision on the refund period
-- Decision ticket: [14](../tickets/14-refund-period.md)
+- Decision ticket: [14](../tickets/open/14-refund-period.md)
 ```
 
 ## Header

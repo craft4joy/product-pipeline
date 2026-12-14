@@ -39,7 +39,7 @@ Catch-up: <round id · date, only after a catch-up>
 
 <!-- one line per resolved decision ticket: enough to judge relevance, then follow the link -->
 
-- [07 Rounding of partial months](tickets/07-rounding-of-partial-months.md): per full day (D-23, D-24)
+- [07 Rounding of partial months](tickets/closed/07-rounding-of-partial-months.md): per full day (D-23, D-24)
 
 ## Not yet specified
 
@@ -74,7 +74,7 @@ See [out-of-scope.md](out-of-scope.md).
 - **Destination**: named first; it fixes the scope. Two parts, problem and proposed solution. Redrafted only on the PM's word, old → new shown
 - **Notes**: loaded by every session on this feature
 - **Rounds**: one row per round; a round is resolved when all its decision tickets are resolved or ruled out of scope; the row is added by whoever opens the round ([ROUNDS.md](ROUNDS.md)), also a filing skill ([FILING.md](FILING.md))
-- **Decisions so far**: one line per resolved decision ticket, gist + link + decision ids. Open decision tickets are not listed; they are found by scanning `tickets/`
+- **Decisions so far**: one line per resolved decision ticket, gist + link + decision ids. Open decision tickets are not listed; they are found by scanning `tickets/open/`
   - The line stays an index: no per-id status is annotated on it
   - A superseded id's status is traced by following the line's link to the old decision ticket's header ([TICKET-FORMAT.md](TICKET-FORMAT.md), "Header lines")
 - **Not yet specified**: fog toward the destination. A patch graduates into decision tickets once its question can be stated precisely

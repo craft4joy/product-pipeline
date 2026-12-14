@@ -154,7 +154,7 @@ Charged per day.
 
 ## Decisions so far
 
-- [01 What counts](tickets/01-what-counts.md): start, end, plan change (D-1)
+- [01 What counts](tickets/closed/01-what-counts.md): start, end, plan change (D-1)
 
 ## Not yet specified
 
@@ -182,27 +182,27 @@ TICKETS_12 = [
 REASONS_12 = """# Reasons — F-12
 
 ## D-1 A period is partial on start, end or plan change — active
-source: tickets/01-what-counts.md · 2026-12-01 · topics: billing
+source: tickets/closed/01-what-counts.md · 2026-12-01 · topics: billing
 - Reason: the three events
 
 ## D-2 Charged per day on a 30-day basis — superseded by D-6
-source: tickets/03-rounding-rule.md · 2026-12-02 · topics: billing
+source: tickets/closed/03-rounding-rule.md · 2026-12-02 · topics: billing
 - Reason: simplest
 
 ## D-3 Amounts are rounded to cents — active · core
-source: tickets/03-rounding-rule.md · 2026-12-02 · topics: billing, rounding
+source: tickets/closed/03-rounding-rule.md · 2026-12-02 · topics: billing, rounding
 - Reason: a member can recalculate
 
 ## D-4 Each plan is charged for its own days — active
-source: tickets/04-plan-change.md · 2026-12-03 · topics: billing
+source: tickets/closed/04-plan-change.md · 2026-12-03 · topics: billing
 - Reason: pays for what was available
 
 ## D-5 The invoice line shows days × daily rate — active
-source: tickets/05-daily-rate.md · 2026-12-04 · topics: billing
+source: tickets/closed/05-daily-rate.md · 2026-12-04 · topics: billing
 - Reason: can be checked
 
 ## D-6 The daily rate uses the actual days of the period — active
-source: tickets/06-month-length.md · 2026-12-08 · supersedes D-2 · topics: billing
+source: tickets/closed/06-month-length.md · 2026-12-08 · supersedes D-2 · topics: billing
 - Reason: calendar
 """
 
@@ -238,6 +238,11 @@ def ticket(number, title, kind, origin, round_, blocked, status, ids, resolved="
         if not ids:
             body += ["### Facts", "", "- a fact — stated by Dana, 2026-12-01", ""]
     return "\n".join(head + body)
+
+
+def ticket_band(status):
+    """Band a decision ticket sits in, from its Status: (open/claimed -> open; resolved/out-of-scope -> closed)."""
+    return "closed" if status in ("resolved", "out-of-scope") else "open"
 
 
 def idea(number, title, status, targets="", related="", demand=(), extra=""):
@@ -290,7 +295,7 @@ def fresh():
     put(f / "map.md", MAP_12)
     for number, slug, title, kind, origin, round_, blocked, status, ids in TICKETS_12:
         extra = {"superseded_by": "D-2 → D-6"} if number == "03" else {"supersedes": "D-2"} if number == "06" else {}
-        put(f / "tickets" / f"{number}-{slug}.md", ticket(number, title, kind, origin, round_, blocked, status, ids, **extra))
+        put(f / "tickets" / ticket_band(status) / f"{number}-{slug}.md", ticket(number, title, kind, origin, round_, blocked, status, ids, **extra))
     put(f / "reasons.md", REASONS_12)
     put(f / "CHANGELOG.md", CHANGELOG_12)
     put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day"))
@@ -304,9 +309,9 @@ def fresh():
     put(g / "map.md", "# F-7 Invoice PDF\n\nState: released\nFrozen: 2026-10-02\nOrder: spec-first\nTargets: product-part: billing\n\n"
                       "## Rounds\n\n| Round | Kind | State stamp | Opened | Status |\n|---|---|---|---|---|\n"
                       "| step-1 | step | specification | 2026-09-01 | resolved |\n", old)
-    put(g / "tickets" / "01-what-a-pdf-contains.md",
+    put(g / "tickets/closed/01-what-a-pdf-contains.md",
         ticket("01", "What a PDF contains", "grilling", "pm", "step-1 · state: specification", "", "resolved", ["D-1"], "2026-09-02 10:00"), old)
-    put(g / "reasons.md", "# Reasons — F-7\n\n## D-1 The PDF holds the lines — active\nsource: tickets/01-what-a-pdf-contains.md · 2026-09-02 · topics: billing\n- Reason: x\n", old)
+    put(g / "reasons.md", "# Reasons — F-7\n\n## D-1 The PDF holds the lines — active\nsource: tickets/closed/01-what-a-pdf-contains.md · 2026-09-02 · topics: billing\n- Reason: x\n", old)
     put(g / "F-7-spec.md", spec_text("F-7", "Invoice PDF", "2026-10-02 09:00", frozen="2026-10-02"), old)
     put(root / "ideas" / "0004-pause.md", idea("0004", "Pause a subscription", "ready",
         demand=[("2026-12-01", "Acme"), ("2026-12-02", "Bolt"), ("2026-12-08", "Core")]))
@@ -321,7 +326,8 @@ def freeze(f, date="2026-12-10", stamp="2026-12-10 12:00"):
     for row in ("change-2", "check-1"):
         sub(f / "map.md", rf"^(\| {row} \|.*)\| open \|", r"\1| resolved |")
     for name in ("07-invoice-wording.md", "08-revenue-overview.md"):
-        sub(f / "tickets" / name, r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 09:00")
+        sub(f / "tickets/open" / name, r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 09:00")
+        (f / "tickets/open" / name).rename(f / "tickets/closed" / name)
     put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day", stamp, frozen=date))
     put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-2 · state: review\n\n- x\n\n## 2026-12-10 — check-1 · state: review\n\n- x\n")
 
@@ -357,9 +363,30 @@ def test_base():
     check("base: unknown feature id exits 2", run(root, "F-99", code=2) == "")
 
 
+def test_tickets_banded():
+    root, f = fresh()
+    put(f / "tickets/99-flat.md", ticket("99", "Flat", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-99"]))
+    mod = load_module()
+    tickets = mod.read_tickets(f, mod.Times(root))
+    by_number = {t["number"]: t for t in tickets}
+    check("tickets banded: both bands read, flat tickets/ file invisible",
+          [t["number"] for t in tickets] == ["01", "02", "03", "04", "05", "06", "07", "08"] and "99" not in by_number,
+          [t["file"] for t in tickets])
+    check("tickets banded: file fields carry the band",
+          (by_number.get("01") or {}).get("file") == "tickets/closed/01-what-counts.md"
+          and (by_number.get("07") or {}).get("file") == "tickets/open/07-invoice-wording.md"
+          and (by_number.get("01") or {}).get("band") == "closed" and (by_number.get("07") or {}).get("band") == "open",
+          {n: t["file"] for n, t in by_number.items()})
+    sub(f / "tickets/open/07-invoice-wording.md", r"^Status: open", "Status: claimed")
+    claimed = {t["number"]: t for t in mod.read_tickets(f, mod.Times(root))}
+    t07 = claimed.get("07") or {}
+    check("tickets banded: claimed stays read from open/",
+          t07.get("status") == "claimed" and t07.get("file") == "tickets/open/07-invoice-wording.md", t07)
+
+
 def test_spec_time():
     root, f = fresh()
-    spec, t06, plan = f / "F-12-spec.md", f / "tickets/06-month-length.md", f / "tests/test-plan.md"
+    spec, t06, plan = f / "F-12-spec.md", f / "tickets/closed/06-month-length.md", f / "tests/test-plan.md"
     touch(spec, "2026-12-10 08:00")
     out = run(root, "F-12")
     check("time: a later spec file time changes nothing", f"spec: generated {SPEC_AT}" in out and "does not hold" not in out and "not current" not in out, out)
@@ -372,7 +399,7 @@ def test_spec_time():
 
     # --- the Resolved: line decides, whatever the file says
     root, f = fresh()
-    spec, t06, plan = f / "F-12-spec.md", f / "tickets/06-month-length.md", f / "tests/test-plan.md"
+    spec, t06, plan = f / "F-12-spec.md", f / "tickets/closed/06-month-length.md", f / "tests/test-plan.md"
     sub(t06, r"^Resolved:.*$", "Resolved: 2026-12-09 10:30")
     out = run(root, "F-12")
     check("Resolved: after the Generated minute → /to-spec, although the file is older",
@@ -410,7 +437,7 @@ def test_spec_time():
 
     # --- a decision ticket without a Resolved: line: its file time
     root, f = fresh()
-    spec, t06 = f / "F-12-spec.md", f / "tickets/06-month-length.md"
+    spec, t06 = f / "F-12-spec.md", f / "tickets/closed/06-month-length.md"
     sub(t06, r"^Resolved:.*\n", "")
     check("no Resolved: line, file older than the spec → not stale", "does not hold" not in run(root, "F-12"))
     touch(t06, "2026-12-09 10:30")
@@ -427,7 +454,8 @@ def test_spec_time():
 
 def test_out_of_scope_and_rounds():
     root, f = fresh()
-    sub(f / "tickets/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 11:00")
+    sub(f / "tickets/open/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 11:00")
+    (f / "tickets/open/08-revenue-overview.md").rename(f / "tickets/closed/08-revenue-overview.md")
     out = run(root, "F-12")
     check("out-of-scope ticket settled after the spec → /to-spec", bool(lines(out, "08 (out-of-scope, changed 2026-12-10 11:00) → /to-spec F-12")), out)
     check("round open on the map, all its decision tickets settled → /wayfinder",
@@ -436,8 +464,10 @@ def test_out_of_scope_and_rounds():
 
 def test_changelog():
     root, f = fresh()
-    sub(f / "tickets/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-09 09:00")
-    sub(f / "tickets/07-invoice-wording.md", r"^Status: open", "Status: resolved\nResolved: 2026-12-09 09:00")
+    sub(f / "tickets/open/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-09 09:00")
+    (f / "tickets/open/08-revenue-overview.md").rename(f / "tickets/closed/08-revenue-overview.md")
+    sub(f / "tickets/open/07-invoice-wording.md", r"^Status: open", "Status: resolved\nResolved: 2026-12-09 09:00")
+    (f / "tickets/open/07-invoice-wording.md").rename(f / "tickets/closed/07-invoice-wording.md")
     m = f / "map.md"
     sub(m, r"^\| change-2 \| change \| review \| 2026-12-10 \| open \|", "| change-2 | change | review | 2026-12-10 | resolved |")
     sub(m, r"^\| check-1 \| check \| review \| 2026-12-10 \| open \|",
@@ -566,7 +596,7 @@ def test_git():
         print("SKIP git: commit times (git not found)")
         return
     root, f = fresh()
-    t06 = f / "tickets/06-month-length.md"
+    t06 = f / "tickets/closed/06-month-length.md"
     sub(t06, r"^Resolved:.*\n", "")
     env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t.invalid",
                GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
@@ -609,7 +639,7 @@ def test_ahead_stamps():
     # T4.8: decision ticket Resolved: (minute precision) ahead of the run moment
     root, f = fresh()
     future = future_stamp()
-    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {future}")
+    sub(f / "tickets/closed/06-month-length.md", r"^Resolved:.*$", f"Resolved: {future}")
     f12 = feat(root)
     check("T4.8: future ticket stamp → unknown naming the stamp",
           has(f12, "unknown", f"decision ticket 06 Month length Resolved: {future} is ahead", None), f12["unknown"])
@@ -619,7 +649,7 @@ def test_ahead_stamps():
     root, f = fresh()
     spec_future, ticket_future = future_stamp(30), future_stamp(40)
     sub(f / "F-12-spec.md", rf"^Generated {re.escape(SPEC_AT)}", f"Generated {spec_future}")
-    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {ticket_future}")
+    sub(f / "tickets/closed/06-month-length.md", r"^Resolved:.*$", f"Resolved: {ticket_future}")
     f12 = feat(root)
     check("both stamps ahead: unknown names the spec stamp and the ticket stamp",
           has(f12, "unknown", f"spec Generated {spec_future} is ahead", None)
@@ -635,12 +665,12 @@ def test_ahead_stamps():
     today = datetime.date.today().isoformat()
     sub(f / "F-12-spec.md", rf"^Generated {re.escape(SPEC_AT)}", f"Generated {today}")
     sub(f / "tests/test-plan.md", r"^Spec as of:.*$", f"Spec as of: {today}")
-    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {today} 00:00")
+    sub(f / "tickets/closed/06-month-length.md", r"^Resolved:.*$", f"Resolved: {today} 00:00")
     out = run(root, "F-12")
     check("date-only spec today + ticket today 00:00 → same-day unknown, no ahead flag",
           "is ahead" not in out and bool(lines(out.split("Not derivable")[-1], f"dated to the day only ({today})")), out)
     sub(f / "F-12-spec.md", rf"^Generated {today}", f"Generated {today_stamp()}")
-    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {today}")
+    sub(f / "tickets/closed/06-month-length.md", r"^Resolved:.*$", f"Resolved: {today}")
     out = run(root, "F-12")
     check("date-only ticket Resolved: today (end-of-day reading) is stale, never an ahead flag",
           "is ahead" not in out and bool(lines(out, "settled since: 06 (resolved, changed ")), out)
@@ -651,8 +681,8 @@ def test_ahead_stamps():
 
 def _strip_trail_edges(f):
     """Ticket 03 loses its mapping, ticket 06 its claim; entry meta + heading stay."""
-    sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
-    sub(f / "tickets/06-month-length.md", r"^Supersedes:.*\n", "")
+    sub(f / "tickets/closed/03-rounding-rule.md", r"^Superseded by:.*\n", "")
+    sub(f / "tickets/closed/06-month-length.md", r"^Supersedes:.*\n", "")
 
 
 def _strip_entry_heading(f):
@@ -692,14 +722,14 @@ def test_trail():
           and not items(f12, "act", "`superseded by` heading"), f12["act"])
     # T3.8: one-sided mapping (claim + meta + heading, no mapping on the old decision ticket)
     root, f = fresh()
-    sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
+    sub(f / "tickets/closed/03-rounding-rule.md", r"^Superseded by:.*\n", "")
     f12 = feat(root)
     check("T3.8: missing old mapping → Act now naming the pair and the old decision ticket",
           has(f12, "act", "D-2 → D-6", "/wayfinder F-12")
           and bool(items(f12, "act", "03 Rounding rule")), f12["act"])
     # T3.8, claim only: no mapping, no entry trail; the header claim alone triggers
     root, f = fresh()
-    sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
+    sub(f / "tickets/closed/03-rounding-rule.md", r"^Superseded by:.*\n", "")
     _strip_entry_trail(f)
     f12 = feat(root)
     check("T3.8: claim with no mapping or entry trail → Act now naming claim and old decision ticket",
@@ -708,7 +738,7 @@ def test_trail():
           any("D-6" in i["text"] and "D-2" in i["text"] and "03 Rounding rule" in i["text"] for i in items(f12, "act", "one-sided")), f12["act"])
     # reverse one-sided: mapping + entry trail, no reciprocal claim
     root, f = fresh()
-    sub(f / "tickets/06-month-length.md", r"^Supersedes:.*\n", "")
+    sub(f / "tickets/closed/06-month-length.md", r"^Supersedes:.*\n", "")
     check("trail: missing reciprocal claim → Act now naming the pair",
           has(feat(root), "act", "D-2 → D-6", "/wayfinder F-12"), feat(root)["act"])
     # entry trail only (no header lines): at least one structured claim, missing sides reported
@@ -724,38 +754,38 @@ def test_trail():
     root, f = fresh()
     _strip_trail_edges(f)
     _strip_entry_trail(f)
-    sub(f / "tickets/03-rounding-rule.md", r"^As decided\.$", "D-2 was replaced by D-6, per the session prose.")
+    sub(f / "tickets/closed/03-rounding-rule.md", r"^As decided\.$", "D-2 was replaced by D-6, per the session prose.")
     f12 = feat(root)
     check("T3.14: legacy prose pair → no Act now, no header lines appear",
           not items(f12, "act", "superseded trail") and not items(f12, "act", "one-sided")
-          and "\nSuperseded by:" not in (f / "tickets/03-rounding-rule.md").read_text(encoding="utf-8"), f12["act"])
+          and "\nSuperseded by:" not in (f / "tickets/closed/03-rounding-rule.md").read_text(encoding="utf-8"), f12["act"])
     # T3.12, frozen-target lone claim (kept): resolution is the check; no old side is expected
     root, f = fresh()
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     f12 = feat(root)
     check("T3.12: frozen-target lone qualified claim resolving in the named feature → nothing",
           not items(f12, "act", "F-7 D-1") and not items(f12, "leftover", "F-7 D-1"), f12["act"])
     with open(f / "reasons.md", "a") as r:
-        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+        r.write("\n## D-9 New rule — active\nsource: tickets/closed/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
     check("T3.12: qualified entry meta to a frozen feature, claim + meta present → nothing",
           not items(feat(root), "act", "F-7 D-1"), feat(root)["act"])
     # T3.12, resolving-claim case: a complete pair (old mapping + old heading + claim + meta) → nothing in either feature
     root, f = fresh()
     g7 = root / "features" / "F-7"
     sub(g7 / "map.md", r"^Frozen:.*\n", "")
-    sub(g7 / "tickets/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
+    sub(g7 / "tickets/closed/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
     sub(g7 / "reasons.md", r"## D-1 The PDF holds the lines — active", "## D-1 The PDF holds the lines — superseded by F-12 D-9")
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     with open(f / "reasons.md", "a") as r:
-        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+        r.write("\n## D-9 New rule — active\nsource: tickets/closed/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
     f12, f7 = feat(root), feat(root, "F-7")
     check("T3.12: complete pair resolving → nothing in either feature",
           not items(f12, "act", "F-7 D-1") and not items(f7, "act", "F-7 D-1 → F-12 D-9"), (f12["act"], f7["act"]))
     # T3.13: a qualified claim naming no Answer id of the named feature
     root, f = fresh()
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-9"))
     f12 = feat(root)
     check("T3.13: unresolved qualified claim → Act now naming claim and missing target",
@@ -763,10 +793,10 @@ def test_trail():
     # cross-feature to a non-frozen feature still expects the old side
     root, f = fresh()
     sub(root / "features/F-7/map.md", r"^Frozen:.*\n", "")
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     with open(f / "reasons.md", "a") as r:
-        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+        r.write("\n## D-9 New rule — active\nsource: tickets/closed/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
     f12, f7 = feat(root), feat(root, "F-7")
     check("trail x-feature: old side missing → Act now once, in the old feature with its command, not in the superseding feature",
           has(f7, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-7") and not items(f12, "act", "F-7 D-1 → F-12 D-9")
@@ -775,18 +805,18 @@ def test_trail():
     root, f = fresh()
     g7 = root / "features" / "F-7"
     sub(g7 / "map.md", r"^Frozen:.*\n", "")
-    sub(g7 / "tickets/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
+    sub(g7 / "tickets/closed/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
     sub(g7 / "reasons.md", r"## D-1 The PDF holds the lines — active", "## D-1 The PDF holds the lines — superseded by F-12 D-9")
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"]))
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"]))
     with open(f / "reasons.md", "a") as r:
-        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+        r.write("\n## D-9 New rule — active\nsource: tickets/closed/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
     f12, f7 = feat(root), feat(root, "F-7")
     check("trail x-feature: new claim missing → Act now once, in the new feature with its command, not in the old feature",
           has(f12, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-12") and not items(f7, "act", "F-7 D-1 → F-12 D-9"), (f12["act"], f7["act"]))
     # x-feature claim-only (no mapping/meta/heading anywhere): once, in the old feature, naming successor + old id + old ticket
     root, f = fresh()
     sub(root / "features/F-7/map.md", r"^Frozen:.*\n", "")
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     f12, f7 = feat(root), feat(root, "F-7")
     check("trail x-feature claim-only: once in the old feature naming successor F-12 D-9, old F-7 D-1 and old decision ticket 01",
@@ -796,7 +826,7 @@ def test_trail():
     # trail items stay Act now even on a frozen feature (never routed to leftover)
     root, f = fresh()
     freeze(f)
-    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+    put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-9"))
     f12 = feat(root)
     check("trail: unresolved claim on a frozen feature → Act now, not leftover",
@@ -835,7 +865,7 @@ def test_header_and_flags():
 
 # ---------- 3 interaction spec ----------
 
-GRILLED = ("\n## D-7 The row menu opens the dialog — active\nsource: tickets/06-month-length.md · 2026-12-08 · targets: product-part: billing · topics: billing, interaction\n- Reason: one way in\n")
+GRILLED = ("\n## D-7 The row menu opens the dialog — active\nsource: tickets/closed/06-month-length.md · 2026-12-08 · targets: product-part: billing · topics: billing, interaction\n- Reason: one way in\n")
 
 
 def with_interaction(line="Interaction spec: required", grilled=True):
@@ -946,11 +976,11 @@ def with_catch_up(status="open"):
 
 def test_catch_up():
     root, f = with_catch_up()
-    put(f / "tickets/09-taken-over-invoice.md", ticket("09", "Invoice area", "grilling", "pm", "change-3 · state: review", "", "open", [],
+    put(f / "tickets/open/09-taken-over-invoice.md", ticket("09", "Invoice area", "grilling", "pm", "change-3 · state: review", "", "open", [],
                                                        context='Taken over: [outside spec](../material/outside-spec-2026-12-10.md), "Invoice"'))
-    put(f / "tickets/10-taken-over-plans.md", ticket("10", "Plans area", "grilling", "pm", "change-3 · state: review", "", "open", [],
-                                                     context='Taken over: [06](06-month-length.md), "Decision D-6"'))
-    put(f / "tickets/11-taken-over-done.md", ticket("11", "Done area", "grilling", "pm", "change-3 · state: review", "", "resolved", [],
+    put(f / "tickets/open/10-taken-over-plans.md", ticket("10", "Plans area", "grilling", "pm", "change-3 · state: review", "", "open", [],
+                                                     context='Taken over: [06](../closed/06-month-length.md), "Decision D-6"'))
+    put(f / "tickets/closed/11-taken-over-done.md", ticket("11", "Done area", "grilling", "pm", "change-3 · state: review", "", "resolved", [],
                                                     context='Taken over: [x](../material/x.md), "Done"'))
     f12, out = feat(root), run(root, "F-12")
     check("catch-up: named round open → one line 'catch-up running, round change-3'",
@@ -975,7 +1005,7 @@ def test_catch_up():
         log.write("\n## 2026-12-10\n\nHarvested: 2026-12-10\nSince: all\nRound: change-3 · state: review\n")
     put(f / "tests/test-run-2.md", f"# Test run 2 — F-12\n\nDate: 2026-12-10\nSpec as of: {SPEC_AT}\n")
     for name in ("09-taken-over-invoice.md", "10-taken-over-plans.md"):
-        sub(f / "tickets" / name, r"^Status: open", "Status: claimed")
+        sub(f / "tickets/open" / name, r"^Status: open", "Status: claimed")
     f12 = feat(root)
     check("catch-up: `Since: all` section, a run on the opening day, nothing open taken over → only the running line",
           nowhere({**f12, "facts": []}, "catch-up") and nowhere(f12, "Since: all") and f12["catch_up"]["collected_all"] is True
@@ -990,7 +1020,7 @@ def test_catch_up():
 
     # decisions without a recorded reason
     root, f = with_catch_up("resolved")
-    put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10", "D-6"]))
+    put(f / "tickets/closed/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10", "D-6"]))
     put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-3 · state: review\n\n- x\n")
     f12, out = feat(root), run(root, "F-12")
     check("catch-up: Answer headings whose id has no reasons.md heading → info line with the count",
@@ -999,14 +1029,14 @@ def test_catch_up():
           nowhere(f12, "catch-up running") and nowhere(f12, "Since: all") and nowhere(f12, "snapshot") and nowhere(f12, "no test run since")
           and f12["catch_up"]["round_status"] == "resolved", f12)
     with open(f / "reasons.md", "a") as r:
-        r.write("\n## D-9 As built, nine — superseded by D-10\nsource: tickets/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n"
-                "\n## D-10 As built, ten — active\nsource: tickets/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n")
+        r.write("\n## D-9 As built, nine — superseded by D-10\nsource: tickets/closed/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n"
+                "\n## D-10 As built, ten — active\nsource: tickets/closed/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n")
     check("catch-up: a heading in reasons.md, active or superseded, is a recorded reason", nowhere(feat(root), "without a recorded reason"))
 
     # a decision with a no-reason marker in its Answer is settled: not listed as without a reason
     root, f = with_catch_up("resolved")
-    put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10"]))
-    with open(f / "tickets/09-as-built.md", "a") as t:
+    put(f / "tickets/closed/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10"]))
+    with open(f / "tickets/closed/09-as-built.md", "a") as t:
         t.write("\n### Facts\n\n- D-9: no reason recorded — none given when asked, 2026-12-10\n")
     put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-3 · state: review\n\n- x\n")
     f12 = feat(root)
@@ -1018,7 +1048,7 @@ def test_catch_up():
     root, f = fresh()
     sub(f / "map.md", r"^State: review", "State: delivery")
     put(f / "issues/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5, D-6\n")
-    put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-1 · state: review", "", "resolved", ["D-9"]))
+    put(f / "tickets/closed/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-1 · state: review", "", "resolved", ["D-9"]))
     f12 = feat(root)
     check("no `Catch-up:` line, in build, never collected, implementation tickets exist → no catch-up suggestion, no reason count",
           nowhere(f12, "catch-up") and nowhere(f12, "without a recorded reason") and f12["catch_up"] is None, f12)
@@ -1160,7 +1190,7 @@ def test_robust():
 
 def main():
     try:
-        for test in (test_base, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
+        for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
                      test_upstream_and_migrations, test_robust):
             test()
