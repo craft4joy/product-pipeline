@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # F-03 banded-layout migration: move every item to its derived band, rename
 # issues/ to implementation-ticket/, recompute relative links and
-# reasons.md source: paths. Run from the workspace root (or pass the
+# reasons.md/out-of-scope.md source: paths. Run from the workspace root (or pass the
 # workspace root as $1). Idempotent: a re-run changes nothing.
 set -eu
 python3 - "${1:-$PWD}" <<'PY'
@@ -27,16 +27,48 @@ links_recomputed = sources_recomputed = 0
 def rel(p): return Path(p).relative_to(root).as_posix()
 def read(p): return Path(p).read_text(encoding="utf-8", errors="surrogateescape")
 def field(p, name):
-    m = re.search(rf"(?m)^[ \t]*{name}:[ \t]*(\S+)", read(p))
-    return m.group(1).strip("\"'").strip(",;").lower() if m else None
+    # Header block only (mirror status.py header()): optional title/blank lines at file top,
+    # then the contiguous `Key: value` lines; stop at the first blank line after that block
+    # starts, at a `## ` heading, or at any other prose line. A body-quoted `Status:`/`State:`
+    # after the header block therefore never derives a band.
+    seen_header = False
+    for line in read(p).splitlines():
+        if line.startswith("## "): break
+        if not line.strip():
+            if seen_header: break
+            continue
+        if not seen_header and line.lstrip().startswith("# "):
+            continue
+        m = re.match(r"^[ \t]*([A-Za-z][A-Za-z0-9 -]*):[ \t]*(\S+)", line)
+        if not m: break
+        seen_header = True
+        if m.group(1).strip().lower() == name.lower():
+            return m.group(2).strip("\"'").strip(",;").lower()
+    return None
 
 # Known feature states: fixed + build + defaults, plus downstream from pipeline.yaml.
 feature_states = set(FEATURE_OPEN) | {"released"}
 pyaml = root / "pipeline.yaml"
 if pyaml.is_file():
-    t = read(pyaml)
-    m = re.search(r"(?ms)^downstream:[ \t]*\[(.*?)\]", t) or re.search(r"(?m)^downstream:[ \t]*(\S+)[ \t]*$", t)
-    if m: feature_states |= {w.strip("\"'").lower() for w in re.split(r"[,\s]+", m.group(1)) if w.strip("\"'")}
+    _lines = read(pyaml).splitlines()
+    for _i, _line in enumerate(_lines):
+        _m = re.match(r"^[ \t]*downstream:[ \t]*(.*)$", _line)
+        if not _m: continue
+        _rest = _m.group(1).strip()
+        _fm = re.match(r"\[(.*?)\]", _rest)
+        if _fm:
+            feature_states |= {w.strip("\"'").lower() for w in re.split(r"[,\s]+", _fm.group(1)) if w.strip("\"'")}
+        elif _rest:
+            feature_states |= {w.strip("\"'").lower() for w in re.split(r"[,\s]+", _rest.split("#", 1)[0]) if w.strip("\"'")}
+        else:
+            # block list: dash items under the key (indented, or at the key's own indent)
+            for _item in _lines[_i + 1:]:
+                _im = re.match(r"^[ \t]*-[ \t]+(\S+)", _item)
+                if _im:
+                    feature_states.add(_im.group(1).strip(",;\"'").lower())
+                elif _item.strip():
+                    break
+        break
 def feature_band(state):
     if state == "released": return "closed"
     return "open" if state in feature_states else None
@@ -98,9 +130,14 @@ if features_dir.is_dir() and not features_dir.is_symlink():
         else:
             new_root = rel(froot)
             warnings.append(f"warning: cannot derive band for feature {rel(froot)} (State: {state or 'missing'}) - folder left in place")
-        feat = {"old_root": froot, "old_rel": rel(froot), "new_rel": new_root, "id": fid,
+        feat = {"old_root": froot, "old_rel": rel(froot), "new_rel": new_root, "id": fid, "known": band is not None,
                 "ticket_band": {}, "tickets": [], "impls": [], "residuals": []}
         features.append(feat)
+        if not band:
+            # Unknown-State feature: leave the whole feature untouched - do not band its
+            # tickets/implementation tickets or rename issues/ inside the flat folder
+            # (they would band under an undiscoverable feature). One warning above only.
+            continue
         tick_dir = froot / "tickets"
         if tick_dir.is_dir() and not tick_dir.is_symlink():
             for p, sub in collect(tick_dir):
@@ -139,7 +176,7 @@ for p, new_rel in idea_records: exact[rel(p)] = new_rel
 prefixes = []  # (old prefix, new prefix)
 for feat in features:
     if feat["new_rel"] != feat["old_rel"]: prefixes.append((feat["old_rel"], feat["new_rel"]))
-    prefixes.append((f"{feat['old_rel']}/issues", f"{feat['new_rel']}/implementation-ticket"))
+    if feat["known"]: prefixes.append((f"{feat['old_rel']}/issues", f"{feat['new_rel']}/implementation-ticket"))
     for p, inner in feat["tickets"]:
         exact[rel(p)] = f"{feat['new_rel']}/{inner}"
     for p, inner, _known in feat["impls"]:
@@ -188,7 +225,23 @@ for feat in features:
     if feat["new_rel"] != feat["old_rel"]:
         do_move(feat["old_root"], root / feat["new_rel"])
 
-# --- recompute links (inbound + outbound) and reasons source: paths ---
+# --- abort on any failed move BEFORE rewriting links/sources ---
+# Rewriting on the intended-path map after a collision would point links at files that
+# never moved; report the moves attempted and exit 1 with every link/source untouched.
+if errors:
+    print("Banded-layout migration")
+    if moves:
+        print(f"Moved {len(moves)} item(s) (aborted before link/source rewriting):")
+        for mv in moves: print(f"  {mv}")
+    else:
+        print("Moved 0 items - aborted before link/source rewriting.")
+    print("Relative links recomputed: 0")
+    print("reasons.md and out-of-scope.md source: paths recomputed: 0")
+    for w in dict.fromkeys(warnings): print(w)
+    for e in errors: print(f"error: {e}", file=sys.stderr)
+    sys.exit(1)
+
+# --- recompute links (inbound + outbound) and reasons/out-of-scope source: paths ---
 INLINE = re.compile(r'(!?\[[^\]\n]*\])\((<[^>]+>|[^)\s]+)((?:[ \t]+(?:"[^"]*"|\'[^\']*\'))?)[ \t]*(\))')
 REFDEF = re.compile(r'(?m)^([ \t]{0,3}\[[^\]\n]+\]:[ \t]*)(<[^>]+>|[^)\s]+)([^\n]*)$')
 SOURCE = re.compile(r'(source:[ \t]*)(?:\./)?(tickets/(?:(?:open|closed)/)?([^\s·]+))')
@@ -240,13 +293,15 @@ for old_rel, new_rel in md_inventory:
         if label.lstrip().startswith("[^"): return m.group(0)
         return f"{label}{retarget(m.group(2), _o, _n, is_ref=True)}{m.group(3)}"
     text = REFDEF.sub(_ref, text)
-    feat = feature_of(old_rel) if Path(new_rel).name == "reasons.md" else None
-    if feat:
-        def _src(m, _f=feat):
+    _src_name = Path(new_rel).name
+    feat = feature_of(old_rel) if _src_name in ("reasons.md", "out-of-scope.md") else None
+    if feat and feat["known"]:
+        _src_label = "reasons" if _src_name == "reasons.md" else "out-of-scope"
+        def _src(m, _f=feat, _old=old_rel, _label=_src_label):
             global sources_recomputed
             fn = m.group(3); b = _f["ticket_band"].get(fn)
             if not b:
-                warnings.append(f"warning: reasons source has no banded ticket: {_f['old_rel']}/reasons.md -> {fn}")
+                warnings.append(f"warning: {_label} source has no banded ticket: {_old} -> {fn}")
                 return m.group(0)
             new = f"tickets/{b}/{fn}"
             if new != m.group(2): sources_recomputed += 1
@@ -285,7 +340,7 @@ elif errors:
 else:
     print("Moved 0 items - every item already in its derived band.")
 print(f"Relative links recomputed: {links_recomputed}")
-print(f"reasons.md source: paths recomputed: {sources_recomputed}")
+print(f"reasons.md and out-of-scope.md source: paths recomputed: {sources_recomputed}")
 if changed_files: print(f"Files rewritten: {len(changed_files)} ({', '.join(changed_files)})")
 if removed: print(f"Empty dirs removed: {len(removed)} ({', '.join(removed)})")
 for w in dict.fromkeys(warnings): print(w)

@@ -125,6 +125,7 @@ Interaction: F-12-interaction.md › Click-through › Row menu (only with an in
 </local-ticket-template>
 
 - `Status:` is `open`, `claimed` or `done`; claim before any work. Claim does not move the file. Setting `done` moves it from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation, recomputing every inbound relative link pointing at it and its own outbound relative links for its new location
+- Fix-on-next-touch (D-11): an implementation ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it
 - Acceptance criteria are the test-plan cases first, by id and title; add own criteria only where no case covers a spec rule, and say so in the quiz
 
 <issue-template>
