@@ -2,6 +2,8 @@
 
 The `State:` line of the map. States, markers and the handover rule: [../pipeline-rules/LIFECYCLE.md](../pipeline-rules/LIFECYCLE.md). `wayfinder` is the only skill that writes this line.
 
+- Fix-on-next-touch (D-11): a feature reported as a band mismatch moves the whole folder to its derived band, links recomputed, before other work on it
+
 ## Change the state
 
 Only on the PM's word: never inferred from the files, never as a side effect of another step.

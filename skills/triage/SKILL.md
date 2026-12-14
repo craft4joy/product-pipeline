@@ -57,6 +57,7 @@ stateDiagram-v2
 - The mover recomputes, in the same operation:
   - every inbound relative link pointing at the idea
   - the idea's own outbound relative links, for its new location
+- Fix-on-next-touch (D-11): an idea reported as a band mismatch is moved to its derived band, links recomputed, before other work on it
 
 ## With an issue tracker
 

@@ -37,6 +37,6 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all implementation tickets are complete, call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single fresh **implementer subagent**.
 
-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each implementation ticket the way the issue tracker closes work, and report the integration branch. With the local tracker: setting `Status: done` moves the ticket file from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation, recomputing its inbound and outbound relative links; claiming (`open` → `claimed`) does not move it.
+8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each implementation ticket the way the issue tracker closes work, and report the integration branch. With the local tracker: setting `Status: done` moves the ticket file from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation, recomputing its inbound and outbound relative links; claiming (`open` → `claimed`) does not move it. A ticket reported as a band mismatch (D-11) moves to its derived band, links recomputed, before other work on it.
 
 9. Clean up all **implementer subagent** worktrees.
