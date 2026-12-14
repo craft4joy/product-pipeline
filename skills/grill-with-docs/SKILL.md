@@ -97,6 +97,9 @@ Every decision ticket of the session ends as exactly one of:
 - A finding of a check that the PM accepts as it is: Applied, recorded as [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Known gaps" says (topic `known-gap`)
 - A finding of a check that ends Not done or Deferred while its effect remains after release: ask whether it is also a known gap; yes → the `known-gap` decision is recorded too, as that section says, so the spec shows it
 - An item that reverses an active decision: show the old decision with its reason next to the new wish; Applied supersedes it
+  - On resolving, write the old decision ticket's `Superseded by:` mapping and this decision ticket's `Supersedes:` claim, even with no entry
+  - The old Answer stays byte-for-byte as written
+  - A frozen old feature is left untouched; the claim here names it qualified, e.g. `F-01 D-02`
 - An item that brings an exclusion back: show the entry of `out-of-scope.md` first; Applied removes it there
 - When the round will write a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)): per Applied decision, collect what that file requires at the feature's state now (reversible, reach, what it causes for whoever builds) into the entry's `Consequences:` line
 

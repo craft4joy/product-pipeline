@@ -29,7 +29,7 @@ flowchart LR
 2. **Read the records.** Use the project's domain glossary vocabulary throughout the spec, and respect the product rules in the area you're touching.
    - `map.md`: Destination, header lines, Rounds
    - `reasons.md`: the active entries; a superseded entry is read only to name what a decision replaced
-   - Decision tickets with `Status: resolved`: in each Answer, the parts whose decision id is active, the parts whose id has no `reasons.md` entry and is superseded by none, and the `### Facts` bullets; a fact with a later `Corrects <NN>:` bullet is read in its newest form ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer")
+   - Decision tickets with `Status: resolved`: in each Answer, the parts whose decision id is active, the parts whose id has no `reasons.md` entry and is superseded by none — no superseded entry heading, and no mapping for its id on this decision ticket's `Superseded by:` header line — and the `### Facts` bullets; a fact with a later `Corrects <NN>:` bullet is read in its newest form ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer")
    - A decision ticket with `Status: out-of-scope`: only an Answer part whose decision id is active (a known gap)
    - `out-of-scope.md`: every entry
    - `GLOSSARY.md`, and the rule files of the decisions' topics, found as the context lookup does ([../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md))
