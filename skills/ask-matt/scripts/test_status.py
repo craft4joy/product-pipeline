@@ -647,6 +647,7 @@ def test_ahead_stamps():
 
 
 # ---------- superseded trail (T3.7-T3.9, T3.12-T3.14) ----------
+# D-22 (F-02 spec decision): compare the old entry's heading only where an old entry exists.
 
 def _strip_trail_edges(f):
     """Ticket 03 loses its mapping, ticket 06 its claim; entry meta + heading stay."""
@@ -654,8 +655,12 @@ def _strip_trail_edges(f):
     sub(f / "tickets/06-month-length.md", r"^Supersedes:.*\n", "")
 
 
-def _strip_entry_trail(f):
+def _strip_entry_heading(f):
     sub(f / "reasons.md", r"— superseded by D-6", "— active")
+
+
+def _strip_entry_trail(f):
+    _strip_entry_heading(f)
     sub(f / "reasons.md", r"supersedes D-2 · ", "")
 
 
@@ -669,7 +674,7 @@ def test_trail():
     check("T3.7: consistent pair reports nothing", nowhere(f12, "superseded trail") and not items(f12, "act", "D-2 → D-6"), f12["act"])
     # D-22 heading missing: mapping + claim + entry meta present, old heading still active → Act now, heading only
     root, f = fresh()
-    sub(f / "reasons.md", r"— superseded by D-6", "— active")
+    _strip_entry_heading(f)
     f12 = feat(root)
     check("D-22 heading missing: old heading active with mapping+claim+meta → Act now reports the missing heading only",
           any("D-2 → D-6" in i["text"] and "03 Rounding rule" in i["text"]
