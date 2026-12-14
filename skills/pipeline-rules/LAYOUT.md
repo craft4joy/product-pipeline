@@ -18,7 +18,7 @@ ideas/closed/NNNN-<slug>.md     one file per idea
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
 baseline/<product>/             optional: shipped behaviour, every fact with its source
-features/<ID>/
+features/<band>/<ID>/            band from State: open/ before released, closed/ at released
   <ID>-spec.md                  generated; never edited by hand
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
   CHANGELOG.md                  generated entries
@@ -36,6 +36,8 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 ```
 
 - Nothing else at the top of a feature folder; anything unlisted goes to `material/`
+- Feature band: `open/` for `idea`, `backlog`, `selected`, `specification`, `review`, `finished`, `build`; `closed/` for `released`
+- A band folder exists only when it holds at least one feature
 - Links inside these files are relative
 - Formats and their owners:
 

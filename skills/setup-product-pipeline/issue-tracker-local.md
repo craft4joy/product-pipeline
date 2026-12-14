@@ -5,8 +5,8 @@ Ideas and implementation tickets for this repo live as markdown files next to th
 ## Conventions
 
 - One idea per file: `ideas/open/<NNNN>-<slug>.md` or `ideas/closed/<NNNN>-<slug>.md`, numbered from `0001`; `Status:` derives the band
-- One feature per directory: `features/<ID>/`
-- The spec is `features/<ID>/<ID>-spec.md`, generated, never edited by hand
+- One feature per directory: `features/<band>/<ID>/` (`open/` before `released`, `closed/` at `released`)
+- The spec is `features/<band>/<ID>/<ID>-spec.md`, generated, never edited by hand
 - Implementation tickets are one file each at `features/<ID>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined file
 - State is recorded as a `Status:` line near the top of each idea and each implementation ticket (see `triage-labels.md` for the idea states)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading

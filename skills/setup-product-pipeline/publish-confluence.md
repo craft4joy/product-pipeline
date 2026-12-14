@@ -1,6 +1,6 @@
 # Publish: wiki page on Confluence
 
-How `/publish` keeps one Confluence page per feature in step with the generated spec. The file `features/<ID>/<ID>-spec.md` stays the home; the page is a copy. Fill every `<…>` during setup; delete what does not apply.
+How `/publish` keeps one Confluence page per feature in step with the generated spec. The file `features/<band>/<ID>/<ID>-spec.md` stays the home; the page is a copy. Fill every `<…>` during setup; delete what does not apply.
 
 ## Where pages live
 

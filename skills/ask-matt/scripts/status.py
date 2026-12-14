@@ -582,6 +582,12 @@ def read_reasons(folder):
     return entries, {i.upper() for i in REASON_ID.findall(text)}
 
 
+def feature_folders(root):
+    """Feature folders at features/<band>/<ID>/ (open and closed), sorted by numeric id across bands."""
+    folders = [p for band in ("open", "closed") for p in (root / "features" / band).glob("*") if p.is_dir()]
+    return sorted(folders, key=lambda p: ([int(n) for n in re.findall(r"\d+", p.name)] or [0], p.parent.name, p.name))
+
+
 def trail_index(root, times):
     """Every superseded pair in the workspace, from structured claims only (headers, entry meta/headings).
 
@@ -590,7 +596,7 @@ def trail_index(root, times):
     successor id that decision ticket holds; a claim matching no pair is checked on its own (D-14).
     """
     feats = {}
-    for folder in sorted(p for p in (root / "features").glob("*") if p.is_dir()):
+    for folder in feature_folders(root):
         fid = folder.name.upper()
         _, head = header(read(folder / "map.md"))
         tickets = read_tickets(folder, times)
@@ -1256,7 +1262,7 @@ def main():
     times = Times(root)
     run_at = datetime.datetime.now()
     today = run_at.date().isoformat()
-    folders = sorted((p for p in (root / "features").glob("*") if p.is_dir()), key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)] or [0])
+    folders = feature_folders(root)
     result = {"date": today, "notes": profile["_notes"],
               "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
     ideas = read_ideas(root, profile)
@@ -1266,7 +1272,7 @@ def main():
     if args.what.lower() != "status":
         match = [p for p in folders if p.name.lower() == args.what.lower()]
         if not match:
-            print(f"no feature folder features/{args.what} under {root}", file=sys.stderr)
+            print(f"no feature folder features/<band>/{args.what} under {root}", file=sys.stderr)
             return 2
         result["features"] = [feature_status(match[0], profile, times, root, ideas, run_at=run_at, trail=trail)]
     else:

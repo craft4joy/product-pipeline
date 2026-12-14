@@ -129,7 +129,7 @@ MAP_12 = """# F-12 Partial periods charged per day
 State: review
 Order: spec-first
 Targets: product-part: billing
-Ideas: [0001](../../ideas/closed/0001-per-day.md)
+Ideas: [0001](../../../ideas/closed/0001-per-day.md)
 Depends on: F-7
 
 ## Destination
@@ -286,7 +286,7 @@ def fresh():
     root = Path(tempfile.mkdtemp(prefix="status-test-"))
     ROOTS.append(root)
     put(root / "pipeline.yaml", PROFILE)
-    f = root / "features" / "F-12"
+    f = root / "features" / "open" / "F-12"
     put(f / "map.md", MAP_12)
     for number, slug, title, kind, origin, round_, blocked, status, ids in TICKETS_12:
         extra = {"superseded_by": "D-2 → D-6"} if number == "03" else {"supersedes": "D-2"} if number == "06" else {}
@@ -299,7 +299,7 @@ def fresh():
     put(f / "material" / "review-ines.md", "# Review — Ines\n")
     put(f / "tests" / "test-plan.md", f"# Test plan — F-12\n\nSpec as of: {SPEC_AT}\n\n## 1 Area\n\n### T1.1 A case\n\n- Expected: 15 days\n\n"
                                       "## Unclear in the spec\n\n- T4.1: how is the range written in other languages?\n")
-    g = root / "features" / "F-7"
+    g = root / "features" / "closed" / "F-7"
     old = "2026-10-01 09:00"
     put(g / "map.md", "# F-7 Invoice PDF\n\nState: released\nFrozen: 2026-10-02\nOrder: spec-first\nTargets: product-part: billing\n\n"
                       "## Rounds\n\n| Round | Kind | State stamp | Opened | Status |\n|---|---|---|---|---|\n"
@@ -355,6 +355,8 @@ def test_base():
     check("base: ticket counts on the meta line", "decision tickets: 2 open (1 blocked), 0 claimed, 6 resolved, 0 out of scope" in out, out)
     check("base: summary line without new flags", bool(lines(out, "F-12 Partial periods charged per day — state: review (changelog entries are written)")), out)
     check("base: unknown feature id exits 2", run(root, "F-99", code=2) == "")
+    check("base: features sorted by numeric id across bands (closed F-7 before open F-12)",
+          [x["id"] for x in json.loads(run(root, "status", "--json"))["features"]] == ["F-7", "F-12"], out)
 
 
 def test_spec_time():
@@ -748,7 +750,7 @@ def test_trail():
           not items(feat(root), "act", "F-7 D-1"), feat(root)["act"])
     # T3.12, resolving-claim case: a complete pair (old mapping + old heading + claim + meta) → nothing in either feature
     root, f = fresh()
-    g7 = root / "features" / "F-7"
+    g7 = root / "features" / "closed" / "F-7"
     sub(g7 / "map.md", r"^Frozen:.*\n", "")
     sub(g7 / "tickets/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
     sub(g7 / "reasons.md", r"## D-1 The PDF holds the lines — active", "## D-1 The PDF holds the lines — superseded by F-12 D-9")
@@ -768,7 +770,7 @@ def test_trail():
           has(f12, "act", "F-7 D-9", "/wayfinder F-12"), f12["act"])
     # cross-feature to a non-frozen feature still expects the old side
     root, f = fresh()
-    sub(root / "features/F-7/map.md", r"^Frozen:.*\n", "")
+    sub(root / "features/closed/F-7/map.md", r"^Frozen:.*\n", "")
     put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     with open(f / "reasons.md", "a") as r:
@@ -779,7 +781,7 @@ def test_trail():
           and len(items(f7, "act", "F-7 D-1 → F-12 D-9")) + len(items(f12, "act", "F-7 D-1 → F-12 D-9")) == 1, (f12["act"], f7["act"]))
     # x-feature, new side missing only (old mapping + old heading + meta present, no reciprocal claim)
     root, f = fresh()
-    g7 = root / "features" / "F-7"
+    g7 = root / "features" / "closed" / "F-7"
     sub(g7 / "map.md", r"^Frozen:.*\n", "")
     sub(g7 / "tickets/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
     sub(g7 / "reasons.md", r"## D-1 The PDF holds the lines — active", "## D-1 The PDF holds the lines — superseded by F-12 D-9")
@@ -791,7 +793,7 @@ def test_trail():
           has(f12, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-12") and not items(f7, "act", "F-7 D-1 → F-12 D-9"), (f12["act"], f7["act"]))
     # x-feature claim-only (no mapping/meta/heading anywhere): once, in the old feature, naming successor + old id + old ticket
     root, f = fresh()
-    sub(root / "features/F-7/map.md", r"^Frozen:.*\n", "")
+    sub(root / "features/closed/F-7/map.md", r"^Frozen:.*\n", "")
     put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     f12, f7 = feat(root), feat(root, "F-7")
@@ -1152,11 +1154,11 @@ def test_robust():
     root = Path(tempfile.mkdtemp(prefix="status-test-"))
     ROOTS.append(root)
     check("robust: an empty folder", "Features (0)" in run(root, "status"))
-    (root / "features/F-1").mkdir(parents=True)
+    (root / "features/open/F-1").mkdir(parents=True)
     check("robust: a feature folder without a map → /wayfinder", bool(lines(run(root, "status"), "no map.md in the feature folder → /wayfinder F-1")))
-    put(root / "features/F-1/map.md", "# F-1 X\n\nState: nowhere\nInteraction spec: required · pages:\nSpec weight: light\nCatch-up:\n")
-    put(root / "features/F-1/user-docs/end-user.md", "")
-    put(root / "features/F-1/F-1-interaction-x.md", "")
+    put(root / "features/open/F-1/map.md", "# F-1 X\n\nState: nowhere\nInteraction spec: required · pages:\nSpec weight: light\nCatch-up:\n")
+    put(root / "features/open/F-1/user-docs/end-user.md", "")
+    put(root / "features/open/F-1/F-1-interaction-x.md", "")
     put(root / "pipeline.yaml", "user-docs: off\ngit: by-hand\n")
     out = run(root, "status")
     check("robust: an unknown state, empty header values, empty files and a scalar `user-docs:` do not crash",
