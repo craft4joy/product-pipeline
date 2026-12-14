@@ -22,6 +22,7 @@
 | `user-docs` | `audiences`: map of audience → `who`, `needs`, `roles`, `tone`, `language`, `internal-notes`, `reasons` | `end-user`, `internal` |
 | `feature-word` | what a unit of work is called in this team | `feature` |
 | `id-pattern` | how feature ids look | `F-{n}` |
+| `pipeline-version` | plugin version (`product-pipeline`) the workspace was last migrated to; a workspace without it reads as oldest. Setup writes it on a fresh setup; `/setup-product-pipeline upgrade` rewrites it. A migration in the plugin's `migrations/` folder is open while its version is above this one | installed plugin version (written by setup) |
 
 ## Default profile
 
@@ -54,6 +55,8 @@ user-docs:
   audiences:
     end-user: { language: en, internal-notes: off }
     internal: { language: en, internal-notes: on, reasons: on }
+
+# pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
 
 ## Round kinds

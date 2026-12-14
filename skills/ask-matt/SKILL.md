@@ -82,8 +82,8 @@ A starting situation that generates work, then merges onto the main flow.
 ## Around the flow
 
 - **`/baseline`**: optional. What the product does today, every fact with its source: `create` once, `update` as repair, `answer` for open questions, `fold` at a truth handover.
-- **`/maintain`**: the pipeline changes itself: a change to a skill or flow, a migration of feature folders, the upstream check. Findings from `/retro` enter here.
-- **`/retro`**: look back over a session and propose improvements to the agent's environment; `/maintain` carries them out.
+- Changing the pipeline itself happens in its own repository, outside this plugin; open an idea there.
+- **`/retro`**: look back over a session and propose improvements to the agent's environment; a finding worth acting on becomes an idea.
 
 ## Only with `write-code` on and the write-code plugin
 

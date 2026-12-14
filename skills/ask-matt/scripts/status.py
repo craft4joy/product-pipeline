@@ -943,12 +943,32 @@ def baseline_status(root):
 
 
 def upstream_status(root):
-    text = read(root / "UPSTREAM.md")
+    text = read(root / "repos/product-pipeline/UPSTREAM.md") or read(root / "UPSTREAM.md")
     if not text:
         return None
     checked = re.search(r"^Last checked:\s*(\S+)", text, re.M)
     synced = re.search(r"^Synced commit:\s*(\S+)", text, re.M)
     return {"last_checked": checked.group(1) if checked else None, "synced_commit": synced.group(1) if synced else None}
+
+
+def _ver_tuple(v):
+    return tuple(int(p) if p.isdigit() else 0 for p in str(v).split("."))
+
+
+def migrations_status(root, profile):
+    """Open migrations: those above the workspace's pipeline-version (missing = oldest, 0.0.0).
+
+    The migrations folder ships with this plugin, beside skills/ (parents[3] from skills/ask-matt/scripts/)."""
+    mig_dir = Path(__file__).resolve().parents[3] / "migrations"
+    if not mig_dir.is_dir():
+        return []
+    workspace_version = _ver_tuple(profile.get("pipeline-version") or "0.0.0")
+    open_migrations = []
+    for p in mig_dir.glob("*.md"):
+        m = re.match(r"^(\d+\.\d+\.\d+)-.+\.md$", p.name)
+        if m and _ver_tuple(m.group(1)) > workspace_version:
+            open_migrations.append((_ver_tuple(m.group(1)), p.name))
+    return [name for _, name in sorted(open_migrations)]
 
 
 # ---------- output ----------
@@ -1010,6 +1030,7 @@ def main():
               "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
     ideas = read_ideas(root, profile)
 
+    result["migrations"] = migrations_status(root, profile)
     if args.what.lower() != "status":
         match = [p for p in folders if p.name.lower() == args.what.lower()]
         if not match:
@@ -1038,6 +1059,8 @@ def main():
         print(f"Features ({len(result['features'])}{cut})\n")
     for f in result["features"]:
         print_feature(f)
+    if result.get("migrations"):
+        print(f"Migrations open: {', '.join(result['migrations'])} → /setup-product-pipeline upgrade")
     if "ideas" in result:
         ideas = result["ideas"]
         counts = ", ".join(f"{k}: {v}" for k, v in sorted(ideas["counts"].items())) or "none"
@@ -1064,7 +1087,7 @@ def main():
             print(line + (f" → {b['command']}" if b["command"] else ""))
         up = result["upstream"]
         if up:
-            print(f"Upstream last checked on {up['last_checked'] or '?'} → /maintain upstream")
+            print(f"Upstream last checked on {up['last_checked'] or '?'} → ./scripts/check_upstream.sh")
     return 0
 
 

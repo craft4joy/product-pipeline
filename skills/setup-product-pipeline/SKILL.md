@@ -1,7 +1,8 @@
 ---
 name: setup-product-pipeline
-description: "Configure this folder for the product pipeline: walk every profile setting one at a time with the user, set up its issue tracker (local, GitHub, GitLab, Jira or other), wiki (Confluence or other), the Atlassian MCP server when needed, code repos with a pull script, triage label vocabulary, and glossary layout (single, multi-context or one glossary per repo); then write the scripts the answers need and install missing dependencies. Run once before first use of the other pipeline skills; re-run to change any setting; `/setup-product-pipeline check` re-runs only the dependency, repo and access checks."
+description: "Configure this folder for the product pipeline: walk every profile setting one at a time with the user, set up its issue tracker (local, GitHub, GitLab, Jira or other), wiki (Confluence or other), the Atlassian MCP server when needed, code repos with a pull script, triage label vocabulary, and glossary layout (single, multi-context or one glossary per repo); then write the scripts the answers need and install missing dependencies. Run once before first use of the other pipeline skills; re-run to change any setting; `/setup-product-pipeline check` re-runs only the dependency, repo and access checks; `/setup-product-pipeline upgrade` applies pending migrations."
 disable-model-invocation: true
+argument-hint: "[setup | check | upgrade]"
 ---
 
 # Setup Product Pipeline
@@ -17,6 +18,8 @@ Scaffold the per-repo configuration that the pipeline skills assume:
 This is a prompt-driven skill, not a deterministic script. Explore, walk every setting with the user one at a time, confirm the full draft, then write. Nothing is written before the user confirms.
 
 ## Process
+
+**Mode first.** The argument names the mode: `check` → [`/setup-product-pipeline check`](#setup-product-pipeline-check) below; `upgrade` → [`/setup-product-pipeline upgrade`](#setup-product-pipeline-upgrade) below; anything else (or nothing) → the setup walk, steps 1–5. The three modes are offered beside each other: setup, check, upgrade.
 
 ### 1. Explore
 
@@ -167,7 +170,7 @@ Multi-context follow-ups: the contexts, one per question (name, one line), then 
 
 Show the user a draft of:
 
-- `pipeline.yaml`, every key written out, also those left at their default
+- `pipeline.yaml`, every key written out, also those left at their default; `pipeline-version` is written with the installed `product-pipeline` plugin version and is not asked as a setting
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (the last only when setting 13 was asked), and `docs/agents/publish.md` (only with `publish.wiki: on`)
 - `repos.txt` (only with code repos), the `.mcp.json` entry (only with the Atlassian MCP server), `GLOSSARY-MAP.md` (only with multi-context or multi-repo)
@@ -245,6 +248,8 @@ Then, only for what the answers need:
 
   With GitHub, GitLab or local: say no secret setup is needed; the CLI login or local git credentials are enough.
 
+- **Pipeline version**: write `pipeline-version:` into `pipeline.yaml` with the installed `product-pipeline` plugin version (read it from the plugin's `package.json`); a fresh setup records it and offers no migration
+
 Check the profile: run the status script of the `ask-matt` skill (`../ask-matt/scripts/status.py status --root <repo root>`, with `python3`). Done when it prints no note about the profile.
 
 ### 5. Done
@@ -259,3 +264,14 @@ No questions, no settings; for after a restart, a new machine, or when something
 - Code repos: every line of `repos.txt` cloned under `repos/`; missing → offer `./scripts/pull-repos.sh`
 - Secrets: only when Jira or Confluence is configured (the tracker or wiki in `pipeline.yaml`, or an `atlassian` entry in `.mcp.json`): every variable the Atlassian access needs is set in this session (only whether it is set), and `scripts/start.sh` + `.env.example` are present. GitHub, GitLab and local: say no env file is needed
 - Access: Jira → read the project of `docs/agents/issue-tracker.md`; Confluence → read the parent page of `docs/agents/publish.md`; GitHub / GitLab → `gh repo view` / `glab repo view`. Fails → say which and what is missing
+- Migrations: every migration in the plugin's `migrations/` folder open under `pipeline-version` (see PROFILE.md), named by file; none open → report the workspace as up to date
+
+## `/setup-product-pipeline upgrade`
+
+Applies pending migrations to this workspace. No settings are asked.
+
+1. Read `pipeline.yaml`: `pipeline-version` is the plugin version the workspace was last migrated to; a workspace without it reads as oldest, so every migration is open. Done when the workspace version (or its absence) is known.
+2. List the plugin's `migrations/<plugin-version>-<slug>.md` files above it, ascending by version. Show every open migration with what it does (its title and "What changed" section). Write nothing before the user answers. Done when the list is shown and no file has been written.
+3. User declines → stop; nothing is written. Done when the run has stopped with the workspace untouched.
+4. User confirms → apply the open migrations in order: the migration's script when it names one, else its steps. Every step detects its own done-state, so a second run changes nothing. Then write the installed plugin version to `pipeline-version` in `pipeline.yaml`. Done when every open migration is applied (or no-op'd) and `pipeline-version` holds the installed version.
+5. Nothing open → report the workspace as up to date; change nothing. Done when the report is printed and no file changed.

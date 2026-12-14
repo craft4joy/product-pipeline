@@ -31,7 +31,6 @@ features/<ID>/
   user-docs/<audience>.md       user documentation, one per audience of the profile; written from the spec, completed by the PM
   prototypes/
   material/                     briefs, research findings, questionnaires, handoffs, review files, check run records, collect log, catch-up snapshots
-  .layout-version               one integer: the layout this folder was last brought up to, see `maintain`
 docs/agents/                    setup output: issue-tracker.md, triage-labels.md, domain.md, publish.md
 ```
 

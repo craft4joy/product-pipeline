@@ -6,10 +6,10 @@ Synced on: 2026-12-10
 Last checked: 2026-12-10
 
 - Skills are copied in, not installed; nothing here depends on the upstream plugin
-- All skills live in `.claude/skills/<name>/`; the `core/` and `write-code/` prefixes in the table only group them
+- All skills live in `skills/<name>/`; the `core/` and `write-code/` prefixes in the table only group them
 - **verbatim**: the folder equals upstream at the synced commit, see "Verbatim rule"
 - **adapted**: started from upstream's text and changed; the changes are listed so a later upstream change can be ported on purpose
-- The check: `/maintain upstream` (on demand only). It never applies anything on its own
+- The check runs in the maintainer workspace, on demand only. It never applies anything on its own
 
 ## Verbatim rule
 
@@ -50,7 +50,7 @@ Last checked: 2026-12-10
 
 ## Own skills, no upstream counterpart
 
-`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `baseline`, `maintain`
+`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `baseline`
 
 ## Looked at upstream, not taken
 

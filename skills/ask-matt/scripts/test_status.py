@@ -880,6 +880,30 @@ def test_user_docs():
           nowhere({**f12, "facts": []}, "user docs") and nowhere(f12, "placeholder") and [d["current"] for d in f12["user_docs"]] == [None, None], f12)
 
 
+def test_upstream_and_migrations():
+    root, f = fresh()
+    check("upstream: no line without UPSTREAM.md anywhere", "Upstream last checked" not in run(root, "status"))
+    put(root / "repos/product-pipeline/UPSTREAM.md", "# Upstream\n\nLast checked: 2026-01-02\nSynced commit: abc\n")
+    out = run(root, "status")
+    check("upstream: date from the clone, hint names the workspace script",
+          "Upstream last checked on 2026-01-02 → ./scripts/check_upstream.sh" in out and "/maintain" not in out, out)
+    (root / "repos/product-pipeline/UPSTREAM.md").unlink()
+    put(root / "UPSTREAM.md", "# Upstream\n\nLast checked: 2026-02-03\n")
+    check("upstream: root UPSTREAM.md still read when there is no clone",
+          "Upstream last checked on 2026-02-03" in run(root, "status"))
+    mig_dir = HERE.parents[2] / "migrations"
+    if mig_dir.is_dir() and any(re.match(r"^\d+\.\d+\.\d+-.+\.md$", p.name) for p in mig_dir.glob("*.md")):
+        check("migrations: a workspace without pipeline-version reads as oldest; open migrations named",
+              "Migrations open:" in run(root, "status") and "Migrations open:" in run(root, "F-12"))
+    mod = load_module()
+    check("migrations: version tuples sort semantically (0.10.0 after 0.9.0)",
+          mod._ver_tuple("0.10.0") > mod._ver_tuple("0.9.0") and mod._ver_tuple("0.3.1") < mod._ver_tuple("0.10.0"))
+    sub(root / "pipeline.yaml", r"^downstream:", "pipeline-version: 99.0.0\ndownstream:")
+    out = run(root, "status")
+    check("migrations: none open above pipeline-version", "Migrations open:" not in out, out)
+    check("migrations: json carries the open list", json.loads(run(root, "status", "--json"))["migrations"] == [])
+
+
 # ---------- the whole thing on an empty and on a damaged repo ----------
 
 def test_robust():
@@ -901,7 +925,8 @@ def test_robust():
 def main():
     try:
         for test in (test_base, test_spec_time, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
-                     test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs, test_robust):
+                     test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
+                     test_upstream_and_migrations, test_robust):
             test()
     finally:
         for root in ROOTS:

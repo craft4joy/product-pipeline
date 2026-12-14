@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "2",
+      "version": "3",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -126,18 +126,8 @@
       ]
     },
     {
-      "name": "maintain",
-      "version": "3",
-      "files": [
-        "PLAN-FORMAT.md",
-        "SKILL.md",
-        "UPSTREAM-CHECK.md",
-        "scripts/check_upstream.sh"
-      ]
-    },
-    {
       "name": "pipeline-rules",
-      "version": "3",
+      "version": "4",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -190,7 +180,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "3",
+      "version": "4",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
