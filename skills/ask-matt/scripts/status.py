@@ -20,7 +20,9 @@ user-docs/AUDIENCES.md, baseline/BASELINE-FORMAT.md (sources.md), UPSTREAM.md.
 Time: the spec's timestamp is its own `Generated YYYY-MM-DD HH:MM` line (file time only without one).
 A record is current when its `Spec as of:` equals that string; an interaction spec file when its own
 `Generated` string does. A decision ticket's `Resolved:` line is compared against the spec's timestamp;
-without that line, its file or commit time.
+without that line, its file or commit time. A stamp ahead of this run (a minute-precision spec
+`Generated` or decision ticket `Resolved:`) reads unknown, naming the stamp, and is never current;
+date-only stamps compare at day grain and never flag a same-day run.
 """
 import argparse
 import datetime
@@ -434,15 +436,85 @@ def ideas_status(ideas, wanted, today):
 
 # ---------- feature ----------
 
-def parse_when(text):
-    """A `Resolved:` value: YYYY-MM-DD HH:MM, or a date alone (taken as the end of that day)."""
-    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{2}:\d{2}))?", text or "")
+def parse_stamp(text):
+    """A `Resolved:` value as (moment, has_minute, stamp as written); a date alone reads as its day's end."""
+    m = re.match(r"\s*(\d{4}-\d{2}-\d{2})(?:[ T](\d{1,2}:\d{2}))?", text or "")
     if not m:
-        return None
+        return None, False, ""
+    stamp = f"{m.group(1)} {m.group(2)}" if m.group(2) else m.group(1)
     try:
-        return datetime.datetime.strptime(f"{m.group(1)} {m.group(2) or '23:59'}", "%Y-%m-%d %H:%M")
+        return datetime.datetime.strptime(f"{m.group(1)} {m.group(2) or '23:59'}", "%Y-%m-%d %H:%M"), bool(m.group(2)), stamp
     except ValueError:
-        return None
+        return None, False, stamp
+
+
+def _claims(value, default_feature):
+    """`D-11 · F-01 D-02` → [(feature, decision id)] upper-cased; a qualified claim parses whole, never as two bare ids."""
+    out = []
+    for seg in (value or "").split("·"):
+        seg = seg.strip().strip("`").rstrip(".,;")
+        if not seg:
+            continue
+        m = re.match(r"^([A-Za-z]+-\d+)\s+([A-Za-z]+-\d+)$", seg)
+        if m:
+            out.append((m.group(1).upper(), m.group(2).upper()))
+            continue
+        m = re.match(r"^([A-Za-z]+-\d+)$", seg)
+        if m and default_feature:
+            out.append((default_feature.upper(), m.group(1).upper()))
+    return out
+
+
+def _superseded_by(value, feature):
+    """`D-01 → D-22 · D-02 → F-03 D-01` → {(old feature, old id): (successor feature, successor id)}."""
+    out = {}
+    for seg in (value or "").split("·"):
+        old_s, sep, new_s = seg.partition("→")
+        if not sep:
+            old_s, sep, new_s = seg.partition("->")
+        if not sep:
+            continue
+        old, new = _claims(old_s, feature), _claims(new_s, feature)
+        if old and new:
+            out[old[0]] = new[0]
+    return out
+
+
+def _stamp_ahead(moment, has_minute, stamp, run_at):
+    """A minute-precision stamp ahead of the run moment; a date alone compares at day grain."""
+    if not run_at:
+        return False
+    if has_minute:
+        return moment is not None and moment.timestamp() > run_at.timestamp()
+    return bool(stamp) and stamp[:10] > run_at.date().isoformat()
+
+
+def _spec_ahead(spec, run_at):
+    """The spec's Generated stamp reads ahead of the run moment."""
+    if not spec:
+        return False
+    moment = datetime.datetime.fromtimestamp(spec["minute"]) if spec["minute"] is not None else None
+    return _stamp_ahead(moment, spec["minute"] is not None, spec["date"] or "", run_at)
+
+
+def _ticket_ahead(ticket, run_at):
+    """A settled decision ticket's Resolved: stamp reads ahead of the run moment."""
+    return _stamp_ahead(ticket.get("resolved_at"), bool(ticket.get("resolved_has_minute")),
+                        ticket.get("resolved_stamp") or "", run_at)
+
+
+def _ahead_lists(spec, in_spec, run_at):
+    """(spec ahead?, ahead settled decision tickets) — both computed whatever the other stamp reads."""
+    return _spec_ahead(spec, run_at), [t for t in in_spec if _ticket_ahead(t, run_at)]
+
+
+def _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec, run_at):
+    if spec_ahead:
+        add(unknown, f"spec Generated {spec['stamp']} is ahead of this status run ({run_at:%Y-%m-%d %H:%M}): "
+                     f"whether the spec holds {len(in_spec)} settled decision ticket(s) is not derivable")
+    for ticket in ahead_tickets:
+        add(unknown, f"decision ticket {ticket['number']} {ticket['title']} Resolved: {ticket['resolved_stamp']} is ahead of this status run "
+                     f"({run_at:%Y-%m-%d %H:%M}): whether the spec holds it is not derivable")
 
 
 def read_tickets(folder, times):
@@ -451,6 +523,8 @@ def read_tickets(folder, times):
         text = read(path)
         title, f = header(text)
         m = re.match(r"(\d+)", path.name)
+        resolved_at, resolved_minute, resolved_stamp = parse_stamp(f.get("resolved", ""))
+        answer = section(text, "Answer")
         tickets.append({
             "number": m.group(1) if m else path.stem,
             "title": re.sub(r"^\d+\s+", "", title) or path.stem,
@@ -463,24 +537,166 @@ def read_tickets(folder, times):
             "blocked_by": re.findall(r"\d+", f.get("blocked by", "")),
             "status": (f.get("status") or "open").lower(),
             "changed": times.of(path),
-            "resolved_at": parse_when(f.get("resolved", "")),
+            "resolved_at": resolved_at, "resolved_has_minute": resolved_minute, "resolved_stamp": resolved_stamp,
             "taken_over": bool(re.search(r"^\s*Taken over:", section(text, "Context"), re.M)),
-            "answer_ids": [i.upper() for i in ANSWER_ID.findall(section(text, "Answer"))],
+            "superseded_by_map": _superseded_by(f.get("superseded by", ""), folder.name),
+            "supersedes_claims": _claims(f.get("supersedes", ""), folder.name),
+            "answer_ids": [i.upper() for i in ANSWER_ID.findall(answer)],
+            "marker_ids": [i.upper() for i in re.findall(r"^\s*-\s*([A-Za-z]+-\d+):\s*no reason recorded", answer, re.M | re.I)],
         })
     return tickets
 
 
 def read_reasons(folder):
-    """The entries of reasons.md: id, active or not, topics, meta line; and every id that has a heading."""
+    """The entries of reasons.md: id, active or not, topics, meta line; and every id that has a heading.
+
+    Also the trail claims: the heading's successor and the meta `supersedes`. REASON_HEAD reads the
+    meta from the line after the heading only, so both are taken from the whole entry block instead
+    (a blank line after a heading must not silently drop them)."""
     text = read(folder / "reasons.md")
+    fid = folder.name
     entries = []
-    for m in REASON_HEAD.finditer(text):
+    heads = list(REASON_HEAD.finditer(text))
+    for i, m in enumerate(heads):
         meta = m.group(4) or ""
-        topics = re.search(r"\btopics:\s*(.*)$", meta, re.I)
+        block = text[m.start():heads[i + 1].start() if i + 1 < len(heads) else len(text)]
+        topics = re.search(r"\btopics:\s*(.*)$", meta, re.I) or re.search(r"\btopics:\s*([^\n]*)", block, re.I)
+        supersedes = []
+        for line in block.splitlines()[1:]:
+            sm = re.search(r"\bsupersedes\s+([^·\n]+)", line)
+            if sm:
+                supersedes = _claims(sm.group(1), fid)
+                break
+            if line.startswith("- "):
+                break
+        succ = None
+        hm = re.match(r"superseded by\s+(.+)$", m.group(3), re.I)
+        if hm:
+            found = _claims(hm.group(1), fid)
+            succ = found[0] if found else None
         entries.append({"id": m.group(1).upper(), "active": m.group(3).lower().startswith("active"), "meta": meta,
+                        "supersedes": supersedes, "superseded_by": succ,
                         "topics": [t.strip().lower() for t in re.split(r"[,;]", topics.group(1).split("·")[0]) if t.strip()]
                         if topics else []})
     return entries, {i.upper() for i in REASON_ID.findall(text)}
+
+
+def trail_index(root, times):
+    """Every superseded pair in the workspace, from structured claims only (headers, entry meta/headings).
+
+    Prose, comments and map lines are never parsed: a pair recorded only there is legacy and stays
+    silent (D-15). A `Supersedes:` header claim is ticket-level, so it corroborates the pair whose
+    successor id that decision ticket holds; a claim matching no pair is checked on its own (D-14).
+    """
+    feats = {}
+    for folder in sorted(p for p in (root / "features").glob("*") if p.is_dir()):
+        fid = folder.name.upper()
+        _, head = header(read(folder / "map.md"))
+        tickets = read_tickets(folder, times)
+        reasons, _ = read_reasons(folder)
+        feats[fid] = {"folder": folder, "frozen": bool(head.get("frozen")), "tickets": tickets,
+                      "reasons": reasons, "entry_ids": {r["id"] for r in reasons}}
+    by_decision = {}
+    for fid, f in feats.items():
+        for t in f["tickets"]:
+            for did in t["answer_ids"]:
+                by_decision.setdefault((fid, did), t)
+    pairs = {}
+
+    def pair(old, new):
+        return pairs.setdefault((old, new), {"old": old, "new": new, "sources": set()})
+
+    for fid, f in feats.items():
+        for t in f["tickets"]:
+            for old, new in t["superseded_by_map"].items():
+                pair(old, new)["sources"].add("old_header")
+        for r in f["reasons"]:
+            if r["superseded_by"]:
+                pair((fid, r["id"]), r["superseded_by"])["sources"].add("old_heading")
+            for old in r["supersedes"]:
+                pair(old, (fid, r["id"]))["sources"].add("new_meta")
+    unmatched = []
+    for fid, f in feats.items():
+        for t in f["tickets"]:
+            for old in t["supersedes_claims"]:
+                matched = [p for p in pairs.values()
+                           if p["old"] == old and p["new"][0] == fid and p["new"][1] in t["answer_ids"]]
+                if matched:
+                    for p in matched:
+                        p["sources"].add("new_header")
+                else:
+                    unmatched.append({"feature": fid, "ticket": t, "old": old})
+    out = []
+    for p in pairs.values():
+        old_f, old_id = p["old"]
+        new_f, new_id = p["new"]
+        p["old_ticket"] = by_decision.get(p["old"])
+        p["old_frozen"] = feats.get(old_f, {}).get("frozen", False)
+        p["new_entry"] = new_id in feats.get(new_f, {}).get("entry_ids", set())
+        p["old_entry"] = old_id in feats.get(old_f, {}).get("entry_ids", set())
+        missing, owners = [], []
+
+        def own(feat_id):
+            if feat_id not in owners:
+                owners.append(feat_id)
+
+        if not p["old_frozen"] and "old_header" not in p["sources"]:
+            missing.append("the `Superseded by:` mapping on the old decision ticket")
+            own(old_f)
+        if "new_header" not in p["sources"]:
+            missing.append("the reciprocal `Supersedes:` claim on the new decision ticket")
+            own(new_f)
+        if p["new_entry"] and "new_meta" not in p["sources"]:
+            missing.append("the `supersedes` meta on the new entry")
+            own(new_f)
+        if p["old_entry"] and not p["old_frozen"] and "old_heading" not in p["sources"]:
+            missing.append("the `superseded by` heading on the old entry")
+            own(old_f)
+        if p["old"] not in by_decision:
+            missing.append(f"the target {old_f} {old_id} exists in no Answer of {old_f}")
+            own(old_f)
+        if p["new"] not in by_decision:
+            missing.append(f"the successor {new_f} {new_id} exists in no Answer of {new_f}")
+            own(new_f)
+        p["missing"] = missing
+        p["report_feature"] = next((o for o in owners if o in feats), owners[0] if owners else None)
+        out.append(p)
+    return {"features": feats, "by_decision": by_decision, "pairs": out, "unmatched": unmatched}
+
+
+def _report_trail(trail, this_fid, act, add):
+    """Act now items for the superseded trail (D-10, D-14), added directly even on a frozen feature.
+
+    A cross-feature pair is reported once, in the feature owning the missing side (its report_feature; a
+    claim-only pair's missing mapping lives on the old side), with that feature's command. An unresolved
+    claim is reported in the claiming feature."""
+    for pair in trail["pairs"]:
+        if not pair["missing"] or pair.get("report_feature") != this_fid:
+            continue
+        old_t = pair["old_ticket"]
+        where = (f"old decision ticket {old_t['number']} {old_t['title']}"
+                 if old_t else f"no decision ticket in {pair['old'][0]} holds {pair['old'][1]}")
+        pair_txt = (f"{pair['old'][0]} {pair['old'][1]} → {pair['new'][0]} {pair['new'][1]}"
+                    if pair["old"][0] != pair["new"][0] else f"{pair['old'][1]} → {pair['new'][1]}")
+        add(act, f"superseded trail incomplete: {pair_txt} ({where} in {pair['old'][0]}): "
+                 f"missing {'; '.join(pair['missing'])}", f"/wayfinder {this_fid}")
+    for claim in trail["unmatched"]:
+        ticket, old_f, old_id, claiming_f = claim["ticket"], claim["old"][0], claim["old"][1], claim["feature"]
+        target = trail["by_decision"].get(claim["old"])
+        if not target:
+            if claiming_f != this_fid:
+                continue
+            claim_txt = f"{old_f} {old_id}" if old_f != this_fid else old_id
+            add(act, f"unresolved `Supersedes:` claim: decision ticket {ticket['number']} {ticket['title']} claims {claim_txt} "
+                     f"but {claim_txt} exists in no Answer of {old_f}", f"/wayfinder {this_fid}")
+        elif not trail["features"][old_f]["frozen"] and old_f == this_fid:
+            cross = old_f != claiming_f
+            successor = ", ".join(f"{claiming_f} {i}" if cross else i for i in ticket["answer_ids"]) or "(no successor id in its Answer)"
+            old_txt = f"{old_f} {old_id}" if cross else old_id
+            add(act, f"one-sided `Supersedes:` claim: {old_txt} → {successor} — decision ticket {ticket['number']} {ticket['title']} "
+                     f"in {claiming_f} claims {old_txt} (successor {successor}) "
+                     f"(old decision ticket {target['number']} {target['title']} in {old_f}) with no `Superseded by:` "
+                     f"mapping, entry meta or heading naming a successor there", f"/wayfinder {this_fid}")
 
 
 def interaction_line(value):
@@ -524,8 +740,9 @@ def missing_changelog(folder, rounds, tickets, profile):
     return out
 
 
-def feature_status(folder, profile, times, root, ideas=()):
+def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=None):
     fid = folder.name
+    run_at = run_at or datetime.datetime.now()
     states = profile["_states"]
     map_text = read(folder / "map.md")
     title, head = header(map_text)
@@ -651,14 +868,19 @@ def feature_status(folder, profile, times, root, ideas=()):
         todo(optional, f"{len(fog)} item(s) under Not yet specified on the map: {shown}", f"/wayfinder {fid}")
 
     # spec
-    stale = False
+    stale, spec_ahead, ahead_tickets, stamp_ahead = False, False, [], False
     if not spec:
         if not frozen and in_spec and not open_ and not claimed:
             add(act, "every decision ticket is settled and there is no spec yet", f"/to-spec {fid}")
         elif not frozen and in_spec:
             add(optional, "no spec yet; a draft can be generated from what is settled so far", f"/to-spec {fid}")
     else:
-        verdicts = [(t, changed_after_spec(t, spec, times)) for t in in_spec]
+        # a stamp ahead of this run reads unknown, never current or unchanged (D-09), each ahead stamp named
+        spec_ahead, ahead_tickets = _ahead_lists(spec, in_spec, run_at)
+        stamp_ahead = spec_ahead or bool(ahead_tickets)
+        _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec, run_at)
+        verdicts = [(t, changed_after_spec(t, spec, times)) for t in in_spec
+                    if not spec_ahead and t not in ahead_tickets]
         newer = [t for t, v in verdicts if v == "yes"]
         same_day = [t for t, v in verdicts if v == "same-day"]
         # the time that decided: the ticket's own Resolved: line, else its file or commit time
@@ -681,12 +903,18 @@ def feature_status(folder, profile, times, root, ideas=()):
             add(act, text, f"/to-spec {fid}")
 
     def current(as_of):
-        return bool(spec) and bool(as_of) and squash(as_of) == squash(spec["stamp"])
+        return bool(spec) and not spec_ahead and bool(as_of) and squash(as_of) == squash(spec["stamp"])
+
+    def current_or_ahead(as_of):
+        """Current, or not derivable because the spec stamp is ahead — the one spec-ahead currency guard."""
+        return spec_ahead or current(as_of)
 
     # spec weight, interaction spec
     light = out["spec_weight"] == "light"
     wants, pages, odd = interaction_line(head.get("interaction spec", ""))
     reasons, reason_ids = read_reasons(folder)
+    # superseded trail (D-10, D-14, D-15): the caller supplies the workspace trail index
+    _report_trail(trail, fid.upper(), act, add)
     grilled = [r["id"] for r in reasons if r["active"] and "interaction" in r["topics"]]
     required = wants and not light  # a light spec has no interaction spec, whatever the line says
     expected = ([f"{fid}-interaction-{p}.md" for p in pages] or [f"{fid}-interaction.md"]) if required else []
@@ -733,7 +961,7 @@ def feature_status(folder, profile, times, root, ideas=()):
             out["checks"][kind] = as_of
             if not current(as_of):
                 due.append(f"{kind} ({'never run' if not records else 'last on the spec of ' + as_of if as_of else 'last record names no spec'})")
-        if due and not stale:
+        if due and not stale and not stamp_ahead:
             add(act if pos >= states.index("review") else optional,
                 f"spec ({spec['label']}) has no check on this version: {', '.join(due)}", f"/check {fid}")
         if state == "review" and not list((folder / "material").glob("review-*.md")):
@@ -752,7 +980,7 @@ def feature_status(folder, profile, times, root, ideas=()):
         if not unclear:
             unclear = [m.group(1).strip() for m in re.finditer(r"^### (.+)\n(?:(?!^#).*\n)*?- Expected:\s*unclear", plan_text, re.M | re.I)]
         out["test_plan"] = {"spec_as_of": plan_as_of, "current": current(plan_as_of), "unclear": unclear}
-        if spec and not current(plan_as_of):
+        if spec and not current_or_ahead(plan_as_of):
             was = f"written on the spec of {plan_as_of}" if plan_as_of else "names no spec (`Spec as of:`)"
             todo(act, f"test plan is not current: {was}; the spec is {spec['label']}", f"/spec-test plan {fid}")
         if unclear:
@@ -768,12 +996,12 @@ def feature_status(folder, profile, times, root, ideas=()):
             ran_spec, ran_plan = squash(run_head.get("spec as of", "")), squash(run_head.get("plan as of", ""))
             out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None, "plan_as_of": ran_plan or None}
             if ran_spec:
-                if not current(ran_spec):
+                if not current_or_ahead(ran_spec):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the spec of {ran_spec}; the spec is {spec['label']}", f"/spec-test run {fid}")
             elif ran_plan:
                 if ran_plan != (plan_as_of or ""):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the plan is of {plan_as_of or '?'}", f"/spec-test run {fid}")
-                elif not current(plan_as_of):
+                elif not current_or_ahead(plan_as_of):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the spec is {spec['label']}", f"/spec-test run {fid}")
             else:
                 add(unknown, f"which spec the newest test run ({runs[-1].stem}) ran on: it has no `Spec as of:` line")
@@ -786,7 +1014,8 @@ def feature_status(folder, profile, times, root, ideas=()):
         cu_date = DATE.search(catch_up)
         row = next((r for r in rounds if r.get("round", "").strip().lower() == cu_round.lower()), None)
         running = bool(row) and row.get("status", "").lower() == "open"
-        no_reason = sorted({i for t in tickets for i in t["answer_ids"]} - reason_ids,
+        marked = {i for t in tickets for i in t.get("marker_ids", [])}
+        no_reason = sorted({i for t in tickets for i in t["answer_ids"]} - reason_ids - marked,
                            key=lambda i: (i.rsplit("-", 1)[0], int(i.rsplit("-", 1)[1])))
         cu = out["catch_up"] = {"round": cu_round, "date": cu_date.group(0) if cu_date else None,
                                 "round_status": row.get("status", "").lower() if row else None,
@@ -845,7 +1074,7 @@ def feature_status(folder, profile, times, root, ideas=()):
                     continue
                 if not d["spec_as_of"]:
                     add(unknown, f"whether {who} are current: {d['file']} has no `Spec as of:` line")
-                elif not d["current"]:
+                elif not current_or_ahead(d["spec_as_of"]):
                     add(act if finished else optional,
                         f"{who} not current: written on the spec of {d['spec_as_of']}; the spec is {spec['label']}", f"/user-docs update {fid}")
                 elif d["placeholders"]:
@@ -1024,21 +1253,23 @@ def main():
     root = Path(args.root).resolve()
     profile = load_profile(root)
     times = Times(root)
-    today = datetime.date.today().isoformat()
+    run_at = datetime.datetime.now()
+    today = run_at.date().isoformat()
     folders = sorted((p for p in (root / "features").glob("*") if p.is_dir()), key=lambda p: [int(n) for n in re.findall(r"\d+", p.name)] or [0])
     result = {"date": today, "notes": profile["_notes"],
               "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
     ideas = read_ideas(root, profile)
 
     result["migrations"] = migrations_status(root, profile)
+    trail = trail_index(root, times)
     if args.what.lower() != "status":
         match = [p for p in folders if p.name.lower() == args.what.lower()]
         if not match:
             print(f"no feature folder features/{args.what} under {root}", file=sys.stderr)
             return 2
-        result["features"] = [feature_status(match[0], profile, times, root, ideas)]
+        result["features"] = [feature_status(match[0], profile, times, root, ideas, run_at=run_at, trail=trail)]
     else:
-        feats = [feature_status(p, profile, times, root, ideas) for p in folders]
+        feats = [feature_status(p, profile, times, root, ideas, run_at=run_at, trail=trail) for p in folders]
         result["features"] = [f for f in feats if has_target(f.get("targets", ""), args.target)]
         result["ideas"] = ideas_status(ideas, args.target, today)
         result["baseline"] = baseline_status(root)

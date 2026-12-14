@@ -24,7 +24,7 @@ Three hand-overs follow from that, and the pipeline is built around them:
 Until a feature is built, anyone can answer three questions without asking around:
 
 1. **How does it behave?** → the spec
-2. **What is the reason it behaves that way?** → `reasons.md`, every decision with its reason
+2. **What is the reason it behaves that way?** → `reasons.md` for a decision with a PM-given reason; a decision without one stands in its Answer with its no-reason marker (see Core rules below)
 3. **What changed when?** → the feature's changelog, each change linked to where it was decided
 
 After the feature is built, the code answers the first question, and the baseline describes it.
@@ -69,7 +69,7 @@ flowchart LR
 | Feature | the unit of work; one folder; files in git |
 | Map | the feature's index: destination, notes, rounds, decisions so far, what is not yet specified |
 | Decision ticket | one open question on the map; resolved, it holds what was decided and what was rejected |
-| Reasons | one list per feature: every decision with its reason and status; superseded entries stay |
+| Reasons | one list per feature: decisions with a PM-given reason, with status; superseded entries stay; a decision without a PM-given reason has no entry and stands in its Answer with its no-reason marker (see Core rules below) |
 | Out of scope | one list per feature of what was ruled out, with reasons; one folder per repo of declined ideas |
 | Round | decision tickets opened together, of one round kind, stamped with the lifecycle state |
 | Round kind | from the profile: who feeds it, in which states it opens, its gate, whether it always writes a changelog |
@@ -95,8 +95,8 @@ The ten core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/
 ```mermaid
 flowchart LR
     C["Change<br/>PM · idea · review · check · dev decision · test deviation"] --> T["decision tickets<br/>in a round, stamped"]
-    T --> G["grill-with-docs<br/>context first, reason recorded"]
-    G --> A["Answer in the decision ticket<br/>entry in reasons.md"]
+    T --> G["grill-with-docs<br/>context first, reason asked"]
+    G --> A["Answer in the decision ticket<br/>reasons entry or no-reason marker"]
     A --> S["to-spec regenerates"]
     S --> Q{"changelog always for this kind,<br/>or at / past tracking-from?"}
     Q -->|yes| L["changelog entry"]

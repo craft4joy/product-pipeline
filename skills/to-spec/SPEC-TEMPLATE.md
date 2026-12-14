@@ -113,20 +113,21 @@ flowchart LR
 | Glossary terms used | `GLOSSARY.md` | only terms the spec uses; definition copied, so the spec reads alone |
 | UI wording | texts of the user interface quoted in the Answers | only when a quoted text is in another language than the spec: SPEC-RULES.md, "Language"; left out when none |
 | User stories | Destination, active decisions | numbered; cover every actor and every area of Behaviour rules; each traceable to at least one id; no story without a decision behind it |
-| Behaviour rules | Answers of active decisions | grouped by area, the area named in the reader's words; every rule ends on its id; tables and cases from the Answer kept; a superseded decision is never rendered; a fact is never rendered here; a rank label as the Answer gives it; with an interaction spec, what an Answer says about navigation, elements and screen states is rendered there |
+| Behaviour rules | Answers of active decisions | grouped by area, the area named in the reader's words; every rule ends on its id; tables and cases from the Answer kept; a superseded decision is never rendered (shown by its entry heading, or — with no entry — by the `Superseded by:` mapping on its decision ticket's header); a fact is never rendered here; a rank label as the Answer gives it; with an interaction spec, what an Answer says about navigation, elements and screen states is rendered there |
 | Flows | diagrams and sequences in the Answers | one diagram per flow; a diagram drawn in an Answer is kept; left out when no decision describes a sequence |
 | Permissions | active decisions on roles | every role the glossary names gets a row; left out when the feature touches no role |
 | Acceptance scenarios | Behaviour rules, and the cases in the Answers | Given / When / Then; at least one per behaviour rule, more for a rule with cases; values come from an Answer where one gives values; a rule whose Answer gives none gets a scenario in the rule's own terms, without invented numbers; observable from outside |
 | Prototypes | `prototypes/`, as linked under Assets in the resolved decision tickets | one line each: the link, what it shows; left out when none |
 | Out of Scope | `out-of-scope.md`, every entry | one line each: name, kind, reason; nothing added, nothing dropped |
 | Dependencies | map `Depends on:`, active decisions | as SPEC-RULES.md, "Dependencies between features" says |
-| Assumptions | the `### Facts` bullets in the Answers of resolved decision tickets | one bullet each: the fact, then its source as written; a fact corrected by a later `Corrects <NN>:` bullet appears in its newest form only; left out when none |
-| Known gaps | active `reasons.md` entries with the topic `known-gap` | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; left out when none |
+| Assumptions | the `### Facts` bullets in the Answers of resolved decision tickets | one bullet each: the fact, then its source as written; a fact corrected by a later `Corrects <NN>:` bullet appears in its newest form only; a fact stated by the PM appears as stated, unchanged; no-reason marker bullets are never rendered here or anywhere in the spec; left out when none |
+| Known gaps | active `reasons.md` entries with the topic `known-gap` | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; a reasonless-by-marker rule is complete and gets no entry here; left out when none |
 
 ## Spec timestamp
 
-- The header's `{YYYY-MM-DD HH:MM}` is the moment of the `to-spec` run that wrote the file
-- Every record with a `Spec as of:` line (check run record, test plan, test run) copies that string exactly
+- The header's `{YYYY-MM-DD HH:MM}` is `date '+%Y-%m-%d %H:%M'` at the `to-spec` write moment
+- Never estimated, rounded, or taken at session start
+- Every record with a `Spec as of:` line (check run record, test plan, test run) copies that string exactly, with no clock read of its own
 - "The spec changed since": the two strings differ; never file times, never days
 
 ## What a good rule looks like

@@ -1,6 +1,6 @@
 # Reasons format
 
-`features/<ID>/reasons.md`. Every decision of the feature in one list, each with its reason. What was decided, in detail, is in the decision ticket's Answer; here only title, reason and status.
+`features/<ID>/reasons.md`. One list of the feature's decisions that have a PM-given reason. A decision with no PM-given reason has no entry here; it stands complete in its decision ticket's Answer. An entry holds only title, reason and status; what was decided, in detail, is in the Answer.
 
 ```markdown
 # Reasons — F-12
@@ -23,16 +23,25 @@ source: tickets/03-downgrade.md · 2026-12-02 · topics: billing
 
 ## Entry
 
-- Heading: `## D-{n} {title} — {active | superseded by D-x}[ · core]`
+- Heading: `## D-{n} {title} — {active | superseded by D-x | superseded by F-ID D-x}[ · core]`; the successor is qualified with its feature id when it sits in another feature
 - The title states the decision in one line, so the file reads as a list of what holds
-- Ids count up per feature, never reused; an id that stands in an Answer without an entry here (reason not found) counts as used
+- Ids count up per feature, never reused; an id that stands in an Answer without an entry here (no PM-given reason) counts as used and is never reused
 - Meta line: `source: {decision ticket} · {date} · [supersedes D-x ·] [targets: … ·] topics: …`
+  - `supersedes` bare for a decision in this feature; qualified `supersedes F-01 D-02` when the superseded decision sits in another feature
   - `targets:` only when the decision is narrower than the feature's own targets
   - `topics:` required, 1..n; reuse a topic already used in `rules/` or in another feature before inventing one; the topic `interaction` marks a decision whose Answer describes navigation, an element or a screen state, and `to-spec` renders it in the interaction spec (`../to-spec/INTERACTION-TEMPLATE.md`)
-- `Reason:` 1..n, required
+- `Reason:` 1..n — required for an entry; a reason the PM did not give is never recorded
+  - Counts as given by the PM:
+    - stated by the PM in the session
+    - agent wording the PM explicitly adopts as their reason for that decision
+  - Never counts as the PM's reason:
+    - rationale inferred from the Answer, including its Rejected options
+    - a pattern from the baseline or a precedent
+    - plausibility alone
+    - "that is how it works today" — not a reason; ask for the original reason
   - None given → ask for it before moving on
-  - "that is how it works today" is not a reason → ask for the original one
-  - Still none → no entry; the answer stays in the decision ticket only
+  - Still none → no entry; the decision stands in its decision ticket's Answer, complete, and its id counts as used and is never reused
+  - The marker for such a decision (id, cause, date) lives under `### Facts` in its owning Answer ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"); a marked id gets no entry here and no registry line — no line of any kind in this file
 - `Rule:` optional — the product rule written from this reason, changed by this decision, or followed by it
 - `Deviates:` optional — `rules/<file>.md#<section> — Reason: …` when the decision is a deliberate exception
 - `Consequences:` optional — downstream effects that are not obvious; also the home of what a changelog entry needs: `Reversible: yes/no`, `Reach: …`, `For whoever builds: …`; when each is required: `../pipeline-rules/CHANGELOG-RULES.md`
@@ -64,7 +73,15 @@ An entry with the decision "left as it is", its reason, and the topic `known-gap
 
 ## Superseding
 
-- New decision reverses an old one: new entry with `supersedes D-x`; the old heading becomes `— superseded by D-y`; nothing else in the old entry changes
-- The old decision ticket's Answer stays as written
+- Entry-carrying trail, unchanged: new decision reverses an old one → new entry with `supersedes D-x`; the old heading becomes `— superseded by D-y`; nothing else in the old entry changes
+  - Cross-feature, old feature not frozen: the new entry's meta is qualified, `supersedes F-01 D-02`; the old heading names the successor qualified, `— superseded by F-03 D-01`
+  - Cross-feature, old feature frozen: no heading change there — see "Frozen predecessor" below
+- The old decision ticket's Answer stays as written, byte-for-byte; supersession changes only its header line ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Header lines")
+- No entry on either side changes nothing about the header trail:
+  - The old decision ticket's header maps the id on its one `Superseded by:` line
+  - The superseding decision ticket's header claims it on its one `Supersedes:` line, even with no entry
+- Frozen predecessor: a decision in a later feature superseding a frozen feature's decision writes nothing in the frozen feature — no `Superseded by:` line, no Answer change, no heading or meta change ([../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature")
+  - The claim stands qualified on the superseding decision ticket, e.g. `F-01 D-02`
+  - A superseding entry, where one exists, carries the qualified meta, `supersedes F-01 D-02`
 - The old entry had `Rule:` → ask: keep, change or retire the rule
 - The old entry had `Deviates:` → ask whether the exception is still needed

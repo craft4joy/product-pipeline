@@ -55,11 +55,12 @@ flowchart LR
 
 A map with a `Frozen:` line.
 
-- Refuse: opening a round, filing a decision ticket, redrafting the destination, changing `out-of-scope.md`, changing `State:`
+- Refuse: opening a round, filing a decision ticket, redrafting the destination, changing `out-of-scope.md`, changing `State:`, writing any superseded-trail trace here (trail per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md))
 - Say the reason in one line: the spec is frozen since {date}; the code is the source of truth
 - Offer a linked idea instead, and on a yes create it per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md):
   - `Status: needs-triage`
   - Original: the PM's wording, verbatim
   - Link to the frozen feature: `Related to: <ID>`; also `Scope: specific` with the feature as target when the profile has a target type with `route: existing-feature`
 - Then nudge `/triage`
+- Superseded from a later feature: nothing is written here; the frozen feature stays untouched (superseded trail and frozen handling per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md))
 - Reading stays open: the context lookup counts frozen features like any other

@@ -74,7 +74,8 @@ One round carries the whole catch-up.
 What is specified without a decision record enters the round as decision tickets marked `Taken over:` ([TICKET-FORMAT.md](TICKET-FORMAT.md)).
 
 - (b): one decision ticket per area of the outside spec, by its headings or by the areas a reader would name; never one per sentence
-- (a): one per resolved decision ticket whose Answer holds a decision without a `reasons.md` entry
+- (a): one per resolved decision ticket whose Answer holds a decision without a `reasons.md` entry and without a no-reason marker (marker per [TICKET-FORMAT.md](TICKET-FORMAT.md), "Facts")
+  - A decision without an entry but with a marker is settled: the context lookup honours the marker, it is not re-asked, and it gets no taken-over decision ticket
 - Each: `Type: grilling`, `Origin: pm`, `Status: open`
 - `## Question`: what holds for this area, and for which reason
 - `## Context`: `Taken over: <link to the snapshot or to the earlier decision ticket>, "<heading>"`; a link, never a copy
@@ -115,7 +116,7 @@ Never part of catch-up. The PM runs `/publish <ID>` when they decide the result 
 
 | Not recovered | How it shows in the result |
 |---|---|
-| A reason nobody remembers | the decision stands in its Answer with its id and has no `reasons.md` entry; `to-spec` renders the rule and names it under its findings on every run; `check quality` reports it once |
+| A reason nobody remembers | the decision stands in its Answer with its id and has no `reasons.md` entry; on resolving it carries its no-reason marker (per [TICKET-FORMAT.md](TICKET-FORMAT.md), "Facts"), so it renders normally and is not asked or filed again |
 | A behaviour decided in a chat or a call that left no trace | nowhere, unless step 6 finds it in the code as a deviation |
 | What was built, without code access | nowhere; the report says step 6 was skipped |
 | The options that were rejected back then | the Answer of a taken-over decision ticket lists none |
@@ -127,4 +128,4 @@ Never part of catch-up. The PM runs `/publish <ID>` when they decide the result 
 - The snapshot is in `material/`
 - The map carries the `Catch-up:` line and its round is `resolved`
 - Every taken-over passage, collected item and "the build is right" deviation ended as one outcome
-- The PM has the list of decisions without a reason, and of steps that were skipped
+- The PM has the list of decisions without a reason and without a marker, and of steps that were skipped

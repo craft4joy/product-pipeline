@@ -8,7 +8,7 @@ Higher tiers first.
 
 1. **Glossary** — `GLOSSARY.md`; with `GLOSSARY-MAP.md`, the glossary of every context the question touches, the shared one, each touched repo's own glossary, and the relationships between them ([GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Which glossary to read")
 2. **Product rules** — `rules/README.md`, then every rule file whose topic matches
-3. **This feature** — `map.md`, `reasons.md` (active entries), `out-of-scope.md`, open decision tickets, `material/`
+3. **This feature** — `map.md`, `reasons.md` (active entries), `out-of-scope.md`, open decision tickets, `material/`; plus the no-reason markers of resolved Answers (below)
 4. **Its ideas** — the idea files in the map's `Ideas:` line: original wording, demand, targets
 5. **Features it depends on** — active entries with a matching topic in the `reasons.md` of every feature in the map's `Depends on:` line; all of them
 6. **Core, same targets** — `active · core` entries in other features whose targets overlap this feature's
@@ -19,6 +19,7 @@ Higher tiers first.
 - A superseded entry is never shown, only its successor
 - Every feature counts, frozen or not; a reason can hold either way
 - To read what an entry decided, follow its `source:` to the decision ticket's Answer
+- A no-reason marker in a resolved Answer (marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts") is on record for that decision's reason: the decision stands in that Answer, and its reason is not asked again; follow the marker's file to the Answer for what was decided
 
 ## Finding entries
 
@@ -32,6 +33,9 @@ grep -h "^## D-.*active · core" features/*/reasons.md
 
 # features sharing a target
 grep -l "^Targets:.*product-part: B" features/*/map.md
+
+# no-reason markers in resolved Answers (a marked id's reason is settled, entry or no entry)
+grep -rn "no reason recorded" features/*/tickets/*.md
 ```
 
 ## What to do with what is found
@@ -39,6 +43,8 @@ grep -l "^Targets:.*product-part: B" features/*/map.md
 | Found | Then |
 |---|---|
 | The question is already answered on record | do not ask it; show the answer with its source |
+| A no-reason marker for the decision in question | the marker is the on-record answer for its reason: do not ask the reason again; show the decision from its Answer with the marker as source |
+| A new decision with no marker on record | its reason is asked the first time, before moving on |
 | A precedent on the same topic | make it the recommended answer and state its reason |
 | A rule that applies | recommend what the rule says; an answer against it follows RULE-FORMAT.md → contradiction |
 | A fact in the baseline that the PM's statement contradicts | surface it at once: "the baseline says X; does this feature change that?" |

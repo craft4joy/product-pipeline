@@ -18,14 +18,14 @@ Fixed in every profile.
 
 1. Every piece of knowledge has exactly one home; everything else links to it
 2. The spec is generated from the records, never edited by hand
-3. Every decision is recorded with its reason
+3. Every decision is recorded with its reason — unless no reason is given after the ask: no entry, the decision stands in its decision ticket's Answer, complete (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry")
 4. Facts are looked up, decisions are asked
 5. Knowledge is read back: the next question starts from what is already settled
 6. One mechanism for every change: a decision ticket on the feature's map
 7. The spec is the source of truth until the truth handover, the code after it
 8. Status is derived from the files, never written by hand
 9. Each skill does one task
-10. Every decision of a feature is listed in its `reasons.md` with its reason; what was decided lives in its decision ticket
+10. Every decision of a feature with a PM-given reason is listed in its `reasons.md` with its reason; a decision still without one after the ask has no entry and stands in its decision ticket's Answer (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry"); what was decided lives in its decision ticket
 
 ## Terms
 
@@ -33,8 +33,10 @@ Fixed in every profile.
 - **Backlog**: the ranked list of ready ideas; never the tool that holds them
 - **Feature**: the unit of work; one folder under `features/`
 - **Decision ticket**: one open question on a feature's map; its resolution is a decision or a fact
+- **Answer**: the `## Answer` section of a decision ticket, holding the decisions taken and the facts with their sources
 - **Implementation ticket**: one slice of build work, cut from the finished spec by `to-tickets`
 - **Round**: decision tickets opened together, of one round kind, stamped with the lifecycle state
+- **Closing round**: the final questions at the end of grilling — rank by exception, and reasons for decisions still without one
 - **Target**: one value of a target type (customer, product part, ...) an idea or feature is specific to
 - **Truth handover**: the moment the spec is frozen and the code becomes the source of truth
 - Always say "decision ticket" or "implementation ticket", never a bare "ticket"

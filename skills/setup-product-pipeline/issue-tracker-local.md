@@ -31,6 +31,6 @@ Used by `/to-tickets` to create, by `/collect` and `/ask-matt` to read.
 
 Create a new file under `features/<ID>/issues/` (creating the directory if needed).
 
-## When a skill says "fetch the relevant ticket"
+## When a skill says "fetch the relevant implementation ticket"
 
-Read the file at the referenced path. The user will normally pass the path or the number directly.
+Read the implementation ticket file at the referenced path. The user will normally pass the path or the number directly.
