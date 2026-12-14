@@ -81,7 +81,7 @@ Behaviour rules: [<ID>-spec.md](<ID>-spec.md). This file shows how a user meets 
 | Prototypes | `prototypes/`, as linked under Assets in the resolved decision tickets | only those that show this page; left out when none |
 
 - `realises D-n`: the behaviour rule this line puts in front of the user; read from the Answer where it names one, never guessed
-- The topic is read from the decision's `reasons.md` entry; a decision without an entry has none: it is rendered in the behaviour spec and named in `to-spec`'s findings
+- The topic is read from the decision's `reasons.md` entry; a decision without an entry has none: a decision with a no-reason marker is rendered in the behaviour spec normally, with no finding; one with no marker is rendered there and named in `to-spec`'s findings
 - Out of scope, dependencies, assumptions and known gaps are in the behaviour spec only
 
 ## What a good line looks like

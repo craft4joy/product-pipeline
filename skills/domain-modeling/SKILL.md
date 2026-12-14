@@ -32,6 +32,8 @@ Run the context lookup before a question is put to the user: [CONTEXT-LOOKUP.md]
 
 - An active entry in `reasons.md` is settled; it is reopened only on the user's word, as a new decision ticket whose decision supersedes it
 - Every recommended answer names what it rests on: the rule, or the precedent with its reason
+  - That basis is on record; a suggested reason is the agent's own, shown separately and labelled
+  - Neither counts as the PM's reason for the new decision unless the PM gives or adopts it for that decision
 
 ### Challenge against the glossary
 
@@ -59,9 +61,22 @@ When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up:
 
 Ask for the reason of every decision before the conversation moves on, not only the rare ones. A reason the PM did not give is never recorded.
 
-- Still none after the ask → no entry
+During the decision (`grilling` replies):
+
+- `yes` accepts the decision only and records no reason yet; it reappears once, at closing
+- `correct` adopts the shown suggestion for that decision; the adopted suggestion counts as a PM-given reason for that decision
+- Own wording in a clear accept-plus-reason reply counts as a PM-given reason, recorded with only the prefix stripped
+  - The forms are not a closed list; any clear phrasing that accepts and gives a reason counts
+- In a multi-question round, bare and named tokens settle as `grilling` says; a named token overrides the bare reply for its question
+- A suggestion adopted or given for one decision counts for that decision only, never for another
+
+- Still none after the ask and, where it reaches it, the closing round → no entry
 - The decision stands in its Answer, complete
 - Its id counts as used and is never reused
+- On resolving, write the no-reason marker under `### Facts` in the owning Answer: `- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}` ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts")
+  - Cause `declined` only when the PM explicitly declined
+  - Cause `none given when asked` for silence or another answer after the ask, closing-round `none` or silence included
+- A marked decision is settled: the context lookup does not re-ask its reason, and check files no finding for it
 
 What counts as a PM-given reason, and what never counts: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Entry".
 
@@ -70,7 +85,7 @@ What counts as a PM-given reason, and what never counts: [REASONS-FORMAT.md](./R
 Written when the decision ticket resolves, in one go, in this order:
 
 1. **Answer** in the decision ticket, per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md): what was decided, in full; the rejected options, each with what spoke against it; one heading per decision, tagged with its id; facts under `### Facts`, each with its source
-2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A decision still without a PM-given reason after the ask gets no entry and stands in its Answer
+2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision or agreed at closing. A decision still without a PM-given reason after the ask and the closing round gets no entry and no registry line, stands in its Answer, and carries its no-reason marker under `### Facts` there (step 1)
 3. **Core**: mark the entry when the three bars of "Core" in that file hold
 4. **Superseding**: a decision that reverses an active one follows "Superseding" in that file; the old Answer stays as written
    - Write the old decision ticket's `Superseded by:` mapping and this decision ticket's reciprocal `Supersedes:` claim ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Header lines"), even with no entry
@@ -104,7 +119,7 @@ A settled decision or fact rarely lands in one file. Before moving on, walk the 
 
 - A term it coins or sharpens → `GLOSSARY.md`
 - What was decided → the decision ticket's Answer
-- Its PM-given reason → `reasons.md`; no PM-given reason → no entry, the Answer is the record
+- Its PM-given reason → `reasons.md`; no PM-given reason → no entry, the Answer is the record, with the no-reason marker under `### Facts`
 - An active entry it reverses → that entry's status
 - A decision it supersedes → the old decision ticket's header `Superseded by:` mapping (nothing there when that feature is frozen)
 - Its own claim on the decision it supersedes → this decision ticket's header `Supersedes:` line, even with no entry
