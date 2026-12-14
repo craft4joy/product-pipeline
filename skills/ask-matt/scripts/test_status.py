@@ -667,6 +667,24 @@ def test_trail():
           "## D-2 Charged per day on a 30-day basis — superseded by D-6" in (f / "reasons.md").read_text(encoding="utf-8"))
     f12 = feat(root)
     check("T3.7: consistent pair reports nothing", nowhere(f12, "superseded trail") and not items(f12, "act", "D-2 → D-6"), f12["act"])
+    # D-22 heading missing: mapping + claim + entry meta present, old heading still active → Act now, heading only
+    root, f = fresh()
+    sub(f / "reasons.md", r"— superseded by D-6", "— active")
+    f12 = feat(root)
+    check("D-22 heading missing: old heading active with mapping+claim+meta → Act now reports the missing heading only",
+          any("D-2 → D-6" in i["text"] and "03 Rounding rule" in i["text"]
+              and "the `superseded by` heading on the old entry" in i["text"]
+              and "`Superseded by:` mapping" not in i["text"] and "`Supersedes:` claim" not in i["text"]
+              and "`supersedes` meta" not in i["text"] and i["command"] == "/wayfinder F-12"
+              for i in items(f12, "act", "superseded trail")), f12["act"])
+    # D-22: where no old entry exists, no heading is required (mapping + claim + new meta present, D-2 entry absent)
+    root, f = fresh()
+    sub(f / "reasons.md", r"## D-2 [^\n]*\n[^\n]*\n- Reason: simplest\n\n", "")
+    f12 = feat(root)
+    check("D-22 no old entry: no heading required → no superseded trail Act now",
+          "## D-2 " not in (f / "reasons.md").read_text(encoding="utf-8")
+          and not items(f12, "act", "superseded trail")
+          and not items(f12, "act", "`superseded by` heading"), f12["act"])
     # T3.8: one-sided mapping (claim + meta + heading, no mapping on the old decision ticket)
     root, f = fresh()
     sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
