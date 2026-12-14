@@ -66,7 +66,7 @@ Fog only ever gathers _toward_ the destination. The destination fixes the scope,
 - Write the entry per [../domain-modeling/OUT-OF-SCOPE-FORMAT.md](../domain-modeling/OUT-OF-SCOPE-FORMAT.md)
 - An existing decision ticket that sits past the destination: set `Status: out-of-scope`, entry with the decision ticket as source
 - A boundary set while naming the destination: entry with `source: map (Destination)`
-- Deferred: create the idea file per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md) (`Status: needs-triage`, Original = the item's wording, `Related to:` this feature) and link it from the entry
+- Deferred: create the idea file per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md) (`Status: needs-triage` in `ideas/open/`, Original = the item's wording, `Related to:` this feature) and link it from the entry
 - Out-of-scope work never graduates; it returns only on the PM's word, as the format file says
 
 ## Invocation

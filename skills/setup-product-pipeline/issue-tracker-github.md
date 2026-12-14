@@ -21,7 +21,7 @@ File issues only into the user's own repo. Never file into the repo these skills
 
 ## Ideas
 
-Used by `/triage`. The idea file in `ideas/` stays the home; the issue is where it arrived and where the outcome is written back.
+Used by `/triage`. The idea file in `ideas/open/` or `ideas/closed/` stays the home; the issue is where it arrived and where the outcome is written back.
 
 - **Incoming ideas**: open issues without the `spec` and `implementation` labels that no idea file names in its `Tracker:` line. List as in **List issues**.
 - **Write back**: the state as its label from `triage-labels.md` (remove the previous state label), plus a comment; close as in **Close** on the states that end an idea.

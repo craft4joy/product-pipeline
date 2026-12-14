@@ -129,7 +129,7 @@ MAP_12 = """# F-12 Partial periods charged per day
 State: review
 Order: spec-first
 Targets: product-part: billing
-Ideas: [0001](../../ideas/0001-per-day.md)
+Ideas: [0001](../../ideas/closed/0001-per-day.md)
 Depends on: F-7
 
 ## Destination
@@ -308,9 +308,9 @@ def fresh():
         ticket("01", "What a PDF contains", "grilling", "pm", "step-1 · state: specification", "", "resolved", ["D-1"], "2026-09-02 10:00"), old)
     put(g / "reasons.md", "# Reasons — F-7\n\n## D-1 The PDF holds the lines — active\nsource: tickets/01-what-a-pdf-contains.md · 2026-09-02 · topics: billing\n- Reason: x\n", old)
     put(g / "F-7-spec.md", spec_text("F-7", "Invoice PDF", "2026-10-02 09:00", frozen="2026-10-02"), old)
-    put(root / "ideas" / "0004-pause.md", idea("0004", "Pause a subscription", "ready",
+    put(root / "ideas" / "open" / "0004-pause.md", idea("0004", "Pause a subscription", "ready",
         demand=[("2026-12-01", "Acme"), ("2026-12-02", "Bolt"), ("2026-12-08", "Core")]))
-    put(root / "ideas" / "0005-footer.md", idea("0005", "Custom invoice footer", "ready", targets="customer: Harbor Gym",
+    put(root / "ideas" / "open" / "0005-footer.md", idea("0005", "Custom invoice footer", "ready", targets="customer: Harbor Gym",
         demand=[("2026-11-28", "Harbor Gym")]))
     return root, f
 
@@ -494,12 +494,13 @@ def test_frozen():
 
 def test_ideas():
     root, f = fresh()
-    put(root / "ideas/0010-wish.md", idea("0010", "Wish for the invoice", "needs-triage", targets="feature: F-7", demand=[("2026-12-10", "PM")]))
-    put(root / "ideas/0011-deferred.md", idea("0011", "Deferred thing", "ready", related="F-12",
+    put(root / "ideas/open/0010-wish.md", idea("0010", "Wish for the invoice", "needs-triage", targets="feature: F-7", demand=[("2026-12-10", "PM")]))
+    put(root / "ideas/open/0011-deferred.md", idea("0011", "Deferred thing", "ready", related="F-12",
                                              demand=[("2026-12-01", "F-12"), ("2026-12-02", "F-7"), ("2026-12-03", "Acme")]))
-    put(root / "ideas/0012-closed.md", "# 0012 Closed thing\n\nStatus: wontfix\nRelated to: F-12\n")
-    put(root / "ideas/0013-waiting.md", idea("0013", "Waiting for an answer", "needs-info", demand=[("2026-01-02", "Acme")],
+    put(root / "ideas/closed/0012-closed.md", "# 0012 Closed thing\n\nStatus: wontfix\nRelated to: F-12\n")
+    put(root / "ideas/open/0013-waiting.md", idea("0013", "Waiting for an answer", "needs-info", demand=[("2026-01-02", "Acme")],
                                             extra="\n## Triage notes\n\n- asked Acme; follow-up 2026-01-10\n"))
+    put(root / "ideas/0099-flat.md", idea("0099", "Flat file", "needs-triage", demand=[("2026-12-10", "PM")]))
     put(f / "issues/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: claimed\nSpec rules: D-1\n")
     out = run(root, "status")
     f7, f12 = out.split("\nF-12 ")[0], out.split("\nF-12 ")[1].split("\nIdeas —")[0]
@@ -513,6 +514,11 @@ def test_ideas():
     check("ideas: feature-id rows of Demand count as demand, not as reporters", bool(lines(out, "0011 Deferred thing — demand 3, 1 reporter(s) (+ F-12, F-7)")), out)
     check("ideas: backlog ranked by demand", out.index("0011 Deferred thing — demand 3") < out.index("0005 Custom invoice footer — demand 1")
           and bool(lines(out, "1. 0004 Pause a subscription — demand 3, 3 reporter(s), newest 2026-12-08")), out)
+    mod = load_module()
+    by_number = {i["number"]: i["file"] for i in mod.read_ideas(root, mod.load_profile(root))}
+    check("ideas: read from both bands, file field carries the band",
+          by_number.get("0004") == "ideas/open/0004-pause.md" and by_number.get("0012") == "ideas/closed/0012-closed.md", by_number)
+    check("ideas: a flat idea file is invisible to the banded reader", "0099" not in by_number, by_number)
     put(root / "pipeline.yaml", PROFILE + "\nid-pattern: PROJ-{n}\n")
     check("ideas: id-pattern from the profile is used", bool(lines(run(root, "status"), "0011 Deferred thing — demand 3, 3 reporter(s),")))
     root, f = fresh()

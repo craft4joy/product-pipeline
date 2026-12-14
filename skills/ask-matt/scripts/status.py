@@ -393,7 +393,8 @@ def read_ideas(root, profile):
     feature_types = {str(profile.get("feature-word") or "feature").lower(), "feature"}
     feature_types |= {str(k).lower() for k, v in types.items() if isinstance(v, dict) and v.get("route") == "existing-feature"}
     ideas = []
-    for path in sorted((root / "ideas").glob("*.md")):
+    paths = sorted((p for band in ("open", "closed") for p in (root / "ideas" / band).glob("*.md")), key=lambda p: p.name)
+    for path in paths:
         text = read(path)
         title, f = header(text)
         demand = [r for r in table(section(text, "Demand")) if DATE.search(" ".join(r.values()))]
@@ -410,7 +411,7 @@ def read_ideas(root, profile):
             if kind.strip() in feature_types and re.fullmatch(fid_re, value.strip(), re.I):
                 points.setdefault(value.strip().upper(), []).append(f"target {kind.strip()}")
         num = re.match(r"(\d+)", path.name)
-        ideas.append({"file": f"ideas/{path.name}", "number": num.group(1) if num else path.stem, "title": title,
+        ideas.append({"file": f"ideas/{path.parent.name}/{path.name}", "number": num.group(1) if num else path.stem, "title": title,
                       "status": (f.get("status") or "needs-triage").lower(),
                       "scope": f.get("scope", ""), "targets": f.get("targets", ""), "picked_up_by": f.get("picked up by", ""),
                       "related_to": f.get("related to", ""), "points_at": points,

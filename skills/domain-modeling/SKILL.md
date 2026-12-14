@@ -108,7 +108,7 @@ Never silent. Ask before moving on, then follow one of the three outcomes in [RU
 
 Write the entry to the feature's `out-of-scope.md` per [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md), with its reason and its kind.
 
-- Deferred: the idea file is created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md), with `Status: needs-triage` and `Related to:` this feature, and linked from the entry
+- Deferred: the idea file is created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md), with `Status: needs-triage` in `ideas/open/` and `Related to:` this feature, and linked from the entry
 - Not here: a declined idea; that is `.out-of-scope/` at the repo root, written by `triage`
 
 ### Update every home a new fact touches

@@ -24,7 +24,7 @@ Ideas, the spec issue and implementation tickets live in `<tracker name>`. Decis
 
 ## Ideas
 
-Used by `/triage`. The idea file in `ideas/` stays the home.
+Used by `/triage`. The idea file in `ideas/open/` or `ideas/closed/` stays the home.
 
 - **Incoming ideas**: `<the query: project, issue type, state>` that no idea file names in its `Tracker:` line
 - **Write back**: the state as its label from `triage-labels.md`, or as `<the workflow transition per state>`, plus a comment; `<what "close" means here>` on the states that end an idea
