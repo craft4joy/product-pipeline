@@ -2,7 +2,7 @@
 
 Across the whole repo: do the records still agree with each other.
 
-Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`; `rules/`; `GLOSSARY.md` (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
+Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/`; `GLOSSARY.md` (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
 
 ## Groups
 
@@ -24,7 +24,7 @@ Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`;
 | Decision ticket resolved without entry and without a no-reason marker | `Status: resolved`, an id in the Answer, no such id in `reasons.md`, and no `- D-{n}: no reason recorded — …` marker bullet for that id under `### Facts` (a marked id is complete without an entry: no finding) |
 | Resolved decision ticket missing from the map | no line under Decisions so far |
 | Idea `selected` without feature | `Status: selected`, no `Picked up by:` and no feature's map lists the idea in `Ideas:`; or the feature folder named is missing |
-| Idea related to a missing feature | `Related to:` names a feature id without a folder in `features/` |
+| Idea related to a missing feature | `Related to:` names a feature id without a folder in `features/<band>/` |
 | Map line pointing nowhere | a link, `Ideas:` or `Depends on:` target that does not exist |
 | `out-of-scope.md` entry `deferred →` an idea that does not exist | link target missing |
 
@@ -37,7 +37,7 @@ Read: every `features/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/`;
 | Glossary term no longer used | the term appears in no spec, decision ticket, rule or idea |
 | Same term, two meanings, no cross-reference | two context glossaries define a term differently and neither names the other |
 | Map out of step | a context in `GLOSSARY-MAP.md` names a repo missing from `repos.txt`, or a repo in `repos.txt` has no context (multi-repo) |
-| Round marked open with every decision ticket resolved or out of scope | compare the Rounds table with `tickets/` |
+| Round marked open with every decision ticket resolved or out of scope | compare the Rounds table with `tickets/<band>/` |
 
 ## Where a finding goes
 

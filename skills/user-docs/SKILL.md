@@ -22,12 +22,12 @@ flowchart LR
 
 ## Reference
 
-- Behaviour comes from the generated spec alone: `features/<ID>/<ID>-spec.md`, with `GLOSSARY.md` for its terms
+- Behaviour comes from the generated spec alone: `features/<band>/<ID>/<ID>-spec.md`, with `GLOSSARY.md` for its terms
 - The conversation, the build and a prototype are not sources; something said but not in the spec is not in the document
 - Spec silent on a behaviour → a line in the report, never a guess; a placeholder stands only for a screenshot, a label, a path or a PM-supplied detail
-- With `features/<ID>/<ID>-interaction.md` present: navigation paths, UI labels and what is shown on interaction come from there, quoted exactly
+- With `features/<band>/<ID>/<ID>-interaction.md` present: navigation paths, UI labels and what is shown on interaction come from there, quoted exactly
 - Reasons are not user documentation; they appear only where the audience has `reasons: on` ([AUDIENCES.md](AUDIENCES.md))
-- Files written: `features/<ID>/user-docs/<audience>.md` only; publishing a document is the PM's step: the wiki of the `publish` skill (`../publish/SKILL.md`) is one possible place, and that skill does not carry these files
+- Files written: `features/<band>/<ID>/user-docs/<audience>.md` only; publishing a document is the PM's step: the wiki of the `publish` skill (`../publish/SKILL.md`) is one possible place, and that skill does not carry these files
 
 ## Before any mode
 
@@ -62,7 +62,7 @@ A full write. A document that already exists → say that completed placeholders
    - Every place that needs a screenshot, an exact UI label or a path the sources do not give → a placeholder, as that file defines them
    - Every task and every question carries its trace comment
 4. **Self-check**: [Quality check](#quality-check). A failed line is repaired before anything is written.
-5. **Write** `features/<ID>/user-docs/<audience>.md`.
+5. **Write** `features/<band>/<ID>/user-docs/<audience>.md`.
    - `Spec as of:` the timestamp in the spec's header, copied exactly (`../to-spec/SPEC-TEMPLATE.md`, "Spec timestamp")
    - `Status: draft`
    - Feature before `finished` → allowed, and the document carries the draft line of the template
@@ -83,7 +83,7 @@ Patches, never a rewrite: the PM's completed placeholders and own passages stay.
 
 1. **Per document**, compare its `Spec as of:` with the spec's header. Equal → "current", nothing to do for it.
 2. **Collect the changes** since the stamp:
-   - Entries of `features/<ID>/CHANGELOG.md` dated after the stamp's day; an entry of the same day counts when the document does not yet show its change (`../pipeline-rules/CHANGELOG-RULES.md`)
+   - Entries of `features/<band>/<ID>/CHANGELOG.md` dated after the stamp's day; an entry of the same day counts when the document does not yet show its change (`../pipeline-rules/CHANGELOG-RULES.md`)
    - Decision ids in the document's trace comments that the spec no longer carries; decision ids of the spec that no trace comment names
    - The second line catches what no entry covers: rounds before `tracking-from` write none
 3. **Map each change to passages**:

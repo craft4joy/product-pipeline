@@ -1,6 +1,6 @@
 # Issue tracker: GitLab
 
-Ideas, the spec issue and implementation tickets for this repo live as GitLab issues. Use the [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets for this repo live as GitLab issues. Use the [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 ## Conventions
 

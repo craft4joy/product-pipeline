@@ -1,6 +1,6 @@
 # Audiences
 
-An audience is one group of readers with its own document: `features/<ID>/user-docs/<audience>.md`. Audiences are defined in the profile (`../pipeline-rules/PROFILE.md`), key `user-docs`.
+An audience is one group of readers with its own document: `features/<band>/<ID>/user-docs/<audience>.md`. Audiences are defined in the profile (`../pipeline-rules/PROFILE.md`), key `user-docs`.
 
 ## In the profile
 

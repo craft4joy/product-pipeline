@@ -30,9 +30,9 @@ Three questions anyone can answer without asking around — the idea in [CONCEPT
 
 | Question | Answer |
 |---|---|
-| How does it behave? | `features/<ID>/<ID>-spec.md` |
-| What is the reason it behaves that way? | `features/<ID>/reasons.md` |
-| What changed when? | `features/<ID>/CHANGELOG.md` |
+| How does it behave? | `features/<band>/<ID>/<ID>-spec.md` |
+| What is the reason it behaves that way? | `features/<band>/<ID>/reasons.md` |
+| What changed when? | `features/<band>/<ID>/CHANGELOG.md` |
 
 ## The flow
 

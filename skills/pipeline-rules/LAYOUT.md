@@ -25,7 +25,7 @@ features/<band>/<ID>/            band from State: open/ before released, closed/
   map.md                        index: State, Destination, Notes, Decisions so far, Not yet specified
   reasons.md                    one entry per decision with a PM-given reason: title, reason, status, topics, targets, link
   out-of-scope.md               every exclusion of this feature, with its reason
-  tickets/NN-<slug>.md          decision tickets
+  tickets/<band>/NN-<slug>.md   decision tickets
   implementation-ticket/<band>/NN-<slug>.md  implementation tickets, only with the local issue tracker
   tests/test-plan.md            from the spec alone
   tests/test-run-N.md           verdict per test, never overwritten

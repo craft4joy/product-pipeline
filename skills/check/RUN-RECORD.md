@@ -1,6 +1,6 @@
 # Run record
 
-`features/<ID>/material/check-<kind>-N.md`, `<kind>` one of `cross-effects`, `quality`, `lint`. `N` is the highest existing number of that kind plus one. The findings as reported; an earlier record is never changed.
+`features/<band>/<ID>/material/check-<kind>-N.md`, `<kind>` one of `cross-effects`, `quality`, `lint`. `N` is the highest existing number of that kind plus one. The findings as reported; an earlier record is never changed.
 
 ```markdown
 # Check quality 2 — F-12

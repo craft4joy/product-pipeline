@@ -1,6 +1,6 @@
 # Changelog rules
 
-`features/<ID>/CHANGELOG.md`. Written only by `to-spec`, when it regenerates the spec after a resolved round.
+`features/<band>/<ID>/CHANGELOG.md`. Written only by `to-spec`, when it regenerates the spec after a resolved round.
 
 ## When an entry is written
 

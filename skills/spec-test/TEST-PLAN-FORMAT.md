@@ -1,6 +1,6 @@
 # Test plan format
 
-`features/<ID>/tests/test-plan.md`. Written only by `spec-test plan`. Derived from the spec alone.
+`features/<band>/<ID>/tests/test-plan.md`. Written only by `spec-test plan`. Derived from the spec alone.
 
 ```markdown
 # Test plan — F-12 Partial months

@@ -321,15 +321,22 @@ def fresh():
 
 
 def freeze(f, date="2026-12-10", stamp="2026-12-10 12:00"):
-    """Bring F-12 over the handover with nothing open: rounds resolved, tickets settled, frozen spec header."""
+    """Bring F-12 over the handover with nothing open: rounds resolved, tickets settled, frozen spec header.
+
+    `State: released` derives the closed band, so the folder moves to features/closed/<ID>/;
+    returns the new folder path."""
     sub(f / "map.md", r"^State: review", f"State: released\nFrozen: {date}")
     for row in ("change-2", "check-1"):
         sub(f / "map.md", rf"^(\| {row} \|.*)\| open \|", r"\1| resolved |")
     for name in ("07-invoice-wording.md", "08-revenue-overview.md"):
         sub(f / "tickets/open" / name, r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 09:00")
         (f / "tickets/open" / name).rename(f / "tickets/closed" / name)
-    put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day", stamp, frozen=date))
-    put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-2 · state: review\n\n- x\n\n## 2026-12-10 — check-1 · state: review\n\n- x\n")
+    closed = f.parent.parent / "closed" / f.name
+    closed.parent.mkdir(parents=True, exist_ok=True)
+    f.rename(closed)
+    put(closed / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day", stamp, frozen=date))
+    put(closed / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-2 · state: review\n\n- x\n\n## 2026-12-10 — check-1 · state: review\n\n- x\n")
+    return closed
 
 
 def load_module():
@@ -491,6 +498,9 @@ def test_changelog():
 def test_frozen():
     root, f = fresh()
     sub(f / "map.md", r"^State: review", "State: released\nFrozen: 2026-12-10")
+    (root / "features" / "closed").mkdir(parents=True, exist_ok=True)
+    f.rename(root / "features" / "closed" / "F-12")
+    f = root / "features" / "closed" / "F-12"
     put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1, D-3\n")
     put(f / "implementation-ticket/closed/02-b.md", "# 02: B\n\nBlocked by: 01\nStatus: done\nSpec rules: D-4\n")
     sub(f / "tests/test-plan.md", r"^Spec as of:.*$", "Spec as of: 2026-12-08 10:00")
@@ -518,7 +528,7 @@ def test_frozen():
           and "spec: generated 2026-12-10 12:00 · true as of 2026-12-10" in out, out)
     # changelog gap on a frozen feature with the frozen header: a leftover
     root, f = fresh()
-    freeze(f)
+    f = freeze(f)
     put(f / "CHANGELOG.md", CHANGELOG_12)
     f12 = feat(root)
     check("frozen with the frozen header: missing changelog entry is a leftover without command",
@@ -834,7 +844,7 @@ def test_trail():
           and not items(f12, "act", "one-sided"), (f12["act"], f7["act"]))
     # trail items stay Act now even on a frozen feature (never routed to leftover)
     root, f = fresh()
-    freeze(f)
+    f = freeze(f)
     put(f / "tickets/closed/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-9"))
     f12 = feat(root)
@@ -950,7 +960,7 @@ def test_interaction():
 
     # frozen
     root, f = with_interaction("Interaction spec: required · pages: list, invoice")
-    freeze(f)
+    f = freeze(f)
     put(f / "F-12-interaction-list.md", interaction_text("F-12", page="list"))                                        # no frozen header
     put(f / "F-12-interaction-invoice.md", interaction_text("F-12", "2026-12-10 12:00", frozen="2026-12-10", page="invoice"))
     f12 = feat(root)
@@ -1143,7 +1153,7 @@ def test_user_docs():
           nowhere(f12, "user docs") and f12["user_docs"][0]["current"] is None and f12["user_docs"][0]["placeholders"] == 1, f12)
 
     root, f = fresh()
-    freeze(f)
+    f = freeze(f)
     put(f / "tests/test-run-1.md", "# Test run 1 — F-12\n\nDate: 2026-12-10\nSpec as of: 2026-12-10 12:00\n")
     put(f / "user-docs/end-user.md", user_doc("end-user", "2026-12-08 09:00", status="ready", placeholders=2))
     put(f / "user-docs/partner.md", user_doc("partner", as_of=None))
@@ -1179,6 +1189,90 @@ def test_upstream_and_migrations():
     check("migrations: json carries the open list", json.loads(run(root, "status", "--json"))["migrations"] == [])
 
 
+# ---------- banded reader: strict bands, mismatch reporting (F-03 ticket 05) ----------
+
+def test_banded_mismatches():
+    root, f = fresh()
+    check("banded: a workspace in its derived bands reports no mismatch",
+          not items(feat(root), "act", "band mismatch") and not items(feat(root, "F-7"), "act", "band mismatch")
+          and json.loads(run(root, "status", "--json"))["ideas"]["band_mismatches"] == [], feat(root)["act"])
+    # flat files are invisible everywhere, and are not mismatches
+    put(root / "features/F-9/map.md", "# F-9 Flat\n\nState: review\n")
+    put(root / "ideas/0020-flat-selected.md", idea("0020", "Flat selected", "selected"))
+    put(f / "implementation-ticket/01-flat.md", "# 01: Flat\n\nStatus: done\nSpec rules: D-1\n")
+    put(f / "issues/02-legacy.md", "# 02: Legacy\n\nStatus: open\nSpec rules: D-1\n")
+    j = json.loads(run(root, "status", "--json"))
+    mod = load_module()
+    check("banded strict: flat feature folder invisible (discovery and single lookup)",
+          [x["id"] for x in j["features"]] == ["F-7", "F-12"]
+          and [p.name for p in mod.feature_folders(root)] == ["F-7", "F-12"]
+          and run(root, "F-9", code=2) == "", [x["id"] for x in j["features"]])
+    check("banded strict: flat idea, flat implementation ticket and legacy issues/ file invisible, not mismatches",
+          "0020" not in {i["number"] for i in mod.read_ideas(root, mod.load_profile(root))}
+          and [x for x in j["features"] if x["id"] == "F-12"][0]["implementation_tickets"]["total"] == 0
+          and j["ideas"]["band_mismatches"] == []
+          and not items(feat(root), "act", "band mismatch") and not items(feat(root), "act", "01-flat"), j["ideas"])
+    # decision ticket: Status derives closed, file sits in open/
+    root, f = fresh()
+    sub(f / "tickets/open/07-invoice-wording.md", r"^Status: open", "Status: resolved\nResolved: 2026-12-09 09:00")
+    f12 = feat(root)
+    check("mismatch: decision ticket in the wrong band → Act now → /wayfinder, file not moved",
+          has(f12, "act", "band mismatch: decision ticket 07 Invoice wording sits in tickets/open/ but Status: resolved derives tickets/closed/", "/wayfinder F-12")
+          and (f / "tickets/open/07-invoice-wording.md").is_file()
+          and not (f / "tickets/closed/07-invoice-wording.md").exists(), f12["act"])
+    # feature: State derives closed, folder sits in open/ (and the reverse on F-7)
+    root, f = fresh()
+    sub(f / "map.md", r"^State: review", "State: released")
+    check("mismatch: feature folder in the wrong band → Act now → /wayfinder, folder not moved",
+          has(feat(root), "act", "band mismatch: feature F-12 sits in features/open/ but State: released derives features/closed/", "/wayfinder F-12")
+          and f.is_dir(), feat(root)["act"])
+    root, f = fresh()
+    sub(root / "features/closed/F-7/map.md", r"^State: released", "State: review")
+    check("mismatch: closed feature deriving open → Act now → /wayfinder F-7",
+          has(feat(root, "F-7"), "act", "band mismatch: feature F-7 sits in features/closed/ but State: review derives features/open/", "/wayfinder F-7"),
+          feat(root, "F-7")["act"])
+    # implementation tickets: done in open/, open in closed/
+    root, f = fresh()
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: done\nSpec rules: D-1\n")
+    put(f / "implementation-ticket/closed/02-b.md", "# 02: B\n\nStatus: open\nSpec rules: D-3\n")
+    f12 = feat(root)
+    check("mismatch: implementation tickets in the wrong band → Act now → /implement-spec, files not moved",
+          has(f12, "act", "band mismatch: implementation ticket 01-a sits in implementation-ticket/open/ but Status: done derives implementation-ticket/closed/", "/implement-spec F-12")
+          and has(f12, "act", "band mismatch: implementation ticket 02-b sits in implementation-ticket/closed/ but Status: open derives implementation-ticket/open/", "/implement-spec F-12")
+          and (f / "implementation-ticket/open/01-a.md").is_file() and (f / "implementation-ticket/closed/02-b.md").is_file(), f12["act"])
+    # frozen: a mismatch is Act now with its command, never a command-less leftover
+    root, f = fresh()
+    f = freeze(f)
+    (f / "tickets/closed/01-what-counts.md").rename(f / "tickets/open/01-what-counts.md")
+    put(f / "implementation-ticket/open/03-c.md", "# 03: C\n\nStatus: done\nSpec rules: D-1\n")
+    f12 = feat(root)
+    check("mismatch frozen: decision and implementation mismatches stay Act now with command, not leftover",
+          has(f12, "act", "band mismatch: decision ticket 01 What counts", "/wayfinder F-12")
+          and has(f12, "act", "band mismatch: implementation ticket 03-c", "/implement-spec F-12")
+          and not items(f12, "leftover", "band mismatch"), f12)
+    # ideas: workspace report only, command /triage; counts still by Status
+    root, f = fresh()
+    put(root / "ideas/open/0021-wrong.md", idea("0021", "Wrong band", "selected"))
+    put(root / "ideas/closed/0022-back.md", idea("0022", "Back to open", "ready"))
+    j = json.loads(run(root, "status", "--json"))
+    mm = j["ideas"]["band_mismatches"]
+    check("mismatch: ideas reported in the workspace ideas report → /triage, one line each",
+          [(m["file"], m["band"], m["expected_band"], m["command"]) for m in mm]
+          == [("ideas/open/0021-wrong.md", "open", "closed", "/triage"), ("ideas/closed/0022-back.md", "closed", "open", "/triage")]
+          and all(m["text"].startswith("band mismatch: idea") for m in mm)
+          and j["ideas"]["counts"].get("selected") == 1 and j["ideas"]["counts"].get("ready") == 3, mm)
+    out = run(root, "status")
+    check("mismatch: workspace text names each idea mismatch with /triage",
+          "band mismatch: idea 0021 Wrong band" in out and "band mismatch: idea 0022 Back to open" in out and "→ /triage" in out, out)
+    check("mismatch: idea mismatches are not per-feature Act items",
+          not items(feat(root), "act", "band mismatch: idea"), feat(root)["act"])
+    # an unknown Status derives no band: no mismatch line is guessed
+    root, f = fresh()
+    put(f / "tickets/open/12-weird.md", ticket("12", "Weird", "grilling", "pm", "change-1 · state: review", "", "weird", []))
+    check("mismatch: unknown ticket Status derives no band → no mismatch line",
+          not items(feat(root), "act", "12 Weird"), feat(root)["act"])
+
+
 # ---------- the whole thing on an empty and on a damaged repo ----------
 
 def test_robust():
@@ -1201,7 +1295,7 @@ def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_robust):
+                     test_upstream_and_migrations, test_banded_mismatches, test_robust):
             test()
     finally:
         for root in ROOTS:

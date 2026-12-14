@@ -2,7 +2,7 @@
 
 An example of the prose workflow `/setup-product-pipeline` writes for a tracker it ships no template for: an issue tracker such as Linear, YouTrack or Azure Boards, where work items have types, live in projects, are linked to each other, and move through a workflow of states. Copy the headings; replace every `<…>` with what holds for your tracker. The skills read this file as instructions, so write each operation the way you would explain it to a new colleague with tool access.
 
-Ideas, the spec issue and implementation tickets live in `<tracker name>`. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets live in `<tracker name>`. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 ## Access
 

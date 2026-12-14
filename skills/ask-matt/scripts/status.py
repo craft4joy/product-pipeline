@@ -68,6 +68,12 @@ CHECK_KINDS = ("cross-effects", "quality")  # the per-feature kinds of the check
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SETTLED = ("resolved", "out-of-scope")  # both change the spec: an exclusion lands in its Out of Scope
 IDEA_EXITS = ("wontfix", "already-exists", "merged")
+BANDS = ("open", "closed")
+# The band is the projection of the recorded status (F-03 D-04); a status outside a map derives no band.
+IDEA_BAND = {"needs-triage": "open", "needs-info": "open", "ready": "open",
+             "selected": "closed", "wontfix": "closed", "already-exists": "closed", "merged": "closed"}
+TICKET_BAND = {"open": "open", "claimed": "open", "resolved": "closed", "out-of-scope": "closed"}
+ISSUE_BAND = {"open": "open", "claimed": "open", "done": "closed"}
 GENERATED = re.compile(r"^Generated\s+(\d{4}-\d{2}-\d{2})(?:[ T]+(\d{1,2}:\d{2}))?", re.M)
 TRUE_AS_OF = re.compile(r"^True as of\s+(\d{4}-\d{2}-\d{2})", re.M)
 CHANGELOG_ENTRY = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+[—–-]+\s+(\S+)", re.M)
@@ -322,6 +328,17 @@ def has_target(value, wanted):
     return not wanted or re.sub(r"\s+", " ", wanted.strip().lower()) in [re.sub(r"\s+", " ", t) for t in targets_of(value)]
 
 
+def banded_files(collection):
+    """`*.md` exactly one band below a collection, by filename across bands; flat files invisible (D-13)."""
+    return sorted((p for band in BANDS for p in (collection / band).glob("*.md") if p.is_file()),
+                  key=lambda p: p.name)
+
+
+def feature_band(state, states):
+    """The band a feature's `State:` derives: closed at `released`, open before it; None for an unknown state."""
+    return ("closed" if state == "released" else "open") if state in states else None
+
+
 # ---------- spec header, ideas ----------
 
 def spec_info(path, times):
@@ -393,7 +410,7 @@ def read_ideas(root, profile):
     feature_types = {str(profile.get("feature-word") or "feature").lower(), "feature"}
     feature_types |= {str(k).lower() for k, v in types.items() if isinstance(v, dict) and v.get("route") == "existing-feature"}
     ideas = []
-    paths = sorted((p for band in ("open", "closed") for p in (root / "ideas" / band).glob("*.md")), key=lambda p: p.name)
+    paths = banded_files(root / "ideas")
     for path in paths:
         text = read(path)
         title, f = header(text)
@@ -412,6 +429,7 @@ def read_ideas(root, profile):
                 points.setdefault(value.strip().upper(), []).append(f"target {kind.strip()}")
         num = re.match(r"(\d+)", path.name)
         ideas.append({"file": f"ideas/{path.parent.name}/{path.name}", "number": num.group(1) if num else path.stem, "title": title,
+                      "band": path.parent.name, "expected_band": IDEA_BAND.get((f.get("status") or "needs-triage").lower()),
                       "status": (f.get("status") or "needs-triage").lower(),
                       "scope": f.get("scope", ""), "targets": f.get("targets", ""), "picked_up_by": f.get("picked up by", ""),
                       "related_to": f.get("related to", ""), "points_at": points,
@@ -431,8 +449,13 @@ def ideas_status(ideas, wanted, today):
     backlog = sorted((i for i in ideas if i["status"] == "ready"),
                      key=lambda i: (i["demand"], i["reporters"], i["newest"]), reverse=True)
     overdue = [i for i in ideas if i["status"] == "needs-info" and i["follow_up"] and i["follow_up"] <= today]
+    mismatches = [{"text": f"band mismatch: idea {i['title'] or i['number']} sits in ideas/{i['band']}/ "
+                           f"but Status: {i['status']} derives ideas/{i['expected_band']}/",
+                   "command": "/triage", "file": i["file"], "number": i["number"], "status": i["status"],
+                   "band": i["band"], "expected_band": i["expected_band"]}
+                  for i in ideas if i.get("expected_band") and i.get("band") != i["expected_band"]]
     return {"counts": counts, "needs_triage": [i for i in ideas if i["status"] == "needs-triage"],
-            "backlog": backlog, "needs_info_overdue": overdue}
+            "backlog": backlog, "needs_info_overdue": overdue, "band_mismatches": mismatches}
 
 
 # ---------- feature ----------
@@ -520,8 +543,7 @@ def _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec,
 
 def read_tickets(folder, times):
     tickets = []
-    banded = sorted((folder / "tickets").glob("open/*.md")) + sorted((folder / "tickets").glob("closed/*.md"))
-    for path in sorted(banded, key=lambda p: p.name):
+    for path in banded_files(folder / "tickets"):
         text = read(path)
         title, f = header(text)
         m = re.match(r"(\d+)", path.name)
@@ -539,6 +561,7 @@ def read_tickets(folder, times):
             "driver": f.get("driver", ""),
             "blocked_by": re.findall(r"\d+", f.get("blocked by", "")),
             "status": (f.get("status") or "open").lower(),
+            "expected_band": TICKET_BAND.get((f.get("status") or "open").lower()),
             "changed": times.of(path),
             "resolved_at": resolved_at, "resolved_has_minute": resolved_minute, "resolved_stamp": resolved_stamp,
             "taken_over": bool(re.search(r"^\s*Taken over:", section(text, "Context"), re.M)),
@@ -586,7 +609,7 @@ def read_reasons(folder):
 
 def feature_folders(root):
     """Feature folders at features/<band>/<ID>/ (open and closed), sorted by numeric id across bands."""
-    folders = [p for band in ("open", "closed") for p in (root / "features" / band).glob("*") if p.is_dir()]
+    folders = [p for band in BANDS for p in (root / "features" / band).glob("*") if p.is_dir()]
     return sorted(folders, key=lambda p: ([int(n) for n in re.findall(r"\d+", p.name)] or [0], p.parent.name, p.name))
 
 
@@ -799,6 +822,12 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     out["tracked"] = at_or_past("tracking-from")
     out["in_build"] = at_or_past("build-state")
 
+    # Band mismatches (D-11, D-22): reported, never moved here; add() directly, also when frozen.
+    feature_expected = feature_band(state, states)
+    if feature_expected and folder.parent.name in BANDS and folder.parent.name != feature_expected:
+        add(act, f"band mismatch: feature {fid} sits in features/{folder.parent.name}/ but State: {state} "
+                 f"derives features/{feature_expected}/", f"/wayfinder {fid}")
+
     # decision tickets
     tickets = read_tickets(folder, times)
     settled = {t["number"] for t in tickets if t["status"] in SETTLED}
@@ -812,6 +841,11 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
                       "resolved": len(resolved), "out_of_scope": sum(t["status"] == "out-of-scope" for t in tickets),
                       "frontier": [f"{t['number']} {t['title']} ({t['type']})" for t in frontier]}
     label = lambda ts: ", ".join(f"{t['number']} {t['title']}" for t in ts)
+    # The claiming/resolving session's skill cannot be derived from the files; /wayfinder owns map and tickets.
+    for t in tickets:
+        if t.get("expected_band") and t["band"] != t["expected_band"]:
+            add(act, f"band mismatch: decision ticket {t['number']} {t['title']} sits in tickets/{t['band']}/ "
+                     f"but Status: {t['status']} derives tickets/{t['expected_band']}/", f"/wayfinder {fid}")
 
     rounds = table(section(map_text, "Rounds"))
     open_rounds = [r for r in rounds if r.get("status", "").lower() == "open"]
@@ -1095,14 +1129,19 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
                 add(optional, f"no user docs yet for: {', '.join(missing)}", f"/user-docs create {fid}")
 
     # implementation tickets
-    issues = sorted((folder / "implementation-ticket/open").glob("*.md")) + sorted((folder / "implementation-ticket/closed").glob("*.md"))
+    issues = banded_files(folder / "implementation-ticket")
     if profile["issue-tracker"] == "local":
         open_issues, named = [], set()
         for path in issues:
             fields = header(read(path))[1]
             named |= {d.upper() for d in DECISION_ID.findall(fields.get("spec rules", ""))}
-            if fields.get("status", "open").lower() not in DONE_WORDS:
+            status = fields.get("status", "open").lower()
+            if status not in DONE_WORDS:
                 open_issues.append(path.stem)
+            # /implement-spec is the build session that writes claim/done (and the move) for the feature.
+            if ISSUE_BAND.get(status) and ISSUE_BAND[status] != path.parent.name:
+                add(act, f"band mismatch: implementation ticket {path.stem} sits in implementation-ticket/{path.parent.name}/ "
+                         f"but Status: {status} derives implementation-ticket/{ISSUE_BAND[status]}/", f"/implement-spec {fid}")
         out["implementation_tickets"] = {"total": len(issues), "open": len(open_issues)}
         if open_issues:
             text = f"{len(open_issues)} of {len(issues)} implementation tickets open: {', '.join(open_issues)}"
@@ -1305,6 +1344,10 @@ def main():
         ideas = result["ideas"]
         counts = ", ".join(f"{k}: {v}" for k, v in sorted(ideas["counts"].items())) or "none"
         print(f"Ideas — {counts}")
+        if ideas.get("band_mismatches"):
+            print("  Act now: band mismatches → /triage")
+            for m in ideas["band_mismatches"]:
+                print(f"  - {m['text']}")
         if ideas["needs_triage"]:
             print("  To triage → /triage")
             for i in ideas["needs_triage"]:

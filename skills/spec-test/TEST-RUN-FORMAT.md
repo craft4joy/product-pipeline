@@ -1,6 +1,6 @@
 # Test run format
 
-`features/<ID>/tests/test-run-N.md`. Written only by `spec-test run` and `spec-test change`. `N` is the highest existing number plus one; an earlier run is never changed.
+`features/<band>/<ID>/tests/test-run-N.md`. Written only by `spec-test run` and `spec-test change`. `N` is the highest existing number plus one; an earlier run is never changed.
 
 ```markdown
 # Test run 3 — F-12

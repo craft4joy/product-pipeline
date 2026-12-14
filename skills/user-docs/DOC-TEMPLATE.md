@@ -1,6 +1,6 @@
 # Document template
 
-`features/<ID>/user-docs/<audience>.md`. One per audience ([AUDIENCES.md](AUDIENCES.md)). Written by `user-docs`; completed by the PM where a placeholder asks for it.
+`features/<band>/<ID>/user-docs/<audience>.md`. One per audience ([AUDIENCES.md](AUDIENCES.md)). Written by `user-docs`; completed by the PM where a placeholder asks for it.
 
 ## Rules for every section
 
