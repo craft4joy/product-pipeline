@@ -18,7 +18,13 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
    - To `finished`: refused while any round is open, or while the spec is older than the newest resolved decision ticket; `finished` means the spec is finished. Say what is in the way and stop
    - Between downstream states with rounds open: allowed; list what is open and go on
    - Entering `truth-handover`: the conditions below
-5. The PM confirms → write `State:`. Nothing else changes, except at the handover.
+5. The PM confirms → write `State:`. Nothing else changes, except at the handover and except a band move (same operation as the write):
+   - Crossing into `released` (`open/` → `closed/`): move the whole folder `features/open/<ID>/` → `features/closed/<ID>/`
+   - Crossing out of `released` (`closed/` → `open/`): move the whole folder back to `features/open/<ID>/`
+   - No band change (including back to an earlier pre-release state from `features/open/<ID>/`): the folder does not move
+   - A band folder is created when its first feature enters it, and removed when its last feature leaves it
+   - On a move: recompute every inbound markdown relative link pointing into the feature tree, and every outbound relative link from files inside its tree, for the new location
+   - Recomputation is the correct relative path from linking file to target file, not a textual prefix swap
 
 - Any other move between states is allowed before the handover, forward or back
 - A move back does not reopen resolved rounds
@@ -47,7 +53,7 @@ flowchart LR
    - No check since the spec was last regenerated
    - User docs not current: a document under `user-docs/` whose `Spec as of:` differs from the spec's header, or with open placeholders (`/user-docs update <ID>`)
 4. **Confirm.** Tell the PM: from now on the code is the source of truth, no round opens on this feature, a later wish is a new idea.
-5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it.
+5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it. If the handover state is `released`, move the whole folder to `features/closed/<ID>/` in the same operation, recomputing links in and out of its tree (step 5 above).
 6. **Spec header.** Nudge `/to-spec <ID>`: its last run on the feature renders the frozen header from the `Frozen:` line. The spec is not touched by hand.
 7. **Baseline.** With `baseline.use: on` and `kept-current-by: spec`: once the spec carries the frozen header, the spec's behaviour rules fold into `baseline/` through the `fold` mode of [../baseline/SKILL.md](../baseline/SKILL.md) (`/baseline fold <ID>`; call the Skill tool with "baseline"). Any other setting: nothing to do here.
 

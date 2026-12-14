@@ -1,6 +1,6 @@
 # Map format
 
-`features/<ID>/map.md`. The index of a feature, never a store: it gists and links, it does not restate.
+`features/<band>/<ID>/map.md`, where `<band>` is `open/` before `released` and `closed/` at `released`. The index of a feature, never a store: it gists and links, it does not restate.
 
 ```markdown
 # <ID> <feature title>
@@ -10,7 +10,7 @@ Order: spec-first
 Spec weight: full
 Interaction spec: required · pages: invoice-list, invoice
 Targets: product-part: B · customer: Acme
-Ideas: [0012](../../ideas/0012-partial-months.md), [0031](../../ideas/0031-proration.md)
+Ideas: [0012](../../../ideas/0012-partial-months.md), [0031](../../../ideas/0031-proration.md)
 Depends on: F-7
 Spec issue: <URL or id, only with a published spec>
 Wiki page: <URL, only with a published wiki copy>
