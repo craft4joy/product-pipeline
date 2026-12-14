@@ -84,6 +84,8 @@ Written when the decision ticket resolves, in one go, in this order:
 2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision or agreed at closing. A decision still without a PM-given reason after the ask and the closing round gets no entry and stands in its Answer
 3. **Core**: mark the entry when the three bars of "Core" in that file hold
 4. **Superseding**: a decision that reverses an active one follows "Superseding" in that file; the old Answer stays as written
+   - Write the old decision ticket's `Superseded by:` mapping and this decision ticket's reciprocal `Supersedes:` claim ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Header lines"), even with no entry
+   - A frozen old feature gets no header line, Answer change or heading change; the claim here stays qualified, e.g. `F-01 D-02`
 
 - The reason is written only in `reasons.md`; the rejected options only in the Answer
 - A fact gets no id and no entry; an Answer of facts only (a settled fact, a glossary-only change) is complete without one
@@ -115,6 +117,8 @@ A settled decision or fact rarely lands in one file. Before moving on, walk the 
 - What was decided → the decision ticket's Answer
 - Its PM-given reason → `reasons.md`; no PM-given reason → no entry, the Answer is the record
 - An active entry it reverses → that entry's status
+- A decision it supersedes → the old decision ticket's header `Superseded by:` mapping (nothing there when that feature is frozen)
+- Its own claim on the decision it supersedes → this decision ticket's header `Supersedes:` line, even with no entry
 - A rule written from it, or changed or retired by it → the rule's `Source:` and the entry's `Rule:`
 - A rule it follows → the entry's `Rule:` only
 - A rule it deviates from → the entry's `Deviates:`

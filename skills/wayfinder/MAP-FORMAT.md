@@ -75,6 +75,8 @@ See [out-of-scope.md](out-of-scope.md).
 - **Notes**: loaded by every session on this feature
 - **Rounds**: one row per round; a round is resolved when all its decision tickets are resolved or ruled out of scope; the row is added by whoever opens the round ([ROUNDS.md](ROUNDS.md)), also a filing skill ([FILING.md](FILING.md))
 - **Decisions so far**: one line per resolved decision ticket, gist + link + decision ids. Open decision tickets are not listed; they are found by scanning `tickets/`
+  - The line stays an index: no per-id status is annotated on it
+  - A superseded id's status is traced by following the line's link to the old decision ticket's header ([TICKET-FORMAT.md](TICKET-FORMAT.md), "Header lines")
 - **Not yet specified**: fog toward the destination. A patch graduates into decision tickets once its question can be stated precisely
 - **Out of scope**: a pointer only; the list is `out-of-scope.md`
 - **Implementation tickets**: written by `to-tickets`, only when the implementation tickets live in a real issue tracker; links, never their content
