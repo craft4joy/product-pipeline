@@ -42,6 +42,15 @@ def touch(path, when):
     os.utime(path, (ts(when), ts(when)))
 
 
+def future_stamp(minutes=10):
+    """A minute-precision stamp ahead of the real run moment (never a fixed date)."""
+    return (datetime.datetime.now() + datetime.timedelta(minutes=minutes)).strftime("%Y-%m-%d %H:%M")
+
+
+def today_stamp(hhmm="00:00"):
+    return f"{datetime.date.today().isoformat()} {hhmm}"
+
+
 def put(path, text, when="2026-12-09 09:00"):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text, encoding="utf-8")
@@ -211,11 +220,16 @@ Requested by: Dana
 """
 
 
-def ticket(number, title, kind, origin, round_, blocked, status, ids, resolved="2026-12-08 15:00", context=""):
+def ticket(number, title, kind, origin, round_, blocked, status, ids, resolved="2026-12-08 15:00", context="",
+           superseded_by="", supersedes=""):
     head = [f"# {number} {title}", "", f"Type: {kind}", f"Origin: {origin}", f"Round: {round_}", "Driver: HITL",
             f"Blocked by: {blocked}", f"Status: {status}"]
     if status in ("resolved", "out-of-scope") and resolved:
         head.append(f"Resolved: {resolved}")
+    if superseded_by:
+        head.append(f"Superseded by: {superseded_by}")
+    if supersedes:
+        head.append(f"Supersedes: {supersedes}")
     body = ["", "## Question", "", "What holds?", "", "## Context", "", context, ""]
     if status == "resolved":
         body += ["## Answer", ""]
@@ -275,7 +289,8 @@ def fresh():
     f = root / "features" / "F-12"
     put(f / "map.md", MAP_12)
     for number, slug, title, kind, origin, round_, blocked, status, ids in TICKETS_12:
-        put(f / "tickets" / f"{number}-{slug}.md", ticket(number, title, kind, origin, round_, blocked, status, ids))
+        extra = {"superseded_by": "D-2 → D-6"} if number == "03" else {"supersedes": "D-2"} if number == "06" else {}
+        put(f / "tickets" / f"{number}-{slug}.md", ticket(number, title, kind, origin, round_, blocked, status, ids, **extra))
     put(f / "reasons.md", REASONS_12)
     put(f / "CHANGELOG.md", CHANGELOG_12)
     put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day"))
@@ -576,6 +591,137 @@ def test_git():
     git("add", "-A")
     git("commit", "-qm", "t2", date="2026-12-09T13:00:00")
     check("git: with a Resolved: line before the spec, a later commit of the ticket does not matter", "does not hold" not in run(root, "F-12"))
+
+
+# ---------- ahead stamps read unknown (T4.7, T4.8) ----------
+
+def test_ahead_stamps():
+    # T4.7: spec Generated (minute precision) ahead of the run moment
+    root, f = fresh()
+    future = future_stamp()
+    sub(f / "F-12-spec.md", rf"^Generated {re.escape(SPEC_AT)}", f"Generated {future}")
+    f12 = feat(root)
+    check("T4.7: future spec stamp → unknown naming the stamp",
+          has(f12, "unknown", f"spec Generated {future} is ahead", None), f12["unknown"])
+    check("T4.7: future spec stamp is never current (plan, checks) and reads no stale/check-due Act",
+          f12["test_plan"]["current"] is False and not items(f12, "act", "does not hold")
+          and not items(f12, "act", "test plan is not current") and not items(f12, "act", "has no check on this version"), f12)
+    # T4.8: decision ticket Resolved: (minute precision) ahead of the run moment
+    root, f = fresh()
+    future = future_stamp()
+    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {future}")
+    f12 = feat(root)
+    check("T4.8: future ticket stamp → unknown naming the stamp",
+          has(f12, "unknown", f"decision ticket 06 Month length Resolved: {future} is ahead", None), f12["unknown"])
+    check("T4.8: future ticket stamp is never unchanged: no stale Act for it",
+          not items(f12, "act", "does not hold"), f12)
+    # date-only legacy stamps must not false-flag same-day runs
+    root, f = fresh()
+    today = datetime.date.today().isoformat()
+    sub(f / "F-12-spec.md", rf"^Generated {re.escape(SPEC_AT)}", f"Generated {today}")
+    sub(f / "tests/test-plan.md", r"^Spec as of:.*$", f"Spec as of: {today}")
+    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {today} 00:00")
+    out = run(root, "F-12")
+    check("date-only spec today + ticket today 00:00 → same-day unknown, no ahead flag",
+          "is ahead" not in out and bool(lines(out.split("Not derivable")[-1], f"dated to the day only ({today})")), out)
+    sub(f / "F-12-spec.md", rf"^Generated {today}", f"Generated {today_stamp()}")
+    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {today}")
+    out = run(root, "F-12")
+    check("date-only ticket Resolved: today (end-of-day reading) is stale, never an ahead flag",
+          "is ahead" not in out and bool(lines(out, "settled since: 06 (resolved, changed ")), out)
+
+
+# ---------- superseded trail (T3.7-T3.9, T3.12-T3.14) ----------
+
+def _strip_trail_edges(f):
+    """Ticket 03 loses its mapping, ticket 06 its claim; entry meta + heading stay."""
+    sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
+    sub(f / "tickets/06-month-length.md", r"^Supersedes:.*\n", "")
+
+
+def _strip_entry_trail(f):
+    sub(f / "reasons.md", r"— superseded by D-6", "— active")
+    sub(f / "reasons.md", r"supersedes D-2 · ", "")
+
+
+def test_trail():
+    # T3.7: the base fixture pair (header mapping + claim + entry meta + heading) reports nothing
+    root, f = fresh()
+    f12 = feat(root)
+    check("T3.7: consistent pair reports nothing", nowhere(f12, "superseded trail") and not items(f12, "act", "D-2 → D-6"), f12["act"])
+    # T3.8: one-sided mapping (claim + meta + heading, no mapping on the old decision ticket)
+    root, f = fresh()
+    sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
+    f12 = feat(root)
+    check("T3.8: missing old mapping → Act now naming the pair and the old decision ticket",
+          has(f12, "act", "D-2 → D-6", "/wayfinder F-12")
+          and bool(items(f12, "act", "03 Rounding rule")), f12["act"])
+    # T3.8, claim only: no mapping, no entry trail; the header claim alone triggers
+    root, f = fresh()
+    sub(f / "tickets/03-rounding-rule.md", r"^Superseded by:.*\n", "")
+    _strip_entry_trail(f)
+    f12 = feat(root)
+    check("T3.8: claim with no mapping or entry trail → Act now naming claim and old decision ticket",
+          bool(items(f12, "act", "03 Rounding rule")) and bool(items(f12, "act", "D-2")), f12["act"])
+    # reverse one-sided: mapping + entry trail, no reciprocal claim
+    root, f = fresh()
+    sub(f / "tickets/06-month-length.md", r"^Supersedes:.*\n", "")
+    check("trail: missing reciprocal claim → Act now naming the pair",
+          has(feat(root), "act", "D-2 → D-6", "/wayfinder F-12"), feat(root)["act"])
+    # entry trail only (no header lines): at least one structured claim, missing sides reported
+    root, f = fresh()
+    _strip_trail_edges(f)
+    check("trail: entry-only pair (meta + heading, no headers) → Act now naming the pair",
+          has(feat(root), "act", "D-2 → D-6", "/wayfinder F-12"), feat(root)["act"])
+    # T3.9: no new check category verifies the trail
+    check("T3.9: the check skill texts name no `Superseded by:` trail category",
+          all("Superseded by:" not in p.read_text(encoding="utf-8")
+              for p in (HERE.parent.parent / "check").glob("*.md")), "skills/check")
+    # T3.14: a legacy pair recorded in prose only stands as recorded, unreported, unbackfilled
+    root, f = fresh()
+    _strip_trail_edges(f)
+    _strip_entry_trail(f)
+    sub(f / "tickets/03-rounding-rule.md", r"^As decided\.$", "D-2 was replaced by D-6, per the session prose.")
+    f12 = feat(root)
+    check("T3.14: legacy prose pair → no Act now, no header lines appear",
+          not items(f12, "act", "superseded trail") and not items(f12, "act", "one-sided")
+          and "\nSuperseded by:" not in (f / "tickets/03-rounding-rule.md").read_text(encoding="utf-8"), f12["act"])
+    # T3.12: a qualified claim that resolves reports nothing (frozen target: resolution is the check)
+    root, f = fresh()
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+                                             supersedes="F-7 D-1"))
+    f12 = feat(root)
+    check("T3.12: qualified claim resolving in the named feature → nothing",
+          not items(f12, "act", "F-7 D-1") and not items(f12, "leftover", "F-7 D-1"), f12["act"])
+    with open(f / "reasons.md", "a") as r:
+        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+    check("T3.12: qualified entry meta to a frozen feature, claim + meta present → nothing",
+          not items(feat(root), "act", "F-7 D-1"), feat(root)["act"])
+    # T3.13: a qualified claim naming no Answer id of the named feature
+    root, f = fresh()
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+                                             supersedes="F-7 D-9"))
+    f12 = feat(root)
+    check("T3.13: unresolved qualified claim → Act now naming claim and missing target",
+          has(f12, "act", "F-7 D-9", "/wayfinder F-12"), f12["act"])
+    # cross-feature to a non-frozen feature still expects the old side
+    root, f = fresh()
+    sub(root / "features/F-7/map.md", r"^Frozen:.*\n", "")
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+                                             supersedes="F-7 D-1"))
+    with open(f / "reasons.md", "a") as r:
+        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+    f12 = feat(root)
+    check("trail: qualified pair to a non-frozen feature, old side missing → Act now under the superseding feature",
+          has(f12, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-12"), f12["act"])
+    # trail items stay Act now even on a frozen feature (never routed to leftover)
+    root, f = fresh()
+    freeze(f)
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+                                             supersedes="F-7 D-9"))
+    f12 = feat(root)
+    check("trail: unresolved claim on a frozen feature → Act now, not leftover",
+          has(f12, "act", "F-7 D-9", "/wayfinder F-12") and not items(f12, "leftover", "F-7 D-9"), f12)
 
 
 # ---------- 1 header parser, 2 flags ----------
@@ -924,7 +1070,7 @@ def test_robust():
 
 def main():
     try:
-        for test in (test_base, test_spec_time, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
+        for test in (test_base, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
                      test_upstream_and_migrations, test_robust):
             test()
