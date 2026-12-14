@@ -459,8 +459,8 @@ def test_changelog():
 def test_frozen():
     root, f = fresh()
     sub(f / "map.md", r"^State: review", "State: released\nFrozen: 2026-12-10")
-    put(f / "issues/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1, D-3\n")
-    put(f / "issues/02-b.md", "# 02: B\n\nBlocked by: 01\nStatus: done\nSpec rules: D-4\n")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1, D-3\n")
+    put(f / "implementation-ticket/closed/02-b.md", "# 02: B\n\nBlocked by: 01\nStatus: done\nSpec rules: D-4\n")
     sub(f / "tests/test-plan.md", r"^Spec as of:.*$", "Spec as of: 2026-12-08 10:00")
     out = run(root, "F-12")
     left = out.split("Left over")[-1]
@@ -478,7 +478,8 @@ def test_frozen():
     sub(f / "F-12-spec.md", rf"^Generated {SPEC_AT}.*$", "True as of 2026-12-10; the code is the source of truth since.\nGenerated 2026-12-10 12:00.")
     sub(f / "tests/test-plan.md", r"^Spec as of:.*$", "Spec as of: 2026-12-10 12:00")
     put(f / "tests/test-run-1.md", "# Test run 1 — F-12\n\nDate: 2026-12-10\nSpec as of: 2026-12-10 12:00\n")
-    sub(f / "issues/01-a.md", r"^Status: open", "Status: done")
+    (f / "implementation-ticket/open/01-a.md").rename(f / "implementation-ticket/closed/01-a.md")
+    sub(f / "implementation-ticket/closed/01-a.md", r"^Status: open", "Status: done")
     out = run(root, "F-12")
     check("frozen: repaired header, run, plan and tickets are no longer listed",
           "lacks the frozen header" not in out and "no test run" not in out and "not current" not in out and "implementation tickets open" not in out
@@ -500,7 +501,7 @@ def test_ideas():
     put(root / "ideas/0012-closed.md", "# 0012 Closed thing\n\nStatus: wontfix\nRelated to: F-12\n")
     put(root / "ideas/0013-waiting.md", idea("0013", "Waiting for an answer", "needs-info", demand=[("2026-01-02", "Acme")],
                                             extra="\n## Triage notes\n\n- asked Acme; follow-up 2026-01-10\n"))
-    put(f / "issues/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: claimed\nSpec rules: D-1\n")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: claimed\nSpec rules: D-1\n")
     out = run(root, "status")
     f7, f12 = out.split("\nF-12 ")[0], out.split("\nF-12 ")[1].split("\nIdeas —")[0]
     check("ideas: target `feature: F-7` shows under F-7", "Ideas pointing at this feature\n  - 0010 Wish for the invoice (needs-triage; target feature) → /triage" in f7, out)
@@ -518,7 +519,7 @@ def test_ideas():
     root, f = fresh()
     check("implementation tickets: none yet → no uncovered-decisions line", "no implementation ticket names" not in run(root, "F-12"))
     sub(f / "reasons.md", r"topics: billing\n- Reason: calendar", "topics: billing, known-gap\n- Reason: calendar")
-    put(f / "issues/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5\n")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5\n")
     check("implementation tickets: a known gap needs no implementation ticket", "no implementation ticket names" not in run(root, "F-12"))
 
 
@@ -1017,7 +1018,7 @@ def test_catch_up():
     # no Catch-up line: nothing about catch-up, whatever the state
     root, f = fresh()
     sub(f / "map.md", r"^State: review", "State: delivery")
-    put(f / "issues/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5, D-6\n")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5, D-6\n")
     put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-1 · state: review", "", "resolved", ["D-9"]))
     f12 = feat(root)
     check("no `Catch-up:` line, in build, never collected, implementation tickets exist → no catch-up suggestion, no reason count",

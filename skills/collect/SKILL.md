@@ -20,7 +20,7 @@ A hard dependency. Check before anything else:
 
 | Profile `issue-tracker` | Reads | Without it |
 |---|---|---|
-| `local` | `features/<ID>/issues/*.md`: the lines under `## Decisions during the build` and `## Comments` | no such files → say there is nothing to harvest from the build and stop |
+| `local` | `features/<band>/<ID>/implementation-ticket/<band>/*.md`: the lines under `## Decisions during the build` and `## Comments` | no such files → say there is nothing to harvest from the build and stop |
 | anything else | the tracker, through the workflow in `docs/agents/issue-tracker.md` | workflow file missing, or its commands fail → say which access is missing and stop |
 | `publish.wiki: on`, any tracker | the comments on the wiki page, through the workflow in `docs/agents/publish.md` | workflow file missing, or it names no way to read comments → say so and skip the wiki page |
 
