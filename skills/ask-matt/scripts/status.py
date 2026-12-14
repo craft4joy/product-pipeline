@@ -448,11 +448,6 @@ def parse_stamp(text):
         return None, False, stamp
 
 
-def parse_when(text):
-    """A `Resolved:` value: YYYY-MM-DD HH:MM, or a date alone (taken as the end of that day)."""
-    return parse_stamp(text)[0]
-
-
 def _claims(value, default_feature):
     """`D-11 · F-01 D-02` → [(feature, decision id)] upper-cased; a qualified claim parses whole, never as two bare ids."""
     out = []
@@ -485,22 +480,41 @@ def _superseded_by(value, feature):
     return out
 
 
-def _spec_ahead(spec, run_at):
-    """The spec's Generated stamp reads ahead of the run moment (minute precision; day grain for a date alone)."""
-    if not spec or not run_at:
+def _stamp_ahead(moment, has_minute, stamp, run_at):
+    """A minute-precision stamp ahead of the run moment; a date alone compares at day grain."""
+    if not run_at:
         return False
-    if spec["minute"] is not None:
-        return spec["minute"] > run_at.timestamp()
-    return bool(spec["date"]) and spec["date"] > run_at.date().isoformat()
+    if has_minute:
+        return moment is not None and moment.timestamp() > run_at.timestamp()
+    return bool(stamp) and stamp[:10] > run_at.date().isoformat()
+
+
+def _spec_ahead(spec, run_at):
+    """The spec's Generated stamp reads ahead of the run moment."""
+    if not spec:
+        return False
+    moment = datetime.datetime.fromtimestamp(spec["minute"]) if spec["minute"] is not None else None
+    return _stamp_ahead(moment, spec["minute"] is not None, spec["date"] or "", run_at)
 
 
 def _ticket_ahead(ticket, run_at):
-    """A settled decision ticket's Resolved: stamp reads ahead of the run moment (day grain for a date alone)."""
-    if not run_at or not ticket.get("resolved_at"):
-        return False
-    if ticket.get("resolved_has_minute"):
-        return ticket["resolved_at"].timestamp() > run_at.timestamp()
-    return bool(ticket.get("resolved_stamp")) and ticket["resolved_stamp"][:10] > run_at.date().isoformat()
+    """A settled decision ticket's Resolved: stamp reads ahead of the run moment."""
+    return _stamp_ahead(ticket.get("resolved_at"), bool(ticket.get("resolved_has_minute")),
+                        ticket.get("resolved_stamp") or "", run_at)
+
+
+def _ahead_lists(spec, in_spec, run_at):
+    """(spec ahead?, ahead settled decision tickets) — both computed whatever the other stamp reads."""
+    return _spec_ahead(spec, run_at), [t for t in in_spec if _ticket_ahead(t, run_at)]
+
+
+def _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec, run_at):
+    if spec_ahead:
+        add(unknown, f"spec Generated {spec['stamp']} is ahead of this status run ({run_at:%Y-%m-%d %H:%M}): "
+                     f"whether the spec holds {len(in_spec)} settled decision ticket(s) is not derivable")
+    for ticket in ahead_tickets:
+        add(unknown, f"decision ticket {ticket['number']} {ticket['title']} Resolved: {ticket['resolved_stamp']} is ahead of this status run "
+                     f"({run_at:%Y-%m-%d %H:%M}): whether the spec holds it is not derivable")
 
 
 def read_tickets(folder, times):
@@ -510,6 +524,7 @@ def read_tickets(folder, times):
         title, f = header(text)
         m = re.match(r"(\d+)", path.name)
         resolved_at, resolved_minute, resolved_stamp = parse_stamp(f.get("resolved", ""))
+        answer = section(text, "Answer")
         tickets.append({
             "number": m.group(1) if m else path.stem,
             "title": re.sub(r"^\d+\s+", "", title) or path.stem,
@@ -526,7 +541,8 @@ def read_tickets(folder, times):
             "taken_over": bool(re.search(r"^\s*Taken over:", section(text, "Context"), re.M)),
             "superseded_by_map": _superseded_by(f.get("superseded by", ""), folder.name),
             "supersedes_claims": _claims(f.get("supersedes", ""), folder.name),
-            "answer_ids": [i.upper() for i in ANSWER_ID.findall(section(text, "Answer"))],
+            "answer_ids": [i.upper() for i in ANSWER_ID.findall(answer)],
+            "marker_ids": [i.upper() for i in re.findall(r"^\s*-\s*([A-Za-z]+-\d+):\s*no reason recorded", answer, re.M | re.I)],
         })
     return tickets
 
@@ -618,22 +634,69 @@ def trail_index(root, times):
         p["old_frozen"] = feats.get(old_f, {}).get("frozen", False)
         p["new_entry"] = new_id in feats.get(new_f, {}).get("entry_ids", set())
         p["old_entry"] = old_id in feats.get(old_f, {}).get("entry_ids", set())
-        missing = []
+        missing, owners = [], []
+
+        def own(feat_id):
+            if feat_id not in owners:
+                owners.append(feat_id)
+
         if not p["old_frozen"] and "old_header" not in p["sources"]:
             missing.append("the `Superseded by:` mapping on the old decision ticket")
+            own(old_f)
         if "new_header" not in p["sources"]:
             missing.append("the reciprocal `Supersedes:` claim on the new decision ticket")
+            own(new_f)
         if p["new_entry"] and "new_meta" not in p["sources"]:
             missing.append("the `supersedes` meta on the new entry")
+            own(new_f)
         if p["old_entry"] and not p["old_frozen"] and "old_heading" not in p["sources"]:
             missing.append("the `superseded by` heading on the old entry")
+            own(old_f)
         if p["old"] not in by_decision:
             missing.append(f"the target {old_f} {old_id} exists in no Answer of {old_f}")
+            own(old_f)
         if p["new"] not in by_decision:
             missing.append(f"the successor {new_f} {new_id} exists in no Answer of {new_f}")
+            own(new_f)
         p["missing"] = missing
+        p["report_feature"] = next((o for o in owners if o in feats), owners[0] if owners else None)
         out.append(p)
     return {"features": feats, "by_decision": by_decision, "pairs": out, "unmatched": unmatched}
+
+
+def _report_trail(trail, this_fid, act, add):
+    """Act now items for the superseded trail (D-10, D-14), added directly even on a frozen feature.
+
+    A cross-feature pair is reported once, in the feature owning the missing side (its report_feature; a
+    claim-only pair's missing mapping lives on the old side), with that feature's command. An unresolved
+    claim is reported in the claiming feature."""
+    for pair in trail["pairs"]:
+        if not pair["missing"] or pair.get("report_feature") != this_fid:
+            continue
+        old_t = pair["old_ticket"]
+        where = (f"old decision ticket {old_t['number']} {old_t['title']}"
+                 if old_t else f"no decision ticket in {pair['old'][0]} holds {pair['old'][1]}")
+        pair_txt = (f"{pair['old'][0]} {pair['old'][1]} → {pair['new'][0]} {pair['new'][1]}"
+                    if pair["old"][0] != pair["new"][0] else f"{pair['old'][1]} → {pair['new'][1]}")
+        add(act, f"superseded trail incomplete: {pair_txt} ({where} in {pair['old'][0]}): "
+                 f"missing {'; '.join(pair['missing'])}", f"/wayfinder {this_fid}")
+    for claim in trail["unmatched"]:
+        ticket, old_f, old_id, claiming_f = claim["ticket"], claim["old"][0], claim["old"][1], claim["feature"]
+        target = trail["by_decision"].get(claim["old"])
+        if not target:
+            if claiming_f != this_fid:
+                continue
+            claim_txt = f"{old_f} {old_id}" if old_f != this_fid else old_id
+            add(act, f"unresolved `Supersedes:` claim: decision ticket {ticket['number']} {ticket['title']} claims {claim_txt} "
+                     f"but {claim_txt} exists in no Answer of {old_f}", f"/wayfinder {this_fid}")
+        elif not trail["features"][old_f]["frozen"] and old_f == this_fid:
+            cross = old_f != claiming_f
+            successor = ", ".join(f"{claiming_f} {i}" if cross else i for i in ticket["answer_ids"]) or "(no successor id in its Answer)"
+            old_txt = f"{old_f} {old_id}" if cross else old_id
+            add(act, f"one-sided `Supersedes:` claim: {old_txt} → {successor} — decision ticket {ticket['number']} {ticket['title']} "
+                     f"in {claiming_f} claims {old_txt} (successor {successor}) "
+                     f"(old decision ticket {target['number']} {target['title']} in {old_f}) with no `Superseded by:` "
+                     f"mapping, entry meta or heading naming a successor there", f"/wayfinder {this_fid}")
 
 
 def interaction_line(value):
@@ -805,22 +868,17 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         todo(optional, f"{len(fog)} item(s) under Not yet specified on the map: {shown}", f"/wayfinder {fid}")
 
     # spec
-    stale, spec_ahead, ahead_tickets = False, False, []
+    stale, spec_ahead, ahead_tickets, stamp_ahead = False, False, [], False
     if not spec:
         if not frozen and in_spec and not open_ and not claimed:
             add(act, "every decision ticket is settled and there is no spec yet", f"/to-spec {fid}")
         elif not frozen and in_spec:
             add(optional, "no spec yet; a draft can be generated from what is settled so far", f"/to-spec {fid}")
     else:
-        # a stamp ahead of this run reads unknown, never current or unchanged (D-09)
-        spec_ahead = _spec_ahead(spec, run_at)
-        ahead_tickets = [] if spec_ahead else [t for t in in_spec if _ticket_ahead(t, run_at)]
-        if spec_ahead:
-            add(unknown, f"spec Generated {spec['stamp']} is ahead of this status run ({run_at:%Y-%m-%d %H:%M}): "
-                         f"whether the spec holds {len(in_spec)} settled decision ticket(s) is not derivable")
-        for t in ahead_tickets:
-            add(unknown, f"decision ticket {t['number']} {t['title']} Resolved: {t['resolved_stamp']} is ahead of this status run "
-                         f"({run_at:%Y-%m-%d %H:%M}): whether the spec holds it is not derivable")
+        # a stamp ahead of this run reads unknown, never current or unchanged (D-09), each ahead stamp named
+        spec_ahead, ahead_tickets = _ahead_lists(spec, in_spec, run_at)
+        stamp_ahead = spec_ahead or bool(ahead_tickets)
+        _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec, run_at)
         verdicts = [(t, changed_after_spec(t, spec, times)) for t in in_spec
                     if not spec_ahead and t not in ahead_tickets]
         newer = [t for t, v in verdicts if v == "yes"]
@@ -847,40 +905,16 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     def current(as_of):
         return bool(spec) and not spec_ahead and bool(as_of) and squash(as_of) == squash(spec["stamp"])
 
+    def current_or_ahead(as_of):
+        """Current, or not derivable because the spec stamp is ahead — the one spec-ahead currency guard."""
+        return spec_ahead or current(as_of)
+
     # spec weight, interaction spec
     light = out["spec_weight"] == "light"
     wants, pages, odd = interaction_line(head.get("interaction spec", ""))
     reasons, reason_ids = read_reasons(folder)
-    # superseded trail (D-10, D-14, D-15): structured claims only, Act now even on a frozen
-    # feature (added directly, never via todo()/leftover); a frozen old feature expects no
-    # mapping or heading back — there only the claim's resolution was checked.
-    trail = trail if trail is not None else trail_index(root, times)
-    me = fid.upper()
-    for p in trail["pairs"]:
-        if not p["missing"]:
-            continue
-        if p["new"][0] == me or (p["old"][0] == me and p["old"][0] != p["new"][0] and not p["old_frozen"]):
-            old_t = p["old_ticket"]
-            where = (f"old decision ticket {old_t['number']} {old_t['title']}"
-                     if old_t else f"no decision ticket in {p['old'][0]} holds {p['old'][1]}")
-            pair_txt = (f"{p['old'][0]} {p['old'][1]} → {p['new'][0]} {p['new'][1]}"
-                        if p["old"][0] != p["new"][0] else f"{p['old'][1]} → {p['new'][1]}")
-            add(act, f"superseded trail incomplete: {pair_txt} ({where} in {p['old'][0]}): "
-                     f"missing {'; '.join(p['missing'])}", f"/wayfinder {fid}")
-    for u in trail["unmatched"]:
-        if u["feature"] != me:
-            continue
-        old_f, old_id = u["old"]
-        t = u["ticket"]
-        claim_txt = f"{old_f} {old_id}" if old_f != me else old_id
-        target = trail["by_decision"].get(u["old"])
-        if not target:
-            add(act, f"unresolved `Supersedes:` claim: decision ticket {t['number']} {t['title']} claims {claim_txt} "
-                     f"but {claim_txt} exists in no Answer of {old_f}", f"/wayfinder {fid}")
-        elif not trail["features"][old_f]["frozen"]:
-            add(act, f"one-sided `Supersedes:` claim: decision ticket {t['number']} {t['title']} claims {claim_txt} "
-                     f"(old decision ticket {target['number']} {target['title']} in {old_f}) with no `Superseded by:` "
-                     f"mapping, entry meta or heading naming a successor there", f"/wayfinder {fid}")
+    # superseded trail (D-10, D-14, D-15): the caller supplies the workspace trail index
+    _report_trail(trail, fid.upper(), act, add)
     grilled = [r["id"] for r in reasons if r["active"] and "interaction" in r["topics"]]
     required = wants and not light  # a light spec has no interaction spec, whatever the line says
     expected = ([f"{fid}-interaction-{p}.md" for p in pages] or [f"{fid}-interaction.md"]) if required else []
@@ -907,7 +941,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             elif frozen and not info["true_as_of"]:
                 # like the spec itself: the last /to-spec run renders the frozen header in every file
                 add(act, f"{name} lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
-            elif not spec_ahead and (info["source"] != "header" or spec["source"] != "header" or squash(info["stamp"]) != squash(spec["stamp"])):
+            elif info["source"] != "header" or spec["source"] != "header" or squash(info["stamp"]) != squash(spec["stamp"]):
                 was = f"generated {info['stamp']}" if info["source"] == "header" else "it has no Generated line"
                 todo(act, f"interaction spec file {name} is not of the spec's run: {was}; the spec is {spec['label']}", f"/to-spec {fid}")
     extra = [n for n in present if n not in expected]
@@ -927,7 +961,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             out["checks"][kind] = as_of
             if not current(as_of):
                 due.append(f"{kind} ({'never run' if not records else 'last on the spec of ' + as_of if as_of else 'last record names no spec'})")
-        if due and not stale and not spec_ahead and not ahead_tickets:
+        if due and not stale and not stamp_ahead:
             add(act if pos >= states.index("review") else optional,
                 f"spec ({spec['label']}) has no check on this version: {', '.join(due)}", f"/check {fid}")
         if state == "review" and not list((folder / "material").glob("review-*.md")):
@@ -946,7 +980,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         if not unclear:
             unclear = [m.group(1).strip() for m in re.finditer(r"^### (.+)\n(?:(?!^#).*\n)*?- Expected:\s*unclear", plan_text, re.M | re.I)]
         out["test_plan"] = {"spec_as_of": plan_as_of, "current": current(plan_as_of), "unclear": unclear}
-        if spec and not spec_ahead and not current(plan_as_of):
+        if spec and not current_or_ahead(plan_as_of):
             was = f"written on the spec of {plan_as_of}" if plan_as_of else "names no spec (`Spec as of:`)"
             todo(act, f"test plan is not current: {was}; the spec is {spec['label']}", f"/spec-test plan {fid}")
         if unclear:
@@ -962,12 +996,12 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             ran_spec, ran_plan = squash(run_head.get("spec as of", "")), squash(run_head.get("plan as of", ""))
             out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None, "plan_as_of": ran_plan or None}
             if ran_spec:
-                if not spec_ahead and not current(ran_spec):
+                if not current_or_ahead(ran_spec):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the spec of {ran_spec}; the spec is {spec['label']}", f"/spec-test run {fid}")
             elif ran_plan:
                 if ran_plan != (plan_as_of or ""):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the plan is of {plan_as_of or '?'}", f"/spec-test run {fid}")
-                elif not spec_ahead and not current(plan_as_of):
+                elif not current_or_ahead(plan_as_of):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the spec is {spec['label']}", f"/spec-test run {fid}")
             else:
                 add(unknown, f"which spec the newest test run ({runs[-1].stem}) ran on: it has no `Spec as of:` line")
@@ -980,7 +1014,8 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         cu_date = DATE.search(catch_up)
         row = next((r for r in rounds if r.get("round", "").strip().lower() == cu_round.lower()), None)
         running = bool(row) and row.get("status", "").lower() == "open"
-        no_reason = sorted({i for t in tickets for i in t["answer_ids"]} - reason_ids,
+        marked = {i for t in tickets for i in t.get("marker_ids", [])}
+        no_reason = sorted({i for t in tickets for i in t["answer_ids"]} - reason_ids - marked,
                            key=lambda i: (i.rsplit("-", 1)[0], int(i.rsplit("-", 1)[1])))
         cu = out["catch_up"] = {"round": cu_round, "date": cu_date.group(0) if cu_date else None,
                                 "round_status": row.get("status", "").lower() if row else None,
@@ -1039,7 +1074,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
                     continue
                 if not d["spec_as_of"]:
                     add(unknown, f"whether {who} are current: {d['file']} has no `Spec as of:` line")
-                elif not d["current"] and not spec_ahead:
+                elif not current_or_ahead(d["spec_as_of"]):
                     add(act if finished else optional,
                         f"{who} not current: written on the spec of {d['spec_as_of']}; the spec is {spec['label']}", f"/user-docs update {fid}")
                 elif d["placeholders"]:

@@ -74,7 +74,7 @@ The decision tickets are the roots of the design tree; their `Blocked by:` lines
 - **Taken over.** A decision ticket with `Taken over:` in its Context ([../wayfinder/CATCH-UP.md](../wayfinder/CATCH-UP.md)): show the passage it points to; per rule in it ask whether it still holds, and for the original reason
   - "As built" or "as specified" alone is no reason ([../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry")
   - Holds → the Answer states what the passage specifies, one decision per rule; no rejected options are invented
-  - No reason to be found → the decision stays in the Answer with its id, without a `reasons.md` entry and without a no-reason marker (no decision was taken in this session; its original reason stays recoverable, so `to-spec` keeps naming it under findings and `check quality` reports it once); that id counts as used when the next free one is taken
+  - No reason found after the ask → the decision stands in the Answer with its id and no `reasons.md` entry; on resolving it gets its no-reason marker (marker format and cause per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts" — cause `none given when asked`); that id counts as used when the next free one is taken
   - Pointing to an earlier Answer whose decision lacks an entry: the reason given → the entry is written under the id that Answer carries, `source:` that decision ticket; this one's Answer notes it under `### Facts`
   - No longer holds → decided anew, like any other question
 - **A new question that is not a branch of a decision ticket in scope**: fog-or-decision-ticket test ([../wayfinder/SKILL.md](../wayfinder/SKILL.md), "Fog of war"); note it for the fold-back, do not chase it now.
@@ -93,7 +93,7 @@ Every decision ticket of the session ends as exactly one of:
 
 | Outcome | When | Recorded as |
 |---|---|---|
-| **Applied** | one or more decisions were taken; also "it stays as it is", with its reason; also a glossary-only item, or facts only | Answer + one `reasons.md` entry per decision with a PM-given reason, none for an Answer of facts only, none for a taken-over decision whose reason cannot be found, none for a decision still without a PM-given reason after the ask and the closing round (a marked reasonless decision, marker under `### Facts` instead); `Status: resolved` |
+| **Applied** | one or more decisions were taken; also "it stays as it is", with its reason; also a glossary-only item, or facts only | Answer + one `reasons.md` entry per decision with a PM-given reason, none for an Answer of facts only, none for a decision still without a PM-given reason after the ask and the closing round (a marked reasonless decision instead, marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"); `Status: resolved` |
 | **Not done** | failed the gate, or sits past the destination, and is not planned elsewhere | `Status: out-of-scope`; entry in `out-of-scope.md`, `kind: not done` |
 | **Deferred** | failed the gate, or sits past the destination, and goes on by the profile's `deferred-outcome` | `Status: out-of-scope`; entry in `out-of-scope.md`, `kind: deferred`; the idea is created with `Related to:` this feature and linked from the entry |
 | **Still open** | waits for a fact, a questionnaire or a blocker | `Status: open` again; a pointer in its Context |
@@ -101,9 +101,8 @@ Every decision ticket of the session ends as exactly one of:
 - A finding of a check that the PM accepts as it is: Applied, recorded as [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Known gaps" says (topic `known-gap`)
 - A finding of a check that ends Not done or Deferred while its effect remains after release: ask whether it is also a known gap; yes → the `known-gap` decision is recorded too, as that section says, so the spec shows it
 - An item that reverses an active decision: show the old decision with its reason next to the new wish; Applied supersedes it
-  - On resolving, write the old decision ticket's `Superseded by:` mapping and this decision ticket's `Supersedes:` claim, even with no entry
-  - The old Answer stays byte-for-byte as written
-  - A frozen old feature is left untouched; the claim here names it qualified, e.g. `F-01 D-02`
+  - On resolving, write the superseded trail (per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)), even with no entry
+  - A frozen predecessor is written nowhere (per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md))
 - An item that brings an exclusion back: show the entry of `out-of-scope.md` first; Applied removes it there
 - When the round will write a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)): per Applied decision, collect what that file requires at the feature's state now (reversible, reach, what it causes for whoever builds) into the entry's `Consequences:` line
 
@@ -120,16 +119,16 @@ In one go, at the end of the session.
    - **Reasons.** The closing reasons list shows the suggested reason per decision, all at once:
      - Default is none accepted; nothing is recorded without explicit agreement
      - Only explicitly agreed or PM-given reasons are recorded at closing
-     - Already-given reasons — PM-given during their decision or already on record — are shown distinguished from agent suggestions and are not re-agreed
-     - The list for agreement holds exactly the decisions with no reason recorded; decisions already settled with a reason are not listed as needing one
+     - Already-given reasons — PM-given during their decision or already on record — are shown in a separate distinguished group, apart from agent suggestions, and are not re-agreed
+     - The list for agreement holds exactly the decisions with no reason recorded; the already-given group and decisions already settled with a reason are not in it
      - Each listed item shows its short title plus the labelled suggested reason again
        - An item with no suggestion shown carries none here; own wording still records for it
    - **Closing replies, per item:**
      - Closing `correct` records that suggestion for that decision
      - The PM's own wording at closing is recorded instead, as written
-     - `none`, or nothing, leaves the decision reasonless (marked under `### Facts` on resolving, step 2)
+     - `none`, or nothing, leaves the decision reasonless (marked on resolving per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts", step 2)
      - An item left at closing is asked once only and never again later
-2. **Records.** Per Applied decision ticket, `domain-modeling` writes the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask and the closing round) and one `reasons.md` entry per decision with a PM-given reason, including a reason agreed at closing, none for a fact and none for a marked decision (a decision with no PM-given reason) ("Record on resolving a decision ticket"); per Not done or Deferred item, the `out-of-scope.md` entry.
+2. **Records.** Per Applied decision ticket, `domain-modeling` writes the Answer (with a no-reason marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts" for each decision still without a PM-given reason after the ask and the closing round) and one `reasons.md` entry per decision with a PM-given reason, including a reason agreed at closing, none for a fact and none for a marked decision (a decision with no PM-given reason) ("Record on resolving a decision ticket"); per Not done or Deferred item, the `out-of-scope.md` entry.
 3. **Status.** Set each decision ticket's `Status:` as section 4 says.
 4. **Map**, per [../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md):
    - Decisions so far: one line per resolved decision ticket, by name, with gist and decision ids

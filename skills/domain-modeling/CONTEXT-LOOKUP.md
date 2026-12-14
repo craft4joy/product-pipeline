@@ -19,7 +19,7 @@ Higher tiers first.
 - A superseded entry is never shown, only its successor
 - Every feature counts, frozen or not; a reason can hold either way
 - To read what an entry decided, follow its `source:` to the decision ticket's Answer
-- A no-reason marker in a resolved Answer (`- D-{n}: no reason recorded — …`, under `### Facts`) is on record for that decision's reason: the decision stands in that Answer, and its reason is not asked again; follow the marker's file to the Answer for what was decided
+- A no-reason marker in a resolved Answer (marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts") is on record for that decision's reason: the decision stands in that Answer, and its reason is not asked again; follow the marker's file to the Answer for what was decided
 
 ## Finding entries
 

@@ -34,8 +34,7 @@ Reply during a decision:
 - `yes` accepts the decision only; no reason is recorded yet
   - The decision is shown in the closing round
 - `correct` accepts the decision and that suggestion
-  - The suggestion is recorded for that decision as PM-agreed
-  - With no suggestion line, `correct` accepts the decision only; no reason is invented for it
+  - Defined only where a labelled suggestion line is shown; the suggestion is recorded for that decision as PM-agreed
 - A clear accept-plus-reason reply accepts the decision and records the PM's own wording, with only the prefix stripped
   - The accept-plus-reason forms are not a closed list; any clear phrasing that accepts and gives a reason counts
   - Example: `yes, but it's because xy` records `xy`
@@ -46,8 +45,7 @@ In a multi-question round:
 - Tokens may be named per question, e.g. `Q1 correct, Q2 yes`
   - Each named token settles only its own question
 - Bare `yes` to a round accepts every decision and rejects every suggestion
-- Bare `correct` to a round accepts every decision and every suggestion
-  - A question with no suggestion line gives a decision only, with no reason invented for it
+- Bare `correct` to a round accepts every decision and every suggestion shown for it
 - A named per-question token overrides the bare reply for that question
 - A suggestion shown for one decision is never recorded as another decision's reason
   - Assent to one question never licences reusing its reason for another decision

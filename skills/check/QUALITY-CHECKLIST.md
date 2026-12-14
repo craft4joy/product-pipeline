@@ -44,7 +44,7 @@ Ids count per grade within one run.
 
 ## C — Traceability
 
-Read `reasons.md`, and the resolved Answers' `### Facts` markers (`no reason recorded`). Applies to Behaviour rules only; an Assumption carries a source, not an id.
+Read `reasons.md`, and the no-reason markers in the resolved Answers (marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"). Applies to Behaviour rules only; an Assumption carries a source, not an id.
 
 | Check | Grade |
 |---|---|

@@ -615,6 +615,21 @@ def test_ahead_stamps():
           has(f12, "unknown", f"decision ticket 06 Month length Resolved: {future} is ahead", None), f12["unknown"])
     check("T4.8: future ticket stamp is never unchanged: no stale Act for it",
           not items(f12, "act", "does not hold"), f12)
+    # both stamps ahead: the ticket stamp is still named, not swallowed by the spec stamp
+    root, f = fresh()
+    spec_future, ticket_future = future_stamp(30), future_stamp(40)
+    sub(f / "F-12-spec.md", rf"^Generated {re.escape(SPEC_AT)}", f"Generated {spec_future}")
+    sub(f / "tickets/06-month-length.md", r"^Resolved:.*$", f"Resolved: {ticket_future}")
+    f12 = feat(root)
+    check("both stamps ahead: unknown names the spec stamp and the ticket stamp",
+          has(f12, "unknown", f"spec Generated {spec_future} is ahead", None)
+          and has(f12, "unknown", f"decision ticket 06 Month length Resolved: {ticket_future} is ahead", None), f12["unknown"])
+    # an ahead spec stamp does not suppress interaction-spec mismatch reporting
+    root, f = with_interaction()
+    put(f / "F-12-interaction.md", interaction_text("F-12", "2026-12-09 09:59"))
+    sub(f / "F-12-spec.md", rf"^Generated {re.escape(SPEC_AT)}", f"Generated {future_stamp(50)}")
+    check("ahead spec: interaction mismatch still reported",
+          has(feat(root), "act", "interaction spec file F-12-interaction.md is not of the spec's run", "/to-spec F-12"), feat(root)["act"])
     # date-only legacy stamps must not false-flag same-day runs
     root, f = fresh()
     today = datetime.date.today().isoformat()
@@ -645,8 +660,11 @@ def _strip_entry_trail(f):
 
 
 def test_trail():
-    # T3.7: the base fixture pair (header mapping + claim + entry meta + heading) reports nothing
+    # T3.7: the base fixture pair (header mapping + claim + entry meta + old heading) reports nothing.
+    # The old entry heading state is part of the fixture, stated explicitly: D-2 reads superseded by D-6.
     root, f = fresh()
+    check("T3.7 fixture: old entry heading states superseded by the successor",
+          "## D-2 Charged per day on a 30-day basis — superseded by D-6" in (f / "reasons.md").read_text(encoding="utf-8"))
     f12 = feat(root)
     check("T3.7: consistent pair reports nothing", nowhere(f12, "superseded trail") and not items(f12, "act", "D-2 → D-6"), f12["act"])
     # T3.8: one-sided mapping (claim + meta + heading, no mapping on the old decision ticket)
@@ -663,6 +681,8 @@ def test_trail():
     f12 = feat(root)
     check("T3.8: claim with no mapping or entry trail → Act now naming claim and old decision ticket",
           bool(items(f12, "act", "03 Rounding rule")) and bool(items(f12, "act", "D-2")), f12["act"])
+    check("T3.8 claim-only: names successor D-6, old D-2 and old decision ticket 03",
+          any("D-6" in i["text"] and "D-2" in i["text"] and "03 Rounding rule" in i["text"] for i in items(f12, "act", "one-sided")), f12["act"])
     # reverse one-sided: mapping + entry trail, no reciprocal claim
     root, f = fresh()
     sub(f / "tickets/06-month-length.md", r"^Supersedes:.*\n", "")
@@ -686,17 +706,30 @@ def test_trail():
     check("T3.14: legacy prose pair → no Act now, no header lines appear",
           not items(f12, "act", "superseded trail") and not items(f12, "act", "one-sided")
           and "\nSuperseded by:" not in (f / "tickets/03-rounding-rule.md").read_text(encoding="utf-8"), f12["act"])
-    # T3.12: a qualified claim that resolves reports nothing (frozen target: resolution is the check)
+    # T3.12, frozen-target lone claim (kept): resolution is the check; no old side is expected
     root, f = fresh()
     put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
                                              supersedes="F-7 D-1"))
     f12 = feat(root)
-    check("T3.12: qualified claim resolving in the named feature → nothing",
+    check("T3.12: frozen-target lone qualified claim resolving in the named feature → nothing",
           not items(f12, "act", "F-7 D-1") and not items(f12, "leftover", "F-7 D-1"), f12["act"])
     with open(f / "reasons.md", "a") as r:
         r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
     check("T3.12: qualified entry meta to a frozen feature, claim + meta present → nothing",
           not items(feat(root), "act", "F-7 D-1"), feat(root)["act"])
+    # T3.12, resolving-claim case: a complete pair (old mapping + old heading + claim + meta) → nothing in either feature
+    root, f = fresh()
+    g7 = root / "features" / "F-7"
+    sub(g7 / "map.md", r"^Frozen:.*\n", "")
+    sub(g7 / "tickets/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
+    sub(g7 / "reasons.md", r"## D-1 The PDF holds the lines — active", "## D-1 The PDF holds the lines — superseded by F-12 D-9")
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+                                             supersedes="F-7 D-1"))
+    with open(f / "reasons.md", "a") as r:
+        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+    f12, f7 = feat(root), feat(root, "F-7")
+    check("T3.12: complete pair resolving → nothing in either feature",
+          not items(f12, "act", "F-7 D-1") and not items(f7, "act", "F-7 D-1 → F-12 D-9"), (f12["act"], f7["act"]))
     # T3.13: a qualified claim naming no Answer id of the named feature
     root, f = fresh()
     put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
@@ -711,9 +744,32 @@ def test_trail():
                                              supersedes="F-7 D-1"))
     with open(f / "reasons.md", "a") as r:
         r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
-    f12 = feat(root)
-    check("trail: qualified pair to a non-frozen feature, old side missing → Act now under the superseding feature",
-          has(f12, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-12"), f12["act"])
+    f12, f7 = feat(root), feat(root, "F-7")
+    check("trail x-feature: old side missing → Act now once, in the old feature with its command, not in the superseding feature",
+          has(f7, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-7") and not items(f12, "act", "F-7 D-1 → F-12 D-9")
+          and len(items(f7, "act", "F-7 D-1 → F-12 D-9")) + len(items(f12, "act", "F-7 D-1 → F-12 D-9")) == 1, (f12["act"], f7["act"]))
+    # x-feature, new side missing only (old mapping + old heading + meta present, no reciprocal claim)
+    root, f = fresh()
+    g7 = root / "features" / "F-7"
+    sub(g7 / "map.md", r"^Frozen:.*\n", "")
+    sub(g7 / "tickets/01-what-a-pdf-contains.md", r"^Resolved:.*$", "Resolved: 2026-09-02 10:00\nSuperseded by: D-1 → F-12 D-9")
+    sub(g7 / "reasons.md", r"## D-1 The PDF holds the lines — active", "## D-1 The PDF holds the lines — superseded by F-12 D-9")
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"]))
+    with open(f / "reasons.md", "a") as r:
+        r.write("\n## D-9 New rule — active\nsource: tickets/09-new-rule.md · 2026-12-08 · supersedes F-7 D-1 · topics: billing\n- Reason: x\n")
+    f12, f7 = feat(root), feat(root, "F-7")
+    check("trail x-feature: new claim missing → Act now once, in the new feature with its command, not in the old feature",
+          has(f12, "act", "F-7 D-1 → F-12 D-9", "/wayfinder F-12") and not items(f7, "act", "F-7 D-1 → F-12 D-9"), (f12["act"], f7["act"]))
+    # x-feature claim-only (no mapping/meta/heading anywhere): once, in the old feature, naming successor + old id + old ticket
+    root, f = fresh()
+    sub(root / "features/F-7/map.md", r"^Frozen:.*\n", "")
+    put(f / "tickets/09-new-rule.md", ticket("09", "New rule", "grilling", "pm", "change-1 · state: review", "", "resolved", ["D-9"],
+                                             supersedes="F-7 D-1"))
+    f12, f7 = feat(root), feat(root, "F-7")
+    check("trail x-feature claim-only: once in the old feature naming successor F-12 D-9, old F-7 D-1 and old decision ticket 01",
+          any("F-12 D-9" in i["text"] and "F-7 D-1" in i["text"] and "01 What a PDF contains" in i["text"] and i["command"] == "/wayfinder F-7"
+              for i in items(f7, "act", "one-sided"))
+          and not items(f12, "act", "one-sided"), (f12["act"], f7["act"]))
     # trail items stay Act now even on a frozen feature (never routed to leftover)
     root, f = fresh()
     freeze(f)
@@ -923,6 +979,17 @@ def test_catch_up():
         r.write("\n## D-9 As built, nine — superseded by D-10\nsource: tickets/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n"
                 "\n## D-10 As built, ten — active\nsource: tickets/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n")
     check("catch-up: a heading in reasons.md, active or superseded, is a recorded reason", nowhere(feat(root), "without a recorded reason"))
+
+    # a decision with a no-reason marker in its Answer is settled: not listed as without a reason
+    root, f = with_catch_up("resolved")
+    put(f / "tickets/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10"]))
+    with open(f / "tickets/09-as-built.md", "a") as t:
+        t.write("\n### Facts\n\n- D-9: no reason recorded — none given when asked, 2026-12-10\n")
+    put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-3 · state: review\n\n- x\n")
+    f12 = feat(root)
+    check("catch-up: marked decision is not listed as without a reason; the unmarked one still is",
+          f12["catch_up"]["without_reason"] == ["D-10"]
+          and bool(fact(f12, "1 decision(s) without a recorded reason: D-10")), f12["catch_up"])
 
     # no Catch-up line: nothing about catch-up, whatever the state
     root, f = fresh()
