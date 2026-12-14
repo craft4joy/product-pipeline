@@ -27,13 +27,13 @@ Every map and decision ticket has a **name**: its title. In everything the human
 The map is an **index**, not a store. It lists the decisions made and points at the decision tickets that hold their detail; a decision lives in exactly one place, so the map never restates it, only gists it and links.
 
 - The whole map at low resolution, loaded once per session
-- Open decision tickets are **not** listed: they are found by scanning `tickets/`
+- Open decision tickets are **not** listed: they are found by scanning `tickets/open/`
 - `State:` and the truth handover: [STATE.md](STATE.md)
 - Rounds, round kinds, gates: [ROUNDS.md](ROUNDS.md)
 
 ## Decision tickets
 
-`features/<band>/<ID>/tickets/NN-<slug>.md`. Format, types, frontier, claim and resolve: [TICKET-FORMAT.md](TICKET-FORMAT.md).
+`features/<band>/<ID>/tickets/<band>/NN-<slug>.md`. Format, types, frontier, claim and resolve: [TICKET-FORMAT.md](TICKET-FORMAT.md).
 
 - Every decision ticket is **HITL** (worked _with_ a human who speaks for themselves) or **AFK** (driven by the agent alone)
 - A HITL decision ticket only resolves through that live exchange; the agent never stands in for the human's side of it
@@ -64,7 +64,7 @@ Fog only ever gathers _toward_ the destination. The destination fixes the scope,
 - Ruling something out of scope is a scoping act, not a step on the route; it stays out of **Decisions so far**
 - Ask for the reason, and for the kind: not done, or deferred (the profile's `deferred-outcome`)
 - Write the entry per [../domain-modeling/OUT-OF-SCOPE-FORMAT.md](../domain-modeling/OUT-OF-SCOPE-FORMAT.md)
-- An existing decision ticket that sits past the destination: set `Status: out-of-scope`, entry with the decision ticket as source
+- An existing decision ticket that sits past the destination: set `Status: out-of-scope`, entry with the decision ticket as source, and move it to `tickets/closed/` in the same operation, links recomputed per [TICKET-FORMAT.md](TICKET-FORMAT.md), "Claim and resolve"
 - A boundary set while naming the destination: entry with `source: map (Destination)`
 - Deferred: create the idea file per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md) (`Status: needs-triage` in `ideas/open/`, Original = the item's wording, `Related to:` this feature) and link it from the entry
 - Out-of-scope work never graduates; it returns only on the PM's word, as the format file says
@@ -111,7 +111,7 @@ User invokes with a feature id. A decision ticket is **optional**: without one, 
 3. Resolve it as its `Type:` names. **Zoom as needed**: read any related or resolved decision ticket on demand; call the Skill tool for whichever skills the `## Notes` block names (a user-invoked one cannot be called: read its SKILL.md and follow it).
 4. Record the resolution:
    - Call the Skill tool with "domain-modeling": it writes the Answer and the `reasons.md` entries
-   - Set `Status: resolved`; add the line to the map's Decisions so far
+   - Set `Status: resolved`; add the line to the map's Decisions so far; move the ticket to `tickets/closed/` in the same operation, recomputing links to it (the Decisions line included)
    - Every decision ticket of its round resolved or out of scope → set the round's status to `resolved`
 5. Add newly-surfaced decision tickets to the same round (create, then wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified**. If the answer reveals that a decision ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update those decision tickets, or rule them out of scope.
 6. Frontier empty and no fog left → nudge `/to-spec <ID>`.

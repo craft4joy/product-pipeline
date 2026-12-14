@@ -15,7 +15,7 @@
 - Ask: charge the first partial month in full when it starts before the 5th
 - Record: [D-23](../reasons.md)
 - Reviewer's reason: support gets questions about invoices of two or three days
-- Decision ticket: [15](../tickets/15-first-partial-month.md)
+- Decision ticket: [15](../tickets/open/15-first-partial-month.md)
 
 ### dana-04 unanswered on: "refund within 5 days"
 
@@ -24,7 +24,7 @@
 
 - Ask: working days or calendar days?
 - Record: none
-- Decision ticket: [16](../tickets/16-refund-days.md)
+- Decision ticket: [16](../tickets/open/16-refund-days.md)
 ```
 
 ## Remark

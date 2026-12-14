@@ -32,7 +32,7 @@ Code: billing @ main a1b2c3d (2026-12-10)
 ## Outcome
 
 - T1.3: the spec is right → for whoever builds
-- T1.4: decision ticket [19](../tickets/19-start-day-charged.md)
+- T1.4: decision ticket [19](../tickets/open/19-start-day-charged.md)
 
 ## For whoever builds
 
