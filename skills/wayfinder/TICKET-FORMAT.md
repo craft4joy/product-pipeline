@@ -96,6 +96,12 @@ Two kinds of content: decisions and facts.
 - One `### Facts` heading per Answer, one bullet per fact
 - Each bullet names its source: a link (research findings, baseline, code), or `stated by <who>, <date>`
 - A fact gets no id and no `reasons.md` entry
+- A fact stated by the PM stands as stated, with its source as written; no further verification is added to it
+- No-reason marker: a decision taken in the session whose reason the PM did not give after the ask carries one marker bullet here, in its owning Answer: `- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}`, one bullet per such id, written on resolving; found by grepping `no reason recorded`
+  - Cause `declined` — only when the PM explicitly declined to give a reason
+  - Cause `none given when asked` — silence, or another answer after the ask; a closing-round `none` or silence for that decision counts here, never as `declined`
+  - The marker is not a product fact: it gets no `reasons.md` entry and no registry line, and it is never rendered in the spec
+  - A taken-over decision whose original reason cannot be found gets no marker: no decision was taken in the session, and its reason stays recoverable (`grill-with-docs`, "Taken over")
 - A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
 - A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`
 
@@ -111,5 +117,5 @@ The frontier is every decision ticket with `Status: open` whose `Blocked by:` ar
 ## Claim and resolve
 
 - Claim: set `Status: claimed` and save, before any work
-- Resolve: write the Answer, write one `reasons.md` entry per decision (none for an Answer of facts only), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far
+- Resolve: write the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask, per "Facts" above), write one `reasons.md` entry per decision with a PM-given reason (none for an Answer of facts only, none for a marked decision), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far
 - Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`

@@ -40,6 +40,7 @@ source: tickets/03-downgrade.md · 2026-12-02 · topics: billing
     - "that is how it works today" — not a reason; ask for the original reason
   - None given → ask for it before moving on
   - Still none → no entry; the decision stands in its decision ticket's Answer, complete, and its id counts as used and is never reused
+  - The marker for such a decision (id, cause, date) lives under `### Facts` in its owning Answer ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"); a marked id gets no entry here and no registry line — no line of any kind in this file
 - `Rule:` optional — the product rule written from this reason, changed by this decision, or followed by it
 - `Deviates:` optional — `rules/<file>.md#<section> — Reason: …` when the decision is a deliberate exception
 - `Consequences:` optional — downstream effects that are not obvious; also the home of what a changelog entry needs: `Reversible: yes/no`, `Reach: …`, `For whoever builds: …`; when each is required: `../pipeline-rules/CHANGELOG-RULES.md`
