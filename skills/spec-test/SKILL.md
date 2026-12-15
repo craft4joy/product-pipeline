@@ -48,9 +48,12 @@ Read the feature's `map.md`:
 3. Write `features/<band>/<ID>/tests/test-plan.md`: [TEST-PLAN-FORMAT.md](TEST-PLAN-FORMAT.md)
    - A full rewrite each time the spec changed
    - A case whose rule is unchanged keeps its id
-4. Report: number of cases, what changed against the previous plan, the unclear cases; offer to file the unclear ones now ([../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`), then offer `run`
+4. **File the unclear cases**: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`, into a `check` round
+   - One `grilling` decision ticket per unclear case; its Context links the case in the plan
+   - Each case gains `Decision ticket:` with the ticket's link, new or already open
+5. Report: number of cases, what changed against the previous plan, the unclear cases with their decision tickets; then offer `run`
 
-Done when: every item from step 2 maps to a case id; every case names the rule or decision id it covers; no expectation rests on anything but the spec.
+Done when: every item from step 2 maps to a case id; every case names the rule or decision id it covers; every unclear case links its decision ticket; no expectation rests on anything but the spec.
 
 ## Run
 

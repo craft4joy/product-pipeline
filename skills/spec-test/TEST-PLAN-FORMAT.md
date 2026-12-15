@@ -29,6 +29,13 @@ Changed against the previous plan: T2.3 new (D-24); T4.1 removed (draft invoices
 - Steps: start a subscription on day 1; open the first invoice
 - Expected: one full month charged
 
+### T1.3 Start day itself
+
+- Covers: D-23
+- Steps: start a subscription on day 16; open the first invoice
+- Expected: unclear
+- Decision ticket: [07 Start-day charge](../tickets/open/07-start-day-charge.md)
+
 ## 2 Out of scope — verify not built
 
 ### T2.1 Draft invoices keep the old rounding
@@ -39,7 +46,7 @@ Changed against the previous plan: T2.3 new (D-24); T4.1 removed (draft invoices
 
 ## Unclear in the spec
 
-- T1.4: is the start day itself charged?
+- T1.3: is the start day itself charged?
 ```
 
 ## Rules
@@ -53,4 +60,5 @@ Changed against the previous plan: T2.3 new (D-24); T4.1 removed (draft invoices
 - A case with several conditions lists them as sub-bullets, one per line
 - Roles: one case per role and action the spec allows or denies
 - An unclear case stays in its section with `Expected: unclear` and is listed under "Unclear in the spec" with the precise question
+- A filed unclear case carries `Decision ticket: <link>` under the case
 - `Spec as of:` the timestamp in the spec's header, copied exactly ([../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp"); a plan whose string differs from the spec's is rewritten before a run

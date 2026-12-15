@@ -9,7 +9,7 @@ truth-handover: released
 round-kinds:
   step:   { opens-in: [specification, review] }
   change: { opens-in: [finished, build], fed-by: [test, build] }
-  check:  { opens-in: any, fed-by: [check] }
+  check:  { opens-in: any, fed-by: [check, test] }
 
 target-types: {}
 

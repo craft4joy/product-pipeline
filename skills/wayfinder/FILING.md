@@ -19,6 +19,7 @@ How a skill that finds something puts it on a feature's map. The single definiti
 1. **Frozen?** The map has a `Frozen:` line → file nothing; report the findings in the conversation and offer a new idea linked to the feature ([STATE.md](STATE.md), "A frozen feature")
 2. **Round kind.** From the profile's `round-kinds` ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md)):
    - The map has a `Catch-up:` line, its round is open and that round's kind lists this skill's origin in `fed-by` → that round, no question ([CATCH-UP.md](CATCH-UP.md))
+   - A kind the skill's own step names for this finding → that kind, when the profile defines it
    - Otherwise, candidates: kinds whose `fed-by` lists this skill's origin and whose `opens-in` admits the map's `State:`
    - One candidate → that kind; several, or none → ask the PM, offering the kinds that open in the current state
 3. **Round.** [ROUNDS.md](ROUNDS.md) steps 3 and 4: file into an open round of that kind, else add the next `{kind}-{n}` row with the state stamp; ask for the requester when the kind records one. A run with no findings opens no round
