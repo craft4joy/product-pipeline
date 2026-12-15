@@ -38,12 +38,39 @@ Each step is its own skill's run: call that skill with the Skill tool; a user-in
 
 1. **`to-spec`** on the feature id: the spec is regenerated in full.
 2. **`check` and `spec-test plan`**, at the same time and both on that spec: start both before waiting for either.
-3. **Move to build**: follow [../wayfinder/STATE.md](../wayfinder/STATE.md) for the state change and for what must be true before it.
+3. **Move to build**: the build move below; it runs only when the spec half leaves nothing open.
 4. **`to-tickets`** on the feature id: the spec is cut into implementation tickets.
 5. **`implement-spec`**: the implementation tickets are built on an integration branch.
 6. **`spec-test run`** on the feature id: a verdict per case against that build.
 
 A step that stops ends the run: no later step starts.
+
+## The build move
+
+Step 3, after the spec half. The target is the profile's `build-state` marker ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md)); the skill names no state of its own.
+
+```mermaid
+flowchart TD
+    A["spec half done"] --> B{"anything open?"}
+    B -->|"open round, open or claimed decision ticket, Not yet specified"| C["show it, ask the PM, stop"]
+    B -->|nothing| D["STATE.md: validate, show what is open, write State:"]
+    D --> E["to-tickets"]
+```
+
+- The move is blocked by anything open:
+  - A round `open` in the map's Rounds
+  - A decision ticket `Status: open`
+  - A decision ticket `Status: claimed`
+  - An item under Not yet specified
+- Blocked → show what is open and ask the PM; stop
+  - The feature stays where it is
+  - No later step starts
+- Nothing open → follow [../wayfinder/STATE.md](../wayfinder/STATE.md), "Change the state"
+  - Validate the target state
+  - Show what is open
+  - Write the `State:` line
+- The invocation is the PM's word for the move
+- `auto-build` is the writer of that line, as `wayfinder` is for a manual move
 
 ## The report
 
