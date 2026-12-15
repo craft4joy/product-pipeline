@@ -81,6 +81,39 @@ What a step finds is settled once, in [../pipeline-rules/FINDINGS.md](../pipelin
 - A certain fix found by `spec-test run` goes back to `implement-spec`; its second run is the whole plan again, a new test run.
 - Anything the second run still finds is reported: the run fixes it no further, and a round it files stops the run.
 - One retry per step, never two.
+## A profile ask
+
+Before the run pushes or opens a merge request, `write-code.push` and `write-code.merge-request` in the profile decide what it does:
+
+| Key | Value | The run |
+|---|---|---|
+| `push` | `ask` | stops before pushing and asks the PM; pushes only on a yes |
+| `push` | `never` | does not push |
+| `push` | `always` | pushes without asking |
+| `merge-request` | `ask` | stops before opening the merge request and asks; opens it only on a yes |
+| `merge-request` | `never` | opens no merge request |
+
+- Read both values from `pipeline.yaml` › `write-code`; never assume one.
+- An ask is a question for the PM, so it stops the run: nothing is pushed and no merge request is opened before the answer.
+- A yes pushes or opens it; a no leaves it undone.
+
+## Starting again after a stop
+
+```mermaid
+flowchart TD
+    A["Run"] -->|"A round opens"| B["Stop: the round and its decision tickets"]
+    B --> C["PM resolves the round"]
+    C -->|"New invocation: /auto-build F-12"| D["Continue from the map, the oldest open round first"]
+    D --> A
+    A -->|"push: ask or merge-request: ask"| E["Stop and ask the PM"]
+    E -->|Yes| F["Push or open the merge request"]
+    E -->|No| G["Nothing pushed, no merge request"]
+```
+
+- The run never starts itself: no background process watches the map.
+- A round the PM has resolved continues only on a new invocation, `/auto-build <feature-id>`; the stopped run does not go on by itself.
+- The new invocation reads the feature's map and continues from it, the oldest open round first; a round id as an argument adds nothing.
+- An ask is answered in the run; a round is not.
 
 ## The report
 
