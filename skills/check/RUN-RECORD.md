@@ -1,6 +1,6 @@
 # Run record
 
-`features/<ID>/material/check-<kind>-N.md`, `<kind>` one of `cross-effects`, `quality`, `lint`. `N` is the highest existing number of that kind plus one. The findings as reported; an earlier record is never changed.
+`features/<band>/<ID>/material/check-<kind>-N.md`, `<kind>` one of `cross-effects`, `quality`, `lint`. `N` is the highest existing number of that kind plus one. The findings as reported; an earlier record is never changed.
 
 ```markdown
 # Check quality 2 — F-12
@@ -16,7 +16,7 @@ Round: check-3 · state: review
 - Passage: "A refund is paid within 5 days"
 - Finding: no active entry in `reasons.md` covers the 5 days
 - Needed: a decision on the refund period
-- Decision ticket: [14](../tickets/14-refund-period.md)
+- Decision ticket: [14](../tickets/open/14-refund-period.md)
 ```
 
 ## Header

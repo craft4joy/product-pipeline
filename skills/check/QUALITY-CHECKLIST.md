@@ -1,6 +1,6 @@
 # Quality checklist
 
-The gate over the generated spec, `features/<ID>/<ID>-spec.md`, and over the feature's interaction spec files when it has them.
+The gate over the generated spec, `features/<band>/<ID>/<ID>-spec.md`, and over the feature's interaction spec files when it has them.
 
 ## Method
 

@@ -45,11 +45,11 @@ flowchart LR
    - A decision with the topic `interaction` while the map does not say `Interaction spec: required`, or that line without any such decision
    - Way to settle: a decision ticket, through `/wayfinder <ID>`
 
-4. **Write the spec** to `features/<ID>/<ID>-spec.md`, using [SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), by the rules of [SPEC-RULES.md](SPEC-RULES.md) and of the team's `rules/spec.md`. Regenerate the whole file on every run; a section is never patched, by this skill or by hand.
+4. **Write the spec** to `features/<band>/<ID>/<ID>-spec.md`, using [SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), by the rules of [SPEC-RULES.md](SPEC-RULES.md) and of the team's `rules/spec.md`. Regenerate the whole file on every run; a section is never patched, by this skill or by hand.
    - The header's `Generated` stamp is `date '+%Y-%m-%d %H:%M'` at this write moment (SPEC-TEMPLATE.md, "Spec timestamp")
    - Decisions become Behaviour rules; facts appear under Assumptions only
    - In copied fact or link wording, expand a bare `ticket` naming a decision ticket to `decision ticket`
-   - **Interaction spec**, when the map says `Interaction spec: required` and the weight is `full`: write `features/<ID>/<ID>-interaction.md`, or one file per page, using [INTERACTION-TEMPLATE.md](INTERACTION-TEMPLATE.md)
+   - **Interaction spec**, when the map says `Interaction spec: required` and the weight is `full`: write `features/<band>/<ID>/<ID>-interaction.md`, or one file per page, using [INTERACTION-TEMPLATE.md](INTERACTION-TEMPLATE.md)
      - From the active decisions with the topic `interaction`; in the same run, regenerated in full, with the same timestamp string as the spec, reused exactly with no second clock read
      - On the one last run of a frozen feature it gets the same frozen header
      - An interaction spec file the map no longer calls for is deleted

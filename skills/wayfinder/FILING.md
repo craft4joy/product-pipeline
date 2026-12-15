@@ -23,11 +23,11 @@ How a skill that finds something puts it on a feature's map. The single definiti
    - One candidate → that kind; several, or none → ask the PM, offering the kinds that open in the current state
 3. **Round.** [ROUNDS.md](ROUNDS.md) steps 3 and 4: file into an open round of that kind, else add the next `{kind}-{n}` row with the state stamp; ask for the requester when the kind records one. A run with no findings opens no round
 4. **Decision tickets.** One per finding, in [TICKET-FORMAT.md](TICKET-FORMAT.md):
-   - Number: next free `NN` in `tickets/`
+   - Number: next free `NN` across `tickets/open/` and `tickets/closed/`
    - `Origin:` from the table
    - `Type:` `grilling`; `research` when the finding waits on a fact; `task` when it is a repair with nothing to decide
    - `Driver:` `HITL`; `AFK` for `research`
-   - `Status: open`
+   - `Status: open` — created in `tickets/open/`
    - `## Question`: the finding as one question the PM can answer
    - `## Context`: links to the finding in the skill's own record and to what it is about (spec passage, another feature's decision, a rule, a source comment); links, not copies
    - No `## Answer`

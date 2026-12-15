@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Publish
 
-The outward copy of a feature. The generated file `features/<ID>/<ID>-spec.md` stays the home, together with the feature's interaction spec files when it has them (`../to-spec/INTERACTION-TEMPLATE.md`); the spec issue and the wiki page are copies for people who do not read the repo.
+The outward copy of a feature. The generated file `features/<band>/<ID>/<ID>-spec.md` stays the home, together with the feature's interaction spec files when it has them (`../to-spec/INTERACTION-TEMPLATE.md`); the spec issue and the wiki page are copies for people who do not read the repo.
 
 - One of the outward writers (`../pipeline-rules/SKILL.md`); the only skill that writes the spec outside the repo
 - Push only: never reads decisions, comments or states back from the issue tracker; that is `collect`
@@ -29,7 +29,7 @@ Read the profile (`../pipeline-rules/PROFILE.md`). Each line that fails: say whi
 - `publish.spec-issue: on` needs an `issue-tracker` other than `local` and `docs/agents/issue-tracker.md`
 - `publish.wiki: on` needs `docs/agents/publish.md`, the prose workflow for the wiki
 - Access works: read the spec issue, or list one issue, through the workflow file. No access → name the missing piece; call the Skill tool with "wizard" when a human has to provide it
-- `features/<ID>/<ID>-spec.md` exists
+- `features/<band>/<ID>/<ID>-spec.md` exists
 - The spec is at least as new as the newest resolved decision ticket; otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and stop
 - Every interaction spec file carries the same `Generated` string as the spec; one that differs, or one the map calls for and that is missing → the same message, and stop
 
@@ -39,9 +39,9 @@ Nothing is written to the spec file.
 
 - **Interaction spec**: published with the spec, never alone: each file complete and unchanged, below the spec in the same body, in the order of the map's `Interaction spec:` line
 - **Body**: the spec file, complete and unchanged, below one first line added only in the copy:
-  `Home of this spec: <link to features/<ID>/<ID>-spec.md in the repo>. This copy is replaced on every change; comment here, edit there.`
+  `Home of this spec: <link to features/<band>/<ID>/<ID>-spec.md in the repo>. This copy is replaced on every change; comment here, edit there.`
 - **Title**: `Spec <ID>: <feature title>`, from the map's first line
-- **Comment**: the newest entry of `features/<ID>/CHANGELOG.md`, verbatim, when it is newer than the last one published. No new entry (see `../pipeline-rules/CHANGELOG-RULES.md` for when one is written) → no comment
+- **Comment**: the newest entry of `features/<band>/<ID>/CHANGELOG.md`, verbatim, when it is newer than the last one published. No new entry (see `../pipeline-rules/CHANGELOG-RULES.md` for when one is written) → no comment
 - Relative links in the body: rewritten to links into the repo, so they resolve from the copy
 - A frozen feature (map has `Frozen:`): published one last time with the spec's "true as of" header, then left alone
 

@@ -1,6 +1,6 @@
 # Map format
 
-`features/<ID>/map.md`. The index of a feature, never a store: it gists and links, it does not restate.
+`features/<band>/<ID>/map.md`, where `<band>` is `open/` before `released` and `closed/` at `released`. The index of a feature, never a store: it gists and links, it does not restate.
 
 ```markdown
 # <ID> <feature title>
@@ -10,7 +10,7 @@ Order: spec-first
 Spec weight: full
 Interaction spec: required · pages: invoice-list, invoice
 Targets: product-part: B · customer: Acme
-Ideas: [0012](../../ideas/0012-partial-months.md), [0031](../../ideas/0031-proration.md)
+Ideas: [0012](../../../ideas/closed/0012-partial-months.md), [0031](../../../ideas/closed/0031-proration.md)
 Depends on: F-7
 Spec issue: <URL or id, only with a published spec>
 Wiki page: <URL, only with a published wiki copy>
@@ -39,7 +39,7 @@ Catch-up: <round id · date, only after a catch-up>
 
 <!-- one line per resolved decision ticket: enough to judge relevance, then follow the link -->
 
-- [07 Rounding of partial months](tickets/07-rounding-of-partial-months.md): per full day (D-23, D-24)
+- [07 Rounding of partial months](tickets/closed/07-rounding-of-partial-months.md): per full day (D-23, D-24)
 
 ## Not yet specified
 
@@ -51,7 +51,7 @@ See [out-of-scope.md](out-of-scope.md).
 
 ## Implementation tickets
 
-<!-- only with a real issue tracker: one line per implementation ticket, number, title, link; with the local tracker they are the files in issues/ -->
+<!-- written by to-tickets, for every tracker: one line per implementation ticket, number, title, link; with the local tracker the link is to its banded path, implementation-ticket/<band>/<NN>-<slug>.md -->
 ```
 
 ## Header lines
@@ -74,9 +74,9 @@ See [out-of-scope.md](out-of-scope.md).
 - **Destination**: named first; it fixes the scope. Two parts, problem and proposed solution. Redrafted only on the PM's word, old → new shown
 - **Notes**: loaded by every session on this feature
 - **Rounds**: one row per round; a round is resolved when all its decision tickets are resolved or ruled out of scope; the row is added by whoever opens the round ([ROUNDS.md](ROUNDS.md)), also a filing skill ([FILING.md](FILING.md))
-- **Decisions so far**: one line per resolved decision ticket, gist + link + decision ids. Open decision tickets are not listed; they are found by scanning `tickets/`
+- **Decisions so far**: one line per resolved decision ticket, gist + link + decision ids. Open decision tickets are not listed; they are found by scanning `tickets/open/`
   - The line stays an index: no per-id status is annotated on it
   - A superseded id's status is traced by following the line's link to the old decision ticket's header ([TICKET-FORMAT.md](TICKET-FORMAT.md), "Header lines")
 - **Not yet specified**: fog toward the destination. A patch graduates into decision tickets once its question can be stated precisely
 - **Out of scope**: a pointer only; the list is `out-of-scope.md`
-- **Implementation tickets**: written by `to-tickets`, only when the implementation tickets live in a real issue tracker; links, never their content
+- **Implementation tickets**: written by `to-tickets`, for every tracker; one line per ticket: number, title, link — with the local tracker, the link to its banded path (`implementation-ticket/<band>/<NN>-<slug>.md`); never their content

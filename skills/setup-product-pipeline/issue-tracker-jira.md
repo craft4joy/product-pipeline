@@ -1,6 +1,6 @@
 # Issue tracker: Jira
 
-Ideas, the spec issue and implementation tickets for this repo live as Jira issues. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets for this repo live as Jira issues. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 Fill every `<…>` during setup; delete what does not apply.
 
@@ -29,7 +29,7 @@ Fill every `<…>` during setup; delete what does not apply.
 
 ## Ideas
 
-Used by `/triage`. The idea file in `ideas/` stays the home; the issue is where it arrived and where the outcome is written back.
+Used by `/triage`. The idea file in `ideas/open/` or `ideas/closed/` stays the home; the issue is where it arrived and where the outcome is written back.
 
 - **Incoming ideas**: `project = <KEY> AND issuetype = <Idea / Story / Task> AND (labels is EMPTY OR labels not in (spec, implementation)) AND statusCategory != Done`, minus those an idea file names in its `Tracker:` line
 - **Write back**: the state as its label from `triage-labels.md` (remove the previous state's label), plus a comment; close as in **Close** on the states that end an idea

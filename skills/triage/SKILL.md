@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Move ideas through a small state machine of triage roles, from first wording to the backlog and on to a feature.
 
-- An idea is a file in `ideas/`: [IDEA-FORMAT.md](IDEA-FORMAT.md)
+- An idea is a file in `ideas/open/` or `ideas/closed/`: [IDEA-FORMAT.md](IDEA-FORMAT.md)
 - Declined concepts live in `.out-of-scope/`: [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)
 - Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.md`, `LAYOUT.md`
 
@@ -47,12 +47,24 @@ stateDiagram-v2
 - The PM can override at any time; flag a transition that looks unusual and ask before proceeding
 - `wontfix` needs a durable reason; "no time now" is a deferral and the idea stays in the backlog
 
+**Bands**
+
+- `Status:` derives the band — `open/` for `needs-triage`, `needs-info`, `ready`; `closed/` for `selected`, `wontfix`, `already-exists`, `merged`
+- A write that crosses the band moves the file in the same operation
+  - A band folder is created when its first idea enters it
+  - A band folder is removed when its last idea leaves it
+- A write inside a band does not move the file
+- The mover recomputes, in the same operation:
+  - every inbound relative link pointing at the idea
+  - the idea's own outbound relative links, for its new location
+- Fix-on-next-touch (D-11): an idea reported as a band mismatch is moved to its derived band, links recomputed, before other work on it
+
 ## With an issue tracker
 
 Applies when the profile's `issue-tracker` is not `local`. The idea file stays the home.
 
 - Ideas arrive as issues; commands are in `docs/agents/issue-tracker.md`, label strings in `docs/agents/triage-labels.md`. One of them missing: tell the user to run `/setup-product-pipeline` and stop
-- **Import**: every open issue that no idea file names in its `Tracker:` line becomes an idea file with `Status: needs-triage`: body verbatim as Original, author as `Reporter:`, issue date as `Reported:`, the issue in `Tracker:`. Comment on the issue with the idea number
+- **Import**: every open issue that no idea file names in its `Tracker:` line becomes an idea file with `Status: needs-triage` in `ideas/open/`: body verbatim as Original, author as `Reporter:`, issue date as `Reported:`, the issue in `Tracker:`. Comment on the issue with the idea number
 - **Write back**: every state change goes to the issue as the mapped label plus a comment giving the outcome and its reason; close the issue on `wontfix`, `already-exists` and `merged`
 - Every comment posted to the issue tracker **must** start with this disclaimer:
 
@@ -89,7 +101,7 @@ Show counts and a one-line summary per idea. Let the PM pick.
 - No obvious match → capture first; the checks run at triage
 - Next free number, slug from the title, format per [IDEA-FORMAT.md](IDEA-FORMAT.md)
 - Original: the reporter's wording from the conversation, verbatim
-- `Status: needs-triage`, `Reported:` today, first Demand row "original report"
+- `Status: needs-triage` in `ideas/open/`, `Reported:` today, first Demand row "original report"
 - Done when the file exists and the PM has seen its number; offer to triage it now
 
 ## Triage a specific idea
@@ -111,6 +123,7 @@ In this order. Each check reports where it looked.
    - `wontfix`, enhancement: write to `.out-of-scope/` and link it from the Triage notes ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
    - `wontfix`, bug: the reason goes in the Triage notes only.
    - `needs-triage`: keep the state; note partial progress.
+   - Crossing outcomes (`already-exists`, `merged`, `wontfix`) move the file to `ideas/closed/` with the write; `ready`, `needs-info`, `needs-triage` do not move it
 
 ## Scope and targets
 
@@ -157,20 +170,20 @@ flowchart TD
 Selecting hands the idea to `wayfinder`, which creates the feature.
 
 1. Confirm the idea is `ready`; with several ideas for one feature, collect them all first.
-2. Set `Status: selected` on each idea.
+2. Set `Status: selected` on each idea; it crosses `open/` → `closed/`, so move each file to `ideas/closed/` in the same operation, links recomputed.
 3. Read [../wayfinder/SKILL.md](../wayfinder/SKILL.md) and follow its "Chart the map" flow with the idea files as the starting point (it is user-invoked, so it cannot be called), or leave it to the PM: `/wayfinder <idea numbers>`. That flow creates the feature and sets `Picked up by:` on each idea.
 
 ## Link an idea to a feature
 
 - For a feature that picks up an idea it did not start from
 - Ask: full or part; for part, what stays open, noted in Triage notes
-- Idea: add the feature to `Picked up by:`. Full → `Status: selected`; part → state unchanged
+- Idea: add the feature to `Picked up by:`. Full → `Status: selected`, and move the file to `ideas/closed/` in the same operation; part → state unchanged, so the file does not move
 - Feature: add the idea to the map's `Ideas:` line ([../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md)); nothing else on the map changes
 - A frozen feature picks up nothing; see [Scope and targets](#scope-and-targets)
 
 ## Quick state override
 
-If the PM says "move 0012 to ready", trust them and apply the role directly. Confirm what you are about to do (state change, comment, close), then act. Skip grilling. Two things are still asked for: the missing parts of a `ready` idea, and the durable reason of a `wontfix`.
+If the PM says "move 0012 to ready", trust them and apply the role directly. Confirm what you are about to do (state change, comment, close), then act. Skip grilling. Two things are still asked for: the missing parts of a `ready` idea, and the durable reason of a `wontfix`. A crossing override (e.g. a closed idea back to `ready`) moves the file to the derived band in the same operation, links recomputed.
 
 ## Needs-info template
 

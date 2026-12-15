@@ -1,6 +1,6 @@
 # Reasons format
 
-`features/<ID>/reasons.md`. One list of the feature's decisions that have a PM-given reason. A decision with no PM-given reason has no entry here; it stands complete in its decision ticket's Answer. An entry holds only title, reason and status; what was decided, in detail, is in the Answer.
+`features/<band>/<ID>/reasons.md`. One list of the feature's decisions that have a PM-given reason. A decision with no PM-given reason has no entry here; it stands complete in its decision ticket's Answer. An entry holds only title, reason and status; what was decided, in detail, is in the Answer.
 
 ```markdown
 # Reasons — F-12
@@ -8,16 +8,16 @@
 Entries are never rewritten; only the status changes when superseded, and a `Rule:` line may be appended.
 
 ## D-23 Partial months are charged per full day — active · core
-source: tickets/07-rounding-of-partial-months.md · 2026-12-10 · targets: product-part: B · topics: billing
+source: tickets/closed/07-rounding-of-partial-months.md · 2026-12-10 · targets: product-part: B · topics: billing
 - Reason: customers compare the invoice with the calendar
 
 ## D-24 Downgrade uses the same rounding — active
-source: tickets/07-rounding-of-partial-months.md · 2026-12-10 · supersedes D-11 · topics: billing
+source: tickets/closed/07-rounding-of-partial-months.md · 2026-12-10 · supersedes D-11 · topics: billing
 - Reason: one rule for every partial period
 - Rule: rules/billing.md#one-rounding-rule
 
 ## D-11 Downgrade is prorated per half month — superseded by D-24
-source: tickets/03-downgrade.md · 2026-12-02 · topics: billing
+source: tickets/closed/03-downgrade.md · 2026-12-02 · topics: billing
 - Reason: matched the old invoice layout
 ```
 

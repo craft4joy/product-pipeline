@@ -1,6 +1,6 @@
 # Issue tracker: GitLab
 
-Ideas, the spec issue and implementation tickets for this repo live as GitLab issues. Use the [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets for this repo live as GitLab issues. Use the [`glab`](https://gitlab.com/gitlab-org/cli) CLI for all operations. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 ## Conventions
 
@@ -18,7 +18,7 @@ Infer the repo from `git remote -v`; `glab` does this automatically when run ins
 
 ## Ideas
 
-Used by `/triage`. The idea file in `ideas/` stays the home; the issue is where it arrived and where the outcome is written back.
+Used by `/triage`. The idea file in `ideas/open/` or `ideas/closed/` stays the home; the issue is where it arrived and where the outcome is written back.
 
 - **Incoming ideas**: open issues without the `spec` and `implementation` labels that no idea file names in its `Tracker:` line. List as in **List issues**.
 - **Write back**: the state as its label from `triage-labels.md` (unlabel the previous state), plus a note; close as in **Close** on the states that end an idea.

@@ -14,7 +14,7 @@ Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.m
 
 ### 1. Gather context
 
-The PM passes a feature id. Read `features/<ID>/map.md` first:
+The PM passes a feature id. Read `features/<band>/<ID>/map.md` first:
 
 - `State:` before `finished` → say which state it is in and that the spec is not final; stop
 - `Frozen:` present → the code is the source of truth; stop and offer a linked idea, as [../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature" says
@@ -22,12 +22,12 @@ The PM passes a feature id. Read `features/<ID>/map.md` first:
 
 Then read:
 
-- `features/<ID>/<ID>-spec.md`: the generated spec, the only input for what to build
-- `features/<ID>/<ID>-interaction*.md`: the interaction spec, when the feature has one: how a user meets those rules, screen by screen (`../to-spec/INTERACTION-TEMPLATE.md`)
-- `features/<ID>/reasons.md`: the active decisions and their ids
+- `features/<band>/<ID>/<ID>-spec.md`: the generated spec, the only input for what to build
+- `features/<band>/<ID>/<ID>-interaction*.md`: the interaction spec, when the feature has one: how a user meets those rules, screen by screen (`../to-spec/INTERACTION-TEMPLATE.md`)
+- `features/<band>/<ID>/reasons.md`: the active decisions and their ids
 - `GLOSSARY.md`: the vocabulary for titles and descriptions
-- `features/<ID>/tests/test-plan.md`: when it exists. When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
-- Implementation tickets that already exist for the feature (`features/<ID>/issues/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet, and name the ones a superseded decision has made stale
+- `features/<band>/<ID>/tests/test-plan.md`: when it exists. When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
+- Implementation tickets that already exist for the feature (`features/<band>/<ID>/implementation-ticket/<band>/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet, and name the ones a superseded decision has made stale
 
 ### 2. Explore the codebase (optional)
 
@@ -89,7 +89,7 @@ Iterate until the user approves the breakdown. Granularity is a build question: 
 
 Publish the approved implementation tickets. **How** depends on the profile's `issue-tracker`; they are the same either way, only the shape of the blocking edges changes:
 
-- **`local`** → write one file per implementation ticket under `features/<ID>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first), continuing after existing files. Each file's "Blocked by" lists the numbers it depends on. Use the per-file template below: one implementation ticket per file, never a single combined file.
+- **`local`** → write one file per implementation ticket under `features/<band>/<ID>/implementation-ticket/open/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first), continuing after existing files in either band. Each file's "Blocked by" lists the numbers it depends on. Use the per-file template below: one implementation ticket per file, never a single combined file. Then add the links to the feature's map under `## Implementation tickets`, one line per ticket: number, title, link to its banded path. The map keeps only the links.
 - **A real issue tracker** → follow `docs/agents/issue-tracker.md`; when it is missing, tell the user to run `/setup-product-pipeline` and stop. Publish one issue per implementation ticket in dependency order (blockers first) so each one's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each "Blocked by" to the blocking issues. With `publish.spec-issue: on`, make each one a child of the feature's spec issue (tracker doc's operation); when no spec issue exists yet, say so and offer `/publish` first. Then add the links to the feature's map under `## Implementation tickets`, one line per issue: number, title, link. The map keeps only the links.
 
 Work the **frontier**: any implementation ticket whose blockers are all done. For a purely linear chain that means top to bottom. It is worked in the profile's `build-state`.
@@ -124,7 +124,8 @@ Interaction: F-12-interaction.md › Click-through › Row menu (only with an in
 
 </local-ticket-template>
 
-- `Status:` is `open`, `claimed` or `done`; claim before any work
+- `Status:` is `open`, `claimed` or `done`; claim before any work. Claim does not move the file. Setting `done` moves it from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation, recomputing every inbound relative link pointing at it and its own outbound relative links for its new location
+- Fix-on-next-touch (D-11): an implementation ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it
 - Acceptance criteria are the test-plan cases first, by id and title; add own criteria only where no case covers a spec rule, and say so in the quiz
 
 <issue-template>

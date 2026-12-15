@@ -1,6 +1,6 @@
 # Changelog rules
 
-`features/<ID>/CHANGELOG.md`. Written only by `to-spec`, when it regenerates the spec after a resolved round.
+`features/<band>/<ID>/CHANGELOG.md`. Written only by `to-spec`, when it regenerates the spec after a resolved round.
 
 ## When an entry is written
 
@@ -20,7 +20,7 @@ Otherwise the spec is regenerated without an entry.
 
 Requested by: Dana (only when the round kind records a requester)
 
-- Partial months are charged per full day, was per half month — [D-23](reasons.md), [decision ticket 07](tickets/07-rounding-of-partial-months.md)
+- Partial months are charged per full day, was per half month — [D-23](reasons.md), [decision ticket 07](tickets/closed/07-rounding-of-partial-months.md)
 - Removed: export of draft invoices — [out-of-scope.md](out-of-scope.md#draft-invoices)
 - Ruled out: yearly plans — [out-of-scope.md](out-of-scope.md#yearly-plans)
 - Terms: "partial month" is now "partial period" — [GLOSSARY.md](../../GLOSSARY.md)

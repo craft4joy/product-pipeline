@@ -6,7 +6,7 @@
 
 | | Situation | Sign |
 |---|---|---|
-| (a) Fell behind | a feature of this pipeline whose spec no longer says what was built or decided: decisions moved into implementation tickets, chats, code | `features/<ID>/map.md` exists |
+| (a) Fell behind | a feature of this pipeline whose spec no longer says what was built or decided: decisions moved into implementation tickets, chats, code | `features/<band>/<ID>/map.md` exists (either band) |
 | (b) Adoption | a feature specified outside the pipeline: a spec document, no map, no decision tickets, no reasons | no map |
 
 ```mermaid
@@ -51,7 +51,7 @@ Kept as the "before"; read later only for comparison.
 ### 2. Adopt (b only)
 
 - Feature id: the one the PM names, else the next free one in the profile's `id-pattern`
-- Create `features/<ID>/` ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
+- Create `features/<band>/<ID>/` in the band the `State:` asked below derives (`open/` before `released`, `closed/` at `released`) ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
 - Write the map ([MAP-FORMAT.md](MAP-FORMAT.md)):
   - `State:` ask which state the feature is in today; never inferred from the document
   - `Order:`, `Spec weight:`, `Interaction spec:` asked; `Depends on:` as named

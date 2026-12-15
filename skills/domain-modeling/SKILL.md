@@ -17,10 +17,10 @@ What this skill writes, each in its one home ([../pipeline-rules/LAYOUT.md](../p
 |---|---|---|
 | `GLOSSARY.md`; with a map also `glossary/<context>/GLOSSARY.md` | terms | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
 | `GLOSSARY-MAP.md` | contexts, their glossaries and repos, relationships; a new relationship found while grilling is added here | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
-| `features/<ID>/tickets/NN-<slug>.md`, `## Answer` | what was decided, what was rejected; facts with their source | [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) |
-| `features/<ID>/reasons.md` | every decision with a PM-given reason: title, reason, status | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
+| `features/<band>/<ID>/tickets/<band>/NN-<slug>.md`, `## Answer` | what was decided, what was rejected; facts with their source | [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) |
+| `features/<band>/<ID>/reasons.md` | every decision with a PM-given reason: title, reason, status | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
 | `rules/<topic>.md` | product rules across features | [RULE-FORMAT.md](./RULE-FORMAT.md) |
-| `features/<ID>/out-of-scope.md` | every exclusion of the feature | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
+| `features/<band>/<ID>/out-of-scope.md` | every exclusion of the feature | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
 
 Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. The same holds for `reasons.md`, `out-of-scope.md` and `rules/`.
 
@@ -108,7 +108,7 @@ Never silent. Ask before moving on, then follow one of the three outcomes in [RU
 
 Write the entry to the feature's `out-of-scope.md` per [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md), with its reason and its kind.
 
-- Deferred: the idea file is created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md), with `Status: needs-triage` and `Related to:` this feature, and linked from the entry
+- Deferred: the idea file is created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md), with `Status: needs-triage` in `ideas/open/` and `Related to:` this feature, and linked from the entry
 - Not here: a declined idea; that is `.out-of-scope/` at the repo root, written by `triage`
 
 ### Update every home a new fact touches

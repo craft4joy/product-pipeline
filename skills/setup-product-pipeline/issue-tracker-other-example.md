@@ -2,7 +2,7 @@
 
 An example of the prose workflow `/setup-product-pipeline` writes for a tracker it ships no template for: an issue tracker such as Linear, YouTrack or Azure Boards, where work items have types, live in projects, are linked to each other, and move through a workflow of states. Copy the headings; replace every `<…>` with what holds for your tracker. The skills read this file as instructions, so write each operation the way you would explain it to a new colleague with tool access.
 
-Ideas, the spec issue and implementation tickets live in `<tracker name>`. Decision tickets are never here: they are files in `features/<ID>/tickets/`.
+Ideas, the spec issue and implementation tickets live in `<tracker name>`. Decision tickets are never here: they are files in `features/<band>/<ID>/tickets/<band>/`.
 
 ## Access
 
@@ -24,7 +24,7 @@ Ideas, the spec issue and implementation tickets live in `<tracker name>`. Decis
 
 ## Ideas
 
-Used by `/triage`. The idea file in `ideas/` stays the home.
+Used by `/triage`. The idea file in `ideas/open/` or `ideas/closed/` stays the home.
 
 - **Incoming ideas**: `<the query: project, issue type, state>` that no idea file names in its `Tracker:` line
 - **Write back**: the state as its label from `triage-labels.md`, or as `<the workflow transition per state>`, plus a comment; `<what "close" means here>` on the states that end an idea

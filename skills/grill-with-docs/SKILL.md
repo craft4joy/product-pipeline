@@ -129,7 +129,7 @@ In one go, at the end of the session.
      - `none`, or nothing, leaves the decision reasonless (marked on resolving per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts", step 2)
      - An item left at closing is asked once only and never again later
 2. **Records.** Per Applied decision ticket, `domain-modeling` writes the Answer (with a no-reason marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts" for each decision still without a PM-given reason after the ask and the closing round) and one `reasons.md` entry per decision with a PM-given reason, including a reason agreed at closing, none for a fact and none for a marked decision (a decision with no PM-given reason) ("Record on resolving a decision ticket"); per Not done or Deferred item, the `out-of-scope.md` entry.
-3. **Status.** Set each decision ticket's `Status:` as section 4 says.
+3. **Status.** Set each decision ticket's `Status:` as section 4 says; a ticket settled `resolved` or `out-of-scope` moves to `tickets/closed/` in the same operation, links recomputed ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Claim and resolve"); `claimed` does not move.
 4. **Map**, per [../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md):
    - Decisions so far: one line per resolved decision ticket, by name, with gist and decision ids
    - Not yet specified: graduate every patch the answers made specifiable into new decision tickets of the same round ([../wayfinder/ROUNDS.md](../wayfinder/ROUNDS.md), step 6); clear each graduated patch; a patch that is already a live decision ticket, in any round, is cleared without a new one; add fog the session surfaced

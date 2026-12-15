@@ -1,6 +1,6 @@
 # Decision ticket format
 
-`features/<ID>/tickets/NN-<slug>.md`, numbered from `01`, never renumbered. One question, sized to one session.
+`features/<band>/<ID>/tickets/<band>/NN-<slug>.md`, numbered from `01`, never renumbered. One question, sized to one session. The ticket band is its `Status:` band: `open`/`claimed` sit in `tickets/open/`, `resolved`/`out-of-scope` in `tickets/closed/`; a ticket created `open` starts in `tickets/open/`.
 
 ```markdown
 # 07 Rounding of partial months
@@ -46,12 +46,12 @@ Same rule; replaces the half-month rule.
 
 ### Facts
 
-- Three of the four tools compared charge per day — [research findings](../material/research-rounding.md)
+- Three of the four tools compared charge per day — [research findings](../../material/research-rounding.md)
 - Invoices are produced on the first day of the month — stated by Dana, 2026-12-08
 
 ## Assets
 
-- [prototype](../prototypes/rounding.html)
+- [prototype](../../prototypes/rounding.html)
 ```
 
 ## Header lines
@@ -117,11 +117,14 @@ Two kinds of content: decisions and facts.
 
 ## Frontier
 
-The frontier is every decision ticket with `Status: open` whose `Blocked by:` are all resolved. It is what can be worked now. Scan `tickets/`; first by number wins.
+The frontier is every decision ticket with `Status: open` whose `Blocked by:` are all resolved. It is what can be worked now. Scan `tickets/open/`; first by number wins.
 
 ## Claim and resolve
 
-- Claim: set `Status: claimed` and save, before any work
-- Resolve: write the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask, per "Facts" above), write one `reasons.md` entry per decision with a PM-given reason (none for an Answer of facts only, none for a marked decision), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far
+A status write that crosses a band moves the file in the same operation: `open`/`claimed` sit in `tickets/open/`, `resolved`/`out-of-scope` in `tickets/closed/`. On a move, recompute every inbound markdown relative link pointing at the file — the map's Decisions so far line included — and the file's own outbound relative links for its new location. A band folder is created when its first ticket enters it and removed when its last ticket leaves it.
+
+- Claim: set `Status: claimed` and save, before any work; the file does not move — `open` and `claimed` share `tickets/open/`
+- Resolve: write the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask, per "Facts" above), write one `reasons.md` entry per decision with a PM-given reason (none for an Answer of facts only, none for a marked decision), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far, and move the file to `tickets/closed/` in the same operation
 - Supersede: in the same resolve, write this decision ticket's `Supersedes:` claim and, on the old decision ticket, its `Superseded by:` mapping; both lines stand even when the new decision has no entry; a frozen old feature's decision ticket is left untouched — its claim here stays qualified
-- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`
+- Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`, and move the file to `tickets/closed/` in the same operation
+- Fix-on-next-touch (D-11): a ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it

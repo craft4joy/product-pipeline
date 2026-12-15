@@ -1,6 +1,6 @@
 # Test run format
 
-`features/<ID>/tests/test-run-N.md`. Written only by `spec-test run` and `spec-test change`. `N` is the highest existing number plus one; an earlier run is never changed.
+`features/<band>/<ID>/tests/test-run-N.md`. Written only by `spec-test run` and `spec-test change`. `N` is the highest existing number plus one; an earlier run is never changed.
 
 ```markdown
 # Test run 3 — F-12
@@ -32,7 +32,7 @@ Code: billing @ main a1b2c3d (2026-12-10)
 ## Outcome
 
 - T1.3: the spec is right → for whoever builds
-- T1.4: decision ticket [19](../tickets/19-start-day-charged.md)
+- T1.4: decision ticket [19](../tickets/open/19-start-day-charged.md)
 
 ## For whoever builds
 

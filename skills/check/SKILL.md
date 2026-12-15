@@ -16,7 +16,7 @@ Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 |---|---|---|
 | `cross-effects` | one feature's spec against other features, product rules, baseline | [CROSS-EFFECTS.md](CROSS-EFFECTS.md) |
 | `quality` | one feature's generated spec, and its interaction spec, against a checklist | [QUALITY-CHECKLIST.md](QUALITY-CHECKLIST.md) |
-| `lint` | every feature, `rules/`, `GLOSSARY.md`, `ideas/`, baseline | [LINT.md](LINT.md) |
+| `lint` | every feature, `rules/`, `GLOSSARY.md`, `ideas/open/`, `ideas/closed/`, baseline | [LINT.md](LINT.md) |
 
 - `cross-effects` and `quality` need a feature id and a generated spec; no spec → say `to-spec` comes first and stop
 - `lint` takes no feature id; one given is ignored

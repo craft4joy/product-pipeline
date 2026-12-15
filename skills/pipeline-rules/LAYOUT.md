@@ -12,20 +12,21 @@ repos.txt                       code repos: name, clone URL, branch; cloned by s
 .mcp.json                       MCP servers, e.g. atlassian; secrets as ${VAR} only
 .env.example                    only with Atlassian: secret names; the filled copy stays out of git
 scripts/                        install-deps.sh, pull-repos.sh; start.sh only with Atlassian
-ideas/NNNN-<slug>.md            one file per idea
+ideas/open/NNNN-<slug>.md       one file per idea
+ideas/closed/NNNN-<slug>.md     one file per idea
 .out-of-scope/<concept>.md      declined concepts, with prior requests
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
 baseline/<product>/             optional: shipped behaviour, every fact with its source
-features/<ID>/
+features/<band>/<ID>/            band from State: open/ before released, closed/ at released
   <ID>-spec.md                  generated; never edited by hand
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
   CHANGELOG.md                  generated entries
   map.md                        index: State, Destination, Notes, Decisions so far, Not yet specified
   reasons.md                    one entry per decision with a PM-given reason: title, reason, status, topics, targets, link
   out-of-scope.md               every exclusion of this feature, with its reason
-  tickets/NN-<slug>.md          decision tickets
-  issues/NN-<slug>.md           implementation tickets, only with the local issue tracker
+  tickets/<band>/NN-<slug>.md   decision tickets
+  implementation-ticket/<band>/NN-<slug>.md  implementation tickets, only with the local issue tracker
   tests/test-plan.md            from the spec alone
   tests/test-run-N.md           verdict per test, never overwritten
   user-docs/<audience>.md       user documentation, one per audience of the profile; written from the spec, completed by the PM
@@ -35,6 +36,8 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 ```
 
 - Nothing else at the top of a feature folder; anything unlisted goes to `material/`
+- Feature band: `open/` for `idea`, `backlog`, `selected`, `specification`, `review`, `finished`, `build`; `closed/` for `released`
+- A band folder exists only when it holds at least one feature
 - Links inside these files are relative
 - Formats and their owners:
 

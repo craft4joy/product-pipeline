@@ -7,7 +7,7 @@ How the pipeline skills should consume this repo's domain documentation.
 - **`GLOSSARY.md`** at the repo root, or
 - **`GLOSSARY-MAP.md`** at the root if it exists: it points at one `GLOSSARY.md` per context (product part, or code repo), the shared root `GLOSSARY.md`, each repo's own glossary, and how the contexts relate. Read every one the topic touches.
 - **`rules/README.md`**: the index of product rules; then the rule files whose topic you are about to work in.
-- **`features/<ID>/reasons.md`**: the decisions of a feature, each with its reason; active entries only.
+- **`features/<band>/<ID>/reasons.md`**: the decisions of a feature, each with its reason; active entries only.
 - **`baseline/<product>/index.md`**, when the profile uses a baseline: what ships today.
 
 The order, and what to do with what is found, is the context lookup of the `domain-modeling` skill; follow it rather than this list when you are about to ask the PM a question.
@@ -27,8 +27,9 @@ Single-context repo (most repos):
 ├── baseline/                          ← optional
 │   └── billing/
 └── features/
-    └── F-12/
-        └── reasons.md
+    └── open/
+        └── F-12/
+            └── reasons.md
 ```
 
 Multi-context (`GLOSSARY-MAP.md` at the root, contexts are product parts):

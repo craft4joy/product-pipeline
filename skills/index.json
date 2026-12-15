@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "3",
+      "version": "4",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -12,7 +12,7 @@
     },
     {
       "name": "baseline",
-      "version": "1",
+      "version": "2",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
@@ -22,7 +22,7 @@
     },
     {
       "name": "check",
-      "version": "1",
+      "version": "2",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -33,7 +33,7 @@
     },
     {
       "name": "code-review",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md"
       ]
@@ -50,7 +50,7 @@
     },
     {
       "name": "collect",
-      "version": "1",
+      "version": "2",
       "files": [
         "COLLECT-LOG-FORMAT.md",
         "SKILL.md"
@@ -67,7 +67,7 @@
     },
     {
       "name": "domain-modeling",
-      "version": "1",
+      "version": "2",
       "files": [
         "CONTEXT-LOOKUP.md",
         "GLOSSARY-FORMAT.md",
@@ -79,7 +79,7 @@
     },
     {
       "name": "grill-with-docs",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md"
       ]
@@ -110,7 +110,7 @@
     },
     {
       "name": "implement-spec",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -127,7 +127,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "4",
+      "version": "5",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -157,7 +157,7 @@
     },
     {
       "name": "publish",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md"
       ]
@@ -180,7 +180,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "4",
+      "version": "5",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
@@ -207,7 +207,7 @@
     },
     {
       "name": "spec-review",
-      "version": "1",
+      "version": "2",
       "files": [
         "REVIEW-FILE-FORMAT.md",
         "SKILL.md"
@@ -215,7 +215,7 @@
     },
     {
       "name": "spec-test",
-      "version": "1",
+      "version": "2",
       "files": [
         "RUN-BRIEF.md",
         "SKILL.md",
@@ -255,7 +255,7 @@
     },
     {
       "name": "to-spec",
-      "version": "1",
+      "version": "2",
       "files": [
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
@@ -265,14 +265,14 @@
     },
     {
       "name": "to-tickets",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "triage",
-      "version": "1",
+      "version": "2",
       "files": [
         "IDEA-FORMAT.md",
         "OUT-OF-SCOPE.md",
@@ -281,7 +281,7 @@
     },
     {
       "name": "user-docs",
-      "version": "1",
+      "version": "2",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
@@ -298,7 +298,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "1",
+      "version": "2",
       "files": [
         "CATCH-UP.md",
         "FILING.md",

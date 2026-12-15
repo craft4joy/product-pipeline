@@ -1,6 +1,6 @@
 # Collect log format
 
-`features/<ID>/material/collect-log.md`. Written only by `collect`. Append-only, newest section last. Holds the harvest point and what each source item became.
+`features/<band>/<ID>/material/collect-log.md`. Written only by `collect`. Append-only, newest section last. Holds the harvest point and what each source item became.
 
 ```markdown
 # Collect log — F-12
@@ -14,8 +14,8 @@ Read: 6 implementation tickets, 3 merge requests, 4 comments
 
 | Source | Item | Class | Decision ticket |
 |---|---|---|---|
-| issue 41, comment by Sam, 2026-12-08 | Downgrade on the last day charges nothing | contradicts | [17](../tickets/17-downgrade-on-last-day.md) |
-| merge request 12, description | Invoice shows the number of days charged | new detail | [18](../tickets/18-days-on-invoice.md) |
+| issue 41, comment by Sam, 2026-12-08 | Downgrade on the last day charges nothing | contradicts | [17](../tickets/open/17-downgrade-on-last-day.md) |
+| merge request 12, description | Invoice shows the number of days charged | new detail | [18](../tickets/open/18-days-on-invoice.md) |
 | issue 39, description | Rounding per full day | matches | — |
 | issue 40, comment by Sam, 2026-12-05 | Faster invoice job | tech only | — |
 ```
