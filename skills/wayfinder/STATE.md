@@ -1,12 +1,12 @@
 # State
 
-The `State:` line of the map. States, markers and the handover rule: [../pipeline-rules/LIFECYCLE.md](../pipeline-rules/LIFECYCLE.md). `wayfinder` is the only skill that writes this line.
+The `State:` line of the map. States, markers and the handover rule: [../pipeline-rules/LIFECYCLE.md](../pipeline-rules/LIFECYCLE.md). Two writers: `wayfinder`, and `auto-build`'s build move ([../auto-build/SKILL.md](../auto-build/SKILL.md), "The build move"); the steps below are the one rule both follow.
 
 - Fix-on-next-touch (D-11): a feature reported as a band mismatch moves the whole folder to its derived band, links recomputed, before other work on it
 
 ## Change the state
 
-Only on the PM's word: never inferred from the files, never as a side effect of another step.
+Only on the PM's word: never inferred from the files, never as a side effect of another step. For `auto-build`'s build move the invocation is that word, and it runs only when nothing is open.
 
 1. **Validate.**
    - The new state is one of the fixed states or one of the profile's `downstream`; otherwise list the valid ones and stop
@@ -20,7 +20,7 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
    - To `finished`: refused while any round is open, or while the spec is older than the newest resolved decision ticket; `finished` means the spec is finished. Say what is in the way and stop
    - Between downstream states with rounds open: allowed; list what is open and go on
    - Entering `truth-handover`: the conditions below
-5. The PM confirms → write `State:`. Nothing else changes, except at the handover and except a band move (same operation as the write):
+5. The PM confirms (for `auto-build`, the invocation) → write `State:`. Nothing else changes, except at the handover and except a band move (same operation as the write):
    - Crossing into `released` (`open/` → `closed/`): move the whole folder `features/open/<ID>/` → `features/closed/<ID>/`
    - Crossing out of `released` (`closed/` → `open/`): move the whole folder back to `features/open/<ID>/`
    - No band change (including back to an earlier pre-release state from `features/open/<ID>/`): the folder does not move

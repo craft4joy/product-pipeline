@@ -24,7 +24,7 @@ stateDiagram-v2
 ## Where the state is
 
 - An idea: `Status:` line of its file
-- A feature: `State:` line at the top of its `map.md`; changed only by `wayfinder`, on the PM's word
+- A feature: `State:` line at the top of its `map.md`; writers and the rule they follow: [../wayfinder/STATE.md](../wayfinder/STATE.md)
 - Everything else (what is open, what is next) is derived, see `ask-matt`
 
 ## The three markers
