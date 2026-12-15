@@ -69,7 +69,7 @@ Needs read access to the code of the delivered build. None → say so and stop.
 | Verdict | PM picks | Then |
 |---|---|---|
 | FAIL | the spec is right | fix certain → listed under "For whoever builds" in the run file; with `issue-tracker: local`, a dated line under `## Test deviations` in the implementation ticket file that covers the case (`../to-tickets/SKILL.md`, local template). Fix not certain → decision ticket |
-| FAIL | the build is right | decision ticket: spec passage, built behaviour, evidence |
+| FAIL | the build is right | decision ticket in a `change` round: spec passage, built behaviour, evidence |
 | SPEC UNCLEAR | — | decision ticket with the precise question |
 | NOT TESTABLE | — | listed with what a manual test must confirm |
 

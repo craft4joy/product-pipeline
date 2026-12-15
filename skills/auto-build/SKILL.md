@@ -34,6 +34,10 @@ flowchart TD
 
 `check` and `spec-test plan` run in parallel, both on the spec `to-spec` has just written.
 
+The spec half - `to-spec`, `check` and `spec-test plan` - runs while the feature is in `specification` ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "write-code"), and the feature stays there until the build move changes it.
+
+When both file into the same round, the analysis stays parallel and the filing does not: the round row and the decision ticket numbers are written once, one step's filing after the other's.
+
 Each step is its own skill's run: call that skill with the Skill tool; a user-invoked one cannot be called that way, so read its SKILL.md and follow it instead.
 
 1. **`to-spec`** on the feature id: the spec is regenerated in full.
@@ -44,6 +48,10 @@ Each step is its own skill's run: call that skill with the Skill tool; a user-in
 6. **`spec-test run`** on the feature id: a verdict per case against that build.
 
 A step that stops ends the run: no later step starts.
+
+A new invocation resumes at the step that stopped, never at the start: it reads the map and the feature folder for where the run stands.
+- Already past the spec half → the spec half is not run again.
+- The round it stopped on is resolved → the chain does not restart before that step.
 
 ## The build move
 
@@ -81,17 +89,15 @@ What a step finds is settled once, in [../pipeline-rules/FINDINGS.md](../pipelin
 - A certain fix found by `spec-test run` goes back to `implement-spec`; its second run is the whole plan again, a new test run.
 - Anything the second run still finds is reported: the run fixes it no further, and a round it files stops the run.
 - One retry per step, never two.
+
 ## A profile ask
 
-Before the run pushes or opens a merge request, `write-code.push` and `write-code.merge-request` in the profile decide what it does:
+Before the run pushes or opens a merge request, `write-code.push` and `write-code.merge-request` in the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "write-code") decide what it does:
 
-| Key | Value | The run |
-|---|---|---|
-| `push` | `ask` | stops before pushing and asks the PM; pushes only on a yes |
-| `push` | `never` | does not push |
-| `push` | `always` | pushes without asking |
-| `merge-request` | `ask` | stops before opening the merge request and asks; opens it only on a yes |
-| `merge-request` | `never` | opens no merge request |
+| Key | The run |
+|---|---|
+| `push` | `ask`: stops before pushing and asks the PM, pushes only on a yes; `always`: pushes without asking; `never`: does not push |
+| `merge-request` | `ask`: stops before opening it and asks, opens it only on a yes; `never`: opens no merge request |
 
 - Read both values from `pipeline.yaml` › `write-code`; never assume one.
 - An ask is a question for the PM, so it stops the run: nothing is pushed and no merge request is opened before the answer.
