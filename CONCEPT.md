@@ -131,6 +131,8 @@ flowchart LR
 
 - The pipeline is made for the case where others build; it reads code (to check the build against the spec) and does not write it
 - So that the same harness also serves a project where one person specifies and builds (a solo or private project), writing code is a profile choice, `write-code`, off by default; on lets the write-code skills run
+- One skill, `auto-build`, can drive the chain from spec to tested build: its spec half first, then the move to build, tickets, implementation and the spec test
+- Its spec half is the one named exception to write-code skills running only in the build state
 - In both modes the spec stays the source of truth until the handover, and a build never changes behaviour without a decision record
 
 ## Where the skills come from
