@@ -87,6 +87,7 @@ write-code:
 
 - `off`: no pipeline skill writes code or commits
 - A map: the write-code skills (`implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture`) may run in `build-state`, inside `repo`; they need the `product-pipeline-write-code` plugin installed
+- One named exception to the phase rule: `auto-build` may run its spec half (`to-spec`, `check`, `spec-test plan`) while the feature is in `specification`; `write-code` on and the plugin are still needed, and its build half runs in `build-state`
 - `repo`: path of the code checkout the write-code skills work in, relative to this folder (e.g. `repos/<name>`, git-ignored) or absolute
 
 ## git

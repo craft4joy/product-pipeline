@@ -32,7 +32,7 @@ stateDiagram-v2
 | Marker | Effect |
 |---|---|
 | `tracking-from` | from this state on, every resolved round that changed the spec writes a changelog entry |
-| `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here |
+| `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
 | `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further rounds |
 
 ## Source of truth
