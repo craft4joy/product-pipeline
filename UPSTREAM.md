@@ -50,7 +50,7 @@ Last checked: 2026-12-10
 
 ## Own skills, no upstream counterpart
 
-`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `baseline`
+`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `baseline`, `auto-build`
 
 ## Looked at upstream, not taken
 
