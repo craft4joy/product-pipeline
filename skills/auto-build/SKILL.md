@@ -72,6 +72,16 @@ flowchart TD
 - The invocation is the PM's word for the move
 - `auto-build` is the writer of that line, as `wayfinder` is for a manual move
 
+## Findings
+
+What a step finds is settled once, in [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md); this section only applies it to the run.
+
+- A step that files a round stops the chain: no later step starts, and the report carries the round id and its decision tickets.
+- A step whose fix pass fixed every finding runs its test once more, in full, before the chain goes on.
+- A certain fix found by `spec-test run` goes back to `implement-spec`; its second run is the whole plan again, a new test run.
+- Anything the second run still finds is reported: the run fixes it no further, and a round it files stops the run.
+- One retry per step, never two.
+
 ## The report
 
 One line per step, as it ends: the step, its outcome and the files it wrote.

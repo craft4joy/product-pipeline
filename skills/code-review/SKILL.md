@@ -83,14 +83,14 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ### 6. Settle each spec deviation
 
-Every finding under `## Spec` is a deviation between the spec and the code. Until the truth handover the spec is the source of truth, so offer each one to the PM, one at a time, with a recommended answer:
+Every finding under `## Spec` is a deviation between the spec and the code. Settle it by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), the one policy for fix or round:
 
-- **The spec is right** → the code is fixed; the finding stays on the list to fix.
-- **The code is right** → the spec has to follow: a decision ticket on the feature's map with `Origin: build`, filed the way the `wayfinder` skill defines for findings (its `FILING.md`; the decision ticket format is its `TICKET-FORMAT.md`). The question is the deviation, the context points at the diff hunk and the spec line. The answer, the reason and the regenerated spec follow through the pipeline, not here.
+- **The spec is right and the fix is certain** → the finding stays on the list to fix.
+- **Anything else** → a decision ticket on the feature's map, filed the way the `wayfinder` skill defines for findings (its `FILING.md`; the decision ticket format is its `TICKET-FORMAT.md`). The question is the deviation, the context points at the diff hunk and the spec line. The answer, the reason and the regenerated spec follow through the pipeline, not here.
 
 A feature whose map carries `Frozen:` is past the handover: the code is the source of truth, no decision ticket is filed, and the deviation is reported as a note.
 
-Done when every Spec finding has one of the two outcomes, or is listed as left open by the PM.
+Done when every Spec finding is on the fix list or in a round.
 
 ## Reason for two axes
 
