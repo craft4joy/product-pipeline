@@ -14,7 +14,7 @@ round-kinds:
   amendment:  { opens-in: [review, finished, implementation, approval], fed-by: [idea, review, collected, test, questionnaire] }
   refinement: { opens-in: [rollout, monitoring], gate: "Must this happen right now?" }
   request:    { opens-in: any, changelog: always, records: requester }
-  check:      { opens-in: any, fed-by: [check] }
+  check:      { opens-in: any, fed-by: [check, test] }
 
 target-types:
   customer:     { route: tagged-backlog }

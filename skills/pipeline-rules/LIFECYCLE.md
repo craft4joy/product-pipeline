@@ -24,7 +24,7 @@ stateDiagram-v2
 ## Where the state is
 
 - An idea: `Status:` line of its file
-- A feature: `State:` line at the top of its `map.md`; changed only by `wayfinder`, on the PM's word
+- A feature: `State:` line at the top of its `map.md`; writers and the rule they follow: [../wayfinder/STATE.md](../wayfinder/STATE.md)
 - Everything else (what is open, what is next) is derived, see `ask-matt`
 
 ## The three markers
@@ -32,7 +32,7 @@ stateDiagram-v2
 | Marker | Effect |
 |---|---|
 | `tracking-from` | from this state on, every resolved round that changed the spec writes a changelog entry |
-| `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here |
+| `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
 | `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further rounds |
 
 ## Source of truth

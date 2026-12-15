@@ -58,7 +58,7 @@ See [out-of-scope.md](out-of-scope.md).
 
 | Line | Rule |
 |---|---|
-| `State:` | one of the fixed states or a `downstream` state of the profile; changed only by `wayfinder`, on the PM's word |
+| `State:` | one of the fixed states or a `downstream` state of the profile; writers and the rule they follow: [STATE.md](STATE.md) |
 | `Frozen:` | date, added at the truth handover; from then on no round opens |
 | `Order:` | `spec-first` (default) or `build-first`; `build-first` only with `write-code` on |
 | `Spec weight:` | `full` (default, also when the line is absent) or `light`; only on the PM's word; what each holds and when `light` is allowed: [../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Spec weight" |

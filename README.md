@@ -52,6 +52,8 @@ flowchart LR
 
 Lost? `/ask-matt` tells you which skill fits; `/ask-matt F-12` tells you where a feature stands and what is still to do.
 
+With `write-code` on, `/auto-build <feature-id>` runs a feature from its spec to its tested build in one invocation.
+
 ## Start
 
 Install the plugin first, then set your workspace up once.
@@ -118,7 +120,7 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 | What ships | `baseline` |
 | Finding your way | `ask-matt`, `handoff`, `wait-what`, `teach` |
 | Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `retro`, `writing-for-agents`, `wizard` |
-| Write code (only with `write-code` on) | `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture` |
+| Write code (only with `write-code` on) | `auto-build`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture` |
 
 ## The repository
 

@@ -48,9 +48,12 @@ Read the feature's `map.md`:
 3. Write `features/<band>/<ID>/tests/test-plan.md`: [TEST-PLAN-FORMAT.md](TEST-PLAN-FORMAT.md)
    - A full rewrite each time the spec changed
    - A case whose rule is unchanged keeps its id
-4. Report: number of cases, what changed against the previous plan, the unclear cases; offer to file the unclear ones now ([../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`), then offer `run`
+4. **File the unclear cases**: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`, into a `check` round
+   - One `grilling` decision ticket per unclear case; its Context links the case in the plan
+   - Each case gains `Decision ticket:` with the ticket's link, new or already open
+5. Report: number of cases, what changed against the previous plan, the unclear cases with their decision tickets; then offer `run`
 
-Done when: every item from step 2 maps to a case id; every case names the rule or decision id it covers; no expectation rests on anything but the spec.
+Done when: every item from step 2 maps to a case id; every case names the rule or decision id it covers; every unclear case links its decision ticket; no expectation rests on anything but the spec.
 
 ## Run
 
@@ -61,12 +64,12 @@ Needs read access to the code of the delivered build. None → say so and stop.
 3. **Fan out**: one read-only sub-agent per spec area, in parallel, each with a fresh context window: [RUN-BRIEF.md](RUN-BRIEF.md)
 4. **Verdict** per due case, exactly one: [VERDICTS.md](VERDICTS.md); an area that came back with verdicts lacking evidence is dispatched again
 5. **Write** `features/<band>/<ID>/tests/test-run-N.md`, next free `N`: [TEST-RUN-FORMAT.md](TEST-RUN-FORMAT.md)
-6. **Settle**, with the PM:
+6. **Settle**, with the PM, by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): a finding is fixed only when the spec is right and the fix is certain, anything else is a decision ticket in a round.
 
 | Verdict | PM picks | Then |
 |---|---|---|
-| FAIL | the spec is right | listed under "For whoever builds" in the run file; with `issue-tracker: local`, a dated line under `## Test deviations` in the implementation ticket file that covers the case (`../to-tickets/SKILL.md`, local template) |
-| FAIL | the build is right | decision ticket: spec passage, built behaviour, evidence |
+| FAIL | the spec is right | fix certain → listed under "For whoever builds" in the run file; with `issue-tracker: local`, a dated line under `## Test deviations` in the implementation ticket file that covers the case (`../to-tickets/SKILL.md`, local template). Fix not certain → decision ticket |
+| FAIL | the build is right | decision ticket in a `change` round: spec passage, built behaviour, evidence |
 | SPEC UNCLEAR | — | decision ticket with the precise question |
 | NOT TESTABLE | — | listed with what a manual test must confirm |
 
@@ -75,8 +78,9 @@ Needs read access to the code of the delivered build. None → say so and stop.
 - An implementation ticket in a tracker other than `local` is never written; the list is handed to the PM
 - A feature in catch-up: the decision tickets land in its round, as FILING.md step 2 says; "the spec is right" stays out of it (`../wayfinder/CATCH-UP.md`)
 - A FAIL on a rule ranked should or could gives the PM a third pick: leave it out, by a decision ticket that rules it out of scope ([../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Requirement ranking"); a must has no such pick
+- The retry is the whole plan: after a pass that fixed every finding, the next run is a new `test-run-N` over every case, never only the failed ones; anything still failing is reported and never fixed again ([../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), "The retry")
 
-Done when: every due case has one verdict with its evidence; every FAIL has a pick or is listed as undecided; every "build is right" and SPEC UNCLEAR links to a decision ticket.
+Done when: every due case has one verdict with its evidence; every FAIL is on the fix list or links to a decision ticket; every SPEC UNCLEAR links to a decision ticket.
 
 ## Change
 
