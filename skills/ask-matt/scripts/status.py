@@ -44,7 +44,7 @@ DEFAULTS = {
         "change": {"opens-in": ["specification", "review", "finished", "downstream"],
                    "fed-by": ["idea", "review", "collected", "test", "questionnaire", "build"]},
         "request": {"opens-in": "any", "changelog": "always", "records": "requester"},
-        "check": {"opens-in": "any", "fed-by": ["check"]},
+        "check": {"opens-in": "any", "fed-by": ["check", "test"]},
     },
     "target-types": {},
     "grilling": "frontier",
