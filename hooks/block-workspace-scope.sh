@@ -196,6 +196,20 @@ elif tool in ("bash", "powershell"):
 roots = [os.environ["ROOT"]] + added_roots() + [tempfile.gettempdir()]
 if os.name == "posix":
     roots.append("/tmp")
+
+# write-code.repo may not point outside the workspace: warn, and never carve it out.
+try:
+    with open(os.path.join(os.environ["ROOT"], "pipeline.yaml")) as handle:
+        profile = handle.read()
+    block = re.search(r"^write-code:[ \t]*$([\s\S]*?)(?=^\S|\Z)", profile, re.M)
+    entry = re.search(r"^[ \t]+repo:[ \t]*(\S.*)$", block.group(1), re.M) if block else None
+    if entry:
+        value = entry.group(1).strip().strip("\x27\"").split()[0] if entry.group(1).strip() else ""
+        if value and value != "off" and not inside(value, os.environ["ROOT"]):
+            print("product-pipeline: write-code.repo \x27%s\x27 is outside the workspace; it is not allowed." % value, file=sys.stderr)
+except OSError:
+    pass
+
 for candidate in found:
     if not any(inside(candidate, root) for root in roots):
         refuse(candidate)
