@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin, Skill } from "@opencode/plugin"
-import { buildAllowedRoots, candidatePaths, isInsideRoots, shellPathTokens, validateWriteCodeRepo } from "./boundary.ts"
+import { buildAllowedRoots, candidatePaths, isInsideRoots, refusalMessage, shellPathTokens, validateWriteCodeRepo } from "./boundary.ts"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -53,9 +53,7 @@ function checkDangerousGit(command: string) {
 function checkWorkspaceScope(target: string, allowedRoots: readonly string[]) {
   if (!target || allowedRoots.length === 0) return
   if (!isInsideRoots(target, allowedRoots)) {
-    throw new Error(
-      `BLOCKED: '${target}' is outside the opened folder (${allowedRoots.join(", ")}). File access outside the opened folder is not allowed.`,
-    )
+    throw new Error(refusalMessage(target, allowedRoots))
   }
 }
 
