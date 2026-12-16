@@ -135,7 +135,7 @@ hooks/                            guard scripts used by the Claude Code plugin
 migrations/                       workspace migrations, shipped with the plugin
 ```
 
-The planning plugin wires the two guards from `hooks/`: risky git commands and direct access to env files with secrets. The OpenCode plugin registers every shared skill at load time and installs the same guards.
+The planning plugin wires the guards from `hooks/`: risky git commands, direct access to env files with secrets, and the workspace-scope boundary (file access outside the opened folder, on every path-bearing channel; the OS temp root and explicitly added folders stay reachable). The OpenCode plugin registers every shared skill at load time and installs the same guards; its native `permissions` layer is generated into the workspace's `opencode.jsonc` by setup, while the plugin hook holds even under `Full access`.
 
 ## Development
 
