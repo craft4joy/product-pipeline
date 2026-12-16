@@ -158,6 +158,14 @@ export function validateWriteCodeRepo(
   return { repo, resolved, allowed: isInsideRoot(resolved, root) }
 }
 
+// The refusal for a reach outside the allowed roots: a hard block naming the
+// target and the scope. No confirmation is ever requested before it, and the
+// same text applies in interactive and non-interactive runs.
+export function refusalMessage(target: string, roots: readonly string[]): string {
+  const scope = roots.length ? roots.join(", ") : "no allowed folder"
+  return `BLOCKED: '${target}' is outside the opened folder (${scope}). File access outside the opened folder is not allowed.`
+}
+
 // ---------------------------------------------------------------------------
 // Channel extraction: which values of a tool call are paths.
 //

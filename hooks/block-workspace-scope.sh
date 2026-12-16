@@ -107,8 +107,8 @@ def added_roots():
             pass
     return roots
 
-def refuse(target):
-    print("BLOCKED: \x27%s\x27 is outside the opened folder (%s). File access outside the opened folder is not allowed." % (target, os.environ["ROOT"]), file=sys.stderr)
+def refuse(target, roots):
+    print("BLOCKED: \x27%s\x27 is outside the opened folder (%s). File access outside the opened folder is not allowed." % (target, ", ".join(roots)), file=sys.stderr)
     sys.exit(2)
 
 data = json.loads(os.environ.get("INPUT") or "{}")
@@ -193,8 +193,8 @@ elif tool in ("bash", "powershell"):
         found.append(cwd)
     found.extend(shell_paths(ti.get("command") or "", cwd))
 
-roots = [os.environ["ROOT"]] + added_roots() + [tempfile.gettempdir()]
-if os.name == "posix":
+roots = list(dict.fromkeys([os.environ["ROOT"]] + added_roots() + [tempfile.gettempdir()]))
+if os.name == "posix" and "/tmp" not in roots:
     roots.append("/tmp")
 
 # write-code.repo may not point outside the workspace: warn, and never carve it out.
@@ -212,7 +212,7 @@ except OSError:
 
 for candidate in found:
     if not any(inside(candidate, root) for root in roots):
-        refuse(candidate)
+        refuse(candidate, roots)
 sys.exit(0)
 '
   exit $?

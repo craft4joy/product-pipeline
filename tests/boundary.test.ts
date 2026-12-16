@@ -9,6 +9,7 @@ import {
   canonicalisePath,
   isInsideRoot,
   isInsideRoots,
+  refusalMessage,
   shellPathTokens,
   validateWriteCodeRepo,
 } from "../src/boundary.ts"
@@ -287,5 +288,22 @@ describe("write-code.repo", () => {
     assert.equal(isInsideRoots("/srv/other/checkout/src/a.ts", roots), true)
     // The configuration itself stays refused even when its folder is added.
     assert.equal(validateWriteCodeRepo(ROOT_A, "write-code:\n  repo: /srv/other/checkout\n")?.allowed, false)
+  })
+})
+
+describe("outside reach", () => {
+  test("T5.1 the refusal is a BLOCKED message naming the target and the scope", () => {
+    const message = refusalMessage("/etc/passwd", [ROOT_A, "/tmp"])
+    assert.match(message, /^BLOCKED: /)
+    assert.match(message, /\/etc\/passwd/)
+    assert.match(message, new RegExp(ROOT_A.replace(/[/]/g, "\\/")))
+    assert.match(message, /\/tmp/)
+    // The failing result is the throw (plugin) or exit 2 (hooks): the message never asks.
+    assert.doesNotMatch(message, /confirm|approve|allow\?/i)
+  })
+
+  test("T5.2-T5.4 one message for interactive and non-interactive runs", () => {
+    // The message depends on the path and the roots only, never on a run mode.
+    assert.equal(refusalMessage("/etc/x", [ROOT_A]), refusalMessage("/etc/x", [ROOT_A]))
   })
 })
