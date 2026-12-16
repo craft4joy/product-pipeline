@@ -37,7 +37,8 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - Are the write-code skills installed (`implement`, `tdd`, ... available in this session)? This decides setting 21 and whether the `solo-builder` example profile is offered.
 - `.mcp.json`: which MCP servers are configured? Is an `atlassian` entry there?
 - `./scripts/install-deps.sh --check`: what is missing on this machine right now? (Skip while the script does not exist yet.)
-- `.claude/settings.json`: are both guards present? This decides whether setting 23 is asked. When the pipeline runs from an installed plugin, its guards come with the plugin: say so and skip setting 23.
+- `.claude/settings.json`: are the guards present (git, secrets, workspace scope)? This decides whether setting 23 is asked. When the pipeline runs from an installed plugin, its guards come with the plugin: say so and skip setting 23.
+- `opencode.jsonc`: does it carry a `permissions` block? The workspace-scope boundary's native OpenCode layer is generated there (the plugin hook holds with or without it).
 - Example profiles: [profiles/](profiles/) in this skill folder (`default`, `minimal`, `tracked-delivery`, and `solo-builder` only when the write-code skills are installed).
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
@@ -88,11 +89,11 @@ Every question has the same shape:
 | 21b | `write-code.branch` | only with `write-code` on | `feature branch only`; shown and confirmed, no other value |
 | 21c | `write-code.push` | only with `write-code` on | `ask` (recommended), `never`, `always` |
 | 21d | `write-code.merge-request` | only with `write-code` on | `never` (recommended) or `ask` |
-| 21e | `write-code.repo` | only with `write-code` on | the code checkout to build in: one of the repos from 3 (`repos/<name>`, recommended) or an absolute path. A repo not in 3 yet is added to it |
+| 21e | `write-code.repo` | only with `write-code` on | the code checkout to build in: one of the repos from 3 (`repos/<name>`, recommended) or an absolute path inside the workspace folder. A repo not in 3 yet is added to it. A path outside the workspace folder, or one escaping it with `..`, is refused and asked again: the pipeline builds only inside the folder it is opened on |
 | 21f | `write-code.run.test` | only with `write-code` on | the team's test command, read from the build files in `write-code.repo` when it is cloned, and confirmed |
 | 21g | `write-code.run.start` | only with `write-code` on | the team's start command, read the same way, and confirmed |
 | 22 | `git.commits` | always | `by-hand` (recommended: no skill stages, commits or pushes) or `allowed` |
-| 23 | guards | only when the pipeline is not installed as a plugin and `.claude/settings.json` lacks one of them | the two guards shipped by the Product Pipeline plugin: a block on risky git commands and a block on reading or changing env files with secrets. Offer to install the planning plugin instead of wiring hooks by hand; never replace other hooks the user already has. Both wired, or supplied by the plugin: say so in the skipped line |
+| 23 | guards | only when the pipeline is not installed as a plugin and `.claude/settings.json` lacks one of them | the guards shipped by the Product Pipeline plugin: a block on risky git commands, a block on reading or changing env files with secrets, and the workspace-scope boundary (a `PreToolUse` hook on every tool plus a `DirectoryAdded` recorder for `/add-dir` folders). Offer to install the planning plugin instead of wiring hooks by hand; never replace other hooks the user already has. All wired, or supplied by the plugin: say so in the skipped line |
 
 Dependencies, cloning and secrets are not settings: they follow from the answers and run in step 4, after the user confirmed the draft.
 
@@ -240,6 +241,17 @@ Then, only for what the answers need:
 - **Glossary map**: multi-context or multi-repo → write `GLOSSARY-MAP.md` in the format of `../domain-modeling/GLOSSARY-FORMAT.md`: one line per context with its glossary path, for multi-repo also the repo folder and the repo's own glossary when there is one; then the relationships. Create `glossary/<context>/` folders only; each `GLOSSARY.md` is written by `domain-modeling` with its first term
 - **Atlassian MCP server**: merge the `atlassian` entry into `.mcp.json` (create the file when missing; never replace another server). Make sure `.env.example` names every variable the entry uses
 - **Dependencies**: run `./scripts/install-deps.sh --check`. Missing items → list them, ask once: "install them now?" (recommended **yes**), then run `./scripts/install-deps.sh`; report what failed with its manual install line from `DEPENDENCIES.md`
+- **OpenCode permissions**: merge the workspace-scope block into `opencode.jsonc` (create the file when missing; never replace another entry, another server or an existing `permissions` block). It is generated output: the rule code lives in the plugin, which enforces the boundary even under `Full access`:
+
+  ```jsonc
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "external_directory", "resource": "<OS temp root>", "effect": "allow" },
+    { "action": "external_directory", "resource": "<OS temp root>/*", "effect": "allow" }
+  ]
+  ```
+
+  One pair of allow rows per temp root (`$TMPDIR` when set, and `/tmp`), filled from this machine. An existing `permissions` block is the user's: say it was left as it is.
 - **Secrets**: only when the Atlassian files were written. Needed when the Atlassian MCP server's `${...}` variables (or, with REST access, the variables named in `docs/agents/issue-tracker.md` / `publish.md`) are empty in this session. The agent never opens, creates or edits an env file (the guard blocks it). Tell the user, step by step:
   1. copy `.env.example` to the local env file named in `scripts/start.sh`
   2. fill in the variables, with where each comes from (offer `wizard` for creating an API token)

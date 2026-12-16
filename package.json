@@ -1,6 +1,6 @@
 {
   "name": "product-pipeline-opencode-plugin",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "type": "module",
   "description": "OpenCode plugin for the Product Pipeline: registers the shared planning and write-code skills and guards git and secret access.",
   "license": "MIT",
@@ -17,7 +17,8 @@
     "migrations"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@opencode/plugin": "latest"
