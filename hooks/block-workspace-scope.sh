@@ -3,6 +3,9 @@
 # The only allowed root is the folder the workspace is opened on, derived at run time:
 # $CLAUDE_PROJECT_DIR (the session-start folder; it does not follow worktrees or cd),
 # falling back to the input cwd when the variable is absent. Nothing path-shaped is hardcoded.
+# Folders the PM explicitly added are inside too: permissions.additionalDirectories from
+# the settings files, and folders added mid-session through /add-dir (recorded by
+# record-added-dir.sh). The OS temp root is inside: /tmp, or $TMPDIR when set.
 #
 # Channels judged (spec D-01), by the path fields each carries:
 # - file tools (Read/Write/Edit/MultiEdit/NotebookEdit): file_path, notebook_path
@@ -17,7 +20,8 @@
 # - A program run by a hook executes inside the hook process, outside PreToolUse's sight;
 #   a hook program reached through the Bash tool is judged as a shell command
 # - @file prompt mentions are inserted without a tool call, so no PreToolUse fires for them
-# - Folders added with --add-dir at launch are not visible here yet (ticket 03)
+# - --add-dir at launch does not fire DirectoryAdded; mirror those folders in
+#   permissions.additionalDirectories or the plugin options
 # - Relative plain words (cat notes.txt) are not paths to this guard; the cwd is judged
 
 INPUT=$(cat)
@@ -37,7 +41,7 @@ ROOT="${CLAUDE_PROJECT_DIR:-$INPUT_CWD}"
 
 if command -v python3 >/dev/null 2>&1; then
   INPUT="$INPUT" ROOT="$ROOT" python3 -c '
-import json, os, posixpath, re, sys
+import json, os, posixpath, re, sys, tempfile
 
 def finish(p):
     n = posixpath.normpath(p)
@@ -75,6 +79,33 @@ def inside(target, root):
     if is_windows(t) or is_windows(r):
         t, r = t.lower(), r.lower()
     return t == r or r == "/" or t.startswith(r.rstrip("/") + "/")
+
+def added_roots():
+    roots = []
+    home = os.path.expanduser("~")
+    project = os.environ.get("CLAUDE_PROJECT_DIR") or os.environ["ROOT"]
+    for path in (os.path.join(home, ".claude", "settings.json"),
+                 os.path.join(project, ".claude", "settings.json"),
+                 os.path.join(project, ".claude", "settings.local.json")):
+        try:
+            with open(path) as handle:
+                entries = ((json.load(handle).get("permissions") or {}).get("additionalDirectories") or [])
+            for entry in entries:
+                if isinstance(entry, str) and entry.strip():
+                    roots.append(canon(entry, project))
+        except (OSError, ValueError):
+            continue
+    data_dir = os.environ.get("CLAUDE_PLUGIN_DATA") or ""
+    session = str(data.get("session_id") or "session").translate(
+        {ord(c): "_" for c in set(str(data.get("session_id") or "session")) if not (c.isalnum() or c in "_-")})
+    state = os.path.join(data_dir, "added-dirs", session + ".txt") if data_dir else ""
+    if state:
+        try:
+            with open(state) as handle:
+                roots.extend(line.strip() for line in handle if line.strip())
+        except OSError:
+            pass
+    return roots
 
 def refuse(target):
     print("BLOCKED: \x27%s\x27 is outside the opened folder (%s). File access outside the opened folder is not allowed." % (target, os.environ["ROOT"]), file=sys.stderr)
@@ -162,8 +193,11 @@ elif tool in ("bash", "powershell"):
         found.append(cwd)
     found.extend(shell_paths(ti.get("command") or "", cwd))
 
+roots = [os.environ["ROOT"]] + added_roots() + [tempfile.gettempdir()]
+if os.name == "posix":
+    roots.append("/tmp")
 for candidate in found:
-    if not inside(candidate, os.environ["ROOT"]):
+    if not any(inside(candidate, root) for root in roots):
         refuse(candidate)
 sys.exit(0)
 '
@@ -219,10 +253,12 @@ normalise() {
 }
 
 TARGET=$(normalise "$FP" "$ROOT")
-ROOT_NORM=$(normalise "$ROOT")
-case "$TARGET" in
-  "$ROOT_NORM"|"$ROOT_NORM"/*) exit 0 ;;
-  /*) [ "$ROOT_NORM" = "/" ] && exit 0 ;;
-esac
+for candidate_root in "$ROOT" "${TMPDIR:-/tmp}" /tmp; do
+  ROOT_NORM=$(normalise "$candidate_root")
+  case "$TARGET" in
+    "$ROOT_NORM"|"$ROOT_NORM"/*) exit 0 ;;
+    /*) [ "$ROOT_NORM" = "/" ] && exit 0 ;;
+  esac
+done
 echo "BLOCKED: '$FP' is outside the opened folder ($ROOT). File access outside the opened folder is not allowed." >&2
 exit 2

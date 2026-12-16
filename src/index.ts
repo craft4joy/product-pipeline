@@ -1,8 +1,9 @@
 import { readFile, readdir } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin, Skill } from "@opencode/plugin"
-import { candidatePaths, isInsideRoots, shellPathTokens } from "./boundary.ts"
+import { buildAllowedRoots, candidatePaths, isInsideRoots, shellPathTokens } from "./boundary.ts"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -152,8 +153,15 @@ export default Plugin.define({
   async setup(ctx) {
     // The opened folder is the only allowed root, captured once for the run.
     // Never process.cwd(): the server's working directory can differ from it.
+    // Explicitly added folders and the OS temp root join it: tooling needs both.
     const root = asString(ctx.location?.directory ?? ctx.location?.project?.directory)
-    const allowedRoots = root ? [root] : []
+    const additions = Array.isArray(ctx.options?.additionalDirectories)
+      ? (ctx.options.additionalDirectories as unknown[]).filter(
+          (value): value is string => typeof value === "string",
+        )
+      : []
+    const tempRoots = process.platform === "win32" ? [tmpdir()] : [tmpdir(), "/tmp"]
+    const allowedRoots = buildAllowedRoots({ root, additions, temp: tempRoots })
 
     try {
       await registerSkills(ctx)
