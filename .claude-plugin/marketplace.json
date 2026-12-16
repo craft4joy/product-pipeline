@@ -59,6 +59,15 @@
                 "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/protect-secrets.sh"
               }
             ]
+          },
+          {
+            "matcher": "*",
+            "hooks": [
+              {
+                "type": "command",
+                "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/block-workspace-scope.sh"
+              }
+            ]
           }
         ]
       }

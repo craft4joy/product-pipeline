@@ -17,7 +17,8 @@
     "migrations"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/"
   },
   "dependencies": {
     "@opencode/plugin": "latest"
