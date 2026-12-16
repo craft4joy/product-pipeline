@@ -3,7 +3,14 @@ import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, test } from "node:test"
-import { candidatePaths, canonicalisePath, isInsideRoot, isInsideRoots, shellPathTokens } from "../src/boundary.ts"
+import {
+  buildAllowedRoots,
+  candidatePaths,
+  canonicalisePath,
+  isInsideRoot,
+  isInsideRoots,
+  shellPathTokens,
+} from "../src/boundary.ts"
 
 // Root A is the opened folder in most cases; root B is another run's opened folder.
 const ROOT_A = "/srv/workspaces/alpha"
@@ -195,5 +202,55 @@ describe("channel extraction", () => {
     assert.deepEqual(candidatePaths("bash", { command: "ls", cwd: "/opt" }), ["/opt"])
     assert.deepEqual(candidatePaths("shell", { command: "cat /etc/x" }), ["/etc/x"])
     assert.deepEqual(candidatePaths("bash", { command: "ls" }), [])
+  })
+})
+
+describe("allowed roots", () => {
+  test("T3.1-T3.3 explicitly added folders join the opened folder", () => {
+    assert.deepEqual(
+      buildAllowedRoots({ root: ROOT_A, additions: ["/srv/extra", "/opt/tool"], temp: "" }),
+      [ROOT_A, "/srv/extra", "/opt/tool"],
+    )
+  })
+
+  test("T3.4/T3.5 the OS temp root is allowed", () => {
+    assert.deepEqual(buildAllowedRoots({ root: ROOT_A, temp: "/tmp" }), [ROOT_A, "/tmp"])
+  })
+
+  test("T3.6 the temp exception gives no reach to other outside paths", () => {
+    const roots = buildAllowedRoots({ root: ROOT_A, additions: ["/srv/extra"], temp: "/tmp" })
+    assert.equal(isInsideRoots("/srv/extra/file.ts", roots), true)
+    assert.equal(isInsideRoots("/tmp/scratch.txt", roots), true)
+    assert.equal(isInsideRoots("/srv/other/file.ts", roots), false)
+    assert.equal(isInsideRoots("/etc/passwd", roots), false)
+  })
+
+  test("T7.3 the PM can explicitly add folders", () => {
+    const roots = buildAllowedRoots({ root: ROOT_A, additions: ["/srv/extra/"] })
+    assert.equal(isInsideRoots("/srv/extra/deep/file.ts", roots), true)
+  })
+
+  test("empties are dropped and duplicates collapse, the opened folder first", () => {
+    assert.deepEqual(
+      buildAllowedRoots({
+        root: `${ROOT_A}/`,
+        additions: ["/srv/extra", " ", "/srv/extra/"],
+        temp: "/tmp",
+      }),
+      [ROOT_A, "/srv/extra", "/tmp"],
+    )
+  })
+
+  test("a missing root still keeps the additions and temp", () => {
+    assert.deepEqual(buildAllowedRoots({ root: "", additions: ["/srv/extra"] }), ["/srv/extra"])
+  })
+})
+
+describe("temp roots", () => {
+  test("T3.4/T3.5 /tmp and $TMPDIR are both reachable", () => {
+    const roots = buildAllowedRoots({ root: ROOT_A, temp: ["/tmp", "/var/tmp"] })
+    assert.equal(isInsideRoots("/tmp/a.txt", roots), true)
+    assert.equal(isInsideRoots("/var/tmp/a.txt", roots), true)
+    assert.equal(isInsideRoots("/etc/a.txt", roots), false)
   })
 })

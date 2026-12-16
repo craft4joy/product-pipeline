@@ -95,6 +95,32 @@ export function isInsideRoots(path: string, roots: readonly string[]): boolean {
   return roots.some((root) => isInsideRoot(path, root))
 }
 
+export interface AllowedRootsInput {
+  // The folder the workspace is opened on.
+  root?: string
+  // Folders the PM explicitly added (host controls, plugin options).
+  additions?: readonly string[]
+  // The OS temp root, or several; empty when the host has none.
+  temp?: string | readonly string[]
+}
+
+// The allowed roots of one run: the opened folder first, then every explicit
+// addition, then the OS temp root. Empties dropped, duplicates collapsed.
+export function buildAllowedRoots(input: AllowedRootsInput): string[] {
+  const seen = new Set<string>()
+  const roots: string[] = []
+  const temp = typeof input.temp === "string" ? [input.temp] : (input.temp ?? [])
+  for (const raw of [input.root, ...(input.additions ?? []), ...temp]) {
+    const value = (raw ?? "").trim()
+    if (!value) continue
+    const canonical = canonicalisePath(value)
+    if (!canonical || seen.has(canonical)) continue
+    seen.add(canonical)
+    roots.push(canonical)
+  }
+  return roots
+}
+
 // ---------------------------------------------------------------------------
 // Channel extraction: which values of a tool call are paths.
 //
