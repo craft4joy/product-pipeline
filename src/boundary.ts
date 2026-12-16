@@ -121,6 +121,43 @@ export function buildAllowedRoots(input: AllowedRootsInput): string[] {
   return roots
 }
 
+// The configured code checkout, or undefined when none is configured.
+// `write-code.repo` may not point outside the workspace (spec D-06): the
+// configuration is refused there, and file access never carves it out.
+export interface WriteCodeRepo {
+  repo: string
+  resolved: string
+  allowed: boolean
+}
+
+export function validateWriteCodeRepo(
+  root: string,
+  pipelineYaml: string,
+): WriteCodeRepo | undefined {
+  let inWriteCode = false
+  let repo: string | undefined
+  for (const line of pipelineYaml.split(/\r?\n/)) {
+    if (/^\S/.test(line)) {
+      inWriteCode = /^write-code:/.test(line)
+      const inline = line.match(/^write-code:\s*(\S.*)$/)?.[1]?.trim()
+      if (inline && inline !== "off" && inline.startsWith("{")) {
+        const match = inline.match(/\brepo:\s*("([^"]*)"|'([^']*)'|([^,}\s]+))/)
+        if (match) repo = match[2] ?? match[3] ?? match[4]
+      }
+      continue
+    }
+    if (!inWriteCode) continue
+    const match = line.match(/^\s+repo:\s*(.*)$/)
+    if (match) {
+      const value = match[1].trim().replace(/^"(.*)"$/, "$1").replace(/^'(.*)'$/, "$1")
+      if (value) repo = value
+    }
+  }
+  if (!repo || repo === "off") return undefined
+  const resolved = canonicalisePath(repo, root)
+  return { repo, resolved, allowed: isInsideRoot(resolved, root) }
+}
+
 // ---------------------------------------------------------------------------
 // Channel extraction: which values of a tool call are paths.
 //

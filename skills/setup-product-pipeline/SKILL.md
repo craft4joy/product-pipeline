@@ -88,7 +88,7 @@ Every question has the same shape:
 | 21b | `write-code.branch` | only with `write-code` on | `feature branch only`; shown and confirmed, no other value |
 | 21c | `write-code.push` | only with `write-code` on | `ask` (recommended), `never`, `always` |
 | 21d | `write-code.merge-request` | only with `write-code` on | `never` (recommended) or `ask` |
-| 21e | `write-code.repo` | only with `write-code` on | the code checkout to build in: one of the repos from 3 (`repos/<name>`, recommended) or an absolute path. A repo not in 3 yet is added to it |
+| 21e | `write-code.repo` | only with `write-code` on | the code checkout to build in: one of the repos from 3 (`repos/<name>`, recommended) or an absolute path inside the workspace folder. A repo not in 3 yet is added to it. A path outside the workspace folder, or one escaping it with `..`, is refused and asked again: the pipeline builds only inside the folder it is opened on |
 | 21f | `write-code.run.test` | only with `write-code` on | the team's test command, read from the build files in `write-code.repo` when it is cloned, and confirmed |
 | 21g | `write-code.run.start` | only with `write-code` on | the team's start command, read the same way, and confirmed |
 | 22 | `git.commits` | always | `by-hand` (recommended: no skill stages, commits or pushes) or `allowed` |

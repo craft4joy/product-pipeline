@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin, Skill } from "@opencode/plugin"
-import { buildAllowedRoots, candidatePaths, isInsideRoots, shellPathTokens } from "./boundary.ts"
+import { buildAllowedRoots, candidatePaths, isInsideRoots, shellPathTokens, validateWriteCodeRepo } from "./boundary.ts"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -162,6 +162,22 @@ export default Plugin.define({
       : []
     const tempRoots = process.platform === "win32" ? [tmpdir()] : [tmpdir(), "/tmp"]
     const allowedRoots = buildAllowedRoots({ root, additions, temp: tempRoots })
+
+    // write-code.repo may not point outside the workspace: the configuration is
+    // refused, and file access never carves it out (it follows allowedRoots).
+    if (root) {
+      try {
+        const profile = await readFile(join(root, "pipeline.yaml"), "utf8")
+        const configured = validateWriteCodeRepo(root, profile)
+        if (configured && !configured.allowed) {
+          console.warn(
+            `product-pipeline: write-code.repo '${configured.repo}' is outside the workspace (${root}); it is not allowed and its files stay out of reach.`,
+          )
+        }
+      } catch {
+        // No profile: nothing configured, nothing to refuse.
+      }
+    }
 
     try {
       await registerSkills(ctx)

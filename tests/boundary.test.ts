@@ -10,8 +10,8 @@ import {
   isInsideRoot,
   isInsideRoots,
   shellPathTokens,
+  validateWriteCodeRepo,
 } from "../src/boundary.ts"
-
 // Root A is the opened folder in most cases; root B is another run's opened folder.
 const ROOT_A = "/srv/workspaces/alpha"
 const ROOT_B = "/srv/workspaces/beta"
@@ -252,5 +252,40 @@ describe("temp roots", () => {
     assert.equal(isInsideRoots("/tmp/a.txt", roots), true)
     assert.equal(isInsideRoots("/var/tmp/a.txt", roots), true)
     assert.equal(isInsideRoots("/etc/a.txt", roots), false)
+  })
+})
+
+describe("write-code.repo", () => {
+  test("T4.5/T4.7 the repo value is read from the write-code block only", () => {
+    const inside = "write-code:\n  default-order: spec-first\n  repo: repos/product-pipeline\n"
+    assert.deepEqual(validateWriteCodeRepo(ROOT_A, inside), {
+      repo: "repos/product-pipeline",
+      resolved: `${ROOT_A}/repos/product-pipeline`,
+      allowed: true,
+    })
+    const outside = "write-code:\n  repo: /srv/other/checkout\n"
+    assert.equal(validateWriteCodeRepo(ROOT_A, outside)?.allowed, false)
+    const escaping = "write-code:\n  repo: ../sibling/checkout\n"
+    assert.equal(validateWriteCodeRepo(ROOT_A, escaping)?.allowed, false)
+    const absoluteInside = `write-code:\n  repo: ${ROOT_A}/repos/x\n`
+    assert.equal(validateWriteCodeRepo(ROOT_A, absoluteInside)?.allowed, true)
+  })
+
+  test("T4.5 no repo configured is no configuration to refuse", () => {
+    assert.equal(validateWriteCodeRepo(ROOT_A, "write-code: off\n"), undefined)
+    assert.equal(validateWriteCodeRepo(ROOT_A, "downstream: [build]\n"), undefined)
+    assert.equal(validateWriteCodeRepo(ROOT_A, "write-code:\n  push: ask\n"), undefined)
+  })
+
+  test("T4.5 the repo key of another block is not the write-code repo", () => {
+    const text = "repos:\n  repo: /srv/other\nauto-build:\n  repo: /srv/other2\n"
+    assert.equal(validateWriteCodeRepo(ROOT_A, text), undefined)
+  })
+
+  test("T4.6/T4.8 an added folder containing the outside repo is reachable for files", () => {
+    const roots = buildAllowedRoots({ root: ROOT_A, additions: ["/srv/other"] })
+    assert.equal(isInsideRoots("/srv/other/checkout/src/a.ts", roots), true)
+    // The configuration itself stays refused even when its folder is added.
+    assert.equal(validateWriteCodeRepo(ROOT_A, "write-code:\n  repo: /srv/other/checkout\n")?.allowed, false)
   })
 })
