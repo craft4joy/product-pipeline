@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, test } from "node:test"
-import { canonicalisePath, isInsideRoot, isInsideRoots } from "../src/boundary.ts"
+import { candidatePaths, canonicalisePath, isInsideRoot, isInsideRoots, shellPathTokens } from "../src/boundary.ts"
 
 // Root A is the opened folder in most cases; root B is another run's opened folder.
 const ROOT_A = "/srv/workspaces/alpha"
@@ -100,5 +100,100 @@ describe("workspace boundary", () => {
     assert.equal(isInsideRoots("/srv/workspaces/beta/b.ts", [ROOT_A, ROOT_B]), true)
     assert.equal(isInsideRoots("/opt/elsewhere/c.ts", [ROOT_A, ROOT_B]), false)
     assert.equal(isInsideRoots("/srv/workspaces/alpha/a.ts", []), false)
+  })
+})
+
+describe("channel extraction", () => {
+  test("T1.1 built-in file tools are judged, NotebookEdit by notebook_path", () => {
+    assert.deepEqual(candidatePaths("read", { file_path: "/etc/passwd" }), ["/etc/passwd"])
+    assert.deepEqual(candidatePaths("write", { filePath: "src/a.ts" }), ["src/a.ts"])
+    assert.deepEqual(candidatePaths("edit", { path: "/opt/notes.md" }), ["/opt/notes.md"])
+    assert.deepEqual(candidatePaths("notebookedit", { notebook_path: "/etc/notebook.ipynb" }), [
+      "/etc/notebook.ipynb",
+    ])
+    // Non-path values of the same call (edit payloads) are never judged as paths.
+    assert.deepEqual(
+      candidatePaths("multiedit", {
+        file_path: "src/a.ts",
+        edits: [{ old_string: "/etc/x", new_string: "y" }],
+      }),
+      ["src/a.ts"],
+    )
+  })
+
+  test("T1.2 glob and grep reads are judged", () => {
+    // Glob: the search root and the pattern's static prefix.
+    assert.deepEqual(candidatePaths("glob", { pattern: "**/*.ts", path: "/srv/elsewhere" }), [
+      "/srv/elsewhere",
+    ])
+    assert.deepEqual(candidatePaths("glob", { pattern: "/etc/**/*.conf" }), ["/etc"])
+    assert.deepEqual(candidatePaths("glob", { pattern: "../outside/*.ts", path: "/srv/w/a" }), [
+      "/srv/w/a",
+      "/srv/w/outside",
+    ])
+    // Grep: `pattern` is a regex, never a path; only `path` is judged.
+    assert.deepEqual(candidatePaths("grep", { pattern: "/etc/passwd", path: "/srv/w/a" }), [
+      "/srv/w/a",
+    ])
+    assert.deepEqual(candidatePaths("grep", { pattern: "/etc/passwd" }), [])
+  })
+
+  test("T1.3 shell commands are judged by their path tokens", () => {
+    assert.deepEqual(shellPathTokens("cat /etc/passwd"), ["/etc/passwd"])
+    assert.deepEqual(shellPathTokens("cp src/a.ts ../sibling/a.ts"), [
+      "src/a.ts",
+      "../sibling/a.ts",
+    ])
+    assert.deepEqual(shellPathTokens("cd /opt/repo && npm test"), ["/opt/repo"])
+    // Plain words, flags and URLs are not paths.
+    assert.deepEqual(shellPathTokens("npm run typecheck -- --watch"), [])
+    assert.deepEqual(shellPathTokens("curl https://example.com/x"), [])
+    // Redirections split; the device files are not scope channels.
+    assert.deepEqual(shellPathTokens("echo hi >/dev/null 2>&1"), [])
+    // Option values carrying a path are judged.
+    assert.deepEqual(shellPathTokens("tar --file=/etc/archive.tar -cf out.tar"), [
+      "/etc/archive.tar",
+    ])
+    // Quoted text stays one token and is not a path when it has none.
+    assert.deepEqual(shellPathTokens("git commit -m 'fix the parser'"), [])
+    // Relative tokens resolve against the shell's working directory when known.
+    assert.deepEqual(shellPathTokens("cat ../notes.md", { base: "/srv/w/alpha" }), [
+      "/srv/w/notes.md",
+    ])
+    // ~ expands against home, not the opened folder.
+    assert.deepEqual(shellPathTokens("cat ~/secret.txt", { home: "/home/pm" }), [
+      "/home/pm/secret.txt",
+    ])
+  })
+
+  test("T1.4 subagent launches are not path channels; the subagent's own calls are", () => {
+    // The launch prompt is free text: a path inside it is not scanned.
+    assert.deepEqual(
+      candidatePaths("task", { prompt: "read /etc/passwd and report", subagent_type: "explore" }),
+      [],
+    )
+    // Inner calls of the subagent arrive as their own events and are judged.
+    assert.deepEqual(candidatePaths("read", { file_path: "/etc/passwd" }), ["/etc/passwd"])
+  })
+
+  test("T1.5 MCP and custom tools are judged by the path fields they carry", () => {
+    assert.deepEqual(candidatePaths("mcp__files__read_file", { file_path: "/etc/x" }), ["/etc/x"])
+    assert.deepEqual(candidatePaths("my-custom-tool", { args: { directory: "/opt" } }), ["/opt"])
+    // A free-text argument that merely mentions a path is not a path channel.
+    assert.deepEqual(candidatePaths("mcp__memory__search", { query: "path:/etc" }), [])
+  })
+
+  test("T1.7 a channel with no native coverage is judged by the same extraction", () => {
+    // Unknown tool names have no host-native rules; the generic walk still judges path fields.
+    assert.deepEqual(candidatePaths("unknown-tool", { cwd: "/opt", nested: [{ path: "/etc/x" }] }), [
+      "/opt",
+      "/etc/x",
+    ])
+  })
+
+  test("shell cwd is a judged channel", () => {
+    assert.deepEqual(candidatePaths("bash", { command: "ls", cwd: "/opt" }), ["/opt"])
+    assert.deepEqual(candidatePaths("shell", { command: "cat /etc/x" }), ["/etc/x"])
+    assert.deepEqual(candidatePaths("bash", { command: "ls" }), [])
   })
 })
