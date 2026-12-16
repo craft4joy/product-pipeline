@@ -1,4 +1,5 @@
 import { existsSync, realpathSync } from "node:fs"
+import { homedir } from "node:os"
 
 // Pure workspace-scope boundary: no host imports, nothing path-shaped hardcoded.
 // The caller passes the opened folder as the root; every other folder is outside.
@@ -93,3 +94,171 @@ export function isInsideRoot(path: string, root: string): boolean {
 export function isInsideRoots(path: string, roots: readonly string[]): boolean {
   return roots.some((root) => isInsideRoot(path, root))
 }
+
+// ---------------------------------------------------------------------------
+// Channel extraction: which values of a tool call are paths.
+//
+// Coverage is by channel, not by a host's native permission surface: the same
+// extraction runs for built-in tools, shell, subagents, MCP and custom tools.
+// Free-text values (prompts, regexes, labels) are never scanned as paths.
+
+const PATH_KEYS = new Set([
+  "filepath",
+  "file_path",
+  "path",
+  "notebookpath",
+  "notebook_path",
+  "dir",
+  "directory",
+  "cwd",
+  "workdir",
+  "work_dir",
+  "working_directory",
+  "root",
+])
+
+const BASE_KEYS = ["cwd", "workdir", "work_dir", "working_directory", "directory"]
+
+// Devices every command may reach; they are not folders on the scope.
+const DEVICE_PATHS = new Set(["/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty"])
+
+function keyName(key: string): string {
+  return key.trim().toLowerCase()
+}
+
+export interface ShellOptions {
+  // Resolve relative tokens against this directory (the shell's cwd).
+  base?: string
+  // Expand `~` and `$HOME` (default: the OS home directory).
+  home?: string
+}
+
+// The path tokens of a shell command: absolute paths, `~` paths, `.`/`..`,
+// slash-bearing relative tokens and `--option=/path` values. Plain words,
+// flags and URLs are not paths.
+export function shellPathTokens(command: string, options: ShellOptions = {}): string[] {
+  const home = options.home ?? homedir()
+  const tokens: string[] = []
+  let current = ""
+  let quote: "'" | '"' | null = null
+
+  const flush = () => {
+    if (current) tokens.push(current)
+    current = ""
+  }
+
+  for (let i = 0; i < command.length; i++) {
+    const char = command[i]
+    if (quote) {
+      if (char === quote) quote = null
+      else current += char
+      continue
+    }
+    if (char === "'" || char === '"') {
+      quote = char
+      continue
+    }
+    if (char === "\\" && i + 1 < command.length) {
+      current += command[++i]
+      continue
+    }
+    if (/[\s;&|()<>\n\r\t]/.test(char)) {
+      flush()
+      continue
+    }
+    current += char
+  }
+  flush()
+
+  const paths: string[] = []
+  for (let token of tokens) {
+    if (!token) continue
+    if (/^(https?|ftp|git|ssh):\/\//.test(token) || token.startsWith("git@")) continue
+    if (token.startsWith("-") && !token.includes("/")) continue
+    const eq = token.indexOf("=")
+    if (token.startsWith("-") && eq > 0) token = token.slice(eq + 1)
+    if (token.startsWith("~")) token = home + token.slice(1)
+    token = token.replaceAll(/\$\{?HOME\}?/g, home)
+    if (token.includes("$")) continue // cannot know the expansion; cwd is still judged
+    if (DEVICE_PATHS.has(token)) continue
+    if (token === "." || token === ".." || token.includes("/")) {
+      paths.push(options.base ? canonicalisePath(token, options.base) : token)
+    }
+  }
+  return paths
+}
+
+// The static prefix of a glob: everything before the first wildcard.
+function globStaticPrefix(pattern: string): string {
+  const match = pattern.match(/^[^*?[{]+/)
+  const prefix = (match?.[0] ?? "").replace(/\/+$/, "")
+  return prefix
+}
+
+function walkPathFields(value: unknown, found: string[], base?: string) {
+  if (Array.isArray(value)) {
+    for (const item of value) walkPathFields(item, found, base)
+    return
+  }
+  if (!value || typeof value !== "object") return
+  for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof entry === "string") {
+      if (PATH_KEYS.has(keyName(key)) && entry.trim()) {
+        found.push(base && !entry.startsWith("/") ? canonicalisePath(entry, base) : entry)
+      }
+      continue
+    }
+    walkPathFields(entry, found, base)
+  }
+}
+
+// The path candidates of one tool call, by tool name and input.
+// Values that carry no base are resolved against the opened folder by the caller.
+export function candidatePaths(
+  toolName: string,
+  input: unknown,
+  options: ShellOptions = {},
+): string[] {
+  const name = toolName.trim().toLowerCase()
+  const fields = (input ?? {}) as Record<string, unknown>
+  const base = BASE_KEYS.map((key) => fields[key])
+    .find((value): value is string => typeof value === "string" && value.trim() !== "")
+
+  if (name === "bash" || name === "shell") {
+    const found: string[] = []
+    if (base) found.push(base)
+    const command = fields.command ?? fields.cmd ?? fields.script
+    if (typeof command === "string") {
+      found.push(...shellPathTokens(command, { ...options, base }))
+    }
+    return found
+  }
+
+  if (name === "glob") {
+    const found: string[] = []
+    const searchRoot =
+      (typeof fields.path === "string" && fields.path.trim() ? fields.path : undefined) ?? base
+    if (searchRoot) found.push(searchRoot)
+    const pattern = fields.pattern
+    if (typeof pattern === "string") {
+      const prefix = globStaticPrefix(pattern)
+      if (prefix) {
+        found.push(
+          searchRoot && !prefix.startsWith("/") ? canonicalisePath(prefix, searchRoot) : prefix,
+        )
+      }
+    }
+    return found
+  }
+
+  if (name === "grep") {
+    const searchRoot =
+      (typeof fields.path === "string" && fields.path.trim() ? fields.path : undefined) ?? base
+    return searchRoot ? [searchRoot] : []
+  }
+
+  const found: string[] = []
+  walkPathFields(input, found, base)
+  return found
+}
+

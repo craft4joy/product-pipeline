@@ -1,35 +1,43 @@
 #!/bin/bash
-# block-workspace-scope.sh — PreToolUse guard for the file tools (Read/Write/Edit/MultiEdit).
+# block-workspace-scope.sh — PreToolUse guard for every path-bearing channel.
 # The only allowed root is the folder the workspace is opened on, derived at run time:
 # $CLAUDE_PROJECT_DIR (the session-start folder; it does not follow worktrees or cd),
 # falling back to the input cwd when the variable is absent. Nothing path-shaped is hardcoded.
-# A file_path in the parent, a sibling or any other folder is outside and blocked.
-# Other channels (shell, glob/grep, subagents, MCP) are judged by later tickets.
+#
+# Channels judged (spec D-01), by the path fields each carries:
+# - file tools (Read/Write/Edit/MultiEdit/NotebookEdit): file_path, notebook_path
+# - Glob: the search path and the pattern's static prefix (text before the first wildcard)
+# - Grep: the search path only; `pattern` is a regex, never a path
+# - Bash/PowerShell: the cwd and the path tokens of the command (absolute paths, ~ paths,
+#   ./ and ../ tokens, slash-bearing relative tokens, --option=/path values)
+# - any other tool (MCP, custom): every value under a path-bearing key, recursively
+# Free-text values (prompts, regexes, labels) are never scanned as paths.
+#
+# Limits: it judges the tool calls it can see, not their effect.
+# - A program run by a hook executes inside the hook process, outside PreToolUse's sight;
+#   a hook program reached through the Bash tool is judged as a shell command
+# - @file prompt mentions are inserted without a tool call, so no PreToolUse fires for them
+# - Folders added with --add-dir at launch are not visible here yet (ticket 03)
+# - Relative plain words (cat notes.txt) are not paths to this guard; the cwd is judged
 
 INPUT=$(cat)
 if command -v jq >/dev/null 2>&1; then
   TOOL_NAME=$(printf '%s' "$INPUT" | jq -r '.tool_name // empty')
-  FP=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // .tool_input.path // empty')
   INPUT_CWD=$(printf '%s' "$INPUT" | jq -r '.cwd // empty')
+  FP=$(printf '%s' "$INPUT" | jq -r '.tool_input.file_path // .tool_input.path // .tool_input.notebook_path // empty')
 else
   OUT=$(printf '%s' "$INPUT" | python3 -c 'import json,sys
 t=json.load(sys.stdin); ti=t.get("tool_input") or {}
-print(t.get("tool_name") or ""); print(ti.get("file_path") or ti.get("path") or ""); print(t.get("cwd") or "")' 2>/dev/null)
-  TOOL_NAME=$(printf '%s\n' "$OUT" | sed -n 1p); FP=$(printf '%s\n' "$OUT" | sed -n 2p); INPUT_CWD=$(printf '%s\n' "$OUT" | sed -n 3p)
+print(t.get("tool_name") or ""); print(t.get("cwd") or ""); print(ti.get("file_path") or ti.get("path") or ti.get("notebook_path") or "")' 2>/dev/null)
+  TOOL_NAME=$(printf '%s\n' "$OUT" | sed -n 1p); INPUT_CWD=$(printf '%s\n' "$OUT" | sed -n 2p); FP=$(printf '%s\n' "$OUT" | sed -n 3p)
 fi
-
-case "$TOOL_NAME" in
-  Read|Write|Edit|MultiEdit) ;;
-  *) exit 0 ;;
-esac
-[ -z "$FP" ] && exit 0
 
 ROOT="${CLAUDE_PROJECT_DIR:-$INPUT_CWD}"
 [ -z "$ROOT" ] && exit 0
 
 if command -v python3 >/dev/null 2>&1; then
-  FP="$FP" ROOT="$ROOT" python3 -c '
-import os, posixpath, sys
+  INPUT="$INPUT" ROOT="$ROOT" python3 -c '
+import json, os, posixpath, re, sys
 
 def finish(p):
     n = posixpath.normpath(p)
@@ -62,21 +70,114 @@ def canon(p, base=None):
 def is_windows(p):
     return len(p) >= 3 and p[1] == ":" and p[2] == "/"
 
-target = canon(os.environ["FP"], canon(os.environ["ROOT"]))
-root = canon(os.environ["ROOT"])
-if is_windows(target) or is_windows(root):
-    target, root = target.lower(), root.lower()
-if target == root or target.startswith(root.rstrip("/") + "/") or root == "/":
-    sys.exit(0)
-print("BLOCKED: \x27%s\x27 is outside the opened folder (%s). File access outside the opened folder is not allowed." % (os.environ["FP"], os.environ["ROOT"]), file=sys.stderr)
-sys.exit(2)
+def inside(target, root):
+    t, r = canon(target, canon(root)), canon(root)
+    if is_windows(t) or is_windows(r):
+        t, r = t.lower(), r.lower()
+    return t == r or r == "/" or t.startswith(r.rstrip("/") + "/")
+
+def refuse(target):
+    print("BLOCKED: \x27%s\x27 is outside the opened folder (%s). File access outside the opened folder is not allowed." % (target, os.environ["ROOT"]), file=sys.stderr)
+    sys.exit(2)
+
+data = json.loads(os.environ.get("INPUT") or "{}")
+tool = (data.get("tool_name") or "").lower()
+ti = data.get("tool_input") or {}
+cwd = data.get("cwd") or ""
+
+PATH_KEYS = {"filepath", "file_path", "path", "notebookpath", "notebook_path",
+             "dir", "directory", "cwd", "workdir", "work_dir", "working_directory", "root"}
+DEVICES = {"/dev/null", "/dev/stdout", "/dev/stderr", "/dev/tty"}
+
+def walk(value, found):
+    if isinstance(value, list):
+        for item in value:
+            walk(item, found)
+    elif isinstance(value, dict):
+        for key, entry in value.items():
+            if isinstance(entry, str) and key.strip().lower() in PATH_KEYS and entry.strip():
+                found.append(entry)
+            else:
+                walk(entry, found)
+
+def tokens(command):
+    out, cur, quote, i = [], "", None, 0
+    while i < len(command):
+        ch = command[i]
+        if quote:
+            if ch == quote:
+                quote = None
+            else:
+                cur += ch
+        elif ch in "\x27\"":
+            quote = ch
+        elif ch == "\\" and i + 1 < len(command):
+            i += 1
+            cur += command[i]
+        elif ch in " \t\r\n;&|()<>":
+            if cur:
+                out.append(cur)
+            cur = ""
+        else:
+            cur += ch
+        i += 1
+    if cur:
+        out.append(cur)
+    return out
+
+def shell_paths(command, base):
+    home = os.path.expanduser("~")
+    found = []
+    for token in tokens(command):
+        if not token:
+            continue
+        if re.match(r"^(https?|ftp|git|ssh)://", token) or token.startswith("git@"):
+            continue
+        if token.startswith("-") and "/" not in token:
+            continue
+        if token.startswith("-") and "=" in token:
+            token = token.split("=", 1)[1]
+        if token.startswith("~"):
+            token = home + token[1:]
+        token = token.replace("${HOME}", home).replace("$HOME", home)
+        if "$" in token:
+            continue
+        if token in DEVICES:
+            continue
+        if token in (".", "..") or "/" in token:
+            found.append(canon(token, base) if base else token)
+    return found
+
+found = []
+walk(ti, found)
+if tool == "glob":
+    path = ti.get("path") or cwd
+    pattern = ti.get("pattern") or ""
+    m = re.match(r"[^*?\[{]+", pattern)
+    prefix = (m.group(0) if m else "").rstrip("/")
+    if prefix:
+        found.append(canon(prefix, path) if path and not prefix.startswith("/") else prefix)
+elif tool in ("bash", "powershell"):
+    if cwd:
+        found.append(cwd)
+    found.extend(shell_paths(ti.get("command") or "", cwd))
+
+for candidate in found:
+    if not inside(candidate, os.environ["ROOT"]):
+        refuse(candidate)
+sys.exit(0)
 '
   exit $?
 fi
 
-# Bash fallback when python3 is unavailable: lexical normalisation only
-# (realpath is used when the whole path already exists, so symlinked
-# non-existent files under an existing ancestor are missed here).
+# Bash fallback when python3 is unavailable: the file tools only, lexical
+# normalisation (realpath is used when the whole path already exists).
+case "$TOOL_NAME" in
+  Read|Write|Edit|MultiEdit|NotebookEdit) ;;
+  *) exit 0 ;;
+esac
+[ -z "$FP" ] && exit 0
+
 normalise() {
   local p="${1//\\//}" base="${2:-}"
   if [ -n "$base" ]; then

@@ -2,7 +2,7 @@ import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin, Skill } from "@opencode/plugin"
-import { isInsideRoots } from "./boundary.ts"
+import { candidatePaths, isInsideRoots, shellPathTokens } from "./boundary.ts"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -55,6 +55,18 @@ function checkWorkspaceScope(target: string, allowedRoots: readonly string[]) {
     throw new Error(
       `BLOCKED: '${target}' is outside the opened folder (${allowedRoots.join(", ")}). File access outside the opened folder is not allowed.`,
     )
+  }
+}
+
+// Judge every path candidate of a tool call: by channel, not by the host's
+// native permission surface. Free-text values are never scanned (boundary.ts).
+function checkChannelScope(
+  name: string,
+  input: unknown,
+  allowedRoots: readonly string[],
+) {
+  for (const candidate of candidatePaths(name, input)) {
+    checkWorkspaceScope(candidate, allowedRoots)
   }
 }
 
@@ -153,19 +165,34 @@ export default Plugin.define({
       const name = toolName(event)
       const command = commandText(event)
       const path = filePath(event)
+      const input = event?.input ?? {}
 
       // Shell/bash tool: guard dangerous git + secret access in command.
       if (name === "bash" || name === "shell") {
         checkDangerousGit(command)
         checkSecrets(`${command} ${path}`)
-        return
+      } else if (["read", "edit", "write", "multiedit", "patch", "notebookedit"].includes(name)) {
+        // File tools: guard secret file access by path.
+        checkSecrets(path)
       }
 
-      // File tools: guard secret file access and workspace scope by path.
-      if (["read", "edit", "write", "multiedit", "patch", "notebookedit"].includes(name)) {
-        checkSecrets(path)
-        checkWorkspaceScope(path, allowedRoots)
-      }
+      // Every path-bearing channel is judged for workspace scope: file tools,
+      // shell commands and cwd, glob/grep roots, subagent launches, MCP and
+      // custom tools. Subagent inner calls arrive as their own events.
+      checkChannelScope(name, input, allowedRoots)
     })
+
+    // Shell working directory: a `cd` or a shell started outside the opened
+    // folder is the same reach as a file path outside it.
+    if (typeof ctx.shell?.hook === "function") {
+      await ctx.shell.hook("create.before", (event: any) => {
+        const cwd = asString(event?.cwd)
+        checkWorkspaceScope(cwd, allowedRoots)
+        const command = asString(event?.command)
+        for (const token of shellPathTokens(command, { base: cwd || root })) {
+          checkWorkspaceScope(token, allowedRoots)
+        }
+      })
+    }
   },
 })
