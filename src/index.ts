@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin, Skill } from "@opencode/plugin"
+import { isInsideRoots } from "./boundary.ts"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -45,6 +46,15 @@ function checkDangerousGit(command: string) {
         `BLOCKED: this command matches the guarded pattern '${pattern}'. The user has prevented you from running it; say so and let them run it themselves if it is wanted.`,
       )
     }
+  }
+}
+
+function checkWorkspaceScope(target: string, allowedRoots: readonly string[]) {
+  if (!target || allowedRoots.length === 0) return
+  if (!isInsideRoots(target, allowedRoots)) {
+    throw new Error(
+      `BLOCKED: '${target}' is outside the opened folder (${allowedRoots.join(", ")}). File access outside the opened folder is not allowed.`,
+    )
   }
 }
 
@@ -128,6 +138,11 @@ async function registerSkills(ctx: any) {
 export default Plugin.define({
   id: "product-pipeline",
   async setup(ctx) {
+    // The opened folder is the only allowed root, captured once for the run.
+    // Never process.cwd(): the server's working directory can differ from it.
+    const root = asString(ctx.location?.directory ?? ctx.location?.project?.directory)
+    const allowedRoots = root ? [root] : []
+
     try {
       await registerSkills(ctx)
     } catch (error) {
@@ -146,9 +161,10 @@ export default Plugin.define({
         return
       }
 
-      // File tools: guard secret file access by path.
+      // File tools: guard secret file access and workspace scope by path.
       if (["read", "edit", "write", "multiedit", "patch", "notebookedit"].includes(name)) {
         checkSecrets(path)
+        checkWorkspaceScope(path, allowedRoots)
       }
     })
   },
