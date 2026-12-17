@@ -2,6 +2,7 @@
 name: wayfinder
 description: Chart a feature as a map of decision tickets in its folder, open rounds, change its state, and resolve its decision tickets one at a time until the way to the destination is clear. Also catches up a feature whose spec fell behind, or adopts one specified elsewhere.
 disable-model-invocation: true
+argument-hint: '[catch-up] [<idea | F-12>] [<items> | <round kind> | <state> | <exclusion>]'
 ---
 
 A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **map** in the feature's folder, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.

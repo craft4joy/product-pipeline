@@ -2,6 +2,7 @@
 name: triage
 description: Run the idea backlog - capture, triage, scope, polish, rank and select ideas through a state machine of triage roles.
 disable-model-invocation: true
+argument-hint: "An idea, an idea number, or what to do next"
 ---
 
 # Triage

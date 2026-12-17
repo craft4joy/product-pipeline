@@ -2,11 +2,14 @@
 name: implement-spec
 description: "Implement the result of /to-spec and /to-tickets in code."
 disable-model-invocation: true
+argument-hint: '[F-12]'
 ---
 
 You have been provided a spec. This spec should have implementation tickets associated with it, describing how to implement the spec.
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-product-pipeline`.
+
+Invoked with a feature id: `/implement-spec F-12`.
 
 The goal is the entire spec implemented on a single **integration branch**, with every implementation ticket resolved the way the issue tracker closes work.
 
