@@ -32,7 +32,7 @@ Last checked: 2026-12-10
 | core/writing-for-agents | skills/productivity/writing-for-agents | adapted | added the `## Argument hint` section to `SKILL-MECHANICS.md` (F-08); otherwise byte-equal |
 | core/wizard | skills/engineering/wizard | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
 | write-code/implement | skills/engineering/implement | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
-| write-code/implement-spec | skills/engineering/implement-spec | adapted | the setup skill it points to is `/setup-product-pipeline`; step 7 settles `code-review`'s findings by the shared findings policy (`pipeline-rules/FINDINGS.md`), with one full retry; added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
+| write-code/implement-spec | skills/engineering/implement-spec | adapted | the setup skill it points to is `/setup-product-pipeline`; step 7 settles `code-review`'s findings by the shared findings policy (`pipeline-rules/FINDINGS.md`), with one full retry; added an `argument-hint` to the frontmatter (F-08); added the line `Invoked with a feature id: /implement-spec F-12.` (F-08); otherwise byte-equal |
 | write-code/tdd | skills/engineering/tdd | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
 | write-code/pr | skills/engineering/pr | verbatim | |
 | write-code/diagnosing-bugs | skills/engineering/diagnosing-bugs | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
