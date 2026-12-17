@@ -1,9 +1,7 @@
 import { readFile, readdir } from "node:fs/promises"
-import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin, Skill } from "@opencode/plugin"
-import { buildAllowedRoots, candidatePaths, isInsideRoots, refusalMessage, shellPathTokens, validateWriteCodeRepo } from "./boundary.ts"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
@@ -47,25 +45,6 @@ function checkDangerousGit(command: string) {
         `BLOCKED: this command matches the guarded pattern '${pattern}'. The user has prevented you from running it; say so and let them run it themselves if it is wanted.`,
       )
     }
-  }
-}
-
-function checkWorkspaceScope(target: string, allowedRoots: readonly string[]) {
-  if (!target || allowedRoots.length === 0) return
-  if (!isInsideRoots(target, allowedRoots)) {
-    throw new Error(refusalMessage(target, allowedRoots))
-  }
-}
-
-// Judge every path candidate of a tool call: by channel, not by the host's
-// native permission surface. Free-text values are never scanned (boundary.ts).
-function checkChannelScope(
-  name: string,
-  input: unknown,
-  allowedRoots: readonly string[],
-) {
-  for (const candidate of candidatePaths(name, input)) {
-    checkWorkspaceScope(candidate, allowedRoots)
   }
 }
 
@@ -149,34 +128,6 @@ async function registerSkills(ctx: any) {
 export default Plugin.define({
   id: "product-pipeline",
   async setup(ctx) {
-    // The opened folder is the only allowed root, captured once for the run.
-    // Never process.cwd(): the server's working directory can differ from it.
-    // Explicitly added folders and the OS temp root join it: tooling needs both.
-    const root = asString(ctx.location?.directory ?? ctx.location?.project?.directory)
-    const additions = Array.isArray(ctx.options?.additionalDirectories)
-      ? (ctx.options.additionalDirectories as unknown[]).filter(
-          (value): value is string => typeof value === "string",
-        )
-      : []
-    const tempRoots = process.platform === "win32" ? [tmpdir()] : [tmpdir(), "/tmp"]
-    const allowedRoots = buildAllowedRoots({ root, additions, temp: tempRoots })
-
-    // write-code.repo may not point outside the workspace: the configuration is
-    // refused, and file access never carves it out (it follows allowedRoots).
-    if (root) {
-      try {
-        const profile = await readFile(join(root, "pipeline.yaml"), "utf8")
-        const configured = validateWriteCodeRepo(root, profile)
-        if (configured && !configured.allowed) {
-          console.warn(
-            `product-pipeline: write-code.repo '${configured.repo}' is outside the workspace (${root}); it is not allowed and its files stay out of reach.`,
-          )
-        }
-      } catch {
-        // No profile: nothing configured, nothing to refuse.
-      }
-    }
-
     try {
       await registerSkills(ctx)
     } catch (error) {
@@ -187,7 +138,6 @@ export default Plugin.define({
       const name = toolName(event)
       const command = commandText(event)
       const path = filePath(event)
-      const input = event?.input ?? {}
 
       // Shell/bash tool: guard dangerous git + secret access in command.
       if (name === "bash" || name === "shell") {
@@ -197,24 +147,6 @@ export default Plugin.define({
         // File tools: guard secret file access by path.
         checkSecrets(path)
       }
-
-      // Every path-bearing channel is judged for workspace scope: file tools,
-      // shell commands and cwd, glob/grep roots, subagent launches, MCP and
-      // custom tools. Subagent inner calls arrive as their own events.
-      checkChannelScope(name, input, allowedRoots)
     })
-
-    // Shell working directory: a `cd` or a shell started outside the opened
-    // folder is the same reach as a file path outside it.
-    if (typeof ctx.shell?.hook === "function") {
-      await ctx.shell.hook("create.before", (event: any) => {
-        const cwd = asString(event?.cwd)
-        checkWorkspaceScope(cwd, allowedRoots)
-        const command = asString(event?.command)
-        for (const token of shellPathTokens(command, { base: cwd || root })) {
-          checkWorkspaceScope(token, allowedRoots)
-        }
-      })
-    }
   },
 })
