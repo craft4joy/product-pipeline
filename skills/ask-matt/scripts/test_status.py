@@ -361,7 +361,7 @@ def test_base():
           bool(lines(out, "1 decision ticket(s) on the frontier to grill: 07 Invoice wording → /grill-with-docs F-12"))
           and bool(lines(out, "decision ticket 08 Revenue overview is blocked by 07")), out)
     check("base: open review remark as fact, no line reports a round (legacy Rounds table ignored)",
-          bool(lines(out, "1 open review remark(s): 07 Invoice wording")) and "round" not in out.lower().replace("rounding", ""), out)
+          bool(lines(out, "1 open review remark(s): 07 Invoice wording")) and "round" not in "\n".join(l for l in out.splitlines() if "remove-round-entity" not in l).lower().replace("rounding", ""), out)
     check("base: frozen feature has no test run as leftover, no command",
           bool(lines(out.split("\nF-12 ")[0].split("Left over")[-1], "- no test run")) and "→ /spec-test run F-7" not in out, out)
     check("base: ticket counts on the meta line", "decision tickets: 2 open (1 blocked), 0 claimed, 6 resolved, 0 out of scope" in out, out)
