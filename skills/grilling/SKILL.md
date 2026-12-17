@@ -32,8 +32,8 @@ Suggested reason (mine): <your suggested reason — only when you have one>
 
 Reply during a decision:
 
-- `yes` accepts the decision only; no reason is recorded yet
-  - The decision is shown in the closing round
+- `yes` accepts the decision only; no reason is recorded
+  - A bare `yes` stands as answered; no second ask
 - `correct` accepts the decision and that suggestion
   - Defined only where a labelled suggestion line is shown; the suggestion is recorded for that decision as PM-agreed
 - A clear accept-plus-reason reply accepts the decision and records the PM's own wording, with only the prefix stripped

@@ -31,7 +31,7 @@ flowchart LR
    - `map.md`: Destination, header lines
    - `reasons.md`: the active entries; a superseded entry is read only to name what a decision replaced
    - Decision tickets with `Status: resolved`: in each Answer, the parts whose decision id is active, the parts whose id has no `reasons.md` entry and is superseded by none (superseded determination per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)), and the `### Facts` bullets; a fact with a later `Corrects <NN>:` bullet is read in its newest form ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"). No-reason marker bullets (per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts") are read only to tell a marked decision from an unmarked one; they are not facts and are never rendered
-   - A decision ticket with `Status: out-of-scope`: only an Answer part whose decision id is active (a known gap)
+   - A decision ticket with `Status: out-of-scope`: only an Answer part whose decision id is active (a known gap, tagged `· known gap`)
    - `out-of-scope.md`: every entry
    - `GLOSSARY.md`, and the rule files of the decisions' topics, found as the context lookup does ([../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md))
    - `rules/spec.md`, when the repo has it: the team's own spec rules, read on every run (SPEC-RULES.md, "Team rules")
@@ -41,7 +41,7 @@ flowchart LR
    - Two active decisions that contradict each other
    - An active decision against a rule, without a `Deviates:` line
    - A term used against the glossary
-   - An Answer part with a decision that has no `reasons.md` entry and no no-reason marker (per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"; its reason is missing); it is rendered all the same. A marked decision renders normally, id tag included, with no finding, no Known gaps entry and no marker text in the spec
+   - An Answer part with a decision that has no `reasons.md` entry and no no-reason marker (per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"; its reason is missing); it is rendered all the same. A marked decision renders normally, id tag included, with no finding, no Known gaps entry (unless tagged `· known gap`) and no marker text in the spec
    - A team rule in `rules/spec.md` that asks for content the records do not hold
    - A decision with the topic `interaction` while the map does not say `Interaction spec: required`, or that line without any such decision
    - Way to settle: a decision ticket, through `/wayfinder <ID>`

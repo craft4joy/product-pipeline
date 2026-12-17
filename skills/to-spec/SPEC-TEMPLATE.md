@@ -121,7 +121,7 @@ flowchart LR
 | Out of Scope | `out-of-scope.md`, every entry | one line each: name, kind, reason; nothing added, nothing dropped |
 | Dependencies | map `Depends on:`, active decisions | as SPEC-RULES.md, "Dependencies between features" says |
 | Assumptions | the `### Facts` bullets in the Answers of resolved decision tickets | one bullet each: the fact, then its source as written; a fact corrected by a later `Corrects <NN>:` bullet appears in its newest form only; a fact stated by the PM appears as stated, unchanged; no-reason marker bullets are never rendered here or anywhere in the spec; left out when none |
-| Known gaps | active `reasons.md` entries with the topic `known-gap` | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; a reasonless-by-marker rule is complete and gets no entry here; left out when none |
+| Known gaps | every active `reasons.md` entry with the topic `known-gap`, plus every Answer part tagged `· known gap` (also in an out-of-scope decision ticket with an active decision id); a gap with both appears once | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; a reasonless-by-marker rule not tagged `· known gap` is complete and gets no entry here; left out when none |
 
 ## Spec timestamp
 

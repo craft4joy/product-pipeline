@@ -104,7 +104,7 @@ Two kinds of content: decisions and facts.
 - A fact stated by the PM stands as stated, with its source as written; no further verification is added to it
 - No-reason marker: a decision whose reason the PM did not give after the ask carries one marker bullet here, in its owning Answer: `- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}`, one bullet per such id, written on resolving; found by grepping `no reason recorded`
   - Cause `declined` — only when the PM explicitly declined to give a reason
-  - Cause `none given when asked` — silence, or another answer after the ask; a closing-round `none` or silence for that decision counts here, never as `declined`; a taken-over decision still without a reason at resolving counts here too — the PM was asked for its original reason in that session
+  - Cause `none given when asked` — silence, or another answer after the ask; a bare `yes` counts here, never as `declined`; a taken-over decision still without a reason at resolving counts here too — the PM was asked for its original reason in that session
   - The marker is not a product fact: it gets no `reasons.md` entry and no registry line, and it is never rendered in the spec
 - A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
 - A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`

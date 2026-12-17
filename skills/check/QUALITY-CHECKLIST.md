@@ -135,7 +135,7 @@ Read `../to-spec/SPEC-RULES.md`, and `rules/spec.md` when the repo has it; the m
 ## After the run
 
 - Each finding becomes a decision ticket; in grilling the PM either decides it (the spec changes on the next generation) or accepts it as is
-- An accepted finding appears in the spec's Known gaps section on the next generation; that outcome is recorded in grilling, never here
+- An accepted finding becomes a known gap, with or without a reason, and appears in the spec's Known gaps section on the next generation; that outcome is recorded in grilling, never here
 - A Known gaps item is no finding in a later run, unless the spec around it changed
 - An Assumption stated by the PM is never a finding for want of verification; it stands as stated
 - The same holds for a marked rule's reason: a no-reason marker is consulted first and a marked id is never filed or re-filed
