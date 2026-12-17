@@ -1,7 +1,7 @@
 ---
 name: spec-test
 description: Test plan from the spec alone, and a verdict per case against the delivered build or against one change - what is built as specified, where the build deviates, what the spec leaves unclear.
-argument-hint: '[plan | run | change <ref>] F-12'
+argument-hint: '[F-12] [plan | run | change <ref>]'
 disable-model-invocation: true
 ---
 
