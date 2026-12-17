@@ -31,7 +31,7 @@ stateDiagram-v2
 
 | Marker | Effect |
 |---|---|
-| `tracking-from` | from this state on, every resolved round that changed the spec writes a changelog entry |
+| `tracking-from` | from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run |
 | `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
 | `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further rounds |
 
@@ -53,4 +53,4 @@ stateDiagram-v2
 
 ## State stamp
 
-Every round, and every changelog entry, records the state the feature was in when the round was opened, in the profile's own state names.
+Every decision ticket records the state the feature was in when it was filed, in the profile's own state names.

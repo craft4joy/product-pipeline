@@ -7,7 +7,7 @@
 | Key | Meaning | Default |
 |---|---|---|
 | `downstream` | ordered states after `finished`; any number, also none | `[delivery, approval, released]` |
-| `tracking-from` | state from which every round writes a changelog entry | `review` |
+| `tracking-from` | state from which a decision ticket filed in it is due for the changelog entry | `review` |
 | `build-state` | downstream state in which the feature is built | `delivery` |
 | `truth-handover` | on entering this state the spec is frozen | `released` |
 | `round-kinds` | map of kind → `opens-in`, `fed-by`, `gate`, `changelog`, `records` | `step`, `change`, `request`, `check` |
