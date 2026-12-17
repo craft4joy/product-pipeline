@@ -12,7 +12,7 @@ A reviewing PM comments on another PM's spec. What the records already answer re
 Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 
 - Local files only; the hand-over between PMs is by git, done by the PMs
-- Writes: the reviewer's own `features/<band>/<ID>/material/review-<reviewer>.md` ([REVIEW-FILE-FORMAT.md](REVIEW-FILE-FORMAT.md)), one decision ticket per open remark, the round's row on the map
+- Writes: the reviewer's own `features/<band>/<ID>/material/review-<reviewer>.md` ([REVIEW-FILE-FORMAT.md](REVIEW-FILE-FORMAT.md)), one decision ticket per open remark
 - Reviewer: `git config user.name` in kebab-case; confirm once; reuse that reviewer's existing file
 - Answers come from the records only: no record → say so, never a guessed answer
 - Only the reviewer's accept closes a remark; an earlier exclusion or accepted gap never vetoes one

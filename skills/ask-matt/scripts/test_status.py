@@ -360,9 +360,8 @@ def test_base():
     check("base: frontier to grill, blocked ticket waits",
           bool(lines(out, "1 decision ticket(s) on the frontier to grill: 07 Invoice wording → /grill-with-docs F-12"))
           and bool(lines(out, "decision ticket 08 Revenue overview is blocked by 07")), out)
-    check("base: open rounds and open review remark as facts",
-          bool(lines(out, "round change-2 open since 2026-12-10 (state stamp review): 1 of 1 decision tickets to go"))
-          and bool(lines(out, "1 open review remark(s): 07 Invoice wording")), out)
+    check("base: open review remark as fact, no line reports a round (legacy Rounds table ignored)",
+          bool(lines(out, "1 open review remark(s): 07 Invoice wording")) and "round" not in "\n".join(l for l in out.splitlines() if "remove-round-entity" not in l).lower().replace("rounding", ""), out)
     check("base: frozen feature has no test run as leftover, no command",
           bool(lines(out.split("\nF-12 ")[0].split("Left over")[-1], "- no test run")) and "→ /spec-test run F-7" not in out, out)
     check("base: ticket counts on the meta line", "decision tickets: 2 open (1 blocked), 0 claimed, 6 resolved, 0 out of scope" in out, out)
@@ -461,38 +460,24 @@ def test_spec_time():
           bool(lines(run(root, "F-12").split("Not derivable")[-1], "dated to the day only (2026-12-09)")))
 
 
-def test_out_of_scope_and_rounds():
+def test_out_of_scope_no_round_lines():
     root, f = fresh()
     sub(f / "tickets/open/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-10 11:00")
     (f / "tickets/open/08-revenue-overview.md").rename(f / "tickets/closed/08-revenue-overview.md")
     out = run(root, "F-12")
     check("out-of-scope ticket settled after the spec → /to-spec", bool(lines(out, "08 (out-of-scope, changed 2026-12-10 11:00) → /to-spec F-12")), out)
-    check("round open on the map, all its decision tickets settled → /wayfinder",
-          bool(lines(out, "round check-1 is open on the map but all its decision tickets are settled: its row needs `resolved` → /wayfinder F-12")), out)
+    check("no round line when the legacy Rounds row is open and all its decision tickets are settled",
+          "round check-1" not in out and "needs `resolved`" not in out and not items(feat(root), "act", "round"), out)
 
 
-def test_changelog():
+def test_no_changelog_check():
     root, f = fresh()
-    sub(f / "tickets/open/08-revenue-overview.md", r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-09 09:00")
-    (f / "tickets/open/08-revenue-overview.md").rename(f / "tickets/closed/08-revenue-overview.md")
     sub(f / "tickets/open/07-invoice-wording.md", r"^Status: open", "Status: resolved\nResolved: 2026-12-09 09:00")
     (f / "tickets/open/07-invoice-wording.md").rename(f / "tickets/closed/07-invoice-wording.md")
-    m = f / "map.md"
-    sub(m, r"^\| change-2 \| change \| review \| 2026-12-10 \| open \|", "| change-2 | change | review | 2026-12-10 | resolved |")
-    sub(m, r"^\| check-1 \| check \| review \| 2026-12-10 \| open \|",
-        "| check-1 | check | review | 2026-12-10 | resolved |\n| request-9 | request | review | 2026-12-10 | resolved |\n| change-9 | change | review | 2026-12-10 | resolved |")
-    out = run(root, "F-12")
-    l = lines(out, "without the changelog entry")
-    check("changelog: resolved tracked rounds without an entry → /to-spec (also the all-out-of-scope round)",
-          bool(l) and "change-2 (state stamp review, at or past review)" in l[0] and "check-1 (state stamp review" in l[0] and l[0].endswith("→ /to-spec F-12"), out)
-    check("changelog: rounds without decision tickets, untracked rounds and rounds with an entry are skipped",
-          bool(l) and "request-9" not in l[0] and "change-9" not in l[0] and "step-1" not in l[0] and "change-1 " not in l[0] and "request-1" not in l[0], out)
-    c = f / "CHANGELOG.md"
-    c.write_text(c.read_text().replace("— request-1 · state: specification", "— requestX-1 · state: specification"))
-    l = lines(run(root, "F-12"), "without the changelog entry")
-    check("changelog: a kind with `changelog: always` needs its entry before tracking-from", bool(l) and "request-1 (kind request: changelog always)" in l[0], l)
-    c.write_text(c.read_text().replace("requestX-1", "request-1") + "\n## 2026-12-10 — change-2 · state: review\n\n- x\n\n## 2026-12-10 — check-1 · state: review\n\n- Ruled out: x\n")
-    check("changelog: entries present → nothing reported", not lines(run(root, "F-12"), "without the changelog entry"))
+    (f / "CHANGELOG.md").write_text("# Changelog — F-12\n")
+    f12, out = feat(root), run(root, "F-12")
+    check("no changelog line, however the entries stand", "changelog entry" not in out and "changelog the rules" not in out
+          and "changelog_missing" not in f12, out)
 
 
 def test_frozen():
@@ -511,10 +496,11 @@ def test_frozen():
     check("frozen leftovers: open implementation tickets, no test run, plan not current, unclear cases; none with a command",
           "1 of 2 implementation tickets open: 01-a" in left and "no test run" in left and "test plan is not current" in left
           and "unclear in the spec" in left and "→" not in left.split("Ideas pointing")[0].split("Not derivable")[0], out)
-    check("frozen leftovers: open rounds and Not yet specified", "round change-2 is still open on the map" in left and "Not yet specified" in left, out)
+    check("frozen leftovers: Not yet specified; open legacy rounds ignored", "round change-2" not in left and "Not yet specified" in left, out)
     l = lines(left, "that no implementation ticket names under `Spec rules:`")
     check("frozen leftovers: active decisions no implementation ticket names (D-5, D-6; not D-1, D-3, D-4, superseded D-2)",
           bool(l) and l[0].endswith("`Spec rules:`: D-5, D-6"), out)
+    check("frozen: wording says no ticket is filed here", bool(lines(out, "frozen on 2026-12-10: the code is the source of truth; no ticket is filed here")), out)
     check("frozen: open decision tickets are listed as not derivable", bool(lines(out, "2 decision ticket(s) still open on a frozen feature")), out)
     check("frozen: a later wish is a new idea", bool(lines(out, "a later wish for this feature is a new idea linked to it → /triage")), out)
     sub(f / "F-12-spec.md", rf"^Generated {SPEC_AT}.*$", "True as of 2026-12-10; the code is the source of truth since.\nGenerated 2026-12-10 12:00.")
@@ -526,13 +512,13 @@ def test_frozen():
     check("frozen: repaired header, run, plan and tickets are no longer listed",
           "lacks the frozen header" not in out and "no test run" not in out and "not current" not in out and "implementation tickets open" not in out
           and "spec: generated 2026-12-10 12:00 · true as of 2026-12-10" in out, out)
-    # changelog gap on a frozen feature with the frozen header: a leftover
+    # legacy round data and a missing changelog entry on a frozen feature: ignored
     root, f = fresh()
     f = freeze(f)
     put(f / "CHANGELOG.md", CHANGELOG_12)
     f12 = feat(root)
-    check("frozen with the frozen header: missing changelog entry is a leftover without command",
-          has(f12, "leftover", "resolved round(s) without the changelog entry", None) and not items(f12, "act", "changelog"), f12)
+    check("frozen with round data: nothing about rounds or changelog entries",
+          nowhere(f12, "round") and nowhere(f12, "changelog entry") and nowhere(f12, "changelog the rules"), f12)
 
 
 def test_ideas():
@@ -603,7 +589,7 @@ def test_json_and_target():
           f12["spec"] == SPEC_AT and f12["spec_source"] == "header" and f12["test_plan"]["current"] is True
           and f12["checks"]["cross-effects"] == SPEC_AT and "needs_triage" in j["ideas"], f12)
     check("--json: the new keys are there on a feature that uses none of them",
-          f12["spec_weight"] == "full" and f12["interaction_spec"]["required"] is False and f12["catch_up"] is None and f12["user_docs"] == [], f12)
+          f12["spec_weight"] == "full" and f12["interaction_spec"]["required"] is False and "catch_up" not in f12 and f12["user_docs"] == [], f12)
     check("--json: one feature", [x["id"] for x in json.loads(run(root, "F-7", "--json"))["features"]] == ["F-7"])
     out = run(root, "status", "--target", "customer: Harbor Gym")
     check("--target cuts features and ideas", "Features (0, target customer: Harbor Gym)" in out and "0005" in out and "0004" not in out, out)
@@ -984,107 +970,40 @@ def test_interaction():
           has(feat(root), "unknown", "what `Interaction spec: maybe` on the map means", None) and feat(root)["interaction_spec"]["required"] is False)
 
 
-# ---------- 4 catch-up ----------
+# ---------- 4 catch-up suggestion ----------
 
-def with_catch_up(status="open"):
+def in_build():
     root, f = fresh()
-    sub(f / "map.md", r"^Depends on: F-7", "Depends on: F-7\nCatch-up: change-3 · 2026-12-10")
-    sub(f / "map.md", r"^(\| check-1 \|.*)$", rf"\1\n| change-3 | change | review | 2026-12-10 | {status} |")
+    sub(f / "map.md", r"^State: review", "State: delivery")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5, D-6\n")
     return root, f
 
 
 def test_catch_up():
-    root, f = with_catch_up()
-    put(f / "tickets/open/09-taken-over-invoice.md", ticket("09", "Invoice area", "grilling", "pm", "change-3 · state: review", "", "open", [],
-                                                       context='Taken over: [outside spec](../material/outside-spec-2026-12-10.md), "Invoice"'))
-    put(f / "tickets/open/10-taken-over-plans.md", ticket("10", "Plans area", "grilling", "pm", "change-3 · state: review", "", "open", [],
-                                                     context='Taken over: [06](../closed/06-month-length.md), "Decision D-6"'))
-    put(f / "tickets/closed/11-taken-over-done.md", ticket("11", "Done area", "grilling", "pm", "change-3 · state: review", "", "resolved", [],
-                                                    context='Taken over: [x](../material/x.md), "Done"'))
-    f12, out = feat(root), run(root, "F-12")
-    check("catch-up: named round open → one line 'catch-up running, round change-3'",
-          f12["facts"].count("catch-up running, round change-3") == 1 and "\n  - catch-up running, round change-3\n" in out, out)
-    check("catch-up: no snapshot in material/ → flagged", has(f12, "act", "catch-up without a snapshot", "/wayfinder catch-up F-12") and f12["catch_up"]["snapshot"] is False, f12)
-    check("catch-up: no collect-log section with `Since: all` → /collect F-12 --all", has(f12, "act", "no collect-log section with `Since: all`", "/collect F-12 --all"), f12)
-    check("catch-up: open decision tickets with `Taken over:` counted → /grill-with-docs F-12 change-3",
-          has(f12, "act", "catch-up: 2 open decision ticket(s) taken over without a decision record: 09 Invoice area, 10 Plans area", "/grill-with-docs F-12 change-3")
-          and f12["catch_up"]["taken_over_open"] == 2, f12)
-    check("catch-up: generated spec, no test run since the round opened → Optional /spec-test run",
-          has(f12, "optional", "catch-up: no test run since its round opened (2026-12-10)", "/spec-test run F-12") and not items(f12, "act", "test run"), f12)
-    check("catch-up: every decision has a reason → no line about it", nowhere(f12, "without a recorded reason") and f12["catch_up"]["without_reason"] == [], f12)
-
-    put(f / "material/F-12-spec-before-catch-up-2026-12-10.md", "snapshot")
-    put(f / "material/collect-log.md", "# Collect log — F-12\n\n## 2026-12-05\n\nHarvested: 2026-12-05\nSince: 2026-12-01\nRound: none\n")
-    put(f / "tests/test-run-1.md", f"# Test run 1 — F-12\n\nDate: 2026-12-09\nSpec as of: {SPEC_AT}\n")
+    root, f = in_build()
     f12 = feat(root)
-    check("catch-up: snapshot `*-before-catch-up-*` → no flag", nowhere(f12, "without a snapshot") and f12["catch_up"]["snapshot"] is True, f12)
-    check("catch-up: a collect log without `Since: all` still asks for --all", has(f12, "act", "Since: all", "/collect F-12 --all"), f12)
-    check("catch-up: a test run dated before the round opened does not count", has(f12, "optional", "catch-up: no test run since its round opened", "/spec-test run F-12"), f12)
-    with open(f / "material/collect-log.md", "a") as log:
-        log.write("\n## 2026-12-10\n\nHarvested: 2026-12-10\nSince: all\nRound: change-3 · state: review\n")
-    put(f / "tests/test-run-2.md", f"# Test run 2 — F-12\n\nDate: 2026-12-10\nSpec as of: {SPEC_AT}\n")
-    for name in ("09-taken-over-invoice.md", "10-taken-over-plans.md"):
-        sub(f / "tickets/open" / name, r"^Status: open", "Status: claimed")
-    f12 = feat(root)
-    check("catch-up: `Since: all` section, a run on the opening day, nothing open taken over → only the running line",
-          nowhere({**f12, "facts": []}, "catch-up") and nowhere(f12, "Since: all") and f12["catch_up"]["collected_all"] is True
-          and f12["catch_up"]["tested_since"] is True and bool(fact(f12, "catch-up running, round change-3")), f12)
-
-    root, f = with_catch_up()
-    put(f / "material/outside-spec-2026-12-10.md", "outside")
-    os.remove(f / "F-12-spec.md")
-    f12 = feat(root)
-    check("catch-up: snapshot `outside-spec-*` counts; without a generated spec no /spec-test run",
-          nowhere(f12, "without a snapshot") and nowhere(f12, "no test run since") and has(f12, "act", "Since: all", "/collect F-12 --all"), f12)
-
-    # decisions without a recorded reason
-    root, f = with_catch_up("resolved")
-    put(f / "tickets/closed/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10", "D-6"]))
-    put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-3 · state: review\n\n- x\n")
-    f12, out = feat(root), run(root, "F-12")
-    check("catch-up: Answer headings whose id has no reasons.md heading → info line with the count",
-          "\n  - 2 decision(s) without a recorded reason: D-9, D-10\n" in out and f12["catch_up"]["without_reason"] == ["D-9", "D-10"], out)
-    check("catch-up: its round resolved → not running, no step asked",
-          nowhere(f12, "catch-up running") and nowhere(f12, "Since: all") and nowhere(f12, "snapshot") and nowhere(f12, "no test run since")
-          and f12["catch_up"]["round_status"] == "resolved", f12)
-    with open(f / "reasons.md", "a") as r:
-        r.write("\n## D-9 As built, nine — superseded by D-10\nsource: tickets/closed/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n"
-                "\n## D-10 As built, ten — active\nsource: tickets/closed/09-as-built.md · 2026-12-10 · topics: billing\n- Reason: x\n")
-    check("catch-up: a heading in reasons.md, active or superseded, is a recorded reason", nowhere(feat(root), "without a recorded reason"))
-
-    # a decision with a no-reason marker in its Answer is settled: not listed as without a reason
-    root, f = with_catch_up("resolved")
-    put(f / "tickets/closed/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-3 · state: review", "", "resolved", ["D-9", "D-10"]))
-    with open(f / "tickets/closed/09-as-built.md", "a") as t:
-        t.write("\n### Facts\n\n- D-9: no reason recorded — none given when asked, 2026-12-10\n")
-    put(f / "CHANGELOG.md", CHANGELOG_12 + "\n## 2026-12-10 — change-3 · state: review\n\n- x\n")
-    f12 = feat(root)
-    check("catch-up: marked decision is not listed as without a reason; the unmarked one still is",
-          f12["catch_up"]["without_reason"] == ["D-10"]
-          and bool(fact(f12, "1 decision(s) without a recorded reason: D-10")), f12["catch_up"])
-
-    # no Catch-up line: nothing about catch-up, whatever the state
-    root, f = fresh()
-    sub(f / "map.md", r"^State: review", "State: delivery")
-    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1, D-3, D-4, D-5, D-6\n")
-    put(f / "tickets/closed/09-as-built.md", ticket("09", "As built", "grilling", "collected", "change-1 · state: review", "", "resolved", ["D-9"]))
-    f12 = feat(root)
-    check("no `Catch-up:` line, in build, never collected, implementation tickets exist → no catch-up suggestion, no reason count",
-          nowhere(f12, "catch-up") and nowhere(f12, "without a recorded reason") and f12["catch_up"] is None, f12)
+    check("catch-up: in build, no collect log, implementation tickets → suggested",
+          has(f12, "optional", "catch-up", "/wayfinder catch-up F-12"), f12)
+    check("catch-up: no round fields, no `Catch-up:` reading", "catch_up" not in f12 and nowhere(f12, "round") and nowhere(f12, "without a snapshot"), f12)
     check("in build: collect is offered and a test run asked, as before",
           has(f12, "optional", "decisions made while building: never collected", "/collect F-12")
           and has(f12, "act", "at or past the build state (delivery) without a test run", "/spec-test run F-12"), f12)
 
-    # in build with a catch-up and no run at all: the Act now line says it, no second line
-    root, f = with_catch_up()
-    sub(f / "map.md", r"^State: review", "State: delivery")
-    f12 = feat(root)
-    check("catch-up in the build state without any test run: one line (Act now), not two",
-          has(f12, "act", "without a test run", "/spec-test run F-12") and not items(f12, "optional", "no test run since"), f12)
+    put(f / "material/collect-log.md", "# Collect log — F-12\n\n## 2026-12-05\n\nHarvested: 2026-12-05\nSince: 2026-12-01\nTickets: none\n")
+    check("catch-up: a collect log exists → not suggested", nowhere(feat(root), "catch-up"), feat(root))
 
     root, f = fresh()
-    sub(f / "map.md", r"^Depends on: F-7", "Depends on: F-7\nCatch-up: change-7 · 2026-12-10")
-    check("catch-up: its round is not in the Rounds table → not derivable", has(feat(root), "unknown", "its round change-7 (map line `Catch-up:`) is not in the map's Rounds table", None))
+    sub(f / "map.md", r"^State: review", "State: delivery")
+    check("catch-up: in build without implementation tickets → not suggested", nowhere(feat(root), "catch-up"), feat(root))
+
+    root, f = fresh()
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1\n")
+    check("catch-up: not in build → not suggested", nowhere(feat(root), "catch-up"), feat(root))
+
+    root, f = in_build()
+    sub(f / "map.md", r"^Depends on: F-7", "Depends on: F-7\nCatch-up: change-3 · 2026-12-10")
+    check("catch-up: a legacy `Catch-up:` line is ignored; the suggestion follows the same rule",
+          has(feat(root), "optional", "catch-up", "/wayfinder catch-up F-12") and nowhere(feat(root), "catch-up running"), feat(root))
 
 
 # ---------- 5 user docs ----------
@@ -1293,7 +1212,7 @@ def test_robust():
 
 def main():
     try:
-        for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_and_rounds, test_changelog, test_frozen, test_ideas, test_profile,
+        for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
                      test_upstream_and_migrations, test_banded_mismatches, test_robust):
             test()

@@ -63,14 +63,15 @@ Ask for the reason of every decision before the conversation moves on, not only 
 
 During the decision (`grilling` replies):
 
-- `yes` accepts the decision only and records no reason yet; it reappears once, at closing
+- `yes` accepts the decision only and records no reason; it stands as answered with no second ask, and its Answer carries the marker `D-n: no reason recorded — none given when asked, <date>`
 - `correct` adopts the shown suggestion for that decision; the adopted suggestion counts as a PM-given reason for that decision
 - Own wording in a clear accept-plus-reason reply counts as a PM-given reason, recorded with only the prefix stripped
   - The forms are not a closed list; any clear phrasing that accepts and gives a reason counts
 - In a multi-question round, bare and named tokens settle as `grilling` says; a named token overrides the bare reply for its question
 - A suggestion adopted or given for one decision counts for that decision only, never for another
 
-- Still none after the ask and, where it reaches it, the closing round → no entry
+- Still none after the ask → no entry
+- Cause `declined` only for a PM who says explicitly that no reason is wanted
 - The decision stands in its Answer, complete
 - Its id counts as used and is never reused
 - On resolving, write its no-reason marker (marker format and causes per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts")
@@ -83,7 +84,7 @@ What counts as a PM-given reason, and what never counts: [REASONS-FORMAT.md](./R
 Written when the decision ticket resolves, in one go, in this order:
 
 1. **Answer** in the decision ticket, per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md): what was decided, in full; the rejected options, each with what spoke against it; one heading per decision, tagged with its id; facts under `### Facts`, each with its source
-2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision or agreed at closing. A decision still without a PM-given reason after the ask and the closing round gets no entry and no registry line, stands in its Answer, and carries its no-reason marker there (marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"; step 1)
+2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision. A decision still without a PM-given reason after the ask gets no entry and no registry line, stands in its Answer, and carries its no-reason marker there (marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"; step 1)
 3. **Core**: mark the entry when the three bars of "Core" in that file hold
 4. **Superseding**: a decision that reverses an active one writes the superseded trail per "Superseding" in [REASONS-FORMAT.md](./REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)
    - On resolving: write the old decision ticket's mapping and this decision ticket's claim, even with no entry
@@ -91,7 +92,7 @@ Written when the decision ticket resolves, in one go, in this order:
 
 - The reason is written only in `reasons.md`; the rejected options only in the Answer
 - A fact gets no id and no entry; an Answer of facts only (a settled fact, a glossary-only change) is complete without one
-- Status lines, the map and the round are the calling flow's to update, not this skill's
+- Status lines and the map are the calling flow's to update, not this skill's
 
 ### A reason holds beyond the feature → product rule
 

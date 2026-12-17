@@ -33,7 +33,7 @@ After the feature is built, the code answers the first question, and the baselin
 
 ```mermaid
 flowchart LR
-    C["Concept<br/>primitives + skills"] --> P["Profile<br/>states, markers, round kinds, target types, tools"]
+    C["Concept<br/>primitives + skills"] --> P["Profile<br/>states, markers, target types, tools"]
     P --> I["A team's running pipeline"]
 ```
 
@@ -67,15 +67,13 @@ flowchart LR
 | Backlog | the ranked list of ready ideas |
 | Scope and target | an idea or feature is general, or specific to targets; target types (customer, product part, ...) come from the profile |
 | Feature | the unit of work; one folder; files in git |
-| Map | the feature's index: destination, notes, rounds, decisions so far, what is not yet specified |
+| Map | the feature's index: destination, notes, decisions so far, what is not yet specified |
 | Decision ticket | one open question on the map; resolved, it holds what was decided and what was rejected |
 | Reasons | one list per feature: decisions with a PM-given reason, with status; superseded entries stay; a decision without a PM-given reason has no entry and stands in its Answer with its no-reason marker (see Core rules below) |
 | Out of scope | one list per feature of what was ruled out, with reasons; one folder per repo of declined ideas |
-| Round | decision tickets opened together, of one round kind, stamped with the lifecycle state |
-| Round kind | from the profile: who feeds it, in which states it opens, its gate, whether it always writes a changelog |
 | Spec | generated from the records; never edited by hand |
 | Rank | must, should, could on every rule; won't is the out-of-scope list. The best solution is specified, and the ranks say what is left out first when resources are short |
-| Changelog | written from the tracking threshold on, or always for round kinds marked so |
+| Changelog | written from the tracking threshold on |
 | Lifecycle | fixed states up to `finished`; after it one downstream phase whose states come from the profile |
 | Markers | `tracking-from`, `build-state`, `truth-handover`: three points the profile places on the lifecycle |
 | Truth handover | the spec is the source of truth until here; the code from here on |
@@ -94,7 +92,7 @@ The ten core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/
 
 ```mermaid
 flowchart LR
-    C["Change<br/>PM · idea · review · check · dev decision · test deviation"] --> T["decision tickets<br/>in a round, stamped"]
+    C["Change<br/>PM · idea · review · check · dev decision · test deviation"] --> T["decision tickets<br/>stamped with their state"]
     T --> G["grill-with-docs<br/>context first, reason asked"]
     G --> A["Answer in the decision ticket<br/>reasons entry or no-reason marker"]
     A --> S["to-spec regenerates"]

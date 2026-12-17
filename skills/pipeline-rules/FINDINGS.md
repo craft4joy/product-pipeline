@@ -7,13 +7,13 @@ A **finding** is one thing a step reports as not right against the spec: a spec 
 ```mermaid
 flowchart TD
     F["a finding"] --> S{"spec right?"}
-    S -->|"no, or not sure"| R["decision ticket in a round; the run stops"]
+    S -->|"no, or not sure"| R["decision ticket filed; the run stops"]
     S -->|yes| C{"fix certain?"}
     C -->|"no, or not sure"| R
     C -->|yes| X["fixed in the run, on the fix list"]
     X --> T["the same test once more, in full"]
     T -->|clean| N["the run goes on"]
-    T -->|"anything found"| P["reported, never fixed again; a round stops the run"]
+    T -->|"anything found"| P["reported, never fixed again; a filed decision ticket stops the run"]
 ```
 
 ## Settle one finding
@@ -23,18 +23,18 @@ Two questions, in this order:
 1. **Is the spec right?** The spec says it and the records agree. No, or not sure → the spec has to change.
 2. **Is the fix certain?** One obvious change, nothing left to choose. No, or not sure → nothing to fix yet.
 
-Both yes → fix it in the run, and put it on the fix list. Anything else → a decision ticket in a round.
+Both yes → fix it in the run, and put it on the fix list. Anything else → a decision ticket.
 
 - Doubt counts as no: a finding is fixed only when nothing is left to decide.
 - The spec is unclear → the decision ticket holds the precise question.
 - A skill that cannot write code puts the fix on its fix list for whoever builds; the run's fix pass takes it from there.
 
-## The round
+## Filing
 
-- One decision ticket per finding, through [../wayfinder/FILING.md](../wayfinder/FILING.md): `Origin:` from its table, the round kind from the profile's `round-kinds` for that origin (the default profile sends a build origin to `change`).
+- One decision ticket per finding, through [../wayfinder/FILING.md](../wayfinder/FILING.md): `Origin:` from its table.
 - FILING's merge and link rules hold: several findings that are one question → one decision ticket, every finding links to it; an open decision ticket asking the same → linked, no second one.
-- The round is opened or joined as FILING says. A `Frozen:` feature files nothing: the finding is reported and a linked idea offered.
-- The run stops once the round is open: no later step, no second attempt, no fix.
+- A `Frozen:` feature files nothing: the finding is reported and a linked idea offered.
+- The run stops once decision tickets are filed, and stays stopped until the tickets it filed are resolved or ruled out of scope: no later step, no second attempt, no fix.
 - The run files, it never answers: a decision ticket it files stays open for the PM.
 
 ## The retry
@@ -45,9 +45,9 @@ Both yes → fix it in the run, and put it on the fix list. Anything else → a 
   - `code-review`: both axes over the whole diff
   - `spec-test`: a new `test-run-N` over the whole plan
 - Never only the failed cases: the second run covers everything, so a regression a fix introduced shows too.
-- Anything the second run finds → reported to the PM, never fixed again; a question it raises is filed as a round, and the run stops.
+- Anything the second run finds → reported to the PM, never fixed again; a question it raises is filed as a decision ticket, and the run stops.
 - One retry, never two. A pass that filed anything has no retry.
 
 ## Done when
 
-Every finding is fixed or in a round; a pass that fixed something was followed by its one full retry; a stop names the round and its decision tickets.
+Every finding is fixed or in a decision ticket; a pass that fixed something was followed by its one full retry; a stop names the filed decision tickets by number and title.

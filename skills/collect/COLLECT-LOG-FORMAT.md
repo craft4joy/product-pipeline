@@ -9,7 +9,7 @@
 
 Harvested: 2026-12-10
 Since: 2026-12-01
-Round: change-3 · state: finished
+Tickets: 17, 18
 Read: 6 implementation tickets, 3 merge requests, 4 comments
 
 | Source | Item | Class | Decision ticket |
@@ -22,7 +22,7 @@ Read: 6 implementation tickets, 3 merge requests, 4 comments
 
 - `Harvested:` the date of the run; the newest one is the next run's harvest point
 - `Since:` the harvest point this run used, or `all`
-- `Round:` where the decision tickets were filed; `none` when no item needed one
+- `Tickets:` the numbers of the decision tickets filed, for example `17, 18`; `none` when no item needed one
 - `Source`: enough to find the item again: issue or merge request id, part (description, comment with author and date); with the local issue tracker the file and the line's date
 - `Item`: one behaviour, one line
 - A source item already in an earlier section is not listed again, unless it changed; then it is listed with `(changed)`

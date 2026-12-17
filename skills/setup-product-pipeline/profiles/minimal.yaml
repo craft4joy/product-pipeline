@@ -7,8 +7,7 @@ tracking-from: finished      # no changelog while drafting or reviewing
 build-state: finished
 truth-handover: finished
 
-round-kinds:
-  step: { opens-in: [specification, review] }
+gates: {}
 
 target-types: {}
 

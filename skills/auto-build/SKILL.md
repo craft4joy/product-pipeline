@@ -36,7 +36,7 @@ flowchart TD
 
 The spec half - `to-spec`, `check` and `spec-test plan` - runs while the feature is in `specification` ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "write-code"), and the feature stays there until the build move changes it.
 
-When both file into the same round, the analysis stays parallel and the filing does not: the round row and the decision ticket numbers are written once, one step's filing after the other's.
+When both file decision tickets, the analysis stays parallel and the filing does not: each step finishes, then files its decision tickets, one step's filing after the other's, so the numbers are written once. The run then stops once, and the report lists every filed decision ticket by number and title.
 
 Each step is its own skill's run: call that skill with the Skill tool; a user-invoked one cannot be called that way, so read its SKILL.md and follow it instead.
 
@@ -49,9 +49,9 @@ Each step is its own skill's run: call that skill with the Skill tool; a user-in
 
 A step that stops ends the run: no later step starts.
 
-A new invocation resumes at the step that stopped, never at the start: it reads the map and the feature folder for where the run stands.
-- Already past the spec half → the spec half is not run again.
-- The round it stopped on is resolved → the chain does not restart before that step.
+A new invocation reads the feature folder for where the run stands; [Starting again after a stop](#starting-again-after-a-stop) says where it resumes or restarts.
+- Already past the spec half → the spec half is not run again, unless a restart at `to-spec` applies.
+- The decision tickets the stopped step filed are resolved or ruled out of scope → the chain does not restart before that step, unless a restart at `to-spec` applies.
 
 ## The build move
 
@@ -60,15 +60,13 @@ Step 3, after the spec half. The target is the profile's `build-state` marker ([
 ```mermaid
 flowchart TD
     A["spec half done"] --> B{"anything open?"}
-    B -->|"open round, open or claimed decision ticket, Not yet specified"| C["show it, ask the PM, stop"]
+    B -->|"open or claimed decision ticket, Not yet specified"| C["show it, ask the PM, stop"]
     B -->|nothing| D["STATE.md: validate, show what is open, write State:"]
     D --> E["to-tickets"]
 ```
 
 - The move is blocked by anything open:
-  - A round `open` in the map's Rounds
-  - A decision ticket `Status: open`
-  - A decision ticket `Status: claimed`
+  - A decision ticket `Status: open` or `Status: claimed`
   - An item under Not yet specified
 - Blocked → show what is open and ask the PM; stop
   - The feature stays where it is
@@ -84,10 +82,10 @@ flowchart TD
 
 What a step finds is settled once, in [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md); this section only applies it to the run.
 
-- A step that files a round stops the chain: no later step starts, and the report carries the round id and its decision tickets.
+- A step that files decision tickets stops the chain: no later step starts, and the report names them by number and title.
 - A step whose fix pass fixed every finding runs its test once more, in full, before the chain goes on.
 - A certain fix found by `spec-test run` goes back to `implement-spec`; its second run is the whole plan again, a new test run.
-- Anything the second run still finds is reported: the run fixes it no further, and a round it files stops the run.
+- Anything the second run still finds is reported: the run fixes it no further, and a decision ticket it files stops the run.
 - One retry per step, never two.
 
 ## A profile ask
@@ -107,19 +105,30 @@ Before the run pushes or opens a merge request, `write-code.push` and `write-cod
 
 ```mermaid
 flowchart TD
-    A["Run"] -->|"A round opens"| B["Stop: the round and its decision tickets"]
-    B --> C["PM resolves the round"]
-    C -->|"New invocation: /auto-build F-12"| D["Continue from the map, the oldest open round first"]
-    D --> A
-    A -->|"push: ask or merge-request: ask"| E["Stop and ask the PM"]
-    E -->|Yes| F["Push or open the merge request"]
-    E -->|No| G["Nothing pushed, no merge request"]
+    A["Run"] -->|"decision tickets filed"| B["Stop: the decision tickets by number and title"]
+    B --> C["PM resolves or rules them out of scope"]
+    C -->|"New invocation: /auto-build F-12"| D{"Resolved: newer than the spec's Generated?"}
+    D -->|"a resolved ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
+    D -->|"only out-of-scope tickets"| F["Resume at the step that stopped, on the existing spec"]
+    F --> G["After the last step: one final to-spec"]
+    E --> A
+    A -->|"push: ask or merge-request: ask"| H["Stop and ask the PM"]
+    H -->|Yes| I["Push or open the merge request"]
+    H -->|No| J["Nothing pushed, no merge request"]
 ```
 
-- The run never starts itself: no background process watches the map.
-- A round the PM has resolved continues only on a new invocation, `/auto-build <feature-id>`; the stopped run does not go on by itself.
-- The new invocation reads the feature's map and continues from it, the oldest open round first; a round id as an argument adds nothing.
-- An ask is answered in the run; a round is not.
+- The run never starts itself: no background process watches the feature.
+- The PM's resolving continues the run only on a new invocation, `/auto-build <feature-id>`; the stopped run does not go on by itself.
+- The new invocation compares each resolved or out-of-scope decision ticket's `Resolved:` stamp with the spec's `Generated` stamp; no map row and no id as an argument adds anything.
+- A decision ticket `Status: resolved` newer than the spec → restart at `to-spec`, even when the run was past the spec half; an applied decision that removes behaviour counts the same.
+- Only decision tickets `Status: out-of-scope` newer than the spec → resume at the step that stopped, on the existing spec.
+  - After the last step, one final `to-spec` renders the new out-of-scope items and writes a changelog entry when one is due.
+  - `check`, `spec-test plan` and the tests are not run again.
+- Both kinds newer → restart at `to-spec`.
+- After a restart every later step runs again in order: `check` and `spec-test plan`, the build move (nothing to do when already in `build-state`), `to-tickets`, `implement-spec`, `spec-test run`.
+  - Each skill's own already-delivered logic limits the work; `to-tickets` cuts only decisions the implementation tickets do not deliver yet.
+  - No step is added.
+- An ask is answered in the run; a stop for decision tickets is not.
 
 ## The report
 
@@ -128,13 +137,13 @@ One line per step, as it ends: the step, its outcome and the files it wrote.
 ```text
 to-spec: done; features/open/F-12/F-12-spec.md
 check: done; features/open/F-12/material/check-cross-effects-1.md
-spec-test plan: stopped; features/open/F-12/tests/test-plan.md; round check-2; decision tickets: Plan unclear case, Duplicate rule, Missing boundary
+spec-test plan: stopped; features/open/F-12/tests/test-plan.md; decision tickets: 07 Plan unclear case, 08 Duplicate rule, 09 Missing boundary
 ```
 
-At a stop, the line adds the round id and the list of its decision tickets, by name.
+At a stop, the line adds the filed decision tickets, each by number and title.
 
 ## What the run leaves behind
 
-Its record is the step skills' records, the round rows and the map. `auto-build` writes no record of its own.
+Its record is the step skills' records and the map. `auto-build` writes no record of its own.
 
 Done when: every step has ended with its line, or one step has stopped and no later one ran.

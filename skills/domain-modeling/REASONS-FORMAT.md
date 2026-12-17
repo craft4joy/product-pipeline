@@ -66,10 +66,10 @@ Core entries are what other features read first (see [CONTEXT-LOOKUP.md](CONTEXT
 
 ## Known gaps
 
-An entry with the decision "left as it is", its reason, and the topic `known-gap`. `to-spec` renders these under Known gaps. Two cases:
+A decision "left as it is". `to-spec` renders these under Known gaps. The Answer heading of every known gap carries the tag `· known gap`, e.g. `### Rounding of drafts left as it is (D-31) · known gap`. A reason, when there is one, is an entry with the topic `known-gap`; with no reason the tagged heading and its no-reason marker stand alone. Two cases:
 
-- A finding of a check that the PM accepts as it is
-- A finding of a check ruled out of scope whose effect remains after release, and the PM confirms it is a known gap: this entry besides the `out-of-scope.md` entry; the decision ticket keeps `Status: out-of-scope` and gets the Answer heading for the id
+- A finding of a check that the PM accepts as it is: a known gap with or without a reason
+- A finding of a check ruled out of scope whose effect remains after release, and the PM confirms it is a known gap: the tagged Answer heading (and the entry, when there is a reason) besides the `out-of-scope.md` entry; the decision ticket keeps `Status: out-of-scope` and gets the Answer heading for the id
 
 ## Superseding
 

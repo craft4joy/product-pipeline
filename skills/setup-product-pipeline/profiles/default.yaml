@@ -4,15 +4,11 @@
 # fixed states, not configurable: idea, backlog, selected, specification, review, finished
 downstream: [delivery, approval, released]
 
-tracking-from: review        # from here on every round writes a changelog entry
+tracking-from: review        # from here on a resolved decision ticket is due in the changelog
 build-state: delivery        # where the feature is built
 truth-handover: released     # on entering: spec frozen, the code is the source of truth
 
-round-kinds:
-  step:    { opens-in: [specification] }
-  change:  { opens-in: [specification, review, finished, downstream], fed-by: [idea, review, collected, test, questionnaire, build] }
-  request: { opens-in: any, changelog: always, records: requester }
-  check:   { opens-in: any, fed-by: [check, test] }
+gates: {}
 
 target-types: {}
 

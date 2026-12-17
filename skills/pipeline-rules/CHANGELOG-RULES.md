@@ -1,26 +1,35 @@
 # Changelog rules
 
-`features/<band>/<ID>/CHANGELOG.md`. Written only by `to-spec`, when it regenerates the spec after a resolved round.
+`features/<band>/<ID>/CHANGELOG.md`. Written only by `to-spec`, when it regenerates the spec.
 
 ## When an entry is written
 
-Either is enough:
+One entry per `to-spec` run, never one per decision ticket.
 
-1. The round's kind has `changelog: always` in the profile
-2. The feature's state, when the round was opened, is at or past `tracking-from`
+A decision ticket is due when either holds:
 
-Otherwise the spec is regenerated without an entry.
+1. Its `State:` is at or past `tracking-from`
+2. It has a `Requested by:` line
 
-- A round whose outcomes changed nothing in the spec (the spec and the interaction spec count together), while one of the two holds, gets an entry with the single line `No change to the spec.`, so that every round that needed an entry has one
+- A decision ticket that is not due is never a candidate again
+- The entry covers every due decision ticket with `Status: resolved` whose `Resolved:` stamp is later than the `Generated` stamp of the previous spec
+  - The previous spec is the one on disk before this run overwrites it
+  - No previous spec → every due resolved decision ticket
+- A decision ticket with `Status: out-of-scope` is covered the same way, through its `out-of-scope.md` entry
+- A new `out-of-scope.md` item counts as a change of the spec, because the spec renders it
+- A due decision ticket with a `Requested by:` line is always shown in the entry
+  - It changed the spec (the spec and the interaction spec count together): its item line is the change
+  - It changed nothing: its line is `No change to the spec: <decision ticket name> — requested by <name>, <date>`
+- No covered decision ticket has a requester and the spec did not change → no entry is written
+- The single-line entry `No change to the spec.` does not exist
 
 ## Entry
 
 ```markdown
-## 2026-12-10 — change-3 · state: review
+## 2026-12-17 14:30 — requested by Dana, Lee
 
-Requested by: Dana (only when the round kind records a requester)
-
-- Partial months are charged per full day, was per half month — [D-23](reasons.md), [decision ticket 07](tickets/closed/07-rounding-of-partial-months.md)
+- Partial months are charged per full day, was per half month — requested by Dana, 2026-12-08 — [D-23](reasons.md), [decision ticket 07](tickets/closed/07-rounding-of-partial-months.md)
+- No change to the spec: Export of draft invoices — requested by Lee, 2026-12-09
 - Removed: export of draft invoices — [out-of-scope.md](out-of-scope.md#draft-invoices)
 - Ruled out: yearly plans — [out-of-scope.md](out-of-scope.md#yearly-plans)
 - Terms: "partial month" is now "partial period" — [GLOSSARY.md](../../GLOSSARY.md)
@@ -29,8 +38,10 @@ Reversible: yes · Reach: invoices of mid-month starters
 For whoever builds: recalculate open invoices
 ```
 
-- Heading: the day the entry is written, round id (`{kind}-{n}`), the round's state stamp
-- Order: newest first; two entries written the same day → the round opened later goes on top
+- Heading: the run's `Generated` stamp, the same string as in the spec header (`## 2026-12-17 14:30`); no round id, no state stamp
+- Requesters: when any covered decision ticket has a `Requested by:` line, the heading adds ` — requested by <names>`, every distinct requester once, comma-separated; none → the stamp alone
+- An item line from a decision ticket with a `Requested by:` line ends with `— requested by <name>, <date>` before its links
+- Order: newest first
 - An entry is never rewritten; a correction is a new entry
 - A link to a reason entry carries no anchor: `../domain-modeling/REASONS-FORMAT.md`, "Linking to an entry"
 
@@ -47,14 +58,14 @@ One line per item, of one of four kinds:
 
 ## Reversible, Reach, For whoever builds
 
-Required by the feature's state at the moment the entry is written, never by the round's state stamp.
+Required by the feature's state at the moment the entry is written, never by a decision ticket's `State:`.
 
 | Line | Required when that state is |
 |---|---|
 | `Reversible`, `Reach` | at or past `finished` |
 | `For whoever builds` | at or past `build-state`; the actions the change causes |
 
-- One line each per entry, merged from the `Consequences:` of the round's decisions (`../domain-modeling/REASONS-FORMAT.md`)
+- One line each per entry, merged from the `Consequences:` of the covered decisions (`../domain-modeling/REASONS-FORMAT.md`)
 - `Reversible: no` if any part is not
 - `Reach`: the union
-- Required and not on record, also for a round with no applied decision → `to-spec` asks the PM for exactly what is missing
+- Required and not on record, also for a run with no applied decision → `to-spec` asks the PM for exactly what is missing

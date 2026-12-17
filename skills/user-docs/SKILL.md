@@ -85,7 +85,7 @@ Patches, never a rewrite: the PM's completed placeholders and own passages stay.
 2. **Collect the changes** since the stamp:
    - Entries of `features/<band>/<ID>/CHANGELOG.md` dated after the stamp's day; an entry of the same day counts when the document does not yet show its change (`../pipeline-rules/CHANGELOG-RULES.md`)
    - Decision ids in the document's trace comments that the spec no longer carries; decision ids of the spec that no trace comment names
-   - The second line catches what no entry covers: rounds before `tracking-from` write none
+   - The second line catches what no entry covers: decision tickets not yet due write none
 3. **Map each change to passages**:
 
 | Change | Passages |

@@ -100,7 +100,7 @@ The write-code skills ship as a separate plugin and stay unused while the profil
 One file in your workspace, `pipeline.yaml`, holds everything that is yours and not the pipeline's. Setup writes it; you can edit it directly later, or re-run `/setup-product-pipeline`:
 
 - The states after a spec is finished, and three markers on them: where changes start being logged, where the feature is built, where the spec is frozen
-- Your round kinds: which kinds of change rounds exist, who feeds them, which always write a changelog
+- Your gates: from which state on a change meets a question, and which
 - Your target types: what an idea can be specific to (a customer, a product part, ...)
 - Your issue tracker, if any: GitHub, GitLab or Jira shipped, any other described in prose; without one everything lives in files
 - Your wiki, if any: Confluence shipped, any other described in prose

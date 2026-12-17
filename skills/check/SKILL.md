@@ -43,9 +43,9 @@ Then:
 3. Write the run record: [RUN-RECORD.md](RUN-RECORD.md)
 4. File the findings: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `check`
 5. Add each decision ticket's link to its finding in the run record
-6. Report: counts, one line per finding, the round id, the files changed
+6. Report: counts, one line per finding, the filed decision tickets by number and title, the files changed
 
-A run without findings still writes its record, says the spec is clean for this kind, and opens no round.
+A run without findings still writes its record, says the spec is clean for this kind, and files no decision ticket.
 
 ## Completion criterion
 
