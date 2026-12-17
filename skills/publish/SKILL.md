@@ -2,6 +2,7 @@
 name: publish
 description: Keep the outward copy of a feature's spec in step - one spec issue in the issue tracker, optionally a wiki page - after the spec was regenerated.
 disable-model-invocation: true
+argument-hint: '[F-12]'
 ---
 
 # Publish

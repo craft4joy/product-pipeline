@@ -2,6 +2,7 @@
 name: grill-with-docs
 description: A relentless interview on a feature's decision tickets, context first, which also writes the records (answers, reasons, glossary, rules) as we go.
 disable-model-invocation: true
+argument-hint: '[F-12] [<decision ticket> | <round id>]'
 ---
 
 Call the Skill tool twice, for "grilling" and "domain-modeling". Everything below places that interview in a feature: what it reads first, what it works on, what it writes at the end.

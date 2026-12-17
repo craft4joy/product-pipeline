@@ -2,6 +2,7 @@
 name: to-spec
 description: "Regenerate a feature's spec, its interaction spec when the map requires one, and its changelog entry when due, from the records: no interview, just synthesis of what is already decided."
 disable-model-invocation: true
+argument-hint: '[F-12]'
 ---
 
 This skill takes a feature's records and produces its spec. Do NOT interview the user; just synthesize what is on record. The conversation is not a source: something said but not recorded is not in the spec.

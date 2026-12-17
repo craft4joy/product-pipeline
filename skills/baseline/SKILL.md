@@ -1,6 +1,7 @@
 ---
 name: baseline
 description: Create and keep the baseline - what the product does today, every fact with its source and an evidence tag. Use to document shipped behaviour of a product or product part, repair the baseline after code changes, record answers to its open questions, or fold a frozen feature's spec into it.
+argument-hint: '[create | update | answer | fold] [<product> | F-12]'
 ---
 
 # Baseline

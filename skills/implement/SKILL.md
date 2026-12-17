@@ -2,6 +2,7 @@
 name: implement
 description: "Implement a piece of work based on a spec or set of implementation tickets."
 disable-model-invocation: true
+argument-hint: '[<spec | implementation ticket>]'
 ---
 
 Implement the work described by the user in the spec or implementation tickets.

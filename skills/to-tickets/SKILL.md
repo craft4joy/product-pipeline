@@ -2,6 +2,7 @@
 name: to-tickets
 description: Break a feature's finished spec into a set of tracer-bullet implementation tickets, each declaring its blocking edges, the spec rules and interaction spec parts it delivers and the test-plan cases that cover it, published to the profile's issue tracker.
 disable-model-invocation: true
+argument-hint: '[F-12]'
 ---
 
 # To Tickets
