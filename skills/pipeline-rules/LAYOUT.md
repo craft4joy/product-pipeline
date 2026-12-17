@@ -4,7 +4,7 @@
 CLAUDE.md                       rules for every session; setup adds its `## Agent skills` block
 .claude/                        optional workspace defaults and settings; installed plugins supply the skills and guards
 repos/                          optional: code checkouts, git-ignored
-opencode.jsonc                  OpenCode config: plugin entries, and the generated permissions block of the workspace-scope boundary
+opencode.jsonc                  OpenCode config: plugin entries
 pipeline.yaml                   the profile
 GLOSSARY.md                     terms only
 GLOSSARY-MAP.md                 only with several contexts: product parts, or one per code repo
