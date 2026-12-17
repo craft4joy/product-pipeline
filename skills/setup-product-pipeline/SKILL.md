@@ -67,7 +67,7 @@ Every question has the same shape:
 | 2 | `id-pattern` | always | how feature ids look; existing `features/` folders decide the recommendation |
 | 3 | code repos | always | see **Code repos** below; none is a valid answer |
 | 4 | `downstream` | always | ordered states after `finished`; none is fine. Explainer: up to `finished` the states are fixed (`idea, backlog, selected, specification, review, finished`); what happens after is the team's (`../pipeline-rules/LIFECYCLE.md`) |
-| 5 | `tracking-from` | always | from which state every resolved round writes a changelog entry; options: the fixed states and the ones from 4 |
+| 5 | `tracking-from` | always | from which state a resolved decision ticket is due in the changelog; options: the fixed states and the ones from 4 |
 | 6 | `build-state` | only with downstream states | the downstream state in which the feature is built; options: the states from 4 |
 | 7 | `truth-handover` | always | on entering this state the spec is frozen and the code becomes the source of truth; options: `finished` and the states from 4. Without downstream states: `finished`, shown and confirmed |
 | 8 | `gates` | only with downstream states | "From which state on should a change meet a gate? Name the state and the question." One entry per state, no `any`; default none (`../pipeline-rules/PROFILE.md`, "Gates") |

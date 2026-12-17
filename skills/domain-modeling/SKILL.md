@@ -92,7 +92,7 @@ Written when the decision ticket resolves, in one go, in this order:
 
 - The reason is written only in `reasons.md`; the rejected options only in the Answer
 - A fact gets no id and no entry; an Answer of facts only (a settled fact, a glossary-only change) is complete without one
-- Status lines, the map and the round are the calling flow's to update, not this skill's
+- Status lines and the map are the calling flow's to update, not this skill's
 
 ### A reason holds beyond the feature → product rule
 

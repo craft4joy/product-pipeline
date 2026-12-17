@@ -4,7 +4,7 @@
 # fixed states, not configurable: idea, backlog, selected, specification, review, finished
 downstream: [delivery, approval, released]
 
-tracking-from: review        # from here on every round writes a changelog entry
+tracking-from: review        # from here on a resolved decision ticket is due in the changelog
 build-state: delivery        # where the feature is built
 truth-handover: released     # on entering: spec frozen, the code is the source of truth
 

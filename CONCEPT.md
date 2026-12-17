@@ -92,7 +92,7 @@ The ten core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/
 
 ```mermaid
 flowchart LR
-    C["Change<br/>PM · idea · review · check · dev decision · test deviation"] --> T["decision tickets<br/>in a round, stamped"]
+    C["Change<br/>PM · idea · review · check · dev decision · test deviation"] --> T["decision tickets<br/>stamped with their state"]
     T --> G["grill-with-docs<br/>context first, reason asked"]
     G --> A["Answer in the decision ticket<br/>reasons entry or no-reason marker"]
     A --> S["to-spec regenerates"]
