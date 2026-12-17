@@ -7,12 +7,12 @@
 
 Type: grilling
 Origin: review
-Round: change-1 · state: review
+State: review
 Driver: HITL
 Blocked by: 04
 Status: resolved
 Resolved: 2026-12-10 14:30
-Requested by: Dana
+Requested by: Dana · 2026-12-08
 <only when a decision held here is superseded: Superseded by: <D-x → successor · …>>
 <only when a decision here supersedes another: Supersedes: <D-x · …>>
 
@@ -23,7 +23,6 @@ How is a partial month rounded when a subscription starts mid-month?
 ## Context
 
 <optional: pointers to what the question came from: a review remark, a collected dev decision, a test deviation, an idea. Links, not copies>
-<in a round whose kind has a gate: the line `Gate: passed` once the item passed it>
 <when someone outside the session was already asked: the line `Consulted: <who>, <date>`>
 <in a catch-up, for what is specified without a decision record: the line `Taken over: <link>, "<heading>"`>
 
@@ -60,14 +59,16 @@ Same rule; replaces the half-month rule.
 |---|---|
 | `Type:` | how it is resolved: `research`, `prototype`, `grilling` (default), `task` |
 | `Origin:` | where it came from: `pm`, `idea`, `review`, `check`, `collected`, `test`, `questionnaire`, `build` |
-| `Round:` | round id `{kind}-{n}` and the state stamp |
+| `State:` | the feature's `State:` at filing, in the profile's own state names; written by whoever files the decision ticket (`wayfinder`, the filing skills, `grill-with-docs`); never changed afterwards, a later state move of the feature does not touch it; not the map's `State:` line, which is the feature's current state |
 | `Driver:` | `HITL` (worked with a human) or `AFK` (the agent alone) |
 | `Blocked by:` | numbers of decision tickets that must be resolved first; empty = none |
 | `Status:` | `open`, `claimed`, `resolved`, `out-of-scope` |
 | `Resolved:` | `YYYY-MM-DD HH:MM` from `date '+%Y-%m-%d %H:%M'` at the write moment, written together with `Status: resolved` or `Status: out-of-scope`; what tells a spec generated before it from one generated after it; never estimated, rounded, or taken at session start |
-| `Requested by:` | only when the round kind records a requester |
+| `Requested by:` | `<name> · <date>`, only when the PM names who asked, in the PM's own words at filing; a skill never prompts for it; the date is the day the PM names it (`YYYY-MM-DD`) unless the PM gives another; one request that yields several decision tickets puts the line on each; may be added on the PM's word until the decision ticket is resolved, the date defaulting to the day it is added unless the PM states the real request date; a resolved decision ticket is not edited |
 | `Superseded by:` | exactly one `Superseded by:` line, in the header before the first `##`; only when a decision held here is superseded; one mapping per superseded id held here, mappings separated by ` · `: `D-01 → D-22 · D-02 → D-22`; only superseded ids are listed — unlisted ids are unaffected; the successor is qualified `F-03 D-01` when it sits in another feature; a later supersession extends that same line, never a second one |
 | `Supersedes:` | exactly one `Supersedes:` line, in the header before the first `##`; only when a decision here supersedes another; one claim per superseded decision, claims separated by ` · `: `D-11`; qualified `F-01 D-02` when the old decision sits in another feature; written even with no entry — this decision needs no `reasons.md` entry for the claim to stand |
+
+Legacy lines are ignored: `Round:` and `Gate: passed` in a decision ticket written before this format are neither read nor written.
 
 `## Context` may hold `Consulted: <who>, <date>`: the question was already put to that person; read by `grill-with-docs` before it offers a questionnaire.
 

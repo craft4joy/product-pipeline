@@ -2,12 +2,12 @@
 name: grill-with-docs
 description: A relentless interview on a feature's decision tickets, context first, which also writes the records (answers, reasons, glossary, rules) as we go.
 disable-model-invocation: true
-argument-hint: '[F-12] [<decision ticket> | <round id>]'
+argument-hint: '[F-12] [<decision ticket numbers>]'
 ---
 
 Call the Skill tool twice, for "grilling" and "domain-modeling". Everything below places that interview in a feature: what it reads first, what it works on, what it writes at the end.
 
-Invoked with a feature id, and optionally one decision ticket or one round: `/grill-with-docs F-12`, `/grill-with-docs F-12 07`, `/grill-with-docs F-12 <round id>`.
+Invoked with a feature id, and optionally decision ticket numbers to narrow it: `/grill-with-docs F-12`, `/grill-with-docs F-12 07`, `/grill-with-docs F-12 07 09`.
 
 ```mermaid
 flowchart LR
@@ -26,9 +26,8 @@ flowchart LR
 1. Read the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md)) and the feature's map.
 2. A `Frozen:` line on the map → refuse and offer a linked idea, as [../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature" says. No map → say that `/wayfinder` charts one, and stop.
 3. Pick the decision tickets:
-   - One named → that one
-   - A round named → its decision tickets on the frontier
-   - Neither → the frontier of the oldest open round
+   - Numbers named → those decision tickets
+   - None named → the whole frontier
    - Frontier: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)
 4. Sort by `Type:`:
    - `grilling` → this session
@@ -133,8 +132,7 @@ In one go, at the end of the session.
 3. **Status.** Set each decision ticket's `Status:` as section 4 says; a ticket settled `resolved` or `out-of-scope` moves to `tickets/closed/` in the same operation, links recomputed ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Claim and resolve"); `claimed` does not move.
 4. **Map**, per [../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md):
    - Decisions so far: one line per resolved decision ticket, by name, with gist and decision ids
-   - Not yet specified: graduate every patch the answers made specifiable into new decision tickets of the same round ([../wayfinder/ROUNDS.md](../wayfinder/ROUNDS.md), step 6); clear each graduated patch; a patch that is already a live decision ticket, in any round, is cleared without a new one; add fog the session surfaced
-   - Rounds: the row becomes `resolved` once every decision ticket of the round is resolved or out of scope
+   - Not yet specified: graduate every patch the answers made specifiable into new decision tickets ([../wayfinder/SKILL.md](../wayfinder/SKILL.md), "File items"), each with `State:` set to the map's `State:` of this moment; clear each graduated patch; a patch that is already a live decision ticket is cleared without a new one; add fog the session surfaced
    - `State:` is not touched
    - `Interaction spec:` set or changed, only when the PM decided it in this session
 5. **Report**, by name: what was applied, what was ruled out, what stays open and what it waits for, what is new on the frontier.
