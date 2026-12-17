@@ -9,6 +9,8 @@ You have been provided a spec. This spec should have implementation tickets asso
 
 The issue tracker should have been provided to you. If not, tell the user to run `/setup-product-pipeline`.
 
+Invoked with a feature id: `/implement-spec F-12`.
+
 The goal is the entire spec implemented on a single **integration branch**, with every implementation ticket resolved the way the issue tracker closes work.
 
 The implementation tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of implementation tickets which are ready to be grabbed.
