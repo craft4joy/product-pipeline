@@ -1,6 +1,7 @@
 ---
 name: retro
 description: "Conduct a retrospective on a coding session."
+argument-hint: "Which session should I look back on?"
 disable-model-invocation: true
 ---
 

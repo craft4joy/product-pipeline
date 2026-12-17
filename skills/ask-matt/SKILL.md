@@ -1,6 +1,7 @@
 ---
 name: ask-matt
 description: Ask which skill or flow fits your situation, or where a feature stands and what is still to do. A router over the skills of the product pipeline, plus the derived status.
+argument-hint: "F-12, status, or what you're trying to do"
 disable-model-invocation: true
 ---
 

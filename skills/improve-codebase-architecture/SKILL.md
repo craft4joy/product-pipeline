@@ -1,6 +1,7 @@
 ---
 name: improve-codebase-architecture
 description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+argument-hint: "Which module, subsystem, or pain point should I look at?"
 disable-model-invocation: true
 ---
 
