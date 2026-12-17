@@ -39,11 +39,12 @@ Done when the PM has seen, by name, what this session covers and what it leaves.
 
 ## 2. Triage by the gate
 
-Only for a round whose kind has a `gate` in the profile, and only for decision tickets without `Gate: passed` in their Context.
+Only for a decision ticket whose `State:` line holds a state that has a gate in the profile's `gates`.
 
-- Put the gate's question per item, with a recommended answer, before any other question on it
-- Passes → it is grilled like any other
-- Fails → not done, or deferred, as section 4 says
+- A gated ticket that is still open meets its gate again at the start of every grilling session
+- Put the gate's question per ticket, with a suggested answer, before any other question on it; the PM decides whether the gate is reached and has the last word
+- Passes → it is grilled like any other; nothing is recorded on the ticket
+- Fails → ruled out of scope, deferred per the profile's `deferred-outcome`, or not done, as section 4 says
 
 ## 3. The interview
 

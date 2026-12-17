@@ -73,7 +73,7 @@ A starting situation that generates work, then merges onto the main flow.
 
 - **The spec fell behind what was built, or the feature was specified outside the pipeline** → `/wayfinder catch-up <ID>`: snapshot, one round fed by `/collect --all` and by `/spec-test run`, then steps 3–4. Once per feature; never publishes.
 - **A team's own rules for every spec** → `rules/spec.md` in the product repo, read by `/to-spec` and `/check quality`.
-- **A change after the spec exists** (a request, a review remark, a correction) → `/wayfinder` opens a round of the fitting round kind from the profile; then steps 3–4. An item that fails its round's gate goes to the profile's `deferred-outcome`.
+- **A change after the spec exists** (a request, a review remark, a correction) → `/wayfinder` files decision tickets; then steps 3–4. A ticket that fails its state's gate in grilling goes to the profile's `deferred-outcome`.
 - **A question needs a runnable answer** → a decision ticket of type `prototype`, resolved through **`/prototype`**; the prototype is linked from the decision ticket.
 - **A fact is missing** → a decision ticket of type `research`; **`/research`** reads primary sources in the background and leaves a cited file in the feature's `material/`.
 - **Only someone else knows** → **`/to-questionnaire`**; what comes back enters as decision tickets.

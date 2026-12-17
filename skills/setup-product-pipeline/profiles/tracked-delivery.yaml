@@ -1,7 +1,6 @@
 # Example of a larger team: several PMs, a dev team that builds in stages, a tracker and a wiki,
 # a rollout and a monitoring phase after release. Post-release feedback still changes the spec,
 # because the handover sits at the end.
-# Process words of this team (amendment, refinement) exist only here, as round kinds.
 
 downstream: [implementation, approval, rollout, monitoring, closed]
 
@@ -9,12 +8,9 @@ tracking-from: review
 build-state: implementation
 truth-handover: closed
 
-round-kinds:
-  step:       { opens-in: [specification] }
-  amendment:  { opens-in: [review, finished, implementation, approval], fed-by: [idea, review, collected, test, questionnaire] }
-  refinement: { opens-in: [rollout, monitoring], gate: "Must this happen right now?" }
-  request:    { opens-in: any, changelog: always, records: requester }
-  check:      { opens-in: any, fed-by: [check, test] }
+gates:
+  rollout:    "Must this happen right now?"
+  monitoring: "Must this happen right now?"
 
 target-types:
   customer:     { route: tagged-backlog }

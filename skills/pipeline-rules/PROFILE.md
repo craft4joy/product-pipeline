@@ -1,6 +1,6 @@
 # Profile
 
-`pipeline.yaml` at the repo root. One team's instance of the pipeline. Skills read keys and markers from it; no skill carries a state name, round kind or target type of its own.
+`pipeline.yaml` at the repo root. One team's instance of the pipeline. Skills read keys and markers from it; no skill carries a state name, gate question or target type of its own.
 
 ## Keys
 
@@ -10,10 +10,10 @@
 | `tracking-from` | state from which a decision ticket filed in it is due for the changelog entry | `review` |
 | `build-state` | downstream state in which the feature is built | `delivery` |
 | `truth-handover` | on entering this state the spec is frozen | `released` |
-| `round-kinds` | map of kind → `opens-in`, `fed-by`, `gate`, `changelog`, `records` | `step`, `change`, `request`, `check` |
+| `gates` | map of state name → a question, one entry per state | none |
 | `target-types` | map of type → `route`, optional `values` | none |
 | `grilling` | `frontier` or `one-at-a-time` | `frontier` |
-| `deferred-outcome` | where an item goes that fails its gate | `new idea` |
+| `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
 | `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
 | `baseline` | `use: on/off`, `kept-current-by: spec / team / build` | off |
@@ -33,11 +33,7 @@ tracking-from: review
 build-state: delivery
 truth-handover: released
 
-round-kinds:
-  step:    { opens-in: [specification] }
-  change:  { opens-in: [specification, review, finished, downstream], fed-by: [idea, review, collected, test, questionnaire, build] }
-  request: { opens-in: any, changelog: always, records: requester }
-  check:   { opens-in: any, fed-by: [check, test] }
+gates: {}
 
 target-types: {}
 
@@ -59,13 +55,13 @@ user-docs:
 # pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
 
-## Round kinds
+## Gates
 
-- `opens-in`: list of states, `downstream` for every downstream state, or `any`
-- `fed-by`: the origins (the `Origin:` values of a decision ticket: `idea`, `review`, `check`, `collected`, `test`, `questionnaire`, `build`) whose decision tickets go into a round of this kind; a skill filing decision tickets picks the kind that lists its origin and may open in the current state, and asks the PM when none or several fit
-- `gate`: a question every item must pass; an item that fails goes to `deferred-outcome`
-- `changelog: always`: every round of this kind writes a changelog entry, whatever the state
-- `records: requester`: the round notes who asked
+- `gates`: state name → a question, one entry per state; no `any` key, a gate for every state is written once per state
+- The gate applies to a decision ticket whose `State:` line holds a state that has a gate
+- Grilling asks it per ticket (`../grill-with-docs/SKILL.md`, "Triage by the gate"); the agent suggests, the PM decides and has the last word
+- A ticket that fails is ruled out of scope, goes to `deferred-outcome`, or is not done
+- Filing never asks a gate; the ticket records no gate result
 
 ## Target types
 

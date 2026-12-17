@@ -70,8 +70,8 @@ Every question has the same shape:
 | 5 | `tracking-from` | always | from which state every resolved round writes a changelog entry; options: the fixed states and the ones from 4 |
 | 6 | `build-state` | only with downstream states | the downstream state in which the feature is built; options: the states from 4 |
 | 7 | `truth-handover` | always | on entering this state the spec is frozen and the code becomes the source of truth; options: `finished` and the states from 4. Without downstream states: `finished`, shown and confirmed |
-| 8 | `round-kinds`, one question per kind | always | for each kind in the recommended profile: keep / change / drop, showing its `opens-in`, `fed-by`, `gate`, `changelog`, `records` (`../pipeline-rules/PROFILE.md`, "Round kinds"); then one question: "add another kind your team names and treats differently?", repeated until no |
-| 9 | `deferred-outcome` | only when a kind has a `gate` | where an item goes that fails its gate |
+| 8 | `gates` | only with downstream states | "From which state on should a change meet a gate? Name the state and the question." One entry per state, no `any`; default none (`../pipeline-rules/PROFILE.md`, "Gates") |
+| 9 | `deferred-outcome` | only when a gate exists | where a decision ticket goes that fails its gate |
 | 10 | `target-types` | always | "can an idea be specific to something: a customer, a product part, a plan tier, an existing feature?" None is a valid answer. With two or more code repos from 3: recommend a type `repo`, `route: tagged-backlog`, `values` = the repo names, so decisions and ideas can be cut by repo |
 | 10a | per target type: `route`, then `values` | per type named in 10 | `route`: `tagged-backlog` or `existing-feature`; `values`: a fixed list, or any |
 | 11 | `grilling` | always | `frontier` (every askable question in one round) or `one-at-a-time` |
