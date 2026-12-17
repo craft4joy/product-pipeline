@@ -11,7 +11,7 @@ The vocabulary and rules every pipeline skill works by. Read the part you need; 
 - Lifecycle, the three markers, source of truth, state stamp: [LIFECYCLE.md](LIFECYCLE.md)
 - Where every file lives: [LAYOUT.md](LAYOUT.md)
 - When a changelog entry is written and what it holds: [CHANGELOG-RULES.md](CHANGELOG-RULES.md)
-- What a step does with a finding (fix, retry once, a round): [FINDINGS.md](FINDINGS.md)
+- What a step does with a finding (fix, retry once, a decision ticket): [FINDINGS.md](FINDINGS.md)
 
 ## Core rules
 

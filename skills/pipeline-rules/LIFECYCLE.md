@@ -16,7 +16,7 @@ stateDiagram-v2
     review --> specification: decision tickets from review
     review --> finished
     finished --> downstream
-    downstream --> specification: stamped round, only before the handover
+    downstream --> specification: decision tickets, only before the handover
     downstream --> frozen: truth-handover
     frozen --> [*]
 ```
@@ -33,14 +33,14 @@ stateDiagram-v2
 |---|---|
 | `tracking-from` | from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run |
 | `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
-| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further rounds |
+| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further decision tickets |
 
 ## Source of truth
 
 | Phase | Truth | Deviation is settled by |
 |---|---|---|
 | before `finished` | the records (decision tickets, `reasons.md`); the spec renders them | a decision ticket |
-| `finished` up to the handover | the spec; the build is tested against it | spec is right → fix the build; build is right → decision ticket, round, regenerated spec |
+| `finished` up to the handover | the spec; the build is tested against it | spec is right → fix the build; build is right → decision ticket, regenerated spec |
 | after the handover | the code; the baseline describes it | a new idea linked to the frozen feature |
 
 - A build never changes behaviour without a decision record
@@ -49,7 +49,7 @@ stateDiagram-v2
   - `State:` set to the handover state, `Frozen: {date}` added to the map
   - One last `/to-spec` run renders the frozen header (`../to-spec/SPEC-TEMPLATE.md`) in the spec and in every interaction spec file; with that header present `to-spec` refuses
   - With `baseline.use: on` and `kept-current-by: spec`: the spec's behaviour rules fold into the baseline, tagged with the feature id
-- After the handover a skill refuses to open a round on the feature and offers a linked idea instead
+- After the handover a skill refuses to file a decision ticket on the feature and offers a linked idea instead
 
 ## State stamp
 
