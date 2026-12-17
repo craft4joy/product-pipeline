@@ -7,7 +7,7 @@ Product Pipeline is a harness for product managers who specify features that oth
 A request stays open only if it clears both parts:
 
 1. **Observed problem.** It describes something that went wrong in a real session: what was run, what the skill did, what was expected. "It would be better if" does not clear this part
-2. **Fits the concept.** It does not contradict a core rule in [CONCEPT.md](CONCEPT.md), and it is not a team's own process. A team's states, round kinds, target types and tools belong in that team's profile, not in the skills
+2. **Fits the concept.** It does not contradict a core rule in [CONCEPT.md](CONCEPT.md), and it is not a team's own process. A team's states, target types and tools belong in that team's profile, not in the skills
 
 ## Not taken
 
@@ -15,7 +15,7 @@ A request stays open only if it clears both parts:
 
 - Skills for one company's tools or data
 - A new skill for behaviour that composes from existing ones
-- Process vocabulary in the skills: round kinds and states are profile entries
+- Process vocabulary in the skills: states are profile entries
 - A tracker backend as code: any tracker is described as a workflow file in `docs/agents/`
 
 ## New skills from upstream

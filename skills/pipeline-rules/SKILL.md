@@ -36,8 +36,6 @@ Fixed in every profile.
 - **Decision ticket**: one open question on a feature's map; its resolution is a decision or a fact
 - **Answer**: the `## Answer` section of a decision ticket, holding the decisions taken and the facts with their sources
 - **Implementation ticket**: one slice of build work, cut from the finished spec by `to-tickets`
-- **Round**: decision tickets opened together, of one round kind, stamped with the lifecycle state
-- **Closing round**: the final questions at the end of grilling — rank by exception, and reasons for decisions still without one
 - **Target**: one value of a target type (customer, product part, ...) an idea or feature is specific to
 - **Truth handover**: the moment the spec is frozen and the code becomes the source of truth
 - Always say "decision ticket" or "implementation ticket", never a bare "ticket"
