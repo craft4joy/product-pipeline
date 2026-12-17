@@ -1,7 +1,7 @@
 ---
 name: user-docs
 description: User documentation of a feature, one document per audience (end users, administrators, internal teams), written from the generated spec alone and organised by task - create it, patch it after the spec changed, or see whether it is current.
-argument-hint: '[F-12] [create | update | status] [audience]'
+argument-hint: '[create | update | status] F-12 [audience]'
 disable-model-invocation: true
 ---
 
