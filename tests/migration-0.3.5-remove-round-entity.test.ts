@@ -155,7 +155,7 @@ describe("migration 0.3.5 remove the round entity", () => {
     assert.doesNotMatch(yaml, /fed-by|changelog: always|records:/)
     assert.match(yaml, /^deferred-outcome: new idea$/m)
     assert.match(yaml, /^issue-tracker: local$/m)
-    assert.match(yaml, /^pipeline-version: 0\.3\.5$/m)
+    assert.match(yaml, /^pipeline-version: 0\.3\.4$/m)
   })
 
   test("T7.13 a profile without a gate", () => {

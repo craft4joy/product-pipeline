@@ -106,7 +106,6 @@ def parse_list(value):
 
 lines = read(profile).split("\n")
 start = next((i for i, l in enumerate(lines) if re.match(r"round-kinds:", l)), None)
-version_re = re.compile(r"^pipeline-version:.*$")
 
 downstream = []
 for l in lines:
@@ -184,13 +183,6 @@ if start is not None:
     if not replacement and start < len(lines) and start > 0 and lines[start] == "" and lines[start - 1] == "":
         del lines[start]
     print("pipeline.yaml: round-kinds removed" + ("; gates written" if replacement else ""))
-
-for i, l in enumerate(lines):
-    if version_re.match(l) and l.strip() != "pipeline-version: 0.3.5":
-        current = l.partition(":")[2].strip()
-        if tuple(int(p) for p in re.findall(r"\d+", current)[:3]) < (0, 3, 5):
-            lines[i] = "pipeline-version: 0.3.5"
-            print("pipeline.yaml: pipeline-version set to 0.3.5")
 
 out = "\n".join(lines)
 if out != read(profile):
