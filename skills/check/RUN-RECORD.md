@@ -7,7 +7,7 @@
 
 Date: 2026-12-10
 Spec as of: 2026-12-09 12:00
-Round: check-3 · state: review
+Tickets: 14
 
 ## Findings
 
@@ -22,7 +22,7 @@ Round: check-3 · state: review
 ## Header
 
 - `Spec as of:` the timestamp in the spec's header, copied exactly ([../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp"); read by the next run to tell whether a check is due
-- `Round:` the round the decision tickets were filed into, with its state stamp; `none` when nothing was filed
+- `Tickets:` the numbers of the decision tickets filed, for example `07, 08`; `none` when nothing was filed
 
 ## Finding, per kind
 

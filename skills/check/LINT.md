@@ -37,7 +37,6 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | Glossary term no longer used | the term appears in no spec, decision ticket, rule or idea |
 | Same term, two meanings, no cross-reference | two context glossaries define a term differently and neither names the other |
 | Map out of step | a context in `GLOSSARY-MAP.md` names a repo missing from `repos.txt`, or a repo in `repos.txt` has no context (multi-repo) |
-| Round marked open with every decision ticket resolved or out of scope | compare the Rounds table with `tickets/<band>/` |
 
 ## Where a finding goes
 

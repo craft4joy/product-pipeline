@@ -51,27 +51,27 @@ flowchart LR
 ```
 
 1. **`/triage`** runs the idea backlog: capture, verify the claim, duplicate and already-exists checks, scope and targets, polish, rank, select. A selected idea starts a feature in `/wayfinder`.
-2. **`/wayfinder`** charts the feature's **map**: destination first, then **decision tickets**, opened in **rounds**. It is also where every later change enters, and writes the feature's state on the PM's word; `auto-build`'s build move is the other writer ([STATE.md](../wayfinder/STATE.md)).
-3. **`/grill-with-docs`** works the **frontier**: context first, then a round of questions, each with a recommended answer. Answers land in the decision ticket, reasons in `reasons.md`, terms in `GLOSSARY.md`.
-4. **`/to-spec`** generates the spec from the records, and the changelog entry when the changelog rules ask for one. Run it after every resolved round; the spec is never edited by hand. With `Interaction spec: required` on the map it writes the interaction spec in the same run; the rules for both are in `../to-spec/SPEC-RULES.md`.
+2. **`/wayfinder`** charts the feature's **map**: destination first, then **decision tickets**. It is also where every later change enters, and writes the feature's state on the PM's word; `auto-build`'s build move is the other writer ([STATE.md](../wayfinder/STATE.md)).
+3. **`/grill-with-docs`** works the **frontier**: context first, then a set of questions, each with a recommended answer. Answers land in the decision ticket, reasons in `reasons.md`, terms in `GLOSSARY.md`.
+4. **`/to-spec`** generates the spec from the records, and the changelog entry when the changelog rules ask for one. Run it after decision tickets are resolved; the spec is never edited by hand. With `Interaction spec: required` on the map it writes the interaction spec in the same run; the rules for both are in `../to-spec/SPEC-RULES.md`.
 5. **`/check`** (its kinds: `cross-effects`, `quality`, `lint`) and **`/spec-review`** (a peer's remarks, anchored in the spec) file their findings as decision tickets; back to step 3.
 6. **`/spec-test plan`** writes the test plan from the spec alone. **`/to-tickets`** cuts the finished spec into implementation tickets with **blocking edges**, each carrying the test-plan cases that cover it.
-7. **Downstream**, others build. **`/collect`** harvests review comments and decisions made while building; **`/spec-test run`** gives a verdict per test, **`/spec-test change`** for one change. Each deviation is settled one way: spec is right → fix the build; build is right → a decision ticket, a round, a regenerated spec.
+7. **Downstream**, others build. **`/collect`** harvests review comments and decisions made while building; **`/spec-test run`** gives a verdict per test, **`/spec-test change`** for one change. Each deviation is settled one way: spec is right → fix the build; build is right → a decision ticket, a regenerated spec.
 8. **`/publish`** keeps the outward copy (spec issue, wiki page) in step after each regeneration, when the profile switches it on.
 9. **`/user-docs`** writes the documentation for the people who use or support the feature, one document per audience of the profile, from the spec alone: `create` from `finished` on, `update` after each regeneration, until the truth handover.
 10. **Truth handover**: `/wayfinder` freezes the feature; with a baseline, `/baseline fold` carries the spec's behaviour rules into it. From here a wish for the feature is a new idea.
 
 ### Context hygiene
 
-Keep steps 2–4 of one round in **one unbroken context window** (don't compact or clear until after `/to-spec`) so the grilling and the spec build on the same thinking. Everything a later session needs is in the files, so `/clear` between rounds costs nothing.
+Keep steps 2–4 in **one unbroken context window** (don't compact or clear until after `/to-spec`) so the grilling and the spec build on the same thinking. Everything a later session needs is in the files, so `/clear` between them costs nothing.
 
-The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it mid-round, don't push on degraded; resolve the decision ticket in hand, then take the nearest phase boundary (see Phase boundaries).
+The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it mid-grilling, don't push on degraded; resolve the decision ticket in hand, then take the nearest phase boundary (see Phase boundaries).
 
 ## Side flows
 
 A starting situation that generates work, then merges onto the main flow.
 
-- **The spec fell behind what was built, or the feature was specified outside the pipeline** → `/wayfinder catch-up <ID>`: snapshot, one round fed by `/collect --all` and by `/spec-test run`, then steps 3–4. Once per feature; never publishes.
+- **The spec fell behind what was built, or the feature was specified outside the pipeline** → `/wayfinder catch-up <ID>`: snapshot, decision tickets fed by `/collect --all` and by `/spec-test run`, then steps 3–4. Once per feature; never publishes.
 - **A team's own rules for every spec** → `rules/spec.md` in the product repo, read by `/to-spec` and `/check quality`.
 - **A change after the spec exists** (a request, a review remark, a correction) → `/wayfinder` files decision tickets; then steps 3–4. A ticket that fails its state's gate in grilling goes to the profile's `deferred-outcome`.
 - **A question needs a runnable answer** → a decision ticket of type `prototype`, resolved through **`/prototype`**; the prototype is linked from the decision ticket.

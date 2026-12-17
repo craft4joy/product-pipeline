@@ -11,7 +11,7 @@ While a feature is reviewed and built, decisions move into comments, implementat
 Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 
 - Read-only outside the repo: never a comment, label, state or edit in the issue tracker or on a merge request
-- Writes: decision tickets, the round's row on the map, `material/collect-log.md` ([COLLECT-LOG-FORMAT.md](COLLECT-LOG-FORMAT.md))
+- Writes: decision tickets, `material/collect-log.md` ([COLLECT-LOG-FORMAT.md](COLLECT-LOG-FORMAT.md))
 - Run by the PM, or by another skill once the PM agreed in the session
 
 ## Access
@@ -56,8 +56,8 @@ A hard dependency. Check before anything else:
 
 Read first: the generated spec, `out-of-scope.md`, active `reasons.md` entries, open decision tickets.
 
-- No generated spec yet, on a feature whose map has a `Catch-up:` line (an adoption): the outside spec in `material/` stands in for it, with the open decision tickets marked `Taken over:`; say so in the report
-- No generated spec and no `Catch-up:` line → say `to-spec` comes first and stop
+- No generated spec yet, on a feature with a `material/outside-spec-*` file (an adoption): the outside spec in `material/` stands in for it, with the open decision tickets marked `Taken over:`; say so in the report
+- No generated spec and no `material/outside-spec-*` file → say `to-spec` comes first and stop
 
 | Class | When | Decision ticket |
 |---|---|---|
@@ -86,7 +86,7 @@ Append the run to `material/collect-log.md`, every item with its class and its d
 
 - Counts per class; contradictions first, one line each
 - The matches and tech only items, one line each, so the PM can pull any back in
-- The round id and the files changed
+- The filed decision tickets by number and title, and the files changed
 - Nothing new since the harvest point → say so; the log still gets its `Harvested:` line
 
 ## Completion criterion

@@ -10,7 +10,7 @@ Options:
   --target T   only features and ideas carrying this "type: value" pair
   --json       machine-readable output
 
-Formats read: pipeline-rules/PROFILE.md, pipeline-rules/CHANGELOG-RULES.md, wayfinder/MAP-FORMAT.md,
+Formats read: pipeline-rules/PROFILE.md, wayfinder/MAP-FORMAT.md,
 wayfinder/TICKET-FORMAT.md, triage/IDEA-FORMAT.md, to-spec/SPEC-TEMPLATE.md (header lines),
 to-spec/INTERACTION-TEMPLATE.md (header lines), domain-modeling/REASONS-FORMAT.md (headings, topics),
 wayfinder/CATCH-UP.md, check/RUN-RECORD.md, spec-test/TEST-PLAN-FORMAT.md, spec-test/TEST-RUN-FORMAT.md,
@@ -39,13 +39,7 @@ DEFAULTS = {
     "tracking-from": "review",
     "build-state": "delivery",
     "truth-handover": "released",
-    "round-kinds": {
-        "step": {"opens-in": ["specification"]},
-        "change": {"opens-in": ["specification", "review", "finished", "downstream"],
-                   "fed-by": ["idea", "review", "collected", "test", "questionnaire", "build"]},
-        "request": {"opens-in": "any", "changelog": "always", "records": "requester"},
-        "check": {"opens-in": "any", "fed-by": ["check", "test"]},
-    },
+    "gates": {},
     "target-types": {},
     "grilling": "frontier",
     "deferred-outcome": "new idea",
@@ -76,7 +70,6 @@ TICKET_BAND = {"open": "open", "claimed": "open", "resolved": "closed", "out-of-
 ISSUE_BAND = {"open": "open", "claimed": "open", "done": "closed"}
 GENERATED = re.compile(r"^Generated\s+(\d{4}-\d{2}-\d{2})(?:[ T]+(\d{1,2}:\d{2}))?", re.M)
 TRUE_AS_OF = re.compile(r"^True as of\s+(\d{4}-\d{2}-\d{2})", re.M)
-CHANGELOG_ENTRY = re.compile(r"^## \d{4}-\d{2}-\d{2}\s+[—–-]+\s+(\S+)", re.M)
 DECISION_ID = re.compile(r"\b[A-Za-z]+-\d+\b")
 REASON_HEAD = re.compile(r"^## ([A-Za-z]+-\d+)\s+(.*?)\s+[—–-]+\s+((?:active|superseded)[^\n]*)\n?([^\n]*)", re.M)
 REASON_ID = re.compile(r"^## ([A-Za-z]+-\d+)\b", re.M)
@@ -195,7 +188,7 @@ def load_profile(root):
         notes.append("no pipeline.yaml: defaults used; /setup-product-pipeline writes one")
     profile = dict(DEFAULTS)
     for key, value in given.items():
-        if isinstance(DEFAULTS.get(key), dict) and isinstance(value, dict) and key != "round-kinds":
+        if isinstance(DEFAULTS.get(key), dict) and isinstance(value, dict):
             profile[key] = {**DEFAULTS[key], **value}
         else:
             profile[key] = value
@@ -557,7 +550,6 @@ def read_tickets(folder, times):
             "path": path,
             "type": (f.get("type") or "grilling").lower(),
             "origin": (f.get("origin") or "").lower(),
-            "round": (f.get("round") or "").split("·")[0].strip(),
             "driver": f.get("driver", ""),
             "blocked_by": re.findall(r"\d+", f.get("blocked by", "")),
             "status": (f.get("status") or "open").lower(),
@@ -749,29 +741,6 @@ def bullets(text):
     return items or [l for l in lines if not l.startswith("#")]
 
 
-def missing_changelog(folder, rounds, tickets, profile):
-    """Resolved rounds the changelog rules require an entry for, without one."""
-    states, kinds = profile["_states"], profile.get("round-kinds")
-    kinds = kinds if isinstance(kinds, dict) else {}
-    have = {m.group(1).lower() for m in CHANGELOG_ENTRY.finditer(read(folder / "CHANGELOG.md"))}
-    start = profile.get("tracking-from")
-    out = []
-    for r in rounds:
-        rid = r.get("round", "").strip()
-        if not rid or r.get("status", "").lower() != "resolved" or rid.lower() in have:
-            continue
-        if not any(t["round"].lower() == rid.lower() for t in tickets):
-            continue
-        kind = (r.get("kind") or rid.rsplit("-", 1)[0]).strip().lower()
-        stamp = r.get("state stamp", "").strip().lower()
-        rule = kinds.get(kind) if isinstance(kinds.get(kind), dict) else {}
-        if str(rule.get("changelog", "")).lower() == "always":
-            out.append(f"{rid} (kind {kind}: changelog always)")
-        elif start and stamp in states and states.index(stamp) >= states.index(start):
-            out.append(f"{rid} (state stamp {stamp}, at or past {start})")
-    return out
-
-
 def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=None):
     fid = folder.name
     run_at = run_at or datetime.datetime.now()
@@ -847,10 +816,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             add(act, f"band mismatch: decision ticket {t['number']} {t['title']} sits in tickets/{t['band']}/ "
                      f"but Status: {t['status']} derives tickets/{t['expected_band']}/", f"/wayfinder {fid}")
 
-    rounds = table(section(map_text, "Rounds"))
-    open_rounds = [r for r in rounds if r.get("status", "").lower() == "open"]
-    out["open_rounds"] = [r.get("round", "") for r in open_rounds]
-
     spec = spec_info(folder / f"{fid}-spec.md", times)
     out["spec"] = spec["stamp"] if spec else None
     out["spec_source"] = spec["source"] if spec else None
@@ -858,7 +823,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     out["true_as_of"] = spec["true_as_of"] if spec else None
 
     if frozen:
-        facts.append(f"frozen on {out['frozen']}: the code is the source of truth; no round opens here")
+        facts.append(f"frozen on {out['frozen']}: the code is the source of truth; no ticket is filed here")
         add(optional, "a later wish for this feature is a new idea linked to it", "/triage")
         if open_ or claimed:
             add(unknown, f"{len(open_) + len(claimed)} decision ticket(s) still open on a frozen feature: {label(open_ + claimed)}")
@@ -892,18 +857,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             missing = [b for b in t["blocked_by"] if b.zfill(2) not in settled and b not in settled]
             add(waiting, f"decision ticket {t['number']} {t['title']} is blocked by {', '.join(missing)}")
 
-    for r in open_rounds:
-        rid = r.get("round", "")
-        mine = [t for t in tickets if t["round"] == rid]
-        left = [t for t in mine if t["status"] in ("open", "claimed")]
-        if mine and not left:
-            # the Rounds row is wayfinder's; to-spec reads it, it does not set it
-            todo(act, f"round {rid} is open on the map but all its decision tickets are settled: its row needs `resolved`", f"/wayfinder {fid}")
-        elif frozen:
-            add(leftover, f"round {rid} is still open on the map: {len(left)} of {len(mine)} decision tickets to go")
-        else:
-            facts.append(f"round {rid} open since {r.get('opened', '?')} (state stamp {r.get('state stamp', '?')}): {len(left)} of {len(mine)} decision tickets to go")
-
     fog = bullets(section(map_text, "Not yet specified"))
     out["not_yet_specified"] = fog
     if fog:
@@ -935,15 +888,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         elif same_day:
             add(unknown, f"spec is dated to the day only ({spec['stamp']}) and {len(same_day)} decision ticket(s) changed that day after "
                          f"the spec file did: {label(same_day)}; whether the spec holds them" + ("" if frozen else f"; if not → /to-spec {fid}"))
-
-    gaps = missing_changelog(folder, rounds, tickets, profile)
-    out["changelog_missing"] = gaps
-    if gaps:
-        text = f"{len(gaps)} resolved round(s) without the changelog entry the rules require: {', '.join(gaps)}"
-        if frozen and spec and spec["true_as_of"]:
-            add(leftover, text)
-        else:
-            add(act, text, f"/to-spec {fid}")
 
     def current(as_of):
         return bool(spec) and not spec_ahead and bool(as_of) and squash(as_of) == squash(spec["stamp"])
@@ -1049,47 +993,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             else:
                 add(unknown, f"which spec the newest test run ({runs[-1].stem}) ran on: it has no `Spec as of:` line")
 
-    # catch-up
-    out["catch_up"] = None
-    catch_up = head.get("catch-up", "")
-    if catch_up:
-        cu_round = catch_up.split("·")[0].strip()
-        cu_date = DATE.search(catch_up)
-        row = next((r for r in rounds if r.get("round", "").strip().lower() == cu_round.lower()), None)
-        running = bool(row) and row.get("status", "").lower() == "open"
-        marked = {i for t in tickets for i in t.get("marker_ids", [])}
-        no_reason = sorted({i for t in tickets for i in t["answer_ids"]} - reason_ids - marked,
-                           key=lambda i: (i.rsplit("-", 1)[0], int(i.rsplit("-", 1)[1])))
-        cu = out["catch_up"] = {"round": cu_round, "date": cu_date.group(0) if cu_date else None,
-                                "round_status": row.get("status", "").lower() if row else None,
-                                "without_reason": no_reason}
-        if not row:
-            add(unknown, f"whether the catch-up is running: its round {cu_round} (map line `Catch-up:`) is not in the map's Rounds table")
-        elif running and not frozen:
-            facts.append(f"catch-up running, round {cu_round}")
-            material = folder / "material"
-            opened = DATE.search(row.get("opened", "")) or cu_date
-            opened = opened.group(0) if opened else ""
-            cu["snapshot"] = any(material.glob("*-before-catch-up-*")) or any(material.glob("outside-spec-*"))
-            cu["collected_all"] = bool(re.search(r"^Since:\s*all\b", read(material / "collect-log.md"), re.M | re.I))
-            taken = [t for t in open_ if t["taken_over"]]
-            cu["taken_over_open"] = len(taken)
-            run_days = [(DATE.search(header(read(r))[1].get("date", "")) or [day(times.of(r))])[0] for r in runs]
-            cu["tested_since"] = any(d and d >= opened for d in run_days) if spec else None
-            if not cu["snapshot"]:
-                add(act, "catch-up without a snapshot: nothing in material/ matches `*-before-catch-up-*` or `outside-spec-*`",
-                    f"/wayfinder catch-up {fid}")
-            if not cu["collected_all"]:
-                add(act, "catch-up: not collected over everything yet (no collect-log section with `Since: all`)", f"/collect {fid} --all")
-            if taken:
-                add(act, f"catch-up: {len(taken)} open decision ticket(s) taken over without a decision record: {label(taken)}",
-                    f"/grill-with-docs {fid} {cu_round}")
-            if spec and not cu["tested_since"] and (runs or not out["in_build"]):  # in build without any run: said above
-                add(optional, f"catch-up: no test run since its round opened ({opened or '?'}); a deviation where the build is right enters the round",
-                    f"/spec-test run {fid}")
-        if no_reason:
-            facts.append(f"{len(no_reason)} decision(s) without a recorded reason: {', '.join(no_reason)}")
-
     # user docs
     audiences = profile["_audiences"]
     finished = pos >= states.index("finished")
@@ -1169,6 +1072,8 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         out["last_collect"] = max(harvested) if harvested else None
         when = f"last collected {out['last_collect']}" if harvested else "never collected"
         add(optional, f"decisions made while building: {when}", f"/collect {fid}")
+        if not harvested and out["implementation_tickets"]["total"]:
+            add(optional, "built without a collect log: a catch-up brings the spec up to what was built", f"/wayfinder catch-up {fid}")
 
     # publish
     pub = profile["publish"]

@@ -49,7 +49,7 @@ Read the feature's `map.md`:
    - A full rewrite each time the spec changed
    - A case whose rule is unchanged keeps its id
 4. **File the unclear cases**: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`
-   - One `grilling` decision ticket per unclear case; its Context links the case in the plan
+   - One decision ticket per unclear case; its Context links the case in the plan
    - Each case gains `Decision ticket:` with the ticket's link, new or already open
 5. Report: number of cases, what changed against the previous plan, the unclear cases with their decision tickets; then offer `run`
 
