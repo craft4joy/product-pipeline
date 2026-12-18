@@ -87,7 +87,7 @@
     },
     {
       "name": "grill-with-docs",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
@@ -190,7 +190,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "9",
+      "version": "10",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",

@@ -52,9 +52,7 @@ Only for a decision ticket whose `State:` line holds a state that has a gate in 
 The decision tickets are the roots of the design tree; their `Blocked by:` lines are its first edges; the questions each one opens are its branches.
 
 - **Context first.** Before every round of questions, run the context lookup for the topics that round touches: [../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md). Its table decides what is asked, what is shown as already answered, and what is recommended.
-- **Mode**, from the profile's `grilling:`
-  - `frontier` (default): the whole frontier in one numbered round, as `grilling` describes
-  - `one-at-a-time`: the same tree and the same recommended answers, one question per message, waiting for each answer
+- **Mode**: the whole frontier in one numbered round, as `grilling` describes
 - **Facts are looked up, never asked.** In this order: the context lookup, the baseline, the code where it can be read, a background sub-agent that calls the Skill tool with "research". A round waits for a fact it depends on; the other questions go ahead. A fact found, or stated by the PM, is recorded under `### Facts` with its source ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"); what should hold as behaviour is asked as a decision.
 - **A question only someone else can answer** is not put to the PM as a choice:
   - A `Consulted:` line in its Context → they were asked; go on with what they said
