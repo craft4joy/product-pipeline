@@ -60,10 +60,7 @@ The decision tickets are the roots of the design tree; their `Blocked by:` lines
   - No → leave its decision ticket open, with a pointer in its Context
   - Tell the PM to run `/to-questionnaire` for it; the document goes to `material/`
   - The answers come back as decision tickets with `Origin: questionnaire`
-- **Reason per decision.** Asked as `domain-modeling` says; the reply settles it:
-  - `yes` records no reason and stands as answered; no second ask; on resolving its Answer carries the no-reason marker
-  - `correct` records the shown suggestion for that decision
-  - Own accept-plus-reason wording records that wording, only the prefix stripped
+- **Reason per decision.** Asked and settled by the reply grammar in [../domain-modeling/SKILL.md](../domain-modeling/SKILL.md), "Ask for the reason"; nothing is restated here
 - **Rank in the reply.** The PM names a rank in its reply to a decision, in its own words; the default is `must`
   - The agent may recommend a lower rank in the question, with its reason
   - A rank below `must` is named → the agent says in the same round which `must` decisions of the session depend on it, if any; the PM settles that in the next reply
