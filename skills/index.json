@@ -135,7 +135,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "9",
+      "version": "10",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -316,7 +316,7 @@
     },
     {
       "name": "writing-for-agents",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL-MECHANICS.md",
         "SKILL.md",
