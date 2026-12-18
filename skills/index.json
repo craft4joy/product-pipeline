@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "6",
+      "version": "7",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -19,7 +19,7 @@
     },
     {
       "name": "baseline",
-      "version": "3",
+      "version": "4",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
@@ -134,7 +134,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "8",
+      "version": "9",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -187,7 +187,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "8",
+      "version": "9",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
