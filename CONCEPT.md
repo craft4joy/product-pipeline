@@ -61,10 +61,12 @@ flowchart LR
 
 ## Primitives
 
+Definitions live in [docs/GLOSSARY.md](docs/GLOSSARY.md); the table says only what rule each primitive carries.
+
 | Primitive | Rule |
 |---|---|
-| Idea | a wish or problem before any feature exists; one file; carries demand, scope and targets |
-| Backlog | the ranked list of ready ideas |
+| Idea | one file; carries demand, scope and targets |
+| Backlog | ranked; holds ready ideas only |
 | Scope and target | an idea or feature is general, or specific to targets; target types (customer, product part, ...) come from the profile |
 | Feature | the unit of work; one folder; files in git |
 | Map | the feature's index: destination, notes, decisions so far, what is not yet specified |
@@ -77,10 +79,10 @@ flowchart LR
 | Lifecycle | fixed states up to `finished`; after it one downstream phase whose states come from the profile |
 | Markers | `tracking-from`, `build-state`, `truth-handover`: three points the profile places on the lifecycle |
 | Truth handover | the spec is the source of truth until here; the code from here on |
-| Implementation ticket | a slice of build work, cut from the finished spec |
+| Implementation ticket | cut from the finished spec |
 | Collector | a read-only source of decision tickets: review comments, decisions made while building, test deviations |
 | Product rule | a reason that holds across features, promoted from decisions |
-| Baseline | optional: what ships today, every fact with its source |
+| Baseline | optional; every fact has its source |
 | Context lookup | what is read before any question is asked: glossary, rules, this feature, its ideas, related features, baseline |
 | Status | derived from the files; never written by hand |
 
@@ -133,7 +135,12 @@ flowchart LR
 - Its spec half is the one named exception to write-code skills running only in the build state
 - In both modes the spec stays the source of truth until the handover, and a build never changes behaviour without a decision record
 
+## Permanent knowledge
+
+- What outlives a feature (baseline or product spec, product rules, glossary, coding standards, the concept) is permanent; feature specs and tickets are temporary ([LAYOUT.md](skills/pipeline-rules/LAYOUT.md))
+- The profile key `docs` says where permanent knowledge lives (`docs/` of the code repo, or the workspace) and who keeps it current (the builder or the PM)
+
 ## Where the skills come from
 
 - Grilling, the map, triage and most of the other skills come from [mattpocock/skills](https://github.com/mattpocock/skills), copied in verbatim or adapted: [UPSTREAM.md](UPSTREAM.md)
-- The spec that stays true, rounds, reasons, checks, collectors and the baseline come from a product team's own harness
+- The spec that stays true, reasons, checks, collectors and the baseline come from a product team's own harness

@@ -36,7 +36,7 @@ stateDiagram-v2
 |---|---|
 | `tracking-from` | from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run |
 | `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
-| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (when used), no further decision tickets |
+| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (with `baseline.use: on` and `baseline.kept-current-by: spec`), no further decision tickets |
 
 ## Source of truth
 

@@ -124,6 +124,46 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 | Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `retro`, `writing-for-agents`, `wizard` |
 | Write code (only with `write-code` on) | `auto-build`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture` |
 
+## Practices used
+
+The pipeline applies established practices under its own names. One line each: the name used here, the established name, and the canonical source.
+
+| Local name | Established name | Canonical source |
+|---|---|---|
+| Peer review | Code review | Google, [The Standard of Code Review](https://google.github.io/eng-practices/review/reviewer/standard.html) |
+| Maker-checker across models | Writer/reviewer | Anthropic, [Claude Code best practices](https://code.claude.com/docs/en/best-practices) |
+| Definition of Ready and Done | Definition of Done | Schwaber and Sutherland, [Scrum Guide](https://scrumguides.org/scrum-guide.html) |
+| Specification by example | Specification by Example | Adzic, [Specification by Example](https://gojko.net/books/specification-by-example/) |
+| Collect build decisions | Living documentation | Adzic, [Specification by Example](https://gojko.net/books/specification-by-example/) |
+| ReAct | ReAct | Yao et al., [arXiv 2210.03629](https://arxiv.org/abs/2210.03629) |
+| Deterministic over prose | Deterministic enforcement | Anthropic, [Claude Code best practices](https://code.claude.com/docs/en/best-practices) |
+| Skill evals | Evaluation-driven development | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
+| One owner per rule | DRY | Hunt and Thomas, [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) |
+| Infer, then state | Sensible defaults | OpenAI, [Practices for Governing Agentic AI Systems](https://cdn.openai.com/papers/practices-for-governing-agentic-ai-systems.pdf) |
+| Short skills | Progressive disclosure | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
+| Checkpoint and resume | Checkpointing | Anthropic, [Effective harnesses](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) |
+| Fail closed guardrails | Fail-safe defaults | Saltzer and Schroeder, [Protection of Information](https://www.cs.virginia.edu/~evans/cs551/saltzer/) |
+| Planner and executor | Orchestrator-workers | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
+| Evaluator-optimizer | Evaluator-optimizer | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
+| Observability and cost | Observability | Anthropic, [Multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) |
+| Least privilege | Least privilege | Saltzer and Schroeder, [Protection of Information](https://www.cs.virginia.edu/~evans/cs551/saltzer/) |
+| Decision records | ADR | Nygard, [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) |
+| Retrospectives feed rules | Retrospective | Schwaber and Sutherland, [Scrum Guide](https://scrumguides.org/scrum-guide.html) |
+| Fewer, better questions | Human-in-the-loop for high-risk actions | OpenAI, [Practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) |
+| Transparency of changes | Transparency | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
+| Small batches, WIP limits | Small batches, WIP limits | DORA, [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/) |
+| Docs as code | Docs as code | Write the Docs, [Docs as Code](https://www.writethedocs.org/guide/docs-as-code/) |
+| Profiles as presets | Choice architecture | Thaler, Sunstein, Balz, [Choice Architecture](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1583509) |
+| SemVer, tested migrations | Semantic Versioning | Preston-Werner, [semver.org](https://semver.org/) |
+| Trunk-based flow | Trunk-based development | Hammant, [trunkbaseddevelopment.com](https://trunkbaseddevelopment.com/) |
+| Stop conditions and escalation | Stopping conditions | OpenAI, [Practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) |
+| Ubiquitous language | Ubiquitous Language | Evans via [Fowler](https://martinfowler.com/bliki/UbiquitousLanguage.html) |
+| Mistake-proof interfaces | Poka-yoke / ACI | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
+| Context engineering | Context engineering | Anthropic, [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) |
+| Undo over confirm | Reversibility | NN/g, [Confirmation Dialogs](https://www.nngroup.com/articles/confirmation-dialog/) |
+| Test on every target model | Model-matrix testing | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
+| Warning-fatigue budget | Warning habituation | Anderson et al., [CHI 2015](https://dl.acm.org/doi/10.1145/2702123.2702322) |
+
 ## The repository
 
 `skills/` is the only copy of the skill content; both packaging manifests point at it, so a change to a skill reaches Claude Code and OpenCode together.
@@ -133,6 +173,7 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 package.json  src/index.ts        OpenCode plugin: skill registration + guards
 skills/                           the skills, one folder each
 skills/index.json                 skill catalog for HTTP sources
+docs/                             one page per skill for people (template: docs/TEMPLATE.md)
 hooks/                            git guard script used by the Claude Code plugin
 hook-templates/                   hook templates setup writes into the workspace (secrets guard)
 migrations/                       workspace migrations, shipped with the plugin

@@ -12,6 +12,7 @@ The vocabulary and rules every pipeline skill works by. Read the part you need; 
 - Where every file lives: [LAYOUT.md](LAYOUT.md)
 - When a changelog entry is written and what it holds: [CHANGELOG-RULES.md](CHANGELOG-RULES.md)
 - What a step does with a finding (fix, retry once, a decision ticket): [FINDINGS.md](FINDINGS.md)
+- Rules every skill follows (which feature with no argument, sub-agents, unattended runs, scripts): [SKILL-RULES.md](SKILL-RULES.md)
 
 ## Core rules
 
@@ -29,16 +30,7 @@ Fixed in every profile.
 
 ## Terms
 
-- **Idea**: an `enhancement` issue before it becomes a feature
-- **Backlog**: the ranked list of ready ideas; never the tool that holds them
-- **Feature**: the unit of work; one folder under `features/`
-- **Decision ticket**: one open question on a feature's map; its resolution is a decision or a fact
-- **Answer**: the `## Answer` section of a decision ticket, holding the decisions taken and the facts with their sources
-- **Implementation ticket**: one slice of build work, cut from the finished spec by `to-tickets`
-- **Target**: one value of a target type (customer, product part, ...) an idea or feature is specific to
-- **Truth handover**: the moment the spec is frozen and the code becomes the source of truth
-- Always say "decision ticket" or "implementation ticket", never a bare "ticket"
-- Always say "reason"
+The vocabulary has one home: [docs/GLOSSARY.md](../../docs/GLOSSARY.md) in the code repo. Terms are defined there only; a skill that needs one links to it. Always say "decision ticket" or "implementation ticket", never a bare "ticket".
 
 ## Outward writers
 

@@ -15,7 +15,8 @@ deferred-outcome: new idea
 
 issue-tracker: github
 publish: { spec-issue: on, wiki: off }
-baseline: { use: on, kept-current-by: build }
+baseline: { use: on, kept-current-by: docs }
+docs: { home: code-repo, kept-current-by: builder }
 
 write-code:
   branch: feature branch only

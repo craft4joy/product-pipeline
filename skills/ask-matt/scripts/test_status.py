@@ -1193,6 +1193,36 @@ def test_banded_mismatches():
 
 # ---------- the whole thing on an empty and on a damaged repo ----------
 
+def test_docs_keys():
+    mod = load_module()
+    d = mod.DEFAULTS
+    check("docs: defaults are workspace home and the PM as performer", d.get("docs") == {"home": "workspace", "kept-current-by": "pm"}, d.get("docs"))
+    root, f = fresh()
+    base = (root / "pipeline.yaml").read_text(encoding="utf-8")
+    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }", "baseline: { use: on, kept-current-by: docs }"))
+    out = run(root, "status")
+    check("docs: baseline.use on with no baseline says so, with the place and the command",
+          bool(lines(out, "baseline.use is on but no baseline exists in baseline/")) and "/baseline create" in out, out)
+    check("docs: the missing baseline is in the json", json.loads(run(root, "status", "--json"))["baseline_missing"] == "baseline/")
+    put(root / "baseline/shop/sources.md", "# Sources\n\nLast checked: 2026-01-01\n")
+    out = run(root, "status")
+    check("docs: no missing-baseline line once a baseline exists", "no baseline exists" not in out, out)
+    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }",
+        "docs: { home: code-repo, kept-current-by: builder }\nbaseline: { use: on, kept-current-by: docs }").replace("write-code: off", "write-code:\n  repo: repos/app"))
+    shutil.rmtree(root / "baseline")
+    out = run(root, "status")
+    check("docs: with the code repo as home the baseline is looked for in its docs/",
+          bool(lines(out, "no baseline exists in repos/app/docs/baseline/")), out)
+    put(root / "repos/app/docs/baseline/shop/sources.md", "# Sources\n\nLast checked: 2026-02-02\n")
+    out = run(root, "status")
+    check("docs: a baseline in the code repo's docs/ is read", "Baseline shop — last checked 2026-02-02" in out and "no baseline exists" not in out, out)
+    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }", "baseline: { use: off, kept-current-by: spec }"))
+    check("docs: baseline.use off says nothing", "no baseline exists" not in run(root, "status"))
+    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }", "baseline: { use: on, kept-current-by: spec }"))
+    check("docs: the fold check still reads the workspace baseline folder",
+          "no baseline exists in baseline/" in run(root, "status"))
+
+
 def test_robust():
     root = Path(tempfile.mkdtemp(prefix="status-test-"))
     ROOTS.append(root)
@@ -1259,7 +1289,7 @@ def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_robust, test_small_fixes):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes):
             test()
     finally:
         for root in ROOTS:

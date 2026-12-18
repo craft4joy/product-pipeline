@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "8",
+      "version": "9",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -135,7 +135,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "9",
+      "version": "10",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -188,7 +188,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "9",
+      "version": "10",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
@@ -278,7 +278,7 @@
     },
     {
       "name": "user-docs",
-      "version": "4",
+      "version": "5",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
@@ -295,7 +295,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "5",
+      "version": "6",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
@@ -316,7 +316,7 @@
     },
     {
       "name": "writing-for-agents",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL-MECHANICS.md",
         "SKILL.md",
