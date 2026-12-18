@@ -73,7 +73,6 @@ user-docs:
 
 ```yaml
 write-code:
-  default-order: spec-first      # or build-first; overridable per feature on its map
   branch: feature branch only
   push: ask                      # ask / never / always
   merge-request: never           # never / ask

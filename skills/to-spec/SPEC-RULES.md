@@ -88,11 +88,11 @@ How much the spec carries. Home: the map's `Spec weight:` line ([../wayfinder/MA
 | `full` (default) | every section of the template; the interaction spec when the map requires one |
 | `light` | Goal, Glossary terms used, UI wording, Behaviour rules, Permissions, Acceptance scenarios, Out of Scope, Dependencies, Assumptions, Known gaps |
 
-- `light` is allowed only for a feature that is built first (`Order: build-first` on the map): the build shows screens and click paths
+- `light` only on the PM's word, for a feature whose screens and click paths the build shows
 - A light spec has no User stories, no Flows, no Prototypes section, and no interaction spec, whatever the map's `Interaction spec:` line says
 - A light spec says so in its header (SPEC-TEMPLATE.md)
 - Every other rule of this file holds for a light spec too: ranking, boundary, language, at least one acceptance scenario per behaviour rule
-- Always `full`, also when built first; a feature that changes:
+- Always `full`, whatever the map says; a feature that changes:
   - money charged or paid
   - who can see or do what
   - existing data: moved, converted or deleted

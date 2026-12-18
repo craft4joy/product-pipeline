@@ -29,7 +29,7 @@
     },
     {
       "name": "check",
-      "version": "3",
+      "version": "4",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -134,7 +134,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "8",
+      "version": "9",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -187,7 +187,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "8",
+      "version": "9",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
@@ -251,7 +251,7 @@
     },
     {
       "name": "to-spec",
-      "version": "3",
+      "version": "4",
       "files": [
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
@@ -294,7 +294,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "4",
+      "version": "5",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
