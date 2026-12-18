@@ -29,6 +29,10 @@ Fixed in every profile.
 9. Each skill does one task
 10. Every decision of a feature with a PM-given reason is listed in its `reasons.md` with its reason; a decision still without one after the ask has no entry and stands in its decision ticket's Answer (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry"); what was decided lives in its decision ticket
 
+## Next step
+
+Every skill ends with one line, the next step: run `python3 ../ask-matt/scripts/status.py next <ID>` (path from the skill's folder, `--root` when not at the repo root) and print its line unchanged. A skill whose next step never varies may keep a static line instead; `status.py` owns every other.
+
 ## Terms
 
 The vocabulary has one home: [docs/GLOSSARY.md](../../docs/GLOSSARY.md) in the code repo. Terms are defined there only; a skill that needs one links to it. Always say "decision ticket" or "implementation ticket", never a bare "ticket".
