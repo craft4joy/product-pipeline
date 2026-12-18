@@ -19,7 +19,6 @@ baseline: { use: on, kept-current-by: docs }
 docs: { home: code-repo, kept-current-by: builder }
 
 write-code:
-  default-order: spec-first
   branch: feature branch only
   push: ask
   merge-request: ask

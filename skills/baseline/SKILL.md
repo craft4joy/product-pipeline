@@ -6,7 +6,7 @@ argument-hint: '[create | update | answer | fold] [<product> | F-12]'
 
 # Baseline
 
-`baseline/<product>/` (with `baseline.home: code-repo`, or `docs.home: code-repo` and no `baseline.home`: `docs/baseline/<product>/` in the `write-code.repo` checkout): what the product does today. Read by the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`), by `triage` (already exists?) and by `teach`.
+`baseline/<product>/` (with `baseline.home: code-repo`, or `docs.home: code-repo` and no `baseline.home`: `docs/baseline/<product>/` in the `write-code.repo` checkout): what the product does today. Read by the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`) and by `triage` (already exists?).
 
 - Optional: only with `baseline.use: on` in the profile (`../pipeline-rules/PROFILE.md`). Off → say so, name `/setup-product-pipeline`, stop
 - Layout, fact lines, evidence tags, `sources.md`, `open-questions.md`: [BASELINE-FORMAT.md](BASELINE-FORMAT.md). Read it first, every run
@@ -56,7 +56,7 @@ Repair only. A baseline kept current (by `fold` with `baseline.kept-current-by: 
 4. Facts tagged `[spec: <ID>]` in a touched topic file: verify in code; confirmed → the tag becomes `[code]`, the link to the spec stays; contradicted → `[conflict]`.
 5. A changed flow a user sees: observe it again when a running system is available.
 6. Citation check, then one audit agent on the touched topic files.
-7. New commits, dates and `Last checked:` into `sources.md`.
+7. New commits, dates and `Last checked:` into `sources.md`, then run the citation check again: every citation is re-resolved against the new recorded commit.
 
 Done when: every changed path is watched or judged; checker 0 problems; `sources.md` carries the new versions.
 

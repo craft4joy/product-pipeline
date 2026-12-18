@@ -127,7 +127,6 @@ write-code: off
 MAP_12 = """# F-12 Partial periods charged per day
 
 State: review
-Order: spec-first
 Targets: product-part: billing
 Ideas: [0001](../../../ideas/closed/0001-per-day.md)
 Depends on: F-7
@@ -306,7 +305,7 @@ def fresh():
                                       "## Unclear in the spec\n\n- T4.1: how is the range written in other languages?\n")
     g = root / "features" / "closed" / "F-7"
     old = "2026-10-01 09:00"
-    put(g / "map.md", "# F-7 Invoice PDF\n\nState: released\nFrozen: 2026-10-02\nOrder: spec-first\nTargets: product-part: billing\n\n"
+    put(g / "map.md", "# F-7 Invoice PDF\n\nState: released\nFrozen: 2026-10-02\nTargets: product-part: billing\n\n"
                       "## Rounds\n\n| Round | Kind | State stamp | Opened | Status |\n|---|---|---|---|---|\n"
                       "| step-1 | step | specification | 2026-09-01 | resolved |\n", old)
     put(g / "tickets/closed/01-what-a-pdf-contains.md",
@@ -849,16 +848,13 @@ def test_header_and_flags():
           h.get("spec weight") == "light" and h.get("interaction spec") == "required · pages: invoice-list, invoice"
           and h.get("spec issue") == "#41" and h.get("wiki page") == "https://wiki.invalid/f-1" and "later" not in h and title == "F-1 Title", h)
     root, f = fresh()
-    sub(f / "map.md", r"^Order: spec-first", "Order: build-first\nSpec weight: light\nSpec issue: #41")
+    sub(f / "map.md", r"^State: review", "State: review\nSpec weight: light\nSpec issue: #41")
     out = run(root, "F-12")
     check("flags: `spec weight: light` in the summary line; spec issue still shown",
           bool(lines(out, "— state: review (spec weight: light; changelog entries are written)")) and "spec issue: #41" in out, out)
-    check("light with `Order: build-first`: no note", "without `Order: build-first`" not in out, out)
-    sub(f / "map.md", r"^Order: build-first", "Order: spec-first")
     f12 = feat(root)
-    check("light without `Order: build-first` → note", bool(fact(f12, "`Spec weight: light` on the map without `Order: build-first`")) and f12["spec_weight"] == "light", f12)
     root, f = fresh()
-    sub(f / "map.md", r"^Order: spec-first", "Order: spec-first\nSpec weight: full\nInteraction spec: required · pages: invoice-list, invoice")
+    sub(f / "map.md", r"^State: review", "State: review\nSpec weight: full\nInteraction spec: required · pages: invoice-list, invoice")
     out = run(root, "F-12")
     check("flags: `interaction spec: required` with its pages; `Spec weight: full` is no flag",
           bool(lines(out, "— state: review (interaction spec: required · pages: invoice-list, invoice; changelog entries are written)")), out)
@@ -875,7 +871,7 @@ GRILLED = ("\n## D-7 The row menu opens the dialog — active\nsource: tickets/c
 
 def with_interaction(line="Interaction spec: required", grilled=True):
     root, f = fresh()
-    sub(f / "map.md", r"^Order: spec-first", f"Order: spec-first\n{line}" if line else "Order: spec-first")
+    sub(f / "map.md", r"^State: review", f"State: review\n{line}" if line else "State: review")
     if grilled:
         put(f / "reasons.md", REASONS_12 + GRILLED)
     return root, f
@@ -933,7 +929,7 @@ def test_interaction():
 
     # light spec
     root, f = with_interaction()
-    sub(f / "map.md", r"^Order: spec-first", "Order: build-first\nSpec weight: light")
+    sub(f / "map.md", r"^State: review", "State: review\nSpec weight: light")
     put(f / "F-12-interaction.md", interaction_text("F-12", "2026-12-01 08:00"))
     put(f / "reasons.md", REASONS_12)
     f12 = feat(root)

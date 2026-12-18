@@ -86,7 +86,6 @@ Every question has the same shape:
 | 19b | `docs.kept-current-by` | always | "Who keeps permanent knowledge current: the builder (in the build step) or the PM?" `builder` or `pm`; recommended `builder` with `write-code` on, else `pm` |
 | 20 | `user-docs.audiences`, one question per audience | always | for each audience in the recommended profile: keep / change / drop, showing `language`, `internal-notes`, `reasons` (`../user-docs/AUDIENCES.md`); then "add another audience?", repeated until no |
 | 21 | `write-code` | always | `off` (recommended unless the team wants the pipeline to build) or `on`. Without the write-code plugin installed, recommend `off` and say how to install it; `on` is still possible, with a warning that `/implement`, `/tdd` and the other build skills are missing |
-| 21a | `write-code.default-order` | only with `write-code` on | `spec-first` or `build-first`; overridable per feature |
 | 21b | `write-code.branch` | only with `write-code` on | `feature branch only`; shown and confirmed, no other value |
 | 21c | `write-code.push` | only with `write-code` on | `ask` (recommended), `never`, `always` |
 | 21d | `write-code.merge-request` | only with `write-code` on | `never` (recommended) or `ask` |
@@ -275,5 +274,5 @@ Applies pending migrations to this workspace. No settings are asked.
 1. Read `pipeline.yaml`: `pipeline-version` is the plugin version the workspace was last migrated to; a workspace without it reads as oldest, so every migration is open. Done when the workspace version (or its absence) is known.
 2. List the plugin's `migrations/<plugin-version>-<slug>.md` files above it, ascending by version. Show every open migration with what it does (its title and "What changed" section). Write nothing before the user answers. Done when the list is shown and no file has been written.
 3. User declines → stop; nothing is written. Done when the run has stopped with the workspace untouched.
-4. User confirms → apply the open migrations in order: the migration's script when it names one, else its steps. Every step detects its own done-state, so a second run changes nothing. Then write the installed plugin version to `pipeline-version` in `pipeline.yaml`. Done when every open migration is applied (or no-op'd) and `pipeline-version` holds the installed version.
+4. User confirms → apply the open migrations in order: the migration's script. Every step detects its own done-state, so a second run changes nothing. Then write the installed plugin version to `pipeline-version` in `pipeline.yaml`. Done when every open migration is applied (or no-op'd) and `pipeline-version` holds the installed version.
 5. Nothing open → report the workspace as up to date; change nothing. Done when the report is printed and no file changed.

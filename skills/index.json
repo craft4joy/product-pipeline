@@ -24,12 +24,13 @@
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
         "SKILL.md",
-        "scripts/check_citations.py"
+        "scripts/check_citations.py",
+        "scripts/test_check_citations.py"
       ]
     },
     {
       "name": "check",
-      "version": "3",
+      "version": "4",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -242,17 +243,6 @@
       ]
     },
     {
-      "name": "teach",
-      "version": "1",
-      "files": [
-        "LEARNING-RECORD-FORMAT.md",
-        "MISSION-FORMAT.md",
-        "RESOURCES-FORMAT.md",
-        "SKILL.md",
-        "agents/openai.yaml"
-      ]
-    },
-    {
       "name": "to-questionnaire",
       "version": "2",
       "files": [
@@ -262,7 +252,7 @@
     },
     {
       "name": "to-spec",
-      "version": "3",
+      "version": "4",
       "files": [
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
@@ -305,7 +295,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "4",
+      "version": "5",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
