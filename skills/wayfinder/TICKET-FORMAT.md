@@ -114,7 +114,7 @@ Two kinds of content: decisions and facts.
 - An Answer of facts only is complete: no ids, no `reasons.md` entry
 - An Answer is not rewritten later; a reversal is a new decision ticket whose decision supersedes the old one
 - Supersession changes only the header lines — the old decision ticket's `Superseded by:` mapping, the new decision ticket's `Supersedes:` claim — and, where entries exist, the entry meta and heading; the Answer stays byte-for-byte as written
-- A superseded decision in a frozen feature gets no header line here or anywhere in that feature ([STATE.md](STATE.md), "A frozen feature"); the claim stands qualified on the superseding decision ticket
+- A superseded decision in a frozen feature gets no header line here or anywhere in that feature ([STATE.md](STATE.md), "The frozen rule"); the claim stands qualified on the superseding decision ticket
 
 ## Frontier
 
@@ -122,10 +122,9 @@ The frontier is every decision ticket with `Status: open` whose `Blocked by:` ar
 
 ## Claim and resolve
 
-A status write that crosses a band moves the file in the same operation: `open`/`claimed` sit in `tickets/open/`, `resolved`/`out-of-scope` in `tickets/closed/`. On a move, recompute every inbound markdown relative link pointing at the file — the map's Decisions so far line included — and the file's own outbound relative links for its new location. A band folder is created when its first ticket enters it and removed when its last ticket leaves it.
+A status write that crosses a band moves the file in the same operation: `open`/`claimed` sit in `tickets/open/`, `resolved`/`out-of-scope` in `tickets/closed/`. The move and its link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves".
 
 - Claim: set `Status: claimed` and save, before any work; the file does not move — `open` and `claimed` share `tickets/open/`
 - Resolve: write the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask, per "Facts" above), write one `reasons.md` entry per decision with a PM-given reason (none for an Answer of facts only, none for a marked decision), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far, and move the file to `tickets/closed/` in the same operation
 - Supersede: in the same resolve, write this decision ticket's `Supersedes:` claim and, on the old decision ticket, its `Superseded by:` mapping; both lines stand even when the new decision has no entry; a frozen old feature's decision ticket is left untouched — its claim here stays qualified
 - Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`, and move the file to `tickets/closed/` in the same operation
-- Fix-on-next-touch (D-11): a ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it

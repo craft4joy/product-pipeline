@@ -25,7 +25,7 @@ flowchart LR
 ## 1. Scope
 
 1. Read the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md)) and the feature's map.
-2. A `Frozen:` line on the map → refuse and offer a linked idea, as [../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature" says. No map → say that `/wayfinder` charts one, and stop.
+2. A `Frozen:` line on the map → the one frozen question, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule". No map → say that `/wayfinder` charts one, and stop.
 3. Pick the decision tickets:
    - Numbers named → those decision tickets
    - None named → the whole frontier

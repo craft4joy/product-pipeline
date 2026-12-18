@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "6",
+      "version": "7",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -40,7 +40,7 @@
     },
     {
       "name": "code-review",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
@@ -74,7 +74,7 @@
     },
     {
       "name": "domain-modeling",
-      "version": "3",
+      "version": "4",
       "files": [
         "CONTEXT-LOOKUP.md",
         "GLOSSARY-FORMAT.md",
@@ -86,7 +86,7 @@
     },
     {
       "name": "grill-with-docs",
-      "version": "3",
+      "version": "4",
       "files": [
         "SKILL.md"
       ]
@@ -117,7 +117,7 @@
     },
     {
       "name": "implement-spec",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -134,7 +134,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "8",
+      "version": "9",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
@@ -164,7 +164,7 @@
     },
     {
       "name": "publish",
-      "version": "3",
+      "version": "4",
       "files": [
         "SKILL.md"
       ]
@@ -214,7 +214,7 @@
     },
     {
       "name": "spec-review",
-      "version": "3",
+      "version": "4",
       "files": [
         "REVIEW-FILE-FORMAT.md",
         "SKILL.md"
@@ -222,7 +222,7 @@
     },
     {
       "name": "spec-test",
-      "version": "4",
+      "version": "5",
       "files": [
         "RUN-BRIEF.md",
         "SKILL.md",
@@ -262,7 +262,7 @@
     },
     {
       "name": "to-spec",
-      "version": "3",
+      "version": "4",
       "files": [
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
@@ -272,14 +272,14 @@
     },
     {
       "name": "to-tickets",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "triage",
-      "version": "4",
+      "version": "5",
       "files": [
         "IDEA-FORMAT.md",
         "OUT-OF-SCOPE.md",
@@ -288,7 +288,7 @@
     },
     {
       "name": "user-docs",
-      "version": "3",
+      "version": "4",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
@@ -305,7 +305,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "4",
+      "version": "5",
       "files": [
         "CATCH-UP.md",
         "FILING.md",

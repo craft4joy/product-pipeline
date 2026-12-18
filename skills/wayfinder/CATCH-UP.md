@@ -26,7 +26,7 @@ flowchart TD
 
 ## Before the first step
 
-- A `Frozen:` line on the map → refuse: [STATE.md](STATE.md), "A frozen feature"
+- A `Frozen:` line on the map → [STATE.md](STATE.md), "The frozen rule"
 - A catch-up that ran before can run again; it files no duplicate:
   - The `collect` log, the "matches" class and decision ticket deduplication in [FILING.md](FILING.md) stop a second run from filing again
   - A taken-over decision ticket exists only for a decision with no entry and no marker

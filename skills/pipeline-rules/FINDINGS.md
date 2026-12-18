@@ -33,7 +33,7 @@ Both yes → fix it in the run, and put it on the fix list. Anything else → a 
 
 - One decision ticket per finding, through [../wayfinder/FILING.md](../wayfinder/FILING.md): `Origin:` from its table.
 - FILING's merge and link rules hold: several findings that are one question → one decision ticket, every finding links to it; an open decision ticket asking the same → linked, no second one.
-- A `Frozen:` feature files nothing: the finding is reported and a linked idea offered.
+- A `Frozen:` feature: the one frozen question, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"; without a yes the finding is reported and files nothing.
 - The run stops once decision tickets are filed, and stays stopped until the tickets it filed are resolved or ruled out of scope: no later step, no second attempt, no fix.
 - The run files, it never answers: a decision ticket it files stays open for the PM.
 

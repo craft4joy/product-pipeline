@@ -51,7 +51,7 @@ See [out-of-scope.md](out-of-scope.md).
 | Line | Rule |
 |---|---|
 | `State:` | one of the fixed states or a `downstream` state of the profile; writers and the rule they follow: [STATE.md](STATE.md) |
-| `Frozen:` | date, added at the truth handover; from then on no decision ticket is filed |
+| `Frozen:` | date, added at the truth handover; from then on every skill asks the frozen question first: [STATE.md](STATE.md), "The frozen rule" |
 | `Order:` | `spec-first` (default) or `build-first`; `build-first` only with `write-code` on |
 | `Spec weight:` | `full` (default, also when the line is absent) or `light`; only on the PM's word; what each holds and when `light` is allowed: [../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Spec weight" |
 | `Interaction spec:` | `required` or `none`; absent reads as `none`; `required · pages: <slug>, <slug>` for a feature with several pages or screens; asked when the map is charted; changed on the PM's word, by `wayfinder` or `grill-with-docs`; when it is required: [../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Interaction spec" |

@@ -80,7 +80,7 @@ A decision "left as it is". `to-spec` renders these under Known gaps. The Answer
 - No entry on either side changes nothing about the header trail:
   - The old decision ticket's header maps the id on its one `Superseded by:` line
   - The superseding decision ticket's header claims it on its one `Supersedes:` line, even with no entry
-- Frozen predecessor: a decision in a later feature superseding a frozen feature's decision writes nothing in the frozen feature — no `Superseded by:` line, no Answer change, no heading or meta change ([../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature")
+- Frozen predecessor: a decision in a later feature superseding a frozen feature's decision writes nothing in the frozen feature — no `Superseded by:` line, no Answer change, no heading or meta change ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule")
   - The claim stands qualified on the superseding decision ticket, e.g. `F-01 D-02`
   - A superseding entry, where one exists, carries the qualified meta, `supersedes F-01 D-02`
 - The old entry had `Rule:` → ask: keep, change or retire the rule

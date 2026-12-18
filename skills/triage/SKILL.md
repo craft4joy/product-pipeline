@@ -51,14 +51,7 @@ stateDiagram-v2
 **Bands**
 
 - `Status:` derives the band — `open/` for `needs-triage`, `needs-info`, `ready`; `closed/` for `selected`, `wontfix`, `already-exists`, `merged`
-- A write that crosses the band moves the file in the same operation
-  - A band folder is created when its first idea enters it
-  - A band folder is removed when its last idea leaves it
-- A write inside a band does not move the file
-- The mover recomputes, in the same operation:
-  - every inbound relative link pointing at the idea
-  - the idea's own outbound relative links, for its new location
-- Fix-on-next-touch (D-11): an idea reported as a band mismatch is moved to its derived band, links recomputed, before other work on it
+- A write that crosses the band moves the file in the same operation; the move and its link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
 
 ## With an issue tracker
 

@@ -44,12 +44,12 @@ stateDiagram-v2
 | after the handover | the code; the baseline describes it | a new idea linked to the frozen feature |
 
 - A build never changes behaviour without a decision record
-- A spec that fell behind what was built, or a feature specified outside the pipeline: `/wayfinder catch-up <ID>` (`../wayfinder/CATCH-UP.md`); refused after the handover
+- A spec that fell behind what was built, or a feature specified outside the pipeline: `/wayfinder catch-up <ID>` (`../wayfinder/CATCH-UP.md`); after the handover the frozen question comes first
 - At the handover, once:
   - `State:` set to the handover state, `Frozen: {date}` added to the map
-  - One last `/to-spec` run renders the frozen header (`../to-spec/SPEC-TEMPLATE.md`) in the spec and in every interaction spec file; with that header present `to-spec` refuses
+  - One last `/to-spec` run renders the frozen header (`../to-spec/SPEC-TEMPLATE.md`) in the spec and in every interaction spec file; with that header present `to-spec` asks the frozen question
   - With `baseline.use: on` and `kept-current-by: spec`: the spec's behaviour rules fold into the baseline, tagged with the feature id
-- After the handover a skill refuses to file a decision ticket on the feature and offers a linked idea instead
+- After the handover every skill asks "frozen; continue anyway?" before it writes on the feature, with a linked idea as the way back: [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"
 
 ## State stamp
 
