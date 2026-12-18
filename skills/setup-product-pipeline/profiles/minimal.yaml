@@ -17,6 +17,7 @@ deferred-outcome: new idea
 issue-tracker: local
 publish: { spec-issue: off, wiki: off }
 baseline: { use: off, kept-current-by: spec }
+docs: { home: workspace, kept-current-by: pm }
 
 write-code: off
 
