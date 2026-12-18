@@ -160,7 +160,7 @@ Where terms live (`../domain-modeling/GLOSSARY-FORMAT.md`). Options:
 
 Multi-repo follow-ups, one question each:
 
-- Per repo: does it carry its own glossary (`GLOSSARY.md`, `CONTEXT.md`, a `docs/` glossary)? Look first when it is cloned, and recommend what was found. Found: listed in the map as the repo's read-only source; terms the pipeline settles still go to `glossary/<repo>/GLOSSARY.md`
+- Per repo: does it carry its own glossary (`GLOSSARY.md`, a `CONTEXT.md` when it is a glossary of domain terms and not an agent context file, a `docs/` glossary)? Look first when it is cloned, and recommend what was found. Found: listed in the map as the repo's read-only source; terms the pipeline settles still go to `glossary/<repo>/GLOSSARY.md`
 - Relationships: how the repos talk to each other (calls, events, shared types). Recommend from the READMEs and, when cloned, from the code; one relationship per line, confirmed as a whole
 - Repos that share one language (e.g. a service and its client): one context for both? Recommended **no** unless the user says they use the same terms
 
@@ -189,6 +189,8 @@ Let them edit before writing. A change to one setting goes back to that setting'
 - If neither exists, ask the user which one to create; don't pick for them.
 
 Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
+
+If the chosen file is a symlink, edit the file it points to.
 
 If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
 
