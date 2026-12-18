@@ -4,6 +4,7 @@
 Usage:
   status.py F-12                 one feature: where it stands, what is still to do
   status.py status               every feature, the ideas and the backlog
+  status.py next [F-12]          one line: the next skill and its argument (no id: the one open feature)
   status.py status --target "customer: Acme"
 Options:
   --root DIR   repo root (default: current directory)
@@ -41,7 +42,6 @@ DEFAULTS = {
     "truth-handover": "released",
     "gates": {},
     "target-types": {},
-    "grilling": "frontier",
     "deferred-outcome": "new idea",
     "issue-tracker": "local",
     "publish": {"spec-issue": "off", "wiki": "off"},
@@ -1226,9 +1226,37 @@ def print_feature(f):
     print()
 
 
+def next_line(fid, f):
+    """The one next-step line of a feature: first Act now, else Optional, else Waiting command; else nothing to do."""
+    for key in ("act", "optional", "waiting"):
+        for item in f.get(key, []):
+            if item.get("command"):
+                return f"Next: {item['command']}"
+    return f"Next: nothing to do for {fid}"
+
+
+def next_mode(root, profile, times, folders, wanted):
+    """Print exactly one line; deterministic from the records, local files only. Returns the exit code."""
+    if wanted:
+        match = [p for p in folders if p.name.lower() == wanted.lower()]
+        if not match:
+            print(f"no feature folder features/<band>/{wanted} under {root}", file=sys.stderr)
+            return 2
+    else:
+        match = [p for p in folders if p.parent.name == "open" and not header(read(p / "map.md"))[1].get("frozen")]
+        if len(match) != 1:
+            names = ", ".join(p.name for p in match)
+            print("Next: /ask-matt <feature id>" + (f" (open features: {names})" if names else " (no open feature)"))
+            return 0
+    f = feature_status(match[0], profile, times, root, run_at=datetime.datetime.now(), trail=trail_index(root, times))
+    print(next_line(match[0].name, f))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Derived status of the product pipeline; reads files, writes nothing.")
     ap.add_argument("what", nargs="?", default="status", help="a feature id, or 'status' for everything")
+    ap.add_argument("feature", nargs="?", default="", help="with 'next': the feature id (default: the one open feature)")
     ap.add_argument("--root", default=".")
     ap.add_argument("--target", default="")
     ap.add_argument("--json", action="store_true")
@@ -1240,6 +1268,10 @@ def main():
     run_at = datetime.datetime.now()
     today = run_at.date().isoformat()
     folders = feature_folders(root)
+    if args.what.lower() == "next":
+        return next_mode(root, profile, times, folders, args.feature)
+    if args.feature:
+        ap.error("a second argument is only for 'next'")
     result = {"date": today, "notes": profile["_notes"],
               "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
     ideas = read_ideas(root, profile)

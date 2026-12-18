@@ -23,6 +23,7 @@ Derived from the files on every call; nothing is written, nothing is remembered.
 
 1. Run `scripts/status.py` (in this skill's folder) with `python3` from the repo root; `--root` defaults to the current directory and is needed only when run from elsewhere:
    - `status.py F-12`: one feature
+   - `status.py next [F-12]`: one line, the next skill and its argument (the line every skill ends with)
    - `status.py status`: every feature, the ideas and the backlog; `--target "customer: Acme"` cuts by target
    - `--json` when you need to compute on the result
 2. Relay its blocks as printed: state and flags, Act now, Optional, Waiting, Not derivable from the files. No summarising sentence, no dropped line.
