@@ -78,7 +78,7 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Reason for two axes_).
+Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
@@ -89,11 +89,11 @@ Every finding under `## Spec` is a deviation between the spec and the code. Sett
 - **The spec is right and the fix is certain** → the finding stays on the list to fix.
 - **Anything else** → a decision ticket on the feature's map, filed the way the `wayfinder` skill defines for findings (its `FILING.md`; the decision ticket format is its `TICKET-FORMAT.md`). The question is the deviation, the context points at the diff hunk and the spec line. The answer, the reason and the regenerated spec follow through the pipeline, not here.
 
-A feature whose map carries `Frozen:` is past the handover: the code is the source of truth, no decision ticket is filed, and the deviation is reported as a note.
+A feature whose map carries `Frozen:`: the one frozen question first ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"); without a yes no decision ticket is filed and the deviation is reported as a note.
 
 Done when every Spec finding is on the fix list or in a decision ticket.
 
-## Reason for two axes
+## Why two axes
 
 A change can pass one axis and fail the other:
 

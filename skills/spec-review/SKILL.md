@@ -23,6 +23,7 @@ Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 - Anything else → [Review](#review); the rest of the argument is the opening section or remark
 - No feature id → ask for it
 - No generated spec → say `to-spec` comes first and stop
+- A `Frozen:` line on the map → the one frozen question before any write, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"
 
 ## Review
 

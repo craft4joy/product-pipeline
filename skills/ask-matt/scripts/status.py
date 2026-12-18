@@ -365,7 +365,10 @@ def squash(value):
 
 
 def changed_after_spec(ticket, spec, times):
-    """'yes', 'no', or 'same-day' (spec dated to the day only: the files cannot tell)."""
+    """'yes', 'no', or 'same-day' (spec dated to the day only: the files cannot tell).
+
+    The rule "resolved newer than the spec" is owned by wayfinder/STATE.md, "Rules owned here"; this is its one implementation.
+    """
     done = ticket.get("resolved_at")
     if done:
         # the decision ticket's own Resolved: line beats any file or commit time

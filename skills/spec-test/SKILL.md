@@ -22,7 +22,7 @@ Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 
 Read the feature's `map.md`:
 
-- A `Frozen:` line → say: the spec is history since that date, the code is the source of truth (`../pipeline-rules/LIFECYCLE.md`); stop
+- A `Frozen:` line → the one frozen question, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"
 - No generated spec → say `to-spec` comes first; stop
 
 ## Branches

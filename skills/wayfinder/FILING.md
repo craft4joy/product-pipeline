@@ -16,7 +16,7 @@ How a skill that finds something puts it on a feature's map. The single definiti
 
 ## Steps
 
-1. **Frozen?** The map has a `Frozen:` line → file nothing; report the findings in the conversation and offer a new idea linked to the feature ([STATE.md](STATE.md), "A frozen feature")
+1. **Frozen?** The map has a `Frozen:` line → the one frozen question ([STATE.md](STATE.md), "The frozen rule"); without a yes, file nothing and report the findings in the conversation
 2. **Requester.** The PM named who asked → `Requested by: <name> · <date>` on every decision ticket of the request ([TICKET-FORMAT.md](TICKET-FORMAT.md)); nobody named → no line, and no one is asked. A run with no findings files nothing
 3. **State.** `State:` is the map's `State:` of this moment, in the profile's own state names
 4. **Decision tickets.** One per finding, in [TICKET-FORMAT.md](TICKET-FORMAT.md):

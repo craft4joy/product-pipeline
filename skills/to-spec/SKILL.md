@@ -23,7 +23,7 @@ flowchart LR
 
 1. **Check the feature.** Read the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md)) and the map.
    - No map → say that `/wayfinder` charts one, and stop
-   - A `Frozen:` line and the frozen header already on the spec and on every interaction spec file the map requires → refuse: the spec is history, the code is the source of truth; a wish is a new idea ([../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature")
+   - A `Frozen:` line and the frozen header already on the spec and on every interaction spec file the map requires → the one frozen question ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"); on a yes the spec is regenerated and the override recorded
    - A `Frozen:` line and the frozen header missing on the spec or on a required interaction spec file → the one last run: regenerate with the frozen header, write no changelog entry
    - `Spec weight:` and `Interaction spec:` on the map decide what is written: [SPEC-RULES.md](SPEC-RULES.md), "Spec weight" and "Interaction spec"; `light` where it is not allowed → write `full` and name the cause in one line
 
@@ -58,7 +58,7 @@ flowchart LR
 
 5. **Write the changelog entry**, when due. [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md) decides when and defines the entry. One entry per run.
    - Read the `Generated` stamp of the previous spec before step 4 overwrites it; no previous spec → no stamp to compare with
-   - Candidates: every decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than that stamp, all of them when there is no previous spec
+   - Candidates: every decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than that stamp (the one rule: [../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here"), all of them when there is no previous spec
    - Due: its `State:` is at or past `tracking-from`, or it has a `Requested by:` line; not due → left out, and never a candidate again
    - Previous text of the spec and the interaction spec against the new text: nothing changed and no due candidate has a requester → write no entry
    - A due candidate with a requester that changed nothing → the line `No change to the spec: <decision ticket name> — requested by <name>, <date>`

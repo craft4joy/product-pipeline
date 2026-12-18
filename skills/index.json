@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "7",
+      "version": "8",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -19,7 +19,7 @@
     },
     {
       "name": "baseline",
-      "version": "4",
+      "version": "5",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
@@ -41,7 +41,7 @@
     },
     {
       "name": "code-review",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
@@ -75,7 +75,7 @@
     },
     {
       "name": "domain-modeling",
-      "version": "3",
+      "version": "4",
       "files": [
         "CONTEXT-LOOKUP.md",
         "GLOSSARY-FORMAT.md",
@@ -87,14 +87,14 @@
     },
     {
       "name": "grill-with-docs",
-      "version": "3",
+      "version": "4",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "grilling",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -118,7 +118,7 @@
     },
     {
       "name": "implement-spec",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -165,7 +165,7 @@
     },
     {
       "name": "publish",
-      "version": "3",
+      "version": "4",
       "files": [
         "SKILL.md"
       ]
@@ -215,7 +215,7 @@
     },
     {
       "name": "spec-review",
-      "version": "3",
+      "version": "4",
       "files": [
         "REVIEW-FILE-FORMAT.md",
         "SKILL.md"
@@ -223,7 +223,7 @@
     },
     {
       "name": "spec-test",
-      "version": "4",
+      "version": "5",
       "files": [
         "RUN-BRIEF.md",
         "SKILL.md",
@@ -234,7 +234,7 @@
     },
     {
       "name": "tdd",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "mocking.md",
@@ -262,14 +262,14 @@
     },
     {
       "name": "to-tickets",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
     },
     {
       "name": "triage",
-      "version": "4",
+      "version": "5",
       "files": [
         "IDEA-FORMAT.md",
         "OUT-OF-SCOPE.md",
@@ -278,7 +278,7 @@
     },
     {
       "name": "user-docs",
-      "version": "3",
+      "version": "4",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",

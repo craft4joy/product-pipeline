@@ -34,7 +34,7 @@ flowchart LR
 1. Read the profile; resolve the audiences: [AUDIENCES.md](AUDIENCES.md)
 2. Read the feature's `map.md`: `State:` and `Frozen:`
 3. No generated spec → say `/to-spec <ID>` comes first; stop
-4. The spec is older than the newest resolved decision ticket → say "the spec is behind its records, run `/to-spec <ID>` first"; stop
+4. The spec is behind its records ([../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here", "Resolved newer than the spec") → say "the spec is behind its records, run `/to-spec <ID>` first"; stop
 
 ## Branches
 
@@ -79,7 +79,7 @@ Read only for an audience with `internal-notes: on`. They yield questions and re
 
 ## Update
 
-Patches, never a rewrite: the PM's completed placeholders and own passages stay. Refused on a frozen feature: [After the truth handover](#after-the-truth-handover).
+Patches, never a rewrite: the PM's completed placeholders and own passages stay. On a frozen feature: [After the truth handover](#after-the-truth-handover).
 
 1. **Per document**, compare its `Spec as of:` with the spec's header. Equal → "current", nothing to do for it.
 2. **Collect the changes** since the stamp:
@@ -142,8 +142,8 @@ States and markers: `../pipeline-rules/LIFECYCLE.md`.
 
 A map with a `Frozen:` line.
 
-- Update is refused: the document now describes shipped behaviour, and no round opens on this feature
-- Create is still possible for an audience without a document: written from the frozen spec, with the template's "true as of" line
-- The PM's part from here: keep the document where its readers find it; a correction of wording is a hand edit; a change of behaviour is a new idea
+- Any write here asks the one frozen question ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"); an override is recorded there
+- Create without an override: an audience without a document is written from the frozen spec, with the template's "true as of" line
+- The document describes shipped behaviour; a correction of wording is a hand edit; a change of behaviour is a new idea
 - With `baseline.use: on`, later changes to this behaviour come from the features that make them, each with its own user docs
-- **Superseded tasks**: when this skill runs for a later feature whose map names a frozen feature (`Depends on:`, or an idea with `Related to:`), or the PM names one → per task of the frozen feature's documents that the later feature changes or replaces, same audience, offer a superseded note ([DOC-TEMPLATE.md](DOC-TEMPLATE.md), "Superseded note"); on a yes, add it. It is the only write this skill makes to a frozen feature's document
+- A frozen feature's document gets no note that a later feature changed a task: no pointer is written into a frozen feature

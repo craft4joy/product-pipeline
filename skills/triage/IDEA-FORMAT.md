@@ -65,4 +65,4 @@ Related to:
 - A `needs-info` idea carries its follow-up date as `- Follow up on: <date>`, the last bullet under "What we still need" in Triage notes
 - Problem, Goal and Workaround are filled when the idea is polished; an idea is `ready` only with all three and a scope
 - The **backlog** is every idea with `Status: ready`, ranked by demand
-- A `Status:` write that changes the band moves the file to the other band in the same operation; a write inside a band does not move it (the move and its link recomputation are `triage`'s — see [SKILL.md](SKILL.md), "Bands")
+- A `Status:` write that changes the band moves the file to the other band in the same operation; a write inside a band does not move it (the move and its link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves")
