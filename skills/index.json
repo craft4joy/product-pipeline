@@ -40,7 +40,7 @@
     },
     {
       "name": "code-review",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
@@ -93,7 +93,7 @@
     },
     {
       "name": "grilling",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -187,7 +187,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "8",
+      "version": "9",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
@@ -233,7 +233,7 @@
     },
     {
       "name": "tdd",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "mocking.md",
@@ -305,7 +305,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "4",
+      "version": "5",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
