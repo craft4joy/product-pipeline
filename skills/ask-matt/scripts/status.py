@@ -46,6 +46,7 @@ DEFAULTS = {
     "issue-tracker": "local",
     "publish": {"spec-issue": "off", "wiki": "off"},
     "baseline": {"use": "off", "kept-current-by": "spec"},
+    "docs": {"home": "workspace", "kept-current-by": "pm"},
     "write-code": "off",
     "git": {"commits": "by-hand"},
     "user-docs": {"audiences": {
@@ -834,7 +835,8 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         base = profile["baseline"]
         if base.get("use") == "on" and base.get("kept-current-by") == "spec":
             tag = f"[spec: {fid}"
-            folded = any(tag in read(p) for p in (root / "baseline").rglob("*.md")) if (root / "baseline").is_dir() else False
+            bdir = baseline_dir(root, profile)
+            folded = any(tag in read(p) for p in bdir.rglob("*.md")) if bdir.is_dir() else False
             if not folded:
                 add(act, "spec facts are not folded into the baseline yet", f"/baseline fold {fid}")
     else:
@@ -1095,9 +1097,30 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
 
 # ---------- baseline, upstream ----------
 
-def baseline_status(root):
+def baseline_dir(root, profile):
+    """Where the baseline lives: `baseline.home` (default: `docs.home`), `code-repo` = docs/baseline/ in the write-code repo."""
+    base, docs, wc = profile.get("baseline"), profile.get("docs"), profile.get("write-code")
+    home = (base.get("home") if isinstance(base, dict) else None) or (docs.get("home") if isinstance(docs, dict) else None)
+    repo = wc.get("repo") if isinstance(wc, dict) else None
+    if home == "code-repo" and repo:
+        return (root / str(repo) / "docs" / "baseline")
+    return root / "baseline"
+
+
+def baseline_missing(root, profile):
+    """The place named in a status line when `baseline.use` is on and no baseline file exists there, else None."""
+    base = profile.get("baseline")
+    if not isinstance(base, dict) or base.get("use") != "on":
+        return None
+    bdir = baseline_dir(root, profile)
+    if bdir.is_dir() and any(bdir.glob("*/sources.md")):
+        return None
+    return bdir.relative_to(root).as_posix() + "/"
+
+
+def baseline_status(root, profile):
     notes = []
-    for src in sorted((root / "baseline").glob("*/sources.md")):
+    for src in sorted(baseline_dir(root, profile).glob("*/sources.md")):
         product = src.parent.name
         text = read(src)
         checked = re.search(r"^Last checked:\s*(\S+)", text, re.M)
@@ -1225,7 +1248,8 @@ def main():
         feats = [feature_status(p, profile, times, root, ideas, run_at=run_at, trail=trail) for p in folders]
         result["features"] = [f for f in feats if has_target(f.get("targets", ""), args.target)]
         result["ideas"] = ideas_status(ideas, args.target, today)
-        result["baseline"] = baseline_status(root)
+        result["baseline"] = baseline_status(root, profile)
+        result["baseline_missing"] = baseline_missing(root, profile)
         result["upstream"] = upstream_status(root)
         if args.target:
             result["target"] = args.target
@@ -1273,6 +1297,8 @@ def main():
             line = (f"Baseline {b['product']} — last checked {b['last_checked'] or '?'}; {b['open_questions']} open question(s); "
                     + "; ".join(b["sources"] or ["no source versions recorded"]))
             print(line + (f" → {b['command']}" if b["command"] else ""))
+        if result.get("baseline_missing"):
+            print(f"Baseline: baseline.use is on but no baseline exists in {result['baseline_missing']} → /baseline create")
         up = result["upstream"]
         if up:
             print(f"Upstream last checked on {up['last_checked'] or '?'} → ./scripts/check_upstream.sh")

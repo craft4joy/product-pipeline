@@ -23,6 +23,7 @@ deferred-outcome: new idea
 issue-tracker: other         # described in docs/agents/issue-tracker.md
 publish: { spec-issue: on, wiki: on }
 baseline: { use: on, kept-current-by: spec }
+docs: { home: workspace, kept-current-by: pm }
 
 write-code: off
 

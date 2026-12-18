@@ -133,7 +133,12 @@ flowchart LR
 - Its spec half is the one named exception to write-code skills running only in the build state
 - In both modes the spec stays the source of truth until the handover, and a build never changes behaviour without a decision record
 
+## Permanent knowledge
+
+- What outlives a feature (baseline or product spec, product rules, glossary, coding standards, the concept) is permanent; feature specs and tickets are temporary ([LAYOUT.md](skills/pipeline-rules/LAYOUT.md))
+- The profile key `docs` says where permanent knowledge lives (`docs/` of the code repo, or the workspace) and who keeps it current (the builder or the PM)
+
 ## Where the skills come from
 
 - Grilling, the map, triage and most of the other skills come from [mattpocock/skills](https://github.com/mattpocock/skills), copied in verbatim or adapted: [UPSTREAM.md](UPSTREAM.md)
-- The spec that stays true, rounds, reasons, checks, collectors and the baseline come from a product team's own harness
+- The spec that stays true, reasons, checks, collectors and the baseline come from a product team's own harness

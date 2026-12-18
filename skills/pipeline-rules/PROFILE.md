@@ -16,7 +16,8 @@
 | `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
 | `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
-| `baseline` | `use: on/off`, `kept-current-by: spec / team / build` | off |
+| `baseline` | `use: on/off`; `kept-current-by: spec / docs`: `spec` folds each frozen feature's behaviour rules into it at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names; `home: code-repo / workspace`, default the value of `docs.home` | off, `spec` |
+| `docs` | permanent knowledge: `home: code-repo / workspace`, `kept-current-by: builder / pm` | `home: workspace`, `kept-current-by: pm` |
 | `write-code` | `off`, or a map (below) | `off` |
 | `git` | `commits: by-hand / allowed` | `by-hand` |
 | `user-docs` | `audiences`: map of audience → `who`, `needs`, `roles`, `tone`, `language`, `internal-notes`, `reasons` | `end-user`, `internal` |
@@ -43,6 +44,7 @@ deferred-outcome: new idea
 issue-tracker: local
 publish: { spec-issue: off, wiki: off }
 baseline: { use: off, kept-current-by: spec }
+docs: { home: workspace, kept-current-by: pm }
 
 write-code: off
 git: { commits: by-hand }
@@ -54,6 +56,19 @@ user-docs:
 
 # pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
+
+## Docs
+
+Permanent knowledge is what outlives a feature: the product spec or baseline, product rules, the glossary, coding standards, the concept (`LAYOUT.md`, "Permanent and temporary"). `docs` says where it lives and who keeps it current.
+
+- `docs.home: code-repo`: it lives in `docs/` of the `write-code.repo` checkout, next to the code it describes. `workspace`: it lives in the workspace, as `LAYOUT.md` lists it. `code-repo` needs `write-code.repo`; without one the value reads as `workspace`
+- `docs.kept-current-by`, one named performer per value:
+  - `builder`: the build step. The builder updates the permanent docs in the same change that alters the behaviour or the standard they describe
+  - `pm`: the PM, by `/baseline update` and by editing the docs; nothing else touches them after the handover
+- `baseline.home` picks the baseline's place on its own and defaults to `docs.home`. With `code-repo` the baseline is `docs/baseline/<product>/` in the `write-code.repo` checkout; with `workspace`, `baseline/<product>/`. Changing the value does not move files; the move is a separate step
+- `baseline.kept-current-by: docs` means the performer of `docs.kept-current-by` keeps the baseline current; `spec` means `fold` does, at the truth handover. The former values `build` and `team` are gone: `build` became `docs` with `docs.kept-current-by: builder`, `team` became `docs` with `pm` (migration `0.3.7-docs-keys`)
+- `baseline.use: on` with no baseline in its home: `ask-matt`'s status line says so and names `/baseline create`; it never stays silent
+- `rules/` holds product rules and the rules on changing the pipeline together; there is no second home for maintainer process (a pipeline workspace's product is the pipeline)
 
 ## Gates
 
