@@ -133,11 +133,12 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 package.json  src/index.ts        OpenCode plugin: skill registration + guards
 skills/                           the skills, one folder each
 skills/index.json                 skill catalog for HTTP sources
-hooks/                            guard scripts used by the Claude Code plugin
+hooks/                            git guard script used by the Claude Code plugin
+hook-templates/                   hook templates setup writes into the workspace (secrets guard)
 migrations/                       workspace migrations, shipped with the plugin
 ```
 
-The planning plugin wires the guards from `hooks/`: risky git commands and direct access to env files with secrets. The OpenCode plugin registers every shared skill at load time and installs the same two guards. Limiting the AI to the folder it was started in is not a plugin guard: that belongs in the workspace.
+The planning plugin wires the git guard from `hooks/`. The secrets guard (direct access to env files; an accident guard, not a security boundary) is a template in `hook-templates/`; its tests run in `npm test` from the case table `tests/hook-cases.json`. The OpenCode plugin registers every shared skill at load time and installs the same two guards. Limiting the AI to the folder it was started in is not a plugin guard: that belongs in the workspace.
 
 ## Development
 

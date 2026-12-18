@@ -49,15 +49,6 @@
                 "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/block-dangerous-git.sh"
               }
             ]
-          },
-          {
-            "matcher": "Bash|Read|Edit|Write|MultiEdit|NotebookEdit",
-            "hooks": [
-              {
-                "type": "command",
-                "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/protect-secrets.sh"
-              }
-            ]
           }
         ]
       }

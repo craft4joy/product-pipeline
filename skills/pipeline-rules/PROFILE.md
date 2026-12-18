@@ -91,7 +91,7 @@ write-code:
 - `commits: by-hand` (default): no pipeline skill stages, commits or pushes; a skill ends by naming the files it changed. A commit the PM asks for in so many words is run as asked
 - `commits: allowed`: a skill may commit its own files when it finishes, never push
 - With `write-code` on, the write-code skills commit on the feature branch whatever this key says; `push` and `merge-request` there follow the `write-code` map
-- The hard stop for risky git commands and env files is not here but in the plugin's guards (`hooks/block-dangerous-git.sh`, `hooks/protect-secrets.sh`)
+- The hard stop for risky git commands and env files is not here but in the plugin's guards (`hooks/block-dangerous-git.sh`, `hook-templates/protect-secrets.sh`)
 
 ## user-docs
 
