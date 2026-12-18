@@ -71,5 +71,4 @@ flowchart LR
 
 6. **Present.** Show the spec, the interaction spec, the new changelog entry, and the findings of step 3.
    - A change is wanted → it is a decision ticket: `/wayfinder <ID>` files it, `/grill-with-docs <ID>` resolves it, then this skill runs again
-   - The profile's `publish` has `spec-issue` or `wiki` on → nudge `/publish <ID>`
-   - Otherwise stop; the file is the result
+   - End with the next step, as [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step", says: print the line of `status.py next <ID>`; the file is the result
