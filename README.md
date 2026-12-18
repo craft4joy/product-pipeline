@@ -95,6 +95,8 @@ Changing the pipeline itself happens in its own repository, outside this plugin;
 
 The write-code skills ship as a separate plugin and stay unused while the profile says `write-code: off` (the default). They exist so the same harness also works where one person specifies and builds, for example a solo or private project (profile `solo-builder`).
 
+The write-code plugin's version may lag behind the planning plugin's (for example 0.3.3 beside 0.3.6): it is bumped only when its own skills change, so a lower number is not an outdated install.
+
 ## Your profile
 
 One file in your workspace, `pipeline.yaml`, holds everything that is yours and not the pipeline's. Setup writes it; you can edit it directly later, or re-run `/setup-product-pipeline`:
@@ -118,7 +120,7 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 | Handing over | `to-tickets`, `publish`, `user-docs` |
 | While it is built | `collect`, `spec-test` |
 | What ships | `baseline` |
-| Finding your way | `ask-matt`, `handoff`, `wait-what`, `teach` |
+| Finding your way | `ask-matt`, `handoff`, `wait-what` |
 | Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `retro`, `writing-for-agents`, `wizard` |
 | Write code (only with `write-code` on) | `auto-build`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture` |
 
@@ -131,11 +133,12 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 package.json  src/index.ts        OpenCode plugin: skill registration + guards
 skills/                           the skills, one folder each
 skills/index.json                 skill catalog for HTTP sources
-hooks/                            guard scripts used by the Claude Code plugin
+hooks/                            git guard script used by the Claude Code plugin
+hook-templates/                   hook templates setup writes into the workspace (secrets guard)
 migrations/                       workspace migrations, shipped with the plugin
 ```
 
-The planning plugin wires the guards from `hooks/`: risky git commands and direct access to env files with secrets. The OpenCode plugin registers every shared skill at load time and installs the same two guards. Limiting the AI to the folder it was started in is not a plugin guard: that belongs in the workspace.
+The planning plugin wires the git guard from `hooks/`. The secrets guard (direct access to env files; an accident guard, not a security boundary) is a template in `hook-templates/`; its tests run in `npm test` from the case table `tests/hook-cases.json`. The OpenCode plugin registers every shared skill at load time and installs the same two guards. Limiting the AI to the folder it was started in is not a plugin guard: that belongs in the workspace.
 
 ## Development
 

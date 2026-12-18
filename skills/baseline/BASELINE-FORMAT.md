@@ -109,6 +109,8 @@ Last checked: 2026-12-10
 ```
 
 - `Path`: where the repo is found, relative to the repo root holding `baseline/`
+- `Commit`: the commit every citation of that repo is read at; the repo needs that commit reachable (a full clone, not `--depth 1`)
+- Names only scripts a consumer has: the plugin's own scripts, not tooling of the maintainer workspace
 - `Last checked:` and the Source versions table are read by `ask-matt`'s status
 - No login, account name or token, here or anywhere in the repo
 
@@ -118,9 +120,12 @@ Last checked: 2026-12-10
 
 - a fact line without a valid evidence tag
 - a tag without the source its row above asks for
-- a code citation naming a repo that `sources.md` does not list, a file that does not exist, or a line past the file's end (checked when the repo is found at its `Path`; otherwise counted as "not verified", no failure)
+- a code citation naming a repo that `sources.md` does not list, a file that does not exist, a line range starting at 0 or reversed (`:3-2`), or a line past the file's end. Content is read at the recorded `Commit`, not the working tree (checked when the repo is found at its `Path`; otherwise counted as "not verified", no failure)
+- a recorded `Commit` the repo does not have (one problem per repo, its citations then not verified)
 - prose that is neither heading, fact line nor diagram
 - a topic file missing from `index.md`, or an `index.md` link to a file that does not exist
+
+Also printed: how many commits each repo is ahead of its recorded `Commit`; the same problem on several lines is shown once with a count. Warnings (no failure): a fact line over 250 characters or with more than one evidence tag (one fact, one tag).
 
 ## Drift check
 
