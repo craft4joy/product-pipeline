@@ -68,7 +68,7 @@ flowchart TD
 - The move is blocked by anything open:
   - A decision ticket `Status: open` or `Status: claimed`
   - An item under Not yet specified
-- Blocked → show what is open and ask the PM; stop
+- Blocked, or any check of `python3 ../ask-matt/scripts/status.py move <ID> <build-state>` failed (the same checks as every state move, [../wayfinder/STATE.md](../wayfinder/STATE.md), step 2) → show what is open or failed and ask the PM; stop. The invocation is not consent to override a failed check
   - The feature stays where it is
   - No later step starts
 - Nothing open → follow [../wayfinder/STATE.md](../wayfinder/STATE.md), "Change the state"
