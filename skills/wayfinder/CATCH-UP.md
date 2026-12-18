@@ -50,7 +50,7 @@ Kept as the "before"; read later only for comparison.
 ### 2. Adopt (b only)
 
 - Feature id: the one the PM names, else the next free one in the profile's `id-pattern`
-- Create `features/<band>/<ID>/` in the band the `State:` asked below derives (`open/` before `released`, `closed/` at `released`) ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
+- Create `features/<band>/<ID>/` in the band the `State:` asked below derives (`open/` before the profile's `truth-handover` state, `closed/` from it) ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
 - Write the map ([MAP-FORMAT.md](MAP-FORMAT.md)):
   - `State:` ask which state the feature is in today; never inferred from the document
   - `Spec weight:`, `Interaction spec:` asked; `Depends on:` as named

@@ -49,7 +49,7 @@ flowchart LR
 
 A full write. A document that already exists → say that completed placeholders and the PM's own passages would be lost, offer Update instead; overwrite only on a yes.
 
-1. **Read** in full: the spec, `GLOSSARY.md`, the interaction spec when present. For an audience with `internal-notes: on` also the sources under [Internal sources](#internal-sources).
+1. **Read** in full, after checking the feature's `State:`: before `finished` → say so and stop. the spec, `GLOSSARY.md`, the interaction spec when present. For an audience with `internal-notes: on` also the sources under [Internal sources](#internal-sources).
 2. **Inventory.** Walk the spec top to bottom; each item lands in exactly one place of the document ([DOC-TEMPLATE.md](DOC-TEMPLATE.md)), or is left out with a stated ground:
    - Every user story → a task, named by what the reader wants to do
    - Every behaviour rule → a step, a "what you will see" or a limit of a task
@@ -65,7 +65,6 @@ A full write. A document that already exists → say that completed placeholders
 5. **Write** `features/<band>/<ID>/user-docs/<audience>.md`.
    - `Spec as of:` the timestamp in the spec's header, copied exactly (`../to-spec/SPEC-TEMPLATE.md`, "Spec timestamp")
    - `Status: draft`
-   - Feature before `finished` → allowed, and the document carries the draft line of the template
 6. **Report**: files written, number of tasks, open placeholders by kind, spec items left out with their ground, questions the spec could not answer (each a possible decision ticket through `/wayfinder <ID>`).
 
 Done when: every item from step 2 maps to a place in the document or to a stated ground; every line of the quality check holds.
@@ -134,7 +133,7 @@ Before every write, on the whole document (Create) or the patched passages (Upda
 
 States and markers: `../pipeline-rules/LIFECYCLE.md`.
 
-- Before `finished`: Create allowed, as a draft that says so
+- Before `finished`: nothing is written; the spec is not finished
 - From `finished` up to the truth handover: run Update after every `/to-spec` regeneration
 - At the handover: `wayfinder` lists a document that is not current on its soft list (`../wayfinder/STATE.md`); update it before the freeze
 

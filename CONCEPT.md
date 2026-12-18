@@ -86,7 +86,7 @@ flowchart LR
 
 ## Core rules
 
-The ten core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/pipeline-rules/SKILL.md) — and are linked there, not restated here.
+The nine core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/pipeline-rules/SKILL.md) — and are linked there, not restated here.
 
 ## How one change travels
 

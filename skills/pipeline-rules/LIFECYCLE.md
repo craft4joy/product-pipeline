@@ -2,23 +2,26 @@
 
 ## States
 
-- Fixed: `idea → backlog → selected → specification → review → finished`
+- Idea states (in the idea's `Status:`, never in a feature's `State:`): `idea → backlog → selected`; a selected idea starts a feature
+- Feature states, fixed: `specification → review → finished`
 - After `finished`: the profile's `downstream` states, in order
 - Side exits of an idea: `wontfix`, `already-exists`, `merged` (see `triage`)
+- Skills in the states (order and detail: `ask-matt`):
+  - `specification`, `review`: `wayfinder`, `grill-with-docs`, `to-spec`, `check`, `spec-review`
+  - `finished`: `spec-test plan`, `to-tickets`, `user-docs create`
+  - `downstream`: `collect`, `spec-test run`, `publish`, `user-docs update`
+  - At the handover: `wayfinder` freezes, `baseline fold` when the profile says so
 
 ```mermaid
 stateDiagram-v2
     [*] --> idea
     idea --> backlog: triaged
     backlog --> selected
-    selected --> specification
+    selected --> specification: feature starts
     specification --> review
-    review --> specification: decision tickets from review
     review --> finished
     finished --> downstream
-    downstream --> specification: decision tickets, only before the handover
-    downstream --> frozen: truth-handover
-    frozen --> [*]
+    downstream --> [*]: truth-handover state entered, spec frozen
 ```
 
 ## Where the state is

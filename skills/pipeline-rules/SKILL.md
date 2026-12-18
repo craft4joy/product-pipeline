@@ -24,9 +24,8 @@ Fixed in every profile.
 5. Knowledge is read back: the next question starts from what is already settled
 6. One mechanism for every change: a decision ticket on the feature's map
 7. The spec is the source of truth until the truth handover, the code after it
-8. Status is derived from the files, never written by hand
-9. Each skill does one task
-10. Every decision of a feature with a PM-given reason is listed in its `reasons.md` with its reason; a decision still without one after the ask has no entry and stands in its decision ticket's Answer (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry"); what was decided lives in its decision ticket
+8. Each skill does one task
+9. Every decision of a feature with a PM-given reason is listed in its `reasons.md` with its reason; a decision still without one after the ask has no entry and stands in its decision ticket's Answer (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry"); what was decided lives in its decision ticket
 
 ## Terms
 

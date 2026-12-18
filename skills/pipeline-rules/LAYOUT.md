@@ -19,7 +19,7 @@ ideas/closed/NNNN-<slug>.md     one file per idea
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
 baseline/<product>/             optional: shipped behaviour, every fact with its source
-features/<band>/<ID>/            band from State: open/ before released, closed/ at released
+features/<band>/<ID>/            band from State: open/ before the truth-handover state, closed/ from it on
   <ID>-spec.md                  generated; never edited by hand
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
   CHANGELOG.md                  generated entries
@@ -63,7 +63,7 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 The one rule for every move between `open/` and `closed/`, of a feature folder, a decision ticket, an implementation ticket or an idea. Skills name their band table and link here; none restates the steps.
 
 - Bands:
-  - Feature: `open/` for `idea`, `backlog`, `selected`, `specification`, `review`, `finished`, `build`; `closed/` for `released` (the profile's `truth-handover` state). The whole folder `features/open/<ID>/` moves to `features/closed/<ID>/` and back
+  - Feature: `open/` for every state before the profile's `truth-handover` state; `closed/` for the `truth-handover` state itself. The whole folder `features/open/<ID>/` moves to `features/closed/<ID>/` and back
   - Decision ticket: `tickets/open/` for `open`, `claimed`; `tickets/closed/` for `resolved`, `out-of-scope`
   - Implementation ticket (local tracker): `implementation-ticket/open/` for `open`, `claimed`; `implementation-ticket/closed/` for `done`
   - Idea: `ideas/open/` for `needs-triage`, `needs-info`, `ready`; `ideas/closed/` for `selected`, `wontfix`, `already-exists`, `merged`
