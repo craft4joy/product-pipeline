@@ -1,5 +1,9 @@
-# Smallest useful profile: one person, no downstream phase.
+# Smallest useful profile. For: one person who specifies and builds by hand, no downstream phase.
+# Outside accounts needed: none (local tracker, no wiki).
+# A preset, not a complete file: setup adds the settings it omits (user-docs, pipeline-version).
 # The spec is frozen the moment it is finished; whoever builds works from it as it is.
+# `downstream: []` means no state after `finished`: `build-state` and `truth-handover` name `finished`,
+# so building and the handover both happen in `finished`.
 
 downstream: []
 
@@ -11,7 +15,6 @@ gates: {}
 
 target-types: {}
 
-grilling: one-at-a-time
 deferred-outcome: new idea
 
 issue-tracker: local

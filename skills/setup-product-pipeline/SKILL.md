@@ -38,7 +38,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `.mcp.json`: which MCP servers are configured? Is an `atlassian` entry there?
 - `./scripts/install-deps.sh --check`: what is missing on this machine right now? (Skip while the script does not exist yet.)
 - `.claude/settings.json`: are the guards present (git, secrets)? This decides whether setting 23 is asked. When the pipeline runs from an installed plugin, its guards come with the plugin: say so and skip setting 23.
-- Example profiles: [profiles/](profiles/) in this skill folder (`default`, `minimal`, `tracked-delivery`, and `solo-builder` only when the write-code skills are installed).
+- Example profiles: [profiles/](profiles/) in this skill folder (`default`, `minimal`, `tracked-delivery`, and `solo-builder` only when the write-code skills are installed). Each states in its header for whom it is and which outside accounts it needs.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
 ### 2. Walk every setting, one at a time
@@ -58,7 +58,7 @@ Every question has the same shape:
 - When an answer needs something only a human can do (a token, a login, granting access): call the Skill tool with "wizard", continue when the access check passes
 - The user may go back to any earlier setting at any time; settings depending on it are asked again
 
-**0. Starting point.** Asked only when example profiles were found and no `pipeline.yaml` exists: "start from `<name>`, or from the defaults?" One line per example profile; leave out `solo-builder` when the write-code skills are not installed. Its values become the recommendations of the walk; every setting is still asked.
+**0. Starting point.** Asked only when example profiles were found and no `pipeline.yaml` exists: "start from `<name>`, or from the defaults?" One line per example profile, from its header: for whom it is and which outside accounts it needs (a GitHub account and `gh`, a wiki, none); leave out `solo-builder` when the write-code skills are not installed. Its values become the recommendations of the walk; every setting is still asked. An example profile is a preset, not a complete file: the walk adds the settings it omits (`write-code.repo`, `user-docs`, `pipeline-version`). Example data is never recommended and never written: the `target-types`, `gates` and `wiki` entries of `tracked-delivery`, its `issue-tracker: other`, and the command strings of `solo-builder` are shown as examples; the question for each starts from the default or from what exploration detected.
 
 | # | Setting | Asked | Notes |
 |---|---|---|---|
@@ -73,7 +73,6 @@ Every question has the same shape:
 | 9 | `deferred-outcome` | only when a gate exists | where a decision ticket goes that fails its gate |
 | 10 | `target-types` | always | "can an idea be specific to something: a customer, a product part, a plan tier, an existing feature?" None is a valid answer. With two or more code repos from 3: recommend a type `repo`, `route: tagged-backlog`, `values` = the repo names, so decisions and ideas can be cut by repo |
 | 10a | per target type: `route`, then `values` | per type named in 10 | `route`: `tagged-backlog` or `existing-feature`; `values`: a fixed list, or any |
-| 11 | `grilling` | always | `frontier` (every askable question in one round) or `one-at-a-time` |
 | 12 | `issue-tracker` | always | see **Issue tracker** below |
 | 13 | triage labels | only with a tracker other than `local` | see **Triage labels** below |
 | 14 | `publish.spec-issue` | only with a tracker other than `local` | one issue per feature kept in step with the generated spec; recommended **on** |
@@ -90,7 +89,7 @@ Every question has the same shape:
 | 21c | `write-code.push` | only with `write-code` on | `ask` (recommended), `never`, `always` |
 | 21d | `write-code.merge-request` | only with `write-code` on | `never` (recommended) or `ask` |
 | 21e | `write-code.repo` | only with `write-code` on | the code checkout to build in: one of the repos from 3 (`repos/<name>`, recommended) or an absolute path inside the workspace folder. A repo not in 3 yet is added to it. A path outside the workspace folder, or one escaping it with `..`, is refused and asked again: the pipeline builds only inside the folder it is opened on |
-| 21f | `write-code.run.test` | only with `write-code` on | the team's test command, read from the build files in `write-code.repo` when it is cloned, and confirmed |
+| 21f | `write-code.run.test` | only with `write-code` on | the team's test command, read from the build files in `write-code.repo` when it is cloned, and confirmed; `none` when the code repo has no automated tests (the build then runs without a test step; `../pipeline-rules/PROFILE.md`, "write-code") |
 | 21g | `write-code.run.start` | only with `write-code` on | the team's start command, read the same way, and confirmed |
 | 22 | `git.commits` | always | `by-hand` (recommended: no skill stages, commits or pushes) or `allowed` |
 | 23 | guards | only when the pipeline is not installed as a plugin and `.claude/settings.json` lacks one of them | the guards shipped by the Product Pipeline plugin: a block on risky git commands, and a block on reading or changing env files with secrets. Offer to install the planning plugin instead of wiring hooks by hand; never replace other hooks the user already has. All wired, or supplied by the plugin: say so in the skipped line |
@@ -214,7 +213,7 @@ The block:
 
 ### Domain docs
 
-[one-line summary of layout: "single-context", "multi-context" or "multi-repo"]. See `docs/agents/domain.md` and `GLOSSARY-MAP.md`.
+[one-line summary of layout: "single-context", "multi-context" or "multi-repo"]. See `docs/agents/domain.md` and `GLOSSARY.md`. [Multi-context or multi-repo only: name `GLOSSARY-MAP.md` as well.]
 
 ### Code repos
 

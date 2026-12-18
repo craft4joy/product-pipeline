@@ -12,7 +12,6 @@
 | `truth-handover` | on entering this state the spec is frozen | `released` |
 | `gates` | map of state name → a question, one entry per state | none |
 | `target-types` | map of type → `route`, optional `values` | none |
-| `grilling` | `frontier` or `one-at-a-time` | `frontier` |
 | `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
 | `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
@@ -38,7 +37,6 @@ gates: {}
 
 target-types: {}
 
-grilling: frontier
 deferred-outcome: new idea
 
 issue-tracker: local
@@ -92,12 +90,13 @@ write-code:
   push: ask                      # ask / never / always
   merge-request: never           # never / ask
   repo: repos/<name>             # the code checkout
-  run: { test: "<command>", start: "<command>" }
+  run: { test: "<command>", start: "<command>" }   # test: "none" when the code repo has no automated tests
 ```
 
 - `off`: no pipeline skill writes code or commits
 - A map: the write-code skills (`implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture`) may run in `build-state`, inside `repo`; they need the `product-pipeline-write-code` plugin installed
 - One named exception to the phase rule: `auto-build` may run its spec half (`to-spec`, `check`, `spec-test plan`) while the feature is in `specification`; `write-code` on and the plugin are still needed, and its build half runs in `build-state`
+- `run.test`: the command that runs the code repo's tests; the build runs it before it reports. `none` means the repo has no automated tests: the build skips the test step and says so. `run.start`: the command that starts the app
 - `repo`: path of the code checkout the write-code skills work in, relative to this folder (e.g. `repos/<name>`, git-ignored) or absolute inside this folder
 - `repo` may not point outside the workspace folder: setup refuses such a path, and the scope boundary never carves it out
 
