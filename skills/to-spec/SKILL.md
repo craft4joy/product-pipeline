@@ -56,18 +56,11 @@ flowchart LR
      - An interaction spec file the map no longer calls for is deleted
    - Keep the previous text of the spec and of the interaction spec for step 5: it is compared, never used as a source
 
-5. **Write the changelog entry**, when due. [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md) decides when and defines the entry. One entry per run.
+5. **Write the changelog entry**, when due, as [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md) says: when, which candidates, the entry, the lines. One entry per run.
    - Read the `Generated` stamp of the previous spec before step 4 overwrites it; no previous spec → no stamp to compare with
-   - Candidates: every decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than that stamp (the one rule: [../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here"), all of them when there is no previous spec
-   - Due: its `State:` is at or past `tracking-from`, or it has a `Requested by:` line; not due → left out, and never a candidate again
-   - Previous text of the spec and the interaction spec against the new text: nothing changed and no due candidate has a requester → write no entry
-   - A due candidate with a requester that changed nothing → the line `No change to the spec: <decision ticket name> — requested by <name>, <date>`
-   - Heading: the `Generated` stamp of this run, exactly as in the spec header, plus ` — requested by <names>` (every distinct requester once, comma-separated) when any candidate has a `Requested by:` line
-   - Lines come from the candidates, in the kinds that file lists: each decision of theirs in `reasons.md` (new behaviour; the old one from the entry it supersedes), each `out-of-scope.md` entry they are the source of (`Removed:` when the previous spec held it, else `Ruled out:`), each glossary change that altered the spec's wording
-   - A line from a decision ticket with `Requested by:` ends with `— requested by <name>, <date>`
-   - `Reversible`, `Reach`, `For whoever builds`: which are required is read from the feature's state now; merged per entry from the `Consequences:` lines of the covered decisions, as that file says
-   - Required and not on record, also for a run with no applied decision → ask the PM for exactly what is missing, the one question this skill asks
+   - Compare the previous text of the spec and the interaction spec with the new text
    - Create `CHANGELOG.md` lazily, with the heading `# Changelog — <ID>`
+   - Something the rules require is not on record → ask the PM for exactly what is missing, the one question this skill asks
 
 6. **Present.** Show the spec, the interaction spec, the new changelog entry, and the findings of step 3.
    - A change is wanted → it is a decision ticket: `/wayfinder <ID>` files it, `/grill-with-docs <ID>` resolves it, then this skill runs again

@@ -77,9 +77,9 @@ Done when: every changed path is watched or judged; checker 0 problems; `sources
 
 ## Fold
 
-`/baseline fold F-12`. At a feature's truth handover (`../pipeline-rules/LIFECYCLE.md`), with `baseline.kept-current-by: spec`.
+`/baseline fold F-12`. At a feature's truth handover, when the fold condition of `../pipeline-rules/LIFECYCLE.md` holds.
 
-1. Preconditions: the feature's map has `Frozen:`; `kept-current-by` is `spec`. Otherwise say which one fails and stop.
+1. Preconditions: the feature's map has `Frozen:`; the fold condition holds. Otherwise say which one fails and stop.
 2. Read the frozen spec. Take its behaviour rules: what the product does, for whom, under which condition. Leave out goals, reasons, exclusions, test cases.
 3. Per rule, find its home through the product's `index.md`:
    - A fact on the same behaviour exists → replace it; the baseline says what holds today, the old statement goes

@@ -64,7 +64,7 @@ Needs read access to the code of the delivered build. None → say so and stop.
 3. **Fan out**: one read-only sub-agent per spec area, in parallel, each with a fresh context window: [RUN-BRIEF.md](RUN-BRIEF.md)
 4. **Verdict** per due case, exactly one: [VERDICTS.md](VERDICTS.md); an area that came back with verdicts lacking evidence is dispatched again
 5. **Write** `features/<band>/<ID>/tests/test-run-N.md`, next free `N`: [TEST-RUN-FORMAT.md](TEST-RUN-FORMAT.md)
-6. **Settle**, with the PM, by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): a finding is fixed only when the spec is right and the fix is certain, anything else is a decision ticket.
+6. **Settle**, with the PM, by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md); the table adds only what is specific to a test run.
 
 | Verdict | PM picks | Then |
 |---|---|---|
@@ -78,7 +78,7 @@ Needs read access to the code of the delivered build. None → say so and stop.
 - An implementation ticket in a tracker other than `local` is never written; the list is handed to the PM
 - A feature in catch-up: "the spec is right" stays out of it (`../wayfinder/CATCH-UP.md`)
 - A FAIL on a rule ranked should or could gives the PM a third pick: leave it out, by a decision ticket that rules it out of scope ([../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Requirement ranking"); a must has no such pick
-- The retry is the whole plan: after a pass that fixed every finding, the next run is a new `test-run-N` over every case, never only the failed ones; anything still failing is reported and never fixed again ([../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), "The retry")
+- The retry: [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), "The retry"; here it is a new `test-run-N` over every case
 
 Done when: every due case has one verdict with its evidence; every FAIL is on the fix list or links to a decision ticket; every SPEC UNCLEAR links to a decision ticket.
 

@@ -24,7 +24,7 @@ None. With a local issue tracker `/publish` writes no spec issue; a wiki page, w
 Used by `/to-tickets` to create, by `/collect` and `/ask-matt` to read.
 
 - **Blocking**: a `Blocked by: NN, NN` line near the top. An implementation ticket is unblocked when every file it lists is done.
-- **States of a feature's implementation tickets**: the `Status:` line of each file under `features/<band>/<ID>/implementation-ticket/<band>/`.
+- **States of a feature's implementation tickets**: the `Status:` line of each file under `features/<band>/<ID>/implementation-ticket/<band>/`; claim, close and move follow `wayfinder/TICKET-FORMAT.md`, "Implementation ticket lifecycle".
 - **Decisions made while building**: written by whoever builds into the implementation ticket file, one dated line each under `## Decisions during the build`.
 
 ## When a skill says "publish to the issue tracker"

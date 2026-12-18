@@ -84,12 +84,7 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ### 6. Settle each spec deviation
 
-Every finding under `## Spec` is a deviation between the spec and the code. Settle it by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), the one policy for fix or decision ticket:
-
-- **The spec is right and the fix is certain** → the finding stays on the list to fix.
-- **Anything else** → a decision ticket on the feature's map, filed the way the `wayfinder` skill defines for findings (its `FILING.md`; the decision ticket format is its `TICKET-FORMAT.md`). The question is the deviation, the context points at the diff hunk and the spec line. The answer, the reason and the regenerated spec follow through the pipeline, not here.
-
-A feature whose map carries `Frozen:`: the one frozen question first ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"); without a yes no decision ticket is filed and the deviation is reported as a note.
+Every finding under `## Spec` is a deviation between the spec and the code. Settle each one by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): fix list, or a decision ticket filed through [../wayfinder/FILING.md](../wayfinder/FILING.md) (`Origin: build`). This step settles standalone and when `implement` or `implement-spec` called the review; the caller only applies the fix list and runs the retry. A decision ticket's question is the deviation; its context points at the diff hunk and the spec line.
 
 Done when every Spec finding is on the fix list or in a decision ticket.
 

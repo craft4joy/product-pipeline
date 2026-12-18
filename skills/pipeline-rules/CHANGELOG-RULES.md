@@ -11,17 +11,16 @@ A decision ticket is due when either holds:
 1. Its `State:` is at or past `tracking-from`
 2. It has a `Requested by:` line
 
+A **candidate** is a due decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than the `Generated` stamp of the previous spec. The entry lists every candidate: that is all "covered" means in this file.
+
 - A decision ticket that is not due is never a candidate again
-- The entry covers every due decision ticket with `Status: resolved` whose `Resolved:` stamp is later than the `Generated` stamp of the previous spec
-  - The previous spec is the one on disk before this run overwrites it
-  - No previous spec → every due resolved decision ticket
-- A decision ticket with `Status: out-of-scope` is covered the same way, through its `out-of-scope.md` entry
+- The previous spec is the one on disk before this run overwrites it; no previous spec → every due resolved or out-of-scope decision ticket is a candidate
+- An `out-of-scope` candidate enters through its `out-of-scope.md` entry
 - A new `out-of-scope.md` item counts as a change of the spec, because the spec renders it
-- A due decision ticket with a `Requested by:` line is always shown in the entry
+- A candidate with a `Requested by:` line is always shown in the entry
   - It changed the spec (the spec and the interaction spec count together): its item line is the change
   - It changed nothing: its line is `No change to the spec: <decision ticket name> — requested by <name>, <date>`
-- No covered decision ticket has a requester and the spec did not change → no entry is written
-- The single-line entry `No change to the spec.` does not exist
+- No candidate has a requester and the spec did not change → no entry is written
 
 ## Entry
 
@@ -38,8 +37,8 @@ Reversible: yes · Reach: invoices of mid-month starters
 For whoever builds: recalculate open invoices
 ```
 
-- Heading: the run's `Generated` stamp, the same string as in the spec header (`## 2026-12-17 14:30`); no round id, no state stamp
-- Requesters: when any covered decision ticket has a `Requested by:` line, the heading adds ` — requested by <names>`, every distinct requester once, comma-separated; none → the stamp alone
+- Heading: the run's `Generated` stamp, the same string as in the spec header (`## 2026-12-17 14:30`)
+- Requesters: when any candidate has a `Requested by:` line, the heading adds ` — requested by <names>`, every distinct requester once, comma-separated; none → the stamp alone
 - An item line from a decision ticket with a `Requested by:` line ends with `— requested by <name>, <date>` before its links
 - Order: newest first
 - An entry is never rewritten; a correction is a new entry
@@ -65,7 +64,7 @@ Required by the feature's state at the moment the entry is written, never by a d
 | `Reversible`, `Reach` | at or past `finished` |
 | `For whoever builds` | at or past `build-state`; the actions the change causes |
 
-- One line each per entry, merged from the `Consequences:` of the covered decisions (`../domain-modeling/REASONS-FORMAT.md`)
+- One line each per entry, merged from the `Consequences:` of the candidates' decisions (`../domain-modeling/REASONS-FORMAT.md`)
 - `Reversible: no` if any part is not
 - `Reach`: the union
 - Required and not on record, also for a run with no applied decision → `to-spec` asks the PM for exactly what is missing

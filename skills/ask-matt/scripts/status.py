@@ -843,6 +843,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             add(act, "frozen without a spec file; the last run renders it with the frozen header", f"/to-spec {fid}")
         elif not spec["true_as_of"]:
             add(act, f"spec lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
+        # fold condition: pipeline-rules/LIFECYCLE.md, "Source of truth", at the handover (the one home)
         base = profile["baseline"]
         if base.get("use") == "on" and base.get("kept-current-by") == "spec":
             tag = f"[spec: {fid}"
@@ -1046,7 +1047,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             status = fields.get("status", "open").lower()
             if status not in DONE_WORDS:
                 open_issues.append(path.stem)
-            # /implement-spec is the build session that writes claim/done (and the move) for the feature.
+            # The build session that sets the status moves the file: wayfinder/TICKET-FORMAT.md, "Implementation ticket lifecycle".
             if ISSUE_BAND.get(status) and ISSUE_BAND[status] != path.parent.name:
                 add(act, f"band mismatch: implementation ticket {path.stem} sits in implementation-ticket/{path.parent.name}/ "
                          f"but Status: {status} derives implementation-ticket/{ISSUE_BAND[status]}/", f"/implement-spec {fid}")
