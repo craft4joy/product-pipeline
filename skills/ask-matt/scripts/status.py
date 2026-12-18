@@ -34,7 +34,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-FIXED_STATES = ["idea", "backlog", "selected", "specification", "review", "finished"]
+FIXED_STATES = ["specification", "review", "finished"]  # feature states; idea states are not feature states
 DEFAULTS = {
     "downstream": ["delivery", "approval", "released"],
     "tracking-from": "review",
@@ -330,9 +330,9 @@ def banded_files(collection):
                   key=lambda p: p.name)
 
 
-def feature_band(state, states):
-    """The band a feature's `State:` derives: closed at `released`, open before it; None for an unknown state."""
-    return ("closed" if state == "released" else "open") if state in states else None
+def feature_band(state, states, handover):
+    """The band a feature's `State:` derives: closed at the profile's truth-handover state, open before it; None for an unknown state."""
+    return ("closed" if state == handover else "open") if state in states else None
 
 
 # ---------- spec header, ideas ----------
@@ -805,7 +805,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     out["in_build"] = at_or_past("build-state")
 
     # Band mismatches (D-11, D-22): reported, never moved here; add() directly, also when frozen.
-    feature_expected = feature_band(state, states)
+    feature_expected = feature_band(state, states, profile.get("truth-handover"))
     if feature_expected and folder.parent.name in BANDS and folder.parent.name != feature_expected:
         add(act, f"band mismatch: feature {fid} sits in features/{folder.parent.name}/ but State: {state} "
                  f"derives features/{feature_expected}/", f"/wayfinder {fid}")

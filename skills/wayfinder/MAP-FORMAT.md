@@ -1,6 +1,6 @@
 # Map format
 
-`features/<band>/<ID>/map.md`, where `<band>` is `open/` before `released` and `closed/` at `released`. The index of a feature, never a store: it gists and links, it does not restate.
+`features/<band>/<ID>/map.md`, where `<band>` is `open/` before the profile's `truth-handover` state and `closed/` from it. The index of a feature, never a store: it gists and links, it does not restate.
 
 ```markdown
 # <ID> <feature title>
@@ -49,7 +49,7 @@ See [out-of-scope.md](out-of-scope.md).
 
 | Line | Rule |
 |---|---|
-| `State:` | one of the fixed states or a `downstream` state of the profile; writers and the rule they follow: [STATE.md](STATE.md) |
+| `State:` | one of `specification`, `review`, `finished` or a `downstream` state of the profile; writers and the rule they follow: [STATE.md](STATE.md) |
 | `Frozen:` | date, added at the truth handover; from then on every skill asks the frozen question first: [STATE.md](STATE.md), "The frozen rule" |
 | `Spec weight:` | `full` (default, also when the line is absent) or `light`; only on the PM's word; what each holds and when `light` is allowed: [../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Spec weight" |
 | `Interaction spec:` | `required` or `none`; absent reads as `none`; `required · pages: <slug>, <slug>` for a feature with several pages or screens; asked when the map is charted; changed on the PM's word, by `wayfinder` or `grill-with-docs`; when it is required: [../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Interaction spec" |

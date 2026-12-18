@@ -1140,6 +1140,15 @@ def test_banded_mismatches():
     check("mismatch: closed feature deriving open → Act now → /wayfinder F-7",
           has(feat(root, "F-7"), "act", "band mismatch: feature F-7 sits in features/closed/ but State: review derives features/open/", "/wayfinder F-7"),
           feat(root, "F-7")["act"])
+    # the band follows the truth-handover marker, not the name `released`
+    root, f = fresh()
+    sub(root / "pipeline.yaml", r"^truth-handover: .*", "truth-handover: approval")
+    sub(f / "map.md", r"^State: review", "State: approval")
+    check("band: follows the truth-handover marker, not the state name `released`",
+          has(feat(root), "act", "band mismatch: feature F-12 sits in features/open/ but State: approval derives features/closed/", "/wayfinder F-12"),
+          feat(root)["act"])
+    # an idea state is not a feature state
+    check("states: idea states are not feature states", not {"idea", "backlog", "selected"} & set(mod.FIXED_STATES), mod.FIXED_STATES)
     # implementation tickets: done in open/, open in closed/
     root, f = fresh()
     put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: done\nSpec rules: D-1\n")

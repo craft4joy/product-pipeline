@@ -115,9 +115,16 @@ write-code:
 - `reasons: on`: a rule may carry its reason; only together with `internal-notes: on`
 - `who`, `needs`, `roles`, `tone` and the built-in values of `end-user` and `internal`: `../user-docs/AUDIENCES.md`
 
+## Limits
+
+- The feature states up to `finished` are fixed: `specification`, `review`, `finished`. The idea states (`idea`, `backlog`, `selected`) belong to ideas only; no feature map holds them
+- Skills and `status.py` name these three states and no downstream state; every downstream state comes from `downstream`
+- The feature band is not a state name: `open/` before the `truth-handover` state, `closed/` from it
+- `status.py` carries the defaults of this file in code; a key it does not read from `pipeline.yaml` takes that default
+
 ## Reading it
 
 - Read `pipeline.yaml` once per session, before the first step that depends on it
 - A key that is absent takes its default
-- A marker naming a state that is not in the fixed list or in `downstream` is an error: say so and stop
+- A marker naming a state that is not one of `specification`, `review`, `finished` or in `downstream` is an error: say so and stop
 - Issue tracker details (commands, labels) are not here; they are in `docs/agents/issue-tracker.md`; wiki details in `docs/agents/publish.md`

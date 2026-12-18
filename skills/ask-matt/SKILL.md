@@ -60,7 +60,7 @@ flowchart LR
 7. **Downstream**, others build. **`/collect`** harvests review comments and decisions made while building; **`/spec-test run`** gives a verdict per test, **`/spec-test change`** for one change. Each deviation is settled one way: spec is right → fix the build; build is right → a decision ticket, a regenerated spec.
 8. **`/publish`** keeps the outward copy (spec issue, wiki page) in step after each regeneration, when the profile switches it on.
 9. **`/user-docs`** writes the documentation for the people who use or support the feature, one document per audience of the profile, from the spec alone: `create` from `finished` on, `update` after each regeneration, until the truth handover.
-10. **Truth handover**: `/wayfinder` freezes the feature; with a baseline, `/baseline fold` carries the spec's behaviour rules into it. From here a wish for the feature is a new idea.
+10. **Truth handover**: `/wayfinder` freezes the feature; with `baseline.use: on` and `kept-current-by: spec`, `/baseline fold` carries the spec's behaviour rules into it. From here a wish for the feature is a new idea.
 
 ### Context hygiene
 

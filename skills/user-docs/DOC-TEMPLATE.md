@@ -22,8 +22,6 @@ Language: <language>
 Spec as of: <the spec's Generated timestamp, copied exactly>
 Status: draft
 
-<!-- only while the feature is before `finished`: -->
-> Draft: the feature is still being specified; this document can change.
 <!-- only when created on a frozen feature: -->
 > True as of <frozen date>.
 <!-- only for an internal audience: -->

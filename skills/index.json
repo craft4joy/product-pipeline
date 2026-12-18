@@ -280,7 +280,7 @@
     },
     {
       "name": "user-docs",
-      "version": "4",
+      "version": "5",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
@@ -297,7 +297,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "5",
+      "version": "6",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
