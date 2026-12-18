@@ -42,7 +42,6 @@ DEFAULTS = {
     "truth-handover": "released",
     "gates": {},
     "target-types": {},
-    "grilling": "frontier",
     "deferred-outcome": "new idea",
     "issue-tracker": "local",
     "publish": {"spec-issue": "off", "wiki": "off"},
