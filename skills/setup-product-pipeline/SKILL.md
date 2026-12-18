@@ -37,7 +37,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - Are the write-code skills installed (`implement`, `tdd`, ... available in this session)? This decides setting 21 and whether the `solo-builder` example profile is offered.
 - `.mcp.json`: which MCP servers are configured? Is an `atlassian` entry there?
 - `./scripts/install-deps.sh --check`: what is missing on this machine right now? (Skip while the script does not exist yet.)
-- `.claude/settings.json`: are the guards present (git, secrets)? This decides whether setting 23 is asked. When the pipeline runs from an installed plugin, its guards come with the plugin: say so and skip setting 23.
+- `.claude/settings.json` and `.claude/hooks/` of the workspace: are the git and secrets hooks present? Step 4 writes or refreshes them. `command -v jq` and `command -v python3`: both are checked here for the hook warning of step 4.
 - Example profiles: [profiles/](profiles/) in this skill folder (`default`, `minimal`, `tracked-delivery`, and `solo-builder` only when the write-code skills are installed). Each states in its header for whom it is and which outside accounts it needs.
 - [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
 
@@ -86,13 +86,11 @@ Every question has the same shape:
 | 20 | `user-docs.audiences`, one question per audience | always | for each audience in the recommended profile: keep / change / drop, showing `language`, `internal-notes`, `reasons` (`../user-docs/AUDIENCES.md`); then "add another audience?", repeated until no |
 | 21 | `write-code` | always | `off` (recommended unless the team wants the pipeline to build) or `on`. Without the write-code plugin installed, recommend `off` and say how to install it; `on` is still possible, with a warning that `/implement`, `/tdd` and the other build skills are missing |
 | 21b | `write-code.branch` | only with `write-code` on | `feature branch only`; shown and confirmed, no other value |
-| 21c | `write-code.push` | only with `write-code` on | `ask` (recommended), `never`, `always` |
 | 21d | `write-code.merge-request` | only with `write-code` on | `never` (recommended) or `ask` |
 | 21e | `write-code.repo` | only with `write-code` on | the code checkout to build in: one of the repos from 3 (`repos/<name>`, recommended) or an absolute path inside the workspace folder. A repo not in 3 yet is added to it. A path outside the workspace folder, or one escaping it with `..`, is refused and asked again: the pipeline builds only inside the folder it is opened on |
 | 21f | `write-code.run.test` | only with `write-code` on | the team's test command, read from the build files in `write-code.repo` when it is cloned, and confirmed; `none` when the code repo has no automated tests (the build then runs without a test step; `../pipeline-rules/PROFILE.md`, "write-code") |
 | 21g | `write-code.run.start` | only with `write-code` on | the team's start command, read the same way, and confirmed |
 | 22 | `git.commits` | always | `by-hand` (recommended: no skill stages, commits or pushes) or `allowed` |
-| 23 | guards | only when the pipeline is not installed as a plugin and `.claude/settings.json` lacks one of them | the guards shipped by the Product Pipeline plugin: a block on risky git commands, and a block on reading or changing env files with secrets. Offer to install the planning plugin instead of wiring hooks by hand; never replace other hooks the user already has. All wired, or supplied by the plugin: say so in the skipped line |
 
 Dependencies, cloning and secrets are not settings: they follow from the answers and run in step 4, after the user confirmed the draft.
 
@@ -175,7 +173,7 @@ Show the user a draft of:
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md` (the last only when setting 13 was asked), and `docs/agents/publish.md` (only with `publish.wiki: on`)
 - `repos.txt` (only with code repos), the `.mcp.json` entry (only with the Atlassian MCP server), `GLOSSARY-MAP.md` (only with multi-context or multi-repo)
 - The scripts step 4 will write: `scripts/install-deps.sh` + `DEPENDENCIES.md` always; `scripts/start.sh` + `.env.example` only with Jira or Confluence
-- What step 4 will run: clone the repos, install the missing dependencies; and what the user does by hand: secrets, only with Atlassian
+- What step 4 will run: clone the repos, write or refresh the two hooks in `.claude/`, install the missing dependencies; and what the user does by hand: secrets, only with Atlassian
 - One line: the settings skipped, and why
 
 Let them edit before writing. A change to one setting goes back to that setting's question; settings depending on it are asked again.
@@ -250,6 +248,12 @@ Then, only for what the answers need:
 
   With GitHub, GitLab or local: say no secret setup is needed; the CLI login or local git credentials are enough.
 
+- **Hooks**: written into the workspace `.claude/` (project scope), where the user can edit them. The plugin ships no active hook (D-08). Two hooks, no generic hook step; the folder boundary of idea 0058 is not written
+  - Git guard: call the Skill tool with `git-guardrails-claude-code`, this plugin's verbatim copy; it never calls upstream (D-09). Answer its scope question "this project only" and its customization question "no change"; the user edits `.claude/hooks/block-dangerous-git.sh` later. It blocks every `git push`, hard resets, forced cleans, `branch -D`, `checkout .` and `restore .`; no profile key governs push
+  - Secrets guard: copy [the template](../../hook-templates/protect-secrets.sh) to `.claude/hooks/protect-secrets.sh`, mark it executable, and merge a `PreToolUse` entry into `.claude/settings.json` with the matcher named in the template header and the command `"$CLAUDE_PROJECT_DIR"/.claude/hooks/protect-secrets.sh`. Merge into the existing `hooks.PreToolUse`; never replace other settings or hooks
+  - Safety is a block for the agent (exit 2, `deny`). A choice that belongs to the PM is asked as a question, never blocked silently
+  - Run again to refresh: a hook file that is missing is written. A hook file that exists and differs from the plugin's current copy is the user's: show the difference, ask once "replace with the new version, or keep yours?" (recommended **keep** when the user changed it, **replace** when only the plugin's older text differs), and replace only on a yes. A settings entry that already exists is not added twice
+  - Warn when `jq` or `python3` is missing, naming what fails: the git guard needs `jq`, and without it blocks nothing; the secrets guard needs `jq` or `python3`, and with neither it passes everything. Offer `./scripts/install-deps.sh`
 - **Pipeline version**: write `pipeline-version:` into `pipeline.yaml` with the installed `product-pipeline` plugin version (read it from the plugin's `package.json`); a fresh setup records it and offers no migration
 
 Check the profile: run the status script of the `ask-matt` skill (`../ask-matt/scripts/status.py status --root <repo root>`, with `python3`). Done when it prints no note about the profile.
@@ -263,6 +267,7 @@ Tell the user the setup is complete. Mention they can edit `pipeline.yaml` and `
 No questions, no settings; for after a restart, a new machine, or when something stopped working. Reports one line per check, fixes nothing without asking:
 
 - Dependencies: `./scripts/install-deps.sh --check`; missing → offer to install
+- Hooks: `.claude/hooks/block-dangerous-git.sh` and `protect-secrets.sh` exist, are executable and are wired in `.claude/settings.json`; `jq` for the git guard and `jq` or `python3` for the secrets guard are present. Missing → offer step 4's hook writing
 - Code repos: every line of `repos.txt` cloned under `repos/`; missing → offer `./scripts/pull-repos.sh`
 - Secrets: only when Jira or Confluence is configured (the tracker or wiki in `pipeline.yaml`, or an `atlassian` entry in `.mcp.json`): every variable the Atlassian access needs is set in this session (only whether it is set), and `scripts/start.sh` + `.env.example` are present. GitHub, GitLab and local: say no env file is needed
 - Access: Jira → read the project of `docs/agents/issue-tracker.md`; Confluence → read the parent page of `docs/agents/publish.md`; GitHub / GitLab → `gh repo view` / `glab repo view`. Fails → say which and what is missing

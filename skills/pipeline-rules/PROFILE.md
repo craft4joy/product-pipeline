@@ -89,7 +89,6 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 ```yaml
 write-code:
   branch: feature branch only
-  push: ask                      # ask / never / always
   merge-request: never           # never / ask
   repo: repos/<name>             # the code checkout
   run: { test: "<command>", start: "<command>" }   # test: "none" when the code repo has no automated tests
@@ -106,8 +105,8 @@ write-code:
 
 - `commits: by-hand` (default): no pipeline skill stages, commits or pushes; a skill ends by naming the files it changed. A commit the PM asks for in so many words is run as asked
 - `commits: allowed`: a skill may commit its own files when it finishes, never push
-- With `write-code` on, the write-code skills commit on the feature branch whatever this key says; `push` and `merge-request` there follow the `write-code` map
-- The hard stop for risky git commands and env files is not here but in the plugin's guards (`hooks/block-dangerous-git.sh`, `hook-templates/protect-secrets.sh`)
+- With `write-code` on, the write-code skills commit on the feature branch whatever this key says; `merge-request` there follows the `write-code` map; every `git push` is blocked by the git guard and no profile key governs it
+- The hard stop for risky git commands and env files is not here but in the hooks setup writes into the workspace `.claude/hooks/` (`block-dangerous-git.sh` from the upstream git guard, `protect-secrets.sh` from the plugin's template)
 
 ## user-docs
 
