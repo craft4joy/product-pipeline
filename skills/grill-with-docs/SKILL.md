@@ -53,7 +53,8 @@ The decision tickets are the roots of the design tree; their `Blocked by:` lines
 
 - **Context first.** Before every round of questions, run the context lookup for the topics that round touches: [../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md). Its table decides what is asked, what is shown as already answered, and what is recommended.
 - **Mode**: the whole frontier in one numbered round, as `grilling` describes
-- **Facts are looked up, never asked.** In this order: the context lookup, the baseline, the code where it can be read, a background sub-agent that calls the Skill tool with "research". A round waits for a fact it depends on; the other questions go ahead. A fact found, or stated by the PM, is recorded under `### Facts` with its source ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"); what should hold as behaviour is asked as a decision.
+- **Terms are read from `GLOSSARY.md` at the docs home** (`../pipeline-rules/PROFILE.md`, "Docs"), via `GLOSSARY-MAP.md` when the repo has one.
+- **Facts are looked up, never asked.** In this order: the context lookup, the baseline (`baseline/<product>/`, or `docs/baseline/<product>/` of the code repo with `baseline.home: code-repo`; with several products, the folder of the product the ticket touches), the code where it can be read, a background sub-agent that calls the Skill tool with "research". A round waits for a fact it depends on; the other questions go ahead. A fact found, or stated by the PM, is recorded under `### Facts` with its source ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"); what should hold as behaviour is asked as a decision.
 - **A question only someone else can answer** is not put to the PM as a choice:
   - A `Consulted:` line in its Context → they were asked; go on with what they said
   - None → ask first: has this already been put to them? Yes → write `Consulted: <who>, <date>` into the Context and go on with what they said
@@ -108,7 +109,7 @@ Every decision ticket of the session ends as exactly one of:
   - On resolving, write the superseded trail (per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)), even with no entry
   - A frozen predecessor is written nowhere (per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md))
 - An item that brings an exclusion back: show the entry of `out-of-scope.md` first; Applied removes it there
-- When the next `to-spec` run will cover this decision ticket in a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)): per Applied decision, collect what that file requires at the feature's state now (reversible, reach, what it causes for whoever builds) into the entry's `Consequences:` line
+- When the next `to-spec` run will cover this decision ticket in a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)): per Applied decision, collect what that file requires (its "Reversible, Reach, For whoever builds": the state it reads is the one when the entry is written) into the entry's `Consequences:` line
 
 ## 5. Resolve and fold back
 

@@ -19,7 +19,7 @@ ideas/closed/NNNN-<slug>.md     one file per idea
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
 baseline/<product>/             optional: shipped behaviour, every fact with its source; with `baseline.home: code-repo` it is `docs/baseline/<product>/` in the code repo instead
-features/<band>/<ID>/            band from State: open/ before released, closed/ at released
+features/<band>/<ID>/            band from State: open/ before the truth-handover state, closed/ from it on
   <ID>-spec.md                  generated; never edited by hand
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
   CHANGELOG.md                  generated entries
@@ -41,7 +41,7 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 
 - Permanent: what outlives a feature and describes the product as it is. The product spec or baseline, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
 - Temporary: the feature's own records and renderings. Feature specs, interaction specs, tickets (decision and implementation), maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
-- `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline (F-11 D-05)
+- `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline
 
 ## Rules of the layout
 
@@ -72,7 +72,7 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 The one rule for every move between `open/` and `closed/`, of a feature folder, a decision ticket, an implementation ticket or an idea. Skills name their band table and link here; none restates the steps.
 
 - Bands:
-  - Feature: `open/` for `idea`, `backlog`, `selected`, `specification`, `review`, `finished`, `build`; `closed/` for `released` (the profile's `truth-handover` state). The whole folder `features/open/<ID>/` moves to `features/closed/<ID>/` and back
+  - Feature: `open/` for every state before the profile's `truth-handover` state; `closed/` for the `truth-handover` state itself. The whole folder `features/open/<ID>/` moves to `features/closed/<ID>/` and back
   - Decision ticket: `tickets/open/` for `open`, `claimed`; `tickets/closed/` for `resolved`, `out-of-scope`
   - Implementation ticket (local tracker): `implementation-ticket/open/` for `open`, `claimed`; `implementation-ticket/closed/` for `done`
   - Idea: `ideas/open/` for `needs-triage`, `needs-info`, `ready`; `ideas/closed/` for `selected`, `wontfix`, `already-exists`, `merged`
@@ -82,5 +82,5 @@ The one rule for every move between `open/` and `closed/`, of a feature folder, 
   - every inbound relative link pointing into the moved file or tree, the map's Decisions so far line included
   - every outbound relative link of the moved files, for the new location
   - the correct relative path from linking file to target file, never a textual prefix swap
-- Fix-on-next-touch (D-11): an entry reported as a band mismatch moves to its derived band, links recomputed, before other work on it
+- Fix-on-next-touch: an entry reported as a band mismatch moves to its derived band, links recomputed, before other work on it
 - A link that points into a frozen feature now in `closed/` uses the `closed/` path; the frozen feature is not edited to repair it, and a link that cannot resolve is dropped from the file that holds it, not mended in the frozen one

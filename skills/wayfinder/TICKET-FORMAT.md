@@ -128,3 +128,14 @@ A status write that crosses a band moves the file in the same operation: `open`/
 - Resolve: write the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask, per "Facts" above), write one `reasons.md` entry per decision with a PM-given reason (none for an Answer of facts only, none for a marked decision), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far, and move the file to `tickets/closed/` in the same operation
 - Supersede: in the same resolve, write this decision ticket's `Supersedes:` claim and, on the old decision ticket, its `Superseded by:` mapping; both lines stand even when the new decision has no entry; a frozen old feature's decision ticket is left untouched — its claim here stays qualified
 - Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`, and move the file to `tickets/closed/` in the same operation
+
+## Implementation ticket lifecycle
+
+The one rule for an implementation ticket of the local tracker (`features/<band>/<ID>/implementation-ticket/<band>/NN-<slug>.md`; its template: [../to-tickets/SKILL.md](../to-tickets/SKILL.md)). `to-tickets`, `implement`, `implement-spec` and `setup-product-pipeline/issue-tracker-local.md` link here; none restates it.
+
+- `Status:` is `open`, `claimed` or `done`
+- **Mover**: the build session that sets the `Status:` moves the file in the same operation: `/implement-spec` for the tickets of its run, `/implement` for its one ticket. Subagents never write the status
+- Claim: set `Status: claimed` and save before any work, after re-reading the file; a ticket already `claimed` is left alone, so two sessions cannot take one. A claim does not move the file: `open` and `claimed` share `implementation-ticket/open/`
+- Close: when the work is merged and its checks pass, set `Status: done` and move the file to `implementation-ticket/closed/`; band rules and link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- Fix-on-next-touch (D-11): a ticket reported as a band mismatch is moved to its derived band, links recomputed, by the next session that touches it, before other work
+- Whoever builds writes `## Decisions during the build`, `spec-test` writes `## Test deviations`; neither changes `Status:`

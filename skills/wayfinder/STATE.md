@@ -17,7 +17,7 @@ Every other skill links to these; none restates them.
 Only on the PM's word: never inferred from the files, never as a side effect of another step. For `auto-build`'s build move the invocation is that word, and it runs only when nothing is open.
 
 1. **Validate.**
-   - The new state is one of the fixed states or one of the profile's `downstream`; otherwise list the valid ones and stop
+   - The new state is one of the feature states (`specification`, `review`, `finished`) or one of the profile's `downstream`; an idea state (`idea`, `backlog`, `selected`) is not accepted; otherwise list the valid ones and stop
    - A marker (`tracking-from`, `build-state`, `truth-handover`) naming an unknown state → say so and stop
 2. **Run the checks.** `python3 ../ask-matt/scripts/status.py move <ID> <new state>` from the repo root, for every move, every jump included (no move skips them). The script decides each check from the files; the PM is not asked about those
    - Each failed check is one reminder line: what failed, what it protects, how to proceed. The count is shown. Nothing is labelled `optional`
@@ -34,7 +34,7 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
    - `auto-build`'s build move runs the same checks and stops on a failure: its invocation is not consent to override
    - Between downstream states with decision tickets open: no extra rule; the checks above say what applies
    - Entering `truth-handover`: the conditions below
-6. The PM confirms (for `auto-build`, the invocation, when no check failed) → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the `truth-handover` state `released` moves the feature folder)
+6. The PM confirms (for `auto-build`, the invocation, when no check failed) → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the profile's `truth-handover` state moves the feature folder)
 
 - Any other move between states is allowed before the handover, forward or back
 - A move back does not reopen resolved decision tickets, and never changes a decision ticket's `State:`
@@ -63,7 +63,7 @@ flowchart LR
    - No check since the spec was last regenerated
    - User docs not current: a document under `user-docs/` whose `Spec as of:` differs from the spec's header, or with open placeholders (`/user-docs update <ID>`)
 4. **Confirm.** Tell the PM: from now on the code is the source of truth, no decision ticket is filed on this feature, a later wish is a new idea.
-5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it. If the handover state is `released`, move the whole folder to `features/closed/<ID>/` in the same operation, per "Band moves" in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md).
+5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it. The band follows the handover state: move the whole folder to `features/closed/<ID>/` in the same operation, per "Band moves" in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md).
 6. **Spec header.** Nudge `/to-spec <ID>`: its last run on the feature renders the frozen header from the `Frozen:` line. The spec is not touched by hand.
 7. **Baseline.** With `baseline.use: on` and `kept-current-by: spec`: once the spec carries the frozen header, the spec's behaviour rules fold into `baseline/` through the `fold` mode of [../baseline/SKILL.md](../baseline/SKILL.md) (`/baseline fold <ID>`; call the Skill tool with "baseline"). Any other setting: nothing to do here.
 
@@ -80,6 +80,6 @@ A map with a `Frozen:` line. One rule for every skill; no skill refuses on its o
 - The PM says continue → the override is recorded: a dated line `{date}: frozen override: {skill}, {what was written}` under Notes in the feature's `map.md`; then the skill goes on
 - The PM says no, or does not answer → nothing is written
 - The one last `/to-spec` run that renders the frozen header is part of the handover, not an override
-- A frozen spec is never amended: no "overtaken" pointer, no note that later work supersedes it; the frozen header stays as the handover wrote it (D-03). The docs layer and the code hold the truth after the handover
+- A frozen spec is never amended: no "overtaken" pointer, no note that later work supersedes it; the frozen header stays as the handover wrote it. The docs layer and the code hold the truth after the handover
 - Superseded from a later feature: nothing is written in the frozen feature, no `Superseded by:` line, no heading or Answer change (trail per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md)); the claim stands qualified on the later decision ticket
 - Reading stays open: the context lookup counts frozen features like any other

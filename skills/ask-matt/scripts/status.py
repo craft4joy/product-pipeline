@@ -34,7 +34,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-FIXED_STATES = ["idea", "backlog", "selected", "specification", "review", "finished"]
+FIXED_STATES = ["specification", "review", "finished"]  # feature states; idea states are not feature states
 DEFAULTS = {
     "downstream": ["delivery", "approval", "released"],
     "tracking-from": "review",
@@ -64,7 +64,7 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SETTLED = ("resolved", "out-of-scope")  # both change the spec: an exclusion lands in its Out of Scope
 IDEA_EXITS = ("wontfix", "already-exists", "merged")
 BANDS = ("open", "closed")
-# The band is the projection of the recorded status (F-03 D-04); a status outside a map derives no band.
+# The band is the projection of the recorded status; a status outside a map derives no band.
 IDEA_BAND = {"needs-triage": "open", "needs-info": "open", "ready": "open",
              "selected": "closed", "wontfix": "closed", "already-exists": "closed", "merged": "closed"}
 TICKET_BAND = {"open": "open", "claimed": "open", "resolved": "closed", "out-of-scope": "closed"}
@@ -325,14 +325,14 @@ def has_target(value, wanted):
 
 
 def banded_files(collection):
-    """`*.md` exactly one band below a collection, by filename across bands; flat files invisible (D-13)."""
+    """`*.md` exactly one band below a collection, by filename across bands; flat files invisible."""
     return sorted((p for band in BANDS for p in (collection / band).glob("*.md") if p.is_file()),
                   key=lambda p: p.name)
 
 
-def feature_band(state, states):
-    """The band a feature's `State:` derives: closed at `released`, open before it; None for an unknown state."""
-    return ("closed" if state == "released" else "open") if state in states else None
+def feature_band(state, states, handover):
+    """The band a feature's `State:` derives: closed at the profile's truth-handover state, open before it; None for an unknown state."""
+    return ("closed" if state == handover else "open") if state in states else None
 
 
 # ---------- spec header, ideas ----------
@@ -622,8 +622,8 @@ def trail_index(root, times):
     """Every superseded pair in the workspace, from structured claims only (headers, entry meta/headings).
 
     Prose, comments and map lines are never parsed: a pair recorded only there is legacy and stays
-    silent (D-15). A `Supersedes:` header claim is ticket-level, so it corroborates the pair whose
-    successor id that decision ticket holds; a claim matching no pair is checked on its own (D-14).
+    silent. A `Supersedes:` header claim is ticket-level, so it corroborates the pair whose
+    successor id that decision ticket holds; a claim matching no pair is checked on its own.
     """
     feats = {}
     for folder in feature_folders(root):
@@ -702,7 +702,7 @@ def trail_index(root, times):
 
 
 def _report_trail(trail, this_fid, act, add):
-    """Act now items for the superseded trail (D-10, D-14), added directly even on a frozen feature.
+    """Act now items for the superseded trail, added directly even on a frozen feature.
 
     A cross-feature pair is reported once, in the feature owning the missing side (its report_feature; a
     claim-only pair's missing mapping lives on the old side), with that feature's command. An unresolved
@@ -805,7 +805,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     out["in_build"] = at_or_past("build-state")
 
     # Band mismatches (D-11, D-22): reported, never moved here; add() directly, also when frozen.
-    feature_expected = feature_band(state, states)
+    feature_expected = feature_band(state, states, profile.get("truth-handover"))
     if feature_expected and folder.parent.name in BANDS and folder.parent.name != feature_expected:
         add(act, f"band mismatch: feature {fid} sits in features/{folder.parent.name}/ but State: {state} "
                  f"derives features/{feature_expected}/", f"/wayfinder {fid}")
@@ -844,6 +844,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             add(act, "frozen without a spec file; the last run renders it with the frozen header", f"/to-spec {fid}")
         elif not spec["true_as_of"]:
             add(act, f"spec lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
+        # fold condition: pipeline-rules/LIFECYCLE.md, "Source of truth", at the handover (the one home)
         base = profile["baseline"]
         if base.get("use") == "on" and base.get("kept-current-by") == "spec":
             tag = f"[spec: {fid}"
@@ -885,7 +886,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         elif not frozen and in_spec:
             add(optional, "no spec yet; a draft can be generated from what is settled so far", f"/to-spec {fid}")
     else:
-        # a stamp ahead of this run reads unknown, never current or unchanged (D-09), each ahead stamp named
+        # a stamp ahead of this run reads unknown, never current or unchanged, each ahead stamp named
         spec_ahead, ahead_tickets = _ahead_lists(spec, in_spec, run_at)
         stamp_ahead = spec_ahead or bool(ahead_tickets)
         _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec, run_at)
@@ -915,7 +916,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     light = out["spec_weight"] == "light"
     wants, pages, odd = interaction_line(head.get("interaction spec", ""))
     reasons, reason_ids = read_reasons(folder)
-    # superseded trail (D-10, D-14, D-15): the caller supplies the workspace trail index
+    # superseded trail: the caller supplies the workspace trail index
     _report_trail(trail, fid.upper(), act, add)
     grilled = [r["id"] for r in reasons if r["active"] and "interaction" in r["topics"]]
     required = wants and not light  # a light spec has no interaction spec, whatever the line says
@@ -1051,7 +1052,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             status = fields.get("status", "open").lower()
             if status not in DONE_WORDS:
                 open_issues.append(path.stem)
-            # /implement-spec is the build session that writes claim/done (and the move) for the feature.
+            # The build session that sets the status moves the file: wayfinder/TICKET-FORMAT.md, "Implementation ticket lifecycle".
             if ISSUE_BAND.get(status) and ISSUE_BAND[status] != path.parent.name:
                 add(act, f"band mismatch: implementation ticket {path.stem} sits in implementation-ticket/{path.parent.name}/ "
                          f"but Status: {status} derives implementation-ticket/{ISSUE_BAND[status]}/", f"/implement-spec {fid}")

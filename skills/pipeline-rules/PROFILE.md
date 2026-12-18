@@ -63,6 +63,8 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 - `docs.kept-current-by`, one named performer per value:
   - `builder`: the build step. The builder updates the permanent docs in the same change that alters the behaviour or the standard they describe
   - `pm`: the PM, by `/baseline update` and by editing the docs; nothing else touches them after the handover
+- Where write-code skills and the skills that read the domain (`tdd`, `diagnosing-bugs`, `improve-codebase-architecture`, `code-review`, `retro`, `pr`, `codebase-design`, `wait-what`, `grill-with-docs`) find `GLOSSARY.md` and `CODING_STANDARDS.md`: the docs home. With `docs.home: code-repo` that is `docs/` of the `write-code.repo` checkout; with `workspace` it is the workspace root. `GLOSSARY-MAP.md` at the root, when there is one, names the glossary of each context. A file that is not there is not an error: the skill goes on without it and says so
+- `CODING_STANDARDS.md` has one writer: `retro` creates it the first time a judgement-call rule is added (`../retro/SKILL.md`); until then `code-review` uses the de-facto standards. The file starts with a pointer section to them: `../writing-for-agents/SKILL.md` for skill text, the validate pass for plugin changes, the core rules in `SKILL.md` here. It states the test runner and where tests live
 - `baseline.home` picks the baseline's place on its own and defaults to `docs.home`. With `code-repo` the baseline is `docs/baseline/<product>/` in the `write-code.repo` checkout; with `workspace`, `baseline/<product>/`. Changing the value does not move files; the move is a separate step
 - `baseline.kept-current-by: docs` means the performer of `docs.kept-current-by` keeps the baseline current; `spec` means `fold` does, at the truth handover. The former values `build` and `team` are gone: `build` became `docs` with `docs.kept-current-by: builder`, `team` became `docs` with `pm` (migration `0.3.7-docs-keys`)
 - `baseline.use: on` with no baseline in its home: `ask-matt`'s status line says so and names `/baseline create`; it never stays silent
@@ -115,9 +117,16 @@ write-code:
 - `reasons: on`: a rule may carry its reason; only together with `internal-notes: on`
 - `who`, `needs`, `roles`, `tone` and the built-in values of `end-user` and `internal`: `../user-docs/AUDIENCES.md`
 
+## Limits
+
+- The feature states up to `finished` are fixed: `specification`, `review`, `finished`. The idea states (`idea`, `backlog`, `selected`) belong to ideas only; no feature map holds them
+- Skills and `status.py` name these three states and no downstream state; every downstream state comes from `downstream`
+- The feature band is not a state name: `open/` before the `truth-handover` state, `closed/` from it
+- `status.py` carries the defaults of this file in code; a key it does not read from `pipeline.yaml` takes that default
+
 ## Reading it
 
 - Read `pipeline.yaml` once per session, before the first step that depends on it
 - A key that is absent takes its default
-- A marker naming a state that is not in the fixed list or in `downstream` is an error: say so and stop
+- A marker naming a state that is not one of `specification`, `review`, `finished` or in `downstream` is an error: say so and stop
 - Issue tracker details (commands, labels) are not here; they are in `docs/agents/issue-tracker.md`; wiki details in `docs/agents/publish.md`
