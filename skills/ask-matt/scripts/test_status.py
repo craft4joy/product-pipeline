@@ -1246,11 +1246,22 @@ def test_small_fixes():
     check("fixture: no round-kinds in the profile", "round-kinds" not in PROFILE)
 
 
+def test_next_mode():
+    root, f = fresh()
+    out = run(root, "next", "F-12")
+    check("next: exactly one line, a skill and the feature id", len(out.splitlines()) == 1 and re.fullmatch(r"Next: /[a-z-]+ F-12\n", out) is not None, out)
+    check("next: the same line when no id is given and one feature is open", run(root, "next") == out, run(root, "next"))
+    check("next: the frozen feature points to a new idea, not a repair", run(root, "next", "F-7") == "Next: /triage\n", run(root, "next", "F-7"))
+    run(root, "next", "F-99", code=2)
+    put(root / "features" / "open" / "F-13" / "map.md", "# F-13 Other\n\nState: idea\n")
+    check("next: several open features without an id name them", "F-12, F-13" in run(root, "next") and len(run(root, "next").splitlines()) == 1, run(root, "next"))
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_robust, test_small_fixes):
+                     test_upstream_and_migrations, test_banded_mismatches, test_robust, test_small_fixes, test_next_mode):
             test()
     finally:
         for root in ROOTS:
