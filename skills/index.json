@@ -19,17 +19,18 @@
     },
     {
       "name": "baseline",
-      "version": "3",
+      "version": "4",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
         "SKILL.md",
-        "scripts/check_citations.py"
+        "scripts/check_citations.py",
+        "scripts/test_check_citations.py"
       ]
     },
     {
       "name": "check",
-      "version": "3",
+      "version": "4",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -187,7 +188,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "8",
+      "version": "9",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
@@ -238,17 +239,6 @@
         "SKILL.md",
         "mocking.md",
         "tests.md",
-        "agents/openai.yaml"
-      ]
-    },
-    {
-      "name": "teach",
-      "version": "1",
-      "files": [
-        "LEARNING-RECORD-FORMAT.md",
-        "MISSION-FORMAT.md",
-        "RESOURCES-FORMAT.md",
-        "SKILL.md",
         "agents/openai.yaml"
       ]
     },

@@ -2,7 +2,8 @@
 # install-deps.sh — check and install what this folder needs (see DEPENDENCIES.md).
 # Idempotent: every step checks first and installs only what is missing.
 # What is needed follows the folder's own setup:
-#   always                      git, jq, python3
+#   always                      git, python3
+#   optional                    jq (hooks fall back to python3 without it; reported, never fails the check)
 #   issue-tracker: github       gh
 #   issue-tracker: gitlab       glab
 #   .mcp.json has "atlassian"   uv, mcp-atlassian
@@ -26,11 +27,16 @@ need() { missing=1; note "✗ $1"; }
 ok()   { note "✓ $1"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-install_pkg() { # $1 = brew name, $2 = apt name (optional)
+install_pkg() { # $1 = brew name, $2 = Linux package name (optional, defaults to $1)
   $CHECK_ONLY && return 1
+  local linux="${2:-$1}"
   if have brew; then brew install "$1"
-  elif have apt-get; then sudo apt-get install -y "${2:-$1}"
-  else note "  no package manager found — install by hand: $1"; return 1
+  elif have apt-get; then sudo apt-get install -y "$linux"
+  elif have dnf; then sudo dnf install -y "$linux"
+  elif have pacman; then sudo pacman -S --noconfirm "$linux"
+  elif have zypper; then sudo zypper install -y "$linux"
+  elif have apk; then sudo apk add "$linux"
+  else note "  no package manager found — install by hand: $linux"; return 1
   fi
 }
 
@@ -49,12 +55,18 @@ if [ "$(uname)" = "Darwin" ]; then
 fi
 
 # 2. Always
-for tool in git jq python3; do
+for tool in git python3; do
   if have "$tool"; then ok "$tool"; else
     need "$tool"
     case "$tool" in python3) install_pkg python python3 ;; *) install_pkg "$tool" ;; esac
   fi
 done
+
+# jq is optional: hooks fall back to python3
+if have jq; then ok "jq (optional)"; else
+  note "- jq (optional, hooks fall back to python3)"
+  install_pkg jq || true
+fi
 
 # 3. Tracker CLI
 case "$tracker" in
