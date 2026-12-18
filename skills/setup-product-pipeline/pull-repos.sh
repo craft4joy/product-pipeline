@@ -3,6 +3,7 @@
 # Written by /setup-product-pipeline; the list lives in repos.txt, not here.
 # repos/ is git-ignored and read-only for the pipeline: no skill writes there,
 # except the write-code skills inside write-code.repo when the profile turns them on.
+# Clones are full (no --depth): a baseline records a commit and its citations are read at that commit.
 #
 # Usage: ./scripts/pull-repos.sh [name ...]   (no names: all repos)
 set -euo pipefail
@@ -23,7 +24,7 @@ while read -r name url branch _; do
   else
     echo "  clone repos/$name"
     mkdir -p "$(dirname "$target")"
-    git clone --depth 1 ${branch:+--branch "$branch"} "$url" "$target" || { echo "  ✗ clone failed: $url"; failed=1; }
+    git clone ${branch:+--branch "$branch"} "$url" "$target" || { echo "  ✗ clone failed: $url"; failed=1; }
   fi
 done < "$LIST"
 exit "$failed"

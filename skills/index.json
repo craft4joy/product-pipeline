@@ -24,7 +24,8 @@
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
         "SKILL.md",
-        "scripts/check_citations.py"
+        "scripts/check_citations.py",
+        "scripts/test_check_citations.py"
       ]
     },
     {
