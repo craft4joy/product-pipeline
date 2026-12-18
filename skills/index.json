@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "8",
+      "version": "9",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -19,7 +19,7 @@
     },
     {
       "name": "baseline",
-      "version": "5",
+      "version": "6",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
@@ -30,7 +30,7 @@
     },
     {
       "name": "check",
-      "version": "4",
+      "version": "5",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -41,7 +41,7 @@
     },
     {
       "name": "code-review",
-      "version": "5",
+      "version": "6",
       "files": [
         "SKILL.md"
       ]
@@ -225,7 +225,7 @@
     },
     {
       "name": "spec-test",
-      "version": "5",
+      "version": "6",
       "files": [
         "RUN-BRIEF.md",
         "SKILL.md",
@@ -254,7 +254,7 @@
     },
     {
       "name": "to-spec",
-      "version": "4",
+      "version": "5",
       "files": [
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
@@ -280,7 +280,7 @@
     },
     {
       "name": "user-docs",
-      "version": "4",
+      "version": "5",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
@@ -297,7 +297,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "5",
+      "version": "6",
       "files": [
         "CATCH-UP.md",
         "FILING.md",

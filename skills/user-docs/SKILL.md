@@ -126,7 +126,7 @@ Before every write, on the whole document (Create) or the patched passages (Upda
 - Every task traces to a behaviour rule or acceptance scenario of the spec
 - No behaviour stated that the spec does not hold; numbers and limits as the spec writes them
 - Glossary terms exactly as `GLOSSARY.md` defines them; no synonym, no term from its `_Avoid_` lines
-- External audience: no decision id, round id or decision ticket number in the visible text; no reason; no internal note
+- External audience: no decision id or decision ticket number in the visible text; no reason; no internal note
 - Every placeholder in the text is in the closing list, and the reverse
 - Labels and paths quoted from the interaction spec match it character by character
 

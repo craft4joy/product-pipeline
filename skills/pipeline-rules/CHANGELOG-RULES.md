@@ -38,7 +38,7 @@ Reversible: yes · Reach: invoices of mid-month starters
 For whoever builds: recalculate open invoices
 ```
 
-- Heading: the run's `Generated` stamp, the same string as in the spec header (`## 2026-12-17 14:30`); no round id, no state stamp
+- Heading: the run's `Generated` stamp, the same string as in the spec header (`## 2026-12-17 14:30`); no state stamp
 - Requesters: when any covered decision ticket has a `Requested by:` line, the heading adds ` — requested by <names>`, every distinct requester once, comma-separated; none → the stamp alone
 - An item line from a decision ticket with a `Requested by:` line ends with `— requested by <name>, <date>` before its links
 - Order: newest first

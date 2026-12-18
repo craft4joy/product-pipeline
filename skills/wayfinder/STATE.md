@@ -74,6 +74,6 @@ A map with a `Frozen:` line. One rule for every skill; no skill refuses on its o
 - The PM says continue → the override is recorded: a dated line `{date}: frozen override: {skill}, {what was written}` under Notes in the feature's `map.md`; then the skill goes on
 - The PM says no, or does not answer → nothing is written
 - The one last `/to-spec` run that renders the frozen header is part of the handover, not an override
-- A frozen spec is never amended: no "overtaken" pointer, no note that later work supersedes it; the frozen header stays as the handover wrote it (D-03). The docs layer and the code hold the truth after the handover
+- A frozen spec is never amended: no "overtaken" pointer, no note that later work supersedes it; the frozen header stays as the handover wrote it. The docs layer and the code hold the truth after the handover
 - Superseded from a later feature: nothing is written in the frozen feature, no `Superseded by:` line, no heading or Answer change (trail per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md)); the claim stands qualified on the later decision ticket
 - Reading stays open: the context lookup counts frozen features like any other
