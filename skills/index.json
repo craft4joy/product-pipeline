@@ -138,9 +138,11 @@
       "version": "10",
       "files": [
         "CHANGELOG-RULES.md",
+        "FINDINGS.md",
         "LAYOUT.md",
         "LIFECYCLE.md",
         "PROFILE.md",
+        "SKILL-RULES.md",
         "SKILL.md"
       ]
     },
