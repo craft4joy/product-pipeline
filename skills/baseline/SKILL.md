@@ -6,7 +6,7 @@ argument-hint: '[create | update | answer | fold] [<product> | F-12]'
 
 # Baseline
 
-`baseline/<product>/`: what the product does today. Read by the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`) and by `triage` (already exists?).
+`baseline/<product>/` (with `baseline.home: code-repo`, or `docs.home: code-repo` and no `baseline.home`: `docs/baseline/<product>/` in the `write-code.repo` checkout): what the product does today. Read by the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`) and by `triage` (already exists?).
 
 - Optional: only with `baseline.use: on` in the profile (`../pipeline-rules/PROFILE.md`). Off → say so, name `/setup-product-pipeline`, stop
 - Layout, fact lines, evidence tags, `sources.md`, `open-questions.md`: [BASELINE-FORMAT.md](BASELINE-FORMAT.md). Read it first, every run
@@ -48,7 +48,7 @@ Done when: the checker reports 0 problems; every audit finding is fixed or liste
 
 ## Update
 
-Repair only. A baseline kept current (by `fold`, by the team, or by the build step, as `baseline.kept-current-by` says) needs it only when drift shows.
+Repair only. A baseline kept current (by `fold` with `baseline.kept-current-by: spec`, or by the performer of `docs.kept-current-by`, builder or PM, with `docs`) needs it only when drift shows.
 
 1. **Drift check** ([BASELINE-FORMAT.md](BASELINE-FORMAT.md) → Drift check): compare the recorded source versions with the code; list changed files per topic file, and changed files no topic file watches.
 2. Per changed, watched file: read the diff, re-check every fact citing it, correct statement and line.
