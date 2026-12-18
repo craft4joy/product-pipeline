@@ -118,7 +118,7 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 | Handing over | `to-tickets`, `publish`, `user-docs` |
 | While it is built | `collect`, `spec-test` |
 | What ships | `baseline` |
-| Finding your way | `ask-matt`, `handoff`, `wait-what`, `teach` |
+| Finding your way | `ask-matt`, `handoff`, `wait-what` |
 | Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `retro`, `writing-for-agents`, `wizard` |
 | Write code (only with `write-code` on) | `auto-build`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture` |
 

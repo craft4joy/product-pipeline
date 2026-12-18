@@ -123,7 +123,6 @@ Off the main flow entirely.
 
 - **`/wizard`** is for the steps only a **human** can take: credentials, access, a third-party dashboard. It generates an interactive script that walks them through. Model-invoked; `/setup-product-pipeline` reaches for it.
 - **`/wait-what`** is the corrective for a message that didn't land: the agent re-pitches what it just said in plain language, using the `GLOSSARY.md` vocabulary.
-- **`/teach`**: learn a topic or a product over multiple sessions, with glossary, product rules and baseline as resources.
 - **`/handoff`**: a dated file for a colleague or a fresh session; see Phase boundaries.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.
 
