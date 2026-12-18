@@ -28,7 +28,7 @@ Last checked: 2026-12-18
 | core/handoff | skills/productivity/handoff | verbatim | |
 | core/wait-what | skills/productivity/wait-what | verbatim | |
 | core/retro | skills/engineering/retro | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
-| core/writing-for-agents | skills/productivity/writing-for-agents | adapted | added the `## Argument hint` section to `SKILL-MECHANICS.md` (F-08); otherwise byte-equal |
+| core/writing-for-agents | skills/productivity/writing-for-agents | adapted | added the `## Argument hint` section to `SKILL-MECHANICS.md` (F-08), which also accepts a question form (F-11); added the "Use when" and no-`disable-model-invocation` lines to the invocation section (F-11); otherwise byte-equal |
 | core/wizard | skills/engineering/wizard | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
 | write-code/implement | skills/engineering/implement | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
 | write-code/implement-spec | skills/engineering/implement-spec | adapted | the setup skill it points to is `/setup-product-pipeline`; step 7 settles `code-review`'s findings by the shared findings policy (`pipeline-rules/FINDINGS.md`), with one full retry; added an `argument-hint` to the frontmatter (F-08); added the line `Invoked with a feature id: /implement-spec F-12.` (F-08); step 8 links the band move to `pipeline-rules/LAYOUT.md`; otherwise byte-equal |

@@ -12,6 +12,7 @@ The vocabulary and rules every pipeline skill works by. Read the part you need; 
 - Where every file lives: [LAYOUT.md](LAYOUT.md)
 - When a changelog entry is written and what it holds: [CHANGELOG-RULES.md](CHANGELOG-RULES.md)
 - What a step does with a finding (fix, retry once, a decision ticket): [FINDINGS.md](FINDINGS.md)
+- Rules every skill follows (which feature with no argument, sub-agents, unattended runs, scripts): [SKILL-RULES.md](SKILL-RULES.md)
 
 ## Core rules
 
