@@ -2,7 +2,7 @@
 
 ```
 CLAUDE.md                       rules for every session; setup adds its `## Agent skills` block
-.claude/                        optional workspace defaults and settings; installed plugins supply the skills and guards
+.claude/                        workspace settings and the hooks setup writes (`hooks/`: git guard, secrets guard); installed plugins supply the skills only
 repos/                          optional: code checkouts, git-ignored
 opencode.jsonc                  OpenCode config: plugin entries
 pipeline.yaml                   the profile
