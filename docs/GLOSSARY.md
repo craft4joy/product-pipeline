@@ -87,8 +87,23 @@ Every decision whose prerequisites are already settled, so it can be asked now w
 **Catch-up**:
 `/wayfinder catch-up <ID>`, which brings a feature's records and spec level with what was built or decided elsewhere. It is used after the spec fell behind, or when adopting a feature specified outside the pipeline.
 
+**Collector**:
+A read-only source of **decision tickets**: review comments on the published spec, decisions made while building, test deviations. `collect` reads them.
+
 **Known gap**:
 A decision "left as it is", tagged `· known gap` on its Answer heading and rendered by `to-spec` under Known gaps. It needs no implementation ticket.
+
+## Retired terms
+
+Words for things the pipeline no longer has. The `lint` check finds them in current records (`check/LINT.md`, group `retired`); a sweep removes every hit in the skills, `CONCEPT.md`, `rules/` and `LIFECYCLE.md`. "Round of questions" in `grilling` (one numbered set asked together) is not retired; the **Round** record is.
+
+| Retired term | Matches | Was |
+|---|---|---|
+| Round (the record) | `round id`, `round kind`, `round-kinds`, `closing round`, `frontier round`, `round check-<n>` | a numbered unit of work with a kind and a state stamp, dropped in 0.3.5 |
+| Internal pipeline ids | a feature or decision id of this pipeline's own development in shipped text, such as `(F-03 D-04)` or a bare `(D-11)` that no file in the reader's repo defines | a pointer into a repo the reader does not have |
+| `teach` | the skill name `teach` as a step of the pipeline | a skill removed for failing the one-job rule |
+
+Legacy-ignore lines stay and are never findings: `Round:`, `## Rounds`, `Gate: passed`, `Catch-up:` in records written before the format changed. Also outside the scope: frozen records and old changelog lines.
 
 ## Relationships
 
