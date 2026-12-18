@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "7",
+      "version": "8",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -19,7 +19,7 @@
     },
     {
       "name": "baseline",
-      "version": "4",
+      "version": "5",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
