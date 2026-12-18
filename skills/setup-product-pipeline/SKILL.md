@@ -252,6 +252,8 @@ Then, only for what the answers need:
 
 - **Pipeline version**: write `pipeline-version:` into `pipeline.yaml` with the installed `product-pipeline` plugin version (read it from the plugin's `package.json`); a fresh setup records it and offers no migration
 
+Check the written docs: run `python3 ../pipeline-rules/scripts/compare_copies.py docs-agents --root <repo root>`. Done when it prints no difference (an unused file, a missing one, or a file drifted from its template: fix it).
+
 Check the profile: run the status script of the `ask-matt` skill (`../ask-matt/scripts/status.py status --root <repo root>`, with `python3`). Done when it prints no note about the profile.
 
 ### 5. Done
@@ -265,6 +267,7 @@ No questions, no settings; for after a restart, a new machine, or when something
 - Dependencies: `./scripts/install-deps.sh --check`; missing → offer to install
 - Code repos: every line of `repos.txt` cloned under `repos/`; missing → offer `./scripts/pull-repos.sh`
 - Secrets: only when Jira or Confluence is configured (the tracker or wiki in `pipeline.yaml`, or an `atlassian` entry in `.mcp.json`): every variable the Atlassian access needs is set in this session (only whether it is set), and `scripts/start.sh` + `.env.example` are present. GitHub, GitLab and local: say no env file is needed
+- Docs: `python3 ../pipeline-rules/scripts/compare_copies.py docs-agents --root <repo root>`; every line it prints is a generated `docs/agents/` file that drifted from its template or is unused or missing; offer to rewrite it from the template
 - Access: Jira → read the project of `docs/agents/issue-tracker.md`; Confluence → read the parent page of `docs/agents/publish.md`; GitHub / GitLab → `gh repo view` / `glab repo view`. Fails → say which and what is missing
 - Migrations: every migration in the plugin's `migrations/` folder open under `pipeline-version` (see PROFILE.md), named by file; none open → report the workspace as up to date
 

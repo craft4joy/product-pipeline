@@ -143,7 +143,9 @@
         "LIFECYCLE.md",
         "PROFILE.md",
         "SKILL-RULES.md",
-        "SKILL.md"
+        "SKILL.md",
+        "scripts/compare_copies.py",
+        "scripts/test_compare_copies.py"
       ]
     },
     {
