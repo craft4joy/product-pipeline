@@ -67,6 +67,6 @@ See [out-of-scope.md](out-of-scope.md).
   - A superseded id's status is traced by following the line's link to the old decision ticket's header ([TICKET-FORMAT.md](TICKET-FORMAT.md), "Header lines")
 - **Not yet specified**: fog toward the destination. A patch graduates into decision tickets once its question can be stated precisely
 - **Out of scope**: a pointer only; the list is `out-of-scope.md`
-- **Implementation tickets**: written by `to-tickets`, for every tracker; one line per ticket: number, title, link — with the local tracker, the link to its banded path (`implementation-ticket/<band>/<NN>-<slug>.md`); never their content
+- **Implementation tickets**: written by `to-tickets`, for every tracker; one line per implementation ticket: number, title, link — with the local tracker, the link to its banded path (`implementation-ticket/<band>/<NN>-<slug>.md`); never their content
 
 - Legacy lines are ignored: a `Catch-up:` line and a `## Rounds` section in a map written before this format are neither read nor written

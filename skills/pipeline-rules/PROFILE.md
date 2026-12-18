@@ -1,6 +1,6 @@
 # Profile
 
-`pipeline.yaml` at the repo root. One team's instance of the pipeline. Skills read keys and markers from it; no skill carries a state name, gate question or target type of its own.
+`pipeline.yaml` at the workspace root. One team's instance of the pipeline. Skills read keys and markers from it; no skill carries a state name, gate question or target type of its own.
 
 ## Keys
 
@@ -74,9 +74,9 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 
 - `gates`: state name → a question, one entry per state; no `any` key, a gate for every state is written once per state
 - The gate applies to a decision ticket whose `State:` line holds a state that has a gate
-- Grilling asks it per ticket (`../grill-with-docs/SKILL.md`, "Triage by the gate"); the agent suggests, the PM decides and has the last word
-- A ticket that fails is ruled out of scope, goes to `deferred-outcome`, or is not done
-- Filing never asks a gate; the ticket records no gate result
+- Grilling asks it per decision ticket (`../grill-with-docs/SKILL.md`, "Triage by the gate"); the agent suggests, the PM decides and has the last word
+- A decision ticket that fails is ruled out of scope, goes to `deferred-outcome`, or is not done
+- Filing never asks a gate; the decision ticket records no gate result
 
 ## Target types
 
@@ -98,7 +98,7 @@ write-code:
 - A map: the write-code skills (`implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture`) may run in `build-state`, inside `repo`; they need the `product-pipeline-write-code` plugin installed
 - One named exception to the phase rule: `auto-build` may run its spec half (`to-spec`, `check`, `spec-test plan`) while the feature is in `specification`; `write-code` on and the plugin are still needed, and its build half runs in `build-state`
 - `run.test`: the command that runs the code repo's tests; the build runs it before it reports. `none` means the repo has no automated tests: the build skips the test step and says so. `run.start`: the command that starts the app
-- `repo`: path of the code checkout the write-code skills work in, relative to this folder (e.g. `repos/<name>`, git-ignored) or absolute inside this folder
+- `repo`: path of the code repo (the code checkout) the write-code skills work in, relative to this folder (e.g. `repos/<name>`, git-ignored) or absolute inside this folder
 - `repo` may not point outside the workspace folder: setup refuses such a path, and the scope boundary never carves it out
 
 ## git

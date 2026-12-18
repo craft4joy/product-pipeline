@@ -40,14 +40,14 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 ## Permanent and temporary
 
 - Permanent: what outlives a feature and describes the product as it is. The product spec or baseline, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
-- Temporary: the feature's own records and renderings. Feature specs, interaction specs, tickets (decision and implementation), maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
+- Temporary: the feature's own records and renderings. Feature specs, interaction specs, decision tickets and implementation tickets, maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
 - `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline
 
 ## Rules of the layout
 
 - Nothing else at the top of a feature folder; anything unlisted goes to `material/`
 - Links inside these files are relative
-- No feature in play: nothing is written into a feature folder. `research` saves where the repo keeps such notes; a handoff goes to the temporary directory of the OS
+- No feature in play: nothing is written into a feature folder. `research` saves where the workspace keeps such notes; a handoff goes to the temporary directory of the OS
 - Formats and their owners:
 
 | File | Format | Owner skill |

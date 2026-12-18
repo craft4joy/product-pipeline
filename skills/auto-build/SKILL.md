@@ -1,6 +1,6 @@
 ---
 name: auto-build
-description: "Run a feature's whole chain from spec to tested build - to-spec, check and the test plan, the move to build, tickets, implementation and the spec test - reporting one line per step."
+description: "Run a feature's whole chain from spec to tested build - to-spec, check and the test plan, the move to build, implementation tickets, implementation and the spec test - reporting one line per step."
 disable-model-invocation: true
 argument-hint: '[F-12]'
 ---
@@ -68,7 +68,7 @@ flowchart TD
 - The move is blocked by anything open:
   - A decision ticket `Status: open` or `Status: claimed`
   - An item under Not yet specified
-- Blocked → show what is open and ask the PM; stop
+- Blocked, or any check of `python3 ../ask-matt/scripts/status.py move <ID> <build-state>` failed (the same checks as every state move, [../wayfinder/STATE.md](../wayfinder/STATE.md), step 2) → show what is open or failed and ask the PM; stop. The invocation is not consent to override a failed check
   - The feature stays where it is
   - No later step starts
 - Nothing open → follow [../wayfinder/STATE.md](../wayfinder/STATE.md), "Change the state"
@@ -107,8 +107,8 @@ flowchart TD
     A["Run"] -->|"decision tickets filed"| B["Stop: the decision tickets by number and title"]
     B --> C["PM resolves or rules them out of scope"]
     C -->|"New invocation: /auto-build F-12"| D{"Resolved: newer than the spec's Generated?"}
-    D -->|"a resolved ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
-    D -->|"only out-of-scope tickets"| F["Resume at the step that stopped, on the existing spec"]
+    D -->|"a resolved decision ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
+    D -->|"only out-of-scope decision tickets"| F["Resume at the step that stopped, on the existing spec"]
     F --> G["After the last step: one final to-spec"]
     E --> A
     A -->|"merge-request: ask"| H["Stop and ask the PM"]
