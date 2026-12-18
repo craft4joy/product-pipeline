@@ -135,7 +135,7 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "9",
+      "version": "10",
       "files": [
         "CHANGELOG-RULES.md",
         "LAYOUT.md",
