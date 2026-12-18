@@ -95,6 +95,8 @@ Changing the pipeline itself happens in its own repository, outside this plugin;
 
 The write-code skills ship as a separate plugin and stay unused while the profile says `write-code: off` (the default). They exist so the same harness also works where one person specifies and builds, for example a solo or private project (profile `solo-builder`).
 
+The write-code plugin's version may lag behind the planning plugin's (for example 0.3.3 beside 0.3.6): it is bumped only when its own skills change, so a lower number is not an outdated install.
+
 ## Your profile
 
 One file in your workspace, `pipeline.yaml`, holds everything that is yours and not the pipeline's. Setup writes it; you can edit it directly later, or re-run `/setup-product-pipeline`:

@@ -57,7 +57,7 @@ Last checked: 2026-12-10
 |---|---|
 | `productivity/teach` | multi-session learning with its own mission and lesson store: no pipeline step invokes it, it fails the one-job rule, and it is a second knowledge store against core rule 1 |
 | `productivity/grill-me` | one line that calls `grilling`; `/grilling` can be started directly, so it adds nothing here |
-| `in-progress/`: loop-me, claude-handoff, chief-of-staff, software-factory, perfect-docs, writing-*, setup-ts-deep-modules | outside a product pipeline, bound to one harness, or unfinished upstream; two ideas were taken: a lint pass over the knowledge (in `check`) and "one home per fact, checks that keep docs true" (in `baseline`) |
+| `in-progress/`: loop-me, claude-handoff, chief-of-staff, software-factory, perfect-docs, writing-beats, writing-fragments, writing-shape, setup-ts-deep-modules | outside a product pipeline, bound to one harness, or unfinished upstream; two ideas were taken: a lint pass over the knowledge (in `check`) and "one home per fact, checks that keep docs true" (in `baseline`) |
 | `misc/`: git-guardrails-claude-code, setup-pre-commit, migrate-to-shoehorn, scaffold-exercises | frozen upstream, or personal tooling |
 | Upstream's decision records in `docs/adr`, deleted when reversed | here every decision keeps its entry in the feature's `reasons.md`, superseded ones included |
 | Decision tickets and the map inside the issue tracker | spec work stays in files; the tracker is inbox for ideas, home of implementation tickets and copy of the spec |
