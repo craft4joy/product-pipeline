@@ -42,9 +42,9 @@ Done when the PM has seen, by name, what this session covers and what it leaves.
 
 Only for a decision ticket whose `State:` line holds a state that has a gate in the profile's `gates`.
 
-- A gated ticket that is still open meets its gate again at the start of every grilling session
-- Put the gate's question per ticket, with a suggested answer, before any other question on it; the PM decides whether the gate is reached and has the last word
-- Passes → it is grilled like any other; nothing is recorded on the ticket
+- A gated decision ticket that is still open meets its gate again at the start of every grilling session
+- Put the gate's question per decision ticket, with a suggested answer, before any other question on it; the PM decides whether the gate is reached and has the last word
+- Passes → it is grilled like any other; nothing is recorded on the decision ticket
 - Fails → ruled out of scope, deferred per the profile's `deferred-outcome`, or not done, as section 4 says
 
 ## 3. The interview
@@ -54,7 +54,7 @@ The decision tickets are the roots of the design tree; their `Blocked by:` lines
 - **Context first.** Before every round of questions, run the context lookup for the topics that round touches: [../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md). Its table decides what is asked, what is shown as already answered, and what is recommended.
 - **Mode**: the whole frontier in one numbered round, as `grilling` describes
 - **Terms are read from `GLOSSARY.md` at the docs home** (`../pipeline-rules/PROFILE.md`, "Docs"), via `GLOSSARY-MAP.md` when the repo has one.
-- **Facts are looked up, never asked.** In this order: the context lookup, the baseline (`baseline/<product>/`, or `docs/baseline/<product>/` of the code repo with `baseline.home: code-repo`; with several products, the folder of the product the ticket touches), the code where it can be read, a background sub-agent that calls the Skill tool with "research". A round waits for a fact it depends on; the other questions go ahead. A fact found, or stated by the PM, is recorded under `### Facts` with its source ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"); what should hold as behaviour is asked as a decision.
+- **Facts are looked up, never asked.** In this order: the context lookup, the baseline (`baseline/<product>/`, or `docs/baseline/<product>/` of the code repo with `baseline.home: code-repo`; with several products, the folder of the product the decision ticket touches), the code where it can be read, a background sub-agent that calls the Skill tool with "research". A round waits for a fact it depends on; the other questions go ahead. A fact found, or stated by the PM, is recorded under `### Facts` with its source ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"); what should hold as behaviour is asked as a decision.
 - **A question only someone else can answer** is not put to the PM as a choice:
   - A `Consulted:` line in its Context → they were asked; go on with what they said
   - None → ask first: has this already been put to them? Yes → write `Consulted: <who>, <date>` into the Context and go on with what they said
@@ -120,7 +120,7 @@ At the end of the session, after the PM confirms.
    - The PM does not confirm → nothing is written; the PM's correction reopens the frontier and the session continues until the PM confirms
    - No rank question and no reasons list is asked, before or after
 2. **Records.** Only after the confirmation, in one go: per Applied decision ticket, `domain-modeling` writes the Answer (with a no-reason marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts" for each decision still without a PM-given reason after the ask) and one `reasons.md` entry per decision with a PM-given reason, none for a fact and none for a marked decision ("Record on resolving a decision ticket"); per Not done or Deferred item, the `out-of-scope.md` entry; then the status and the map.
-3. **Status.** Set each decision ticket's `Status:` as section 4 says; a ticket settled `resolved` or `out-of-scope` moves to `tickets/closed/` in the same operation, links recomputed ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Claim and resolve"); `claimed` does not move.
+3. **Status.** Set each decision ticket's `Status:` as section 4 says; a decision ticket settled `resolved` or `out-of-scope` moves to `tickets/closed/` in the same operation, links recomputed ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Claim and resolve"); `claimed` does not move.
 4. **Map**, per [../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md):
    - Decisions so far: one line per resolved decision ticket, by name, with gist and decision ids
    - Not yet specified: graduate every patch the answers made specifiable into new decision tickets ([../wayfinder/SKILL.md](../wayfinder/SKILL.md), "File items"), each with `State:` set to the map's `State:` of this moment; clear each graduated patch; a patch that is already a live decision ticket is cleared without a new one; add fog the session surfaced

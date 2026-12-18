@@ -1,6 +1,6 @@
 ---
 name: auto-build
-description: "Run a feature's whole chain from spec to tested build - to-spec, check and the test plan, the move to build, tickets, implementation and the spec test - reporting one line per step."
+description: "Run a feature's whole chain from spec to tested build - to-spec, check and the test plan, the move to build, implementation tickets, implementation and the spec test - reporting one line per step."
 disable-model-invocation: true
 argument-hint: '[F-12]'
 ---
@@ -108,8 +108,8 @@ flowchart TD
     A["Run"] -->|"decision tickets filed"| B["Stop: the decision tickets by number and title"]
     B --> C["PM resolves or rules them out of scope"]
     C -->|"New invocation: /auto-build F-12"| D{"Resolved: newer than the spec's Generated?"}
-    D -->|"a resolved ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
-    D -->|"only out-of-scope tickets"| F["Resume at the step that stopped, on the existing spec"]
+    D -->|"a resolved decision ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
+    D -->|"only out-of-scope decision tickets"| F["Resume at the step that stopped, on the existing spec"]
     F --> G["After the last step: one final to-spec"]
     E --> A
     A -->|"push: ask or merge-request: ask"| H["Stop and ask the PM"]

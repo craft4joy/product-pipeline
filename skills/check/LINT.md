@@ -43,6 +43,7 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | Retired | Found by |
 |---|---|
 | Retired term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or baseline matches a row of Retired terms in `GLOSSARY.md` |
+| Ambiguous term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or baseline uses a term that `GLOSSARY.md` lists under Flagged ambiguities in its banned sense: "ticket" alone (not a path, a file name or a skill name), or "repo" alone where "workspace" or "code repo" is meant |
 
 - Not a finding: frozen features' records; the legacy-ignore lines listed in Retired terms (`Round:`, `## Rounds`, `Gate: passed`, `Catch-up:`); changelog entries already written
 - Repair: reword the line; a repair with nothing to decide is a decision ticket of `Type: task`

@@ -30,15 +30,15 @@ Fixed in every profile.
 
 ## Next step
 
-Every skill ends with one line, the next step: run `python3 ../ask-matt/scripts/status.py next <ID>` (path from the skill's folder, `--root` when not at the repo root) and print its line unchanged. A skill whose next step never varies may keep a static line instead; `status.py` owns every other.
+Every skill ends with one line, the next step: run `python3 ../ask-matt/scripts/status.py next <ID>` (path from the skill's folder, `--root` when not at the workspace root) and print its line unchanged. A skill whose next step never varies may keep a static line instead; `status.py` owns every other.
 
 ## Terms
 
-The vocabulary has one home: [docs/GLOSSARY.md](../../docs/GLOSSARY.md) in the code repo. Terms are defined there only; a skill that needs one links to it. Always say "decision ticket" or "implementation ticket", never a bare "ticket".
+The vocabulary has one home: [docs/GLOSSARY.md](../../docs/GLOSSARY.md) in the code repo. Terms are defined there only; a skill that needs one links to it. Say "decision ticket" or "implementation ticket", never "ticket" alone; say "workspace" or "code repo", never "repo" alone; "reason" is the word for why a decision was taken.
 
 ## Outward writers
 
-Only these write outside the repo's files: `publish`, `to-tickets` and `triage` (to the issue tracker), and the write-code skills (branches). Every other skill reads at most.
+Only these write outside the workspace's files: `publish`, `to-tickets` and `triage` (to the issue tracker), and the write-code skills (branches). Every other skill reads at most.
 
 ## Git
 
@@ -46,4 +46,4 @@ With the profile's `git.commits: by-hand` (the default) no skill stages, commits
 
 ## When the profile is missing
 
-No `pipeline.yaml` at the repo root: work with the defaults in [PROFILE.md](PROFILE.md) and say once that `/setup-product-pipeline` writes one.
+No `pipeline.yaml` at the workspace root: work with the defaults in [PROFILE.md](PROFILE.md) and say once that `/setup-product-pipeline` writes one.

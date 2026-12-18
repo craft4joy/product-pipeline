@@ -74,7 +74,7 @@ A starting situation that generates work, then merges onto the main flow.
 
 - **The spec fell behind what was built, or the feature was specified outside the pipeline** → `/wayfinder catch-up <ID>`: snapshot, decision tickets fed by `/collect --all` and by `/spec-test run`, then steps 3–4. Once per feature; never publishes.
 - **A team's own rules for every spec** → `rules/spec.md` in the product repo, read by `/to-spec` and `/check quality`.
-- **A change after the spec exists** (a request, a review remark, a correction) → `/wayfinder` files decision tickets; then steps 3–4. A ticket that fails its state's gate in grilling goes to the profile's `deferred-outcome`.
+- **A change after the spec exists** (a request, a review remark, a correction) → `/wayfinder` files decision tickets; then steps 3–4. A decision ticket that fails its state's gate in grilling goes to the profile's `deferred-outcome`.
 - **A question needs a runnable answer** → a decision ticket of type `prototype`, resolved through **`/prototype`**; the prototype is linked from the decision ticket.
 - **A fact is missing** → a decision ticket of type `research`; **`/research`** reads primary sources in the background and leaves a cited file in the feature's `material/`.
 - **Only someone else knows** → **`/to-questionnaire`**; what comes back enters as decision tickets.
@@ -91,7 +91,7 @@ A starting situation that generates work, then merges onto the main flow.
 
 The write-code skills (the separate `product-pipeline-write-code` plugin); they run in `build-state`, except `auto-build`'s spec half (`to-spec`, `check`, `spec-test plan`), which runs while the feature is still in `specification`. With `write-code: off`, or without that plugin installed, none of them is offered.
 
-- **`/auto-build`** drives the whole chain in one run: its spec half, the move to build, then tickets, implementation and the spec test; it reports one line per step and stops for a question for the PM.
+- **`/auto-build`** drives the whole chain in one run: its spec half, the move to build, then implementation tickets, implementation and the spec test; it reports one line per step and stops for a question for the PM.
 - **`/implement`** per implementation ticket, `/clear`ing context between each one; **`/implement-spec`** for the whole spec in one run, as a **task graph** on one **integration branch**.
 - Either way the code is built by driving **`/tdd`** at the boundaries the test-plan cases name, and closes out with **`/code-review`**, a two-axis review (Standards + Spec); a spec deviation is offered as a fix or as a decision ticket with origin `build`.
 - **`/pr`** shapes the description of a change; **`/diagnosing-bugs`** for the bug that resists a first glance; **`/improve-codebase-architecture`** surveys restructuring candidates.
