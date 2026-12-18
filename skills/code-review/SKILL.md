@@ -1,12 +1,12 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow the code repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 argument-hint: '[<fixed point>] [F-12 | <path>]'
 ---
 
 Two-axis review of the changes since a fixed point the user supplies:
 
-- **Standards**: does the code conform to this repo's documented coding standards?
+- **Standards**: does the code conform to the code repo's documented coding standards?
 - **Spec**: does the code faithfully implement the originating issue / spec?
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
@@ -19,7 +19,7 @@ The issue tracker should have been provided to you. If not, tell the user to run
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
 
-The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
+Run every git command in the `write-code.repo` checkout. The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
@@ -36,11 +36,11 @@ With the feature found, also collect its test-plan cases: the cases the implemen
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. `CODING_STANDARDS.md` at the docs home (`../pipeline-rules/PROFILE.md`, "Docs") and `CONTRIBUTING.md`, when they exist, must be on the list. Without a `CODING_STANDARDS.md`, the de-facto standards are the sources: `../writing-for-agents/SKILL.md` for skill text, the validate pass, the core rules in `../pipeline-rules/SKILL.md`.
+Search the `write-code.repo` checkout for every file that documents how code should be written. `CODING_STANDARDS.md` at the docs home (`../pipeline-rules/PROFILE.md`, "Docs") and `CONTRIBUTING.md`, when they exist, must be on the list. Without a `CODING_STANDARDS.md`, the de-facto standards are the sources: `../writing-for-agents/SKILL.md` for skill text, the validate pass, the core rules in `../pipeline-rules/SKILL.md`.
 
-On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
+On top of whatever the code repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a code repo documents nothing. Two rules bind it:
 
-- **The repo overrides.** A documented repo standard always wins; where it endorses something the baseline would flag, suppress the smell.
+- **The code repo overrides.** A documented standard of the code repo always wins; where it endorses something the baseline would flag, suppress the smell.
 - **Always a judgement call.** Each smell is a labelled heuristic ("possible Feature Envy"), never a hard violation. Like any standard here, skip anything tooling already enforces.
 
 Each smell reads *what it is* → *how to fix*; match it against the diff:
