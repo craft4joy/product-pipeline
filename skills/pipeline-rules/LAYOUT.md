@@ -18,7 +18,7 @@ ideas/closed/NNNN-<slug>.md     one file per idea
 .out-of-scope/<concept>.md      declined concepts, with prior requests
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
-baseline/<product>/             optional: shipped behaviour, every fact with its source
+baseline/<product>/             optional: shipped behaviour, every fact with its source; with `baseline.home: code-repo` it is `docs/baseline/<product>/` in the code repo instead
 features/<band>/<ID>/            band from State: open/ before released, closed/ at released
   <ID>-spec.md                  generated; never edited by hand
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
@@ -33,8 +33,17 @@ features/<band>/<ID>/            band from State: open/ before released, closed/
   user-docs/<audience>.md       user documentation, one per audience of the profile; written from the spec, completed by the PM
   prototypes/
   material/                     briefs, research findings, questionnaires, handoffs, review files, check run records, collect log, catch-up snapshots
+docs/                           with `docs.home: code-repo`: in the `write-code.repo` checkout, not here; see "Permanent and temporary"
 docs/agents/                    setup output: issue-tracker.md, triage-labels.md, domain.md, publish.md
 ```
+
+## Permanent and temporary
+
+- Permanent: what outlives a feature and describes the product as it is. The product spec or baseline, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
+- Temporary: the feature's own records and renderings. Feature specs, interaction specs, tickets (decision and implementation), maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
+- `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline (F-11 D-05)
+
+## Rules of the layout
 
 - Nothing else at the top of a feature folder; anything unlisted goes to `material/`
 - Links inside these files are relative

@@ -81,7 +81,9 @@ Every question has the same shape:
 | 16 | Atlassian access | only with Jira (12) or Confluence (15) | see **Atlassian access** below |
 | 17 | glossary layout | always | see **Glossary layout** below |
 | 18 | `baseline.use` | always | docs of what the product does today, every fact with its source; recommended **off** to start, `/baseline create` can come later |
-| 19 | `baseline.kept-current-by` | only with `baseline.use: on` | `spec` (facts fold in at each truth handover), `team` or `build` |
+| 19 | `baseline.kept-current-by` | only with `baseline.use: on` | `spec` (facts fold in at each truth handover) or `docs` (whoever 19b names keeps it current) |
+| 19a | `docs.home`, and with `baseline.use: on` `baseline.home` | only with a code repo from 3 | "Where does permanent knowledge live: `docs/` in the code repo, or this workspace?" `code-repo` or `workspace`; recommended `code-repo` with `write-code` on, else `workspace`. `baseline.home` is written only when the PM picks a different place for the baseline. Nothing is moved (`../pipeline-rules/PROFILE.md`, "Docs") |
+| 19b | `docs.kept-current-by` | always | "Who keeps permanent knowledge current: the builder (in the build step) or the PM?" `builder` or `pm`; recommended `builder` with `write-code` on, else `pm` |
 | 20 | `user-docs.audiences`, one question per audience | always | for each audience in the recommended profile: keep / change / drop, showing `language`, `internal-notes`, `reasons` (`../user-docs/AUDIENCES.md`); then "add another audience?", repeated until no |
 | 21 | `write-code` | always | `off` (recommended unless the team wants the pipeline to build) or `on`. Without the write-code plugin installed, recommend `off` and say how to install it; `on` is still possible, with a warning that `/implement`, `/tdd` and the other build skills are missing |
 | 21b | `write-code.branch` | only with `write-code` on | `feature branch only`; shown and confirmed, no other value |
