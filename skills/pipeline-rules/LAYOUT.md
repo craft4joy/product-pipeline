@@ -34,7 +34,7 @@ features/<band>/<ID>/            band from State: open/ before the truth-handove
   prototypes/
   material/                     briefs, research findings, questionnaires, handoffs, review files, check run records, collect log, catch-up snapshots
 docs/                           with `docs.home: code-repo`: in the `write-code.repo` checkout, not here; see "Permanent and temporary"
-docs/agents/                    setup output: issue-tracker.md, triage-labels.md, domain.md, publish.md
+docs/agents/                    setup output, only the files the profile uses: issue-tracker.md, domain.md always; triage-labels.md with an issue tracker other than local; publish.md with `publish.wiki: on`
 ```
 
 ## Permanent and temporary
