@@ -37,9 +37,8 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 ```
 
 - Nothing else at the top of a feature folder; anything unlisted goes to `material/`
-- Feature band: `open/` for `idea`, `backlog`, `selected`, `specification`, `review`, `finished`, `build`; `closed/` for `released`
-- A band folder exists only when it holds at least one feature
 - Links inside these files are relative
+- No feature in play: nothing is written into a feature folder. `research` saves where the repo keeps such notes; a handoff goes to the temporary directory of the OS
 - Formats and their owners:
 
 | File | Format | Owner skill |
@@ -58,3 +57,21 @@ docs/agents/                    setup output: issue-tracker.md, triage-labels.md
 | baseline files, evidence tags, `sources.md` | `../baseline/BASELINE-FORMAT.md` | `baseline` |
 | user documentation | `../user-docs/DOC-TEMPLATE.md`, `../user-docs/AUDIENCES.md` | `user-docs` |
 | filing a finding as a decision ticket | `../wayfinder/FILING.md` | `wayfinder` |
+
+## Band moves
+
+The one rule for every move between `open/` and `closed/`, of a feature folder, a decision ticket, an implementation ticket or an idea. Skills name their band table and link here; none restates the steps.
+
+- Bands:
+  - Feature: `open/` for `idea`, `backlog`, `selected`, `specification`, `review`, `finished`, `build`; `closed/` for `released` (the profile's `truth-handover` state). The whole folder `features/open/<ID>/` moves to `features/closed/<ID>/` and back
+  - Decision ticket: `tickets/open/` for `open`, `claimed`; `tickets/closed/` for `resolved`, `out-of-scope`
+  - Implementation ticket (local tracker): `implementation-ticket/open/` for `open`, `claimed`; `implementation-ticket/closed/` for `done`
+  - Idea: `ideas/open/` for `needs-triage`, `needs-info`, `ready`; `ideas/closed/` for `selected`, `wontfix`, `already-exists`, `merged`
+- A write that crosses a band moves the file or folder in the same operation as the write. A write inside a band, and a claim, does not move it. Moving back to an earlier state inside the same band does not move it
+- A band folder is created when its first entry arrives and removed when its last entry leaves
+- On a move, in the same operation, recompute:
+  - every inbound relative link pointing into the moved file or tree, the map's Decisions so far line included
+  - every outbound relative link of the moved files, for the new location
+  - the correct relative path from linking file to target file, never a textual prefix swap
+- Fix-on-next-touch (D-11): an entry reported as a band mismatch moves to its derived band, links recomputed, before other work on it
+- A link that points into a frozen feature now in `closed/` uses the `closed/` path; the frozen feature is not edited to repair it, and a link that cannot resolve is dropped from the file that holds it, not mended in the frozen one

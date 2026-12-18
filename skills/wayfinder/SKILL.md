@@ -83,9 +83,8 @@ flowchart TD
     Q -->|catch-up + a feature id| U["Catch up: CATCH-UP.md"]
 ```
 
-- First check on a feature id: a `Frozen:` line on the map → [STATE.md](STATE.md), "A frozen feature"
-- **Never resolve more than one decision ticket per session**, with the exception of `research`
-  - This binds `wayfinder` working a single decision ticket; a grilling session through `/grill-with-docs` resolves a whole frontier
+- First check on a feature id: a `Frozen:` line on the map → the one frozen question, [STATE.md](STATE.md), "The frozen rule"
+- One decision ticket per session, and how a grilling session differs: [STATE.md](STATE.md), "Rules owned here"
 
 ### Chart the map
 
@@ -122,7 +121,7 @@ Other sessions may be working unblocked decision tickets in parallel: re-read a 
 
 User invokes with a feature id and items to file.
 
-1. **Frozen check.** A `Frozen:` line on the map → [STATE.md](STATE.md), "A frozen feature": refuse.
+1. **Frozen check.** A `Frozen:` line on the map → [STATE.md](STATE.md), "The frozen rule".
 2. **Requester.** The PM names who asked → `Requested by: <name> · <date>` on every decision ticket of the request; nobody named → no line, and no one is asked.
 3. **Per item.**
    - Run the context lookup ([../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md)); answered on record → show the answer with its source, no decision ticket
@@ -148,4 +147,4 @@ User invokes with a feature id and items to file.
 
 - (a) A feature of this pipeline whose spec fell behind what was built or decided elsewhere
 - (b) Adoption: a feature specified outside the pipeline, with no map yet
-- Can run again without filing duplicates; refused on a frozen one; publishing stays the PM's own step
+- Can run again without filing duplicates; the frozen question on a frozen one; publishing stays the PM's own step

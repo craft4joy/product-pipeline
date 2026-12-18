@@ -31,7 +31,7 @@ Read the profile (`../pipeline-rules/PROFILE.md`). Each line that fails: say whi
 - `publish.wiki: on` needs `docs/agents/publish.md`, the prose workflow for the wiki
 - Access works: read the spec issue, or list one issue, through the workflow file. No access → name the missing piece; call the Skill tool with "wizard" when a human has to provide it
 - `features/<band>/<ID>/<ID>-spec.md` exists
-- The spec is at least as new as the newest resolved decision ticket; otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and stop
+- The spec is not behind its records ([../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here", "Resolved newer than the spec"); otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and stop
 - Every interaction spec file carries the same `Generated` string as the spec; one that differs, or one the map calls for and that is missing → the same message, and stop
 
 ## 2. Compose
@@ -44,7 +44,7 @@ Nothing is written to the spec file.
 - **Title**: `Spec <ID>: <feature title>`, from the map's first line
 - **Comment**: the newest entry of `features/<band>/<ID>/CHANGELOG.md`, verbatim, when it is newer than the last one published. No new entry (see `../pipeline-rules/CHANGELOG-RULES.md` for when one is written) → no comment
 - Relative links in the body: rewritten to links into the repo, so they resolve from the copy
-- A frozen feature (map has `Frozen:`): published one last time with the spec's "true as of" header, then left alone
+- A frozen feature (map has `Frozen:`): the one frozen question first, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"; the one last publish with the spec's "true as of" header is part of the handover
 
 ## 3. Show old → new, ask
 

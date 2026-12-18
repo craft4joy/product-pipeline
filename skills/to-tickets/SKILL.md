@@ -18,7 +18,7 @@ Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.m
 The PM passes a feature id. Read `features/<band>/<ID>/map.md` first:
 
 - `State:` before `finished` → say which state it is in and that the spec is not final; stop
-- `Frozen:` present → the code is the source of truth; stop and offer a linked idea, as [../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature" says
+- `Frozen:` present → the one frozen question, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"
 - Decision tickets open or claimed → list them by name and ask before cutting: what they decide is not in the spec yet
 
 Then read:
@@ -125,8 +125,7 @@ Interaction: F-12-interaction.md › Click-through › Row menu (only with an in
 
 </local-ticket-template>
 
-- `Status:` is `open`, `claimed` or `done`; claim before any work. Claim does not move the file. Setting `done` moves it from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation, recomputing every inbound relative link pointing at it and its own outbound relative links for its new location
-- Fix-on-next-touch (D-11): an implementation ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it
+- `Status:` is `open`, `claimed` or `done`; claim before any work. Claim does not move the file. Setting `done` moves it from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
 - Acceptance criteria are the test-plan cases first, by id and title; add own criteria only where no case covers a spec rule, and say so in the quiz
 
 <issue-template>

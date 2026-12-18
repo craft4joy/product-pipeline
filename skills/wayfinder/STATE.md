@@ -2,7 +2,15 @@
 
 The `State:` line of the map. States, markers and the handover rule: [../pipeline-rules/LIFECYCLE.md](../pipeline-rules/LIFECYCLE.md). Two writers: `wayfinder`, and `auto-build`'s build move ([../auto-build/SKILL.md](../auto-build/SKILL.md), "The build move"); the steps below are the one rule both follow.
 
-- Fix-on-next-touch (D-11): a feature reported as a band mismatch moves the whole folder to its derived band, links recomputed, before other work on it
+## Rules owned here
+
+Every other skill links to these; none restates them.
+
+- **Moves of the `State:` line**: this file, the steps below
+- **Band**: a feature's band follows its state; the move and the links it recomputes are in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves". Fix-on-next-touch (D-11) is there too
+- **Freeze**: the truth handover below sets `Frozen:`; what a frozen feature means for every skill: "The frozen rule" below
+- **One decision ticket per session**: `wayfinder` working a decision ticket resolves one per session, except `research`. A grilling session through `/grill-with-docs` covers the whole frontier of its scope, as its own scope step says
+- **Resolved newer than the spec**: a decision ticket whose `Resolved:` is later than the `Generated` timestamp of the spec file means the spec is behind its records. The consequence is the caller's: `finished` is refused (step 4 below), the handover stops (its step 2), `publish` stops, `to-spec` regenerates, `status.py` reports it with `/to-spec <ID>`. None of them restates the comparison
 
 ## Change the state
 
@@ -20,13 +28,7 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
    - To `finished`: refused while any decision ticket is open or claimed, or while the spec is older than the newest resolved decision ticket; `finished` means the spec is finished. Say what is in the way and stop
    - Between downstream states with decision tickets open: allowed; list what is open and go on
    - Entering `truth-handover`: the conditions below
-5. The PM confirms (for `auto-build`, the invocation) → write `State:`. Nothing else changes, except at the handover and except a band move (same operation as the write):
-   - Crossing into `released` (`open/` → `closed/`): move the whole folder `features/open/<ID>/` → `features/closed/<ID>/`
-   - Crossing out of `released` (`closed/` → `open/`): move the whole folder back to `features/open/<ID>/`
-   - No band change (including back to an earlier pre-release state from `features/open/<ID>/`): the folder does not move
-   - A band folder is created when its first feature enters it, and removed when its last feature leaves it
-   - On a move: recompute every inbound markdown relative link pointing into the feature tree, and every outbound relative link from files inside its tree, for the new location
-   - Recomputation is the correct relative path from linking file to target file, not a textual prefix swap
+5. The PM confirms (for `auto-build`, the invocation) → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the `truth-handover` state `released` moves the feature folder)
 
 - Any other move between states is allowed before the handover, forward or back
 - A move back does not reopen resolved decision tickets, and never changes a decision ticket's `State:`
@@ -55,20 +57,23 @@ flowchart LR
    - No check since the spec was last regenerated
    - User docs not current: a document under `user-docs/` whose `Spec as of:` differs from the spec's header, or with open placeholders (`/user-docs update <ID>`)
 4. **Confirm.** Tell the PM: from now on the code is the source of truth, no decision ticket is filed on this feature, a later wish is a new idea.
-5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it. If the handover state is `released`, move the whole folder to `features/closed/<ID>/` in the same operation, recomputing links in and out of its tree (step 5 above).
+5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it. If the handover state is `released`, move the whole folder to `features/closed/<ID>/` in the same operation, per "Band moves" in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md).
 6. **Spec header.** Nudge `/to-spec <ID>`: its last run on the feature renders the frozen header from the `Frozen:` line. The spec is not touched by hand.
 7. **Baseline.** With `baseline.use: on` and `kept-current-by: spec`: once the spec carries the frozen header, the spec's behaviour rules fold into `baseline/` through the `fold` mode of [../baseline/SKILL.md](../baseline/SKILL.md) (`/baseline fold <ID>`; call the Skill tool with "baseline"). Any other setting: nothing to do here.
 
-## A frozen feature
+## The frozen rule
 
-A map with a `Frozen:` line.
+A map with a `Frozen:` line. One rule for every skill; no skill refuses on its own, and none offers its own variant.
 
-- Refuse: filing a decision ticket, redrafting the destination, changing `out-of-scope.md`, changing `State:`, writing any superseded-trail trace here (trail per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md))
-- Say the reason in one line: the spec is frozen since {date}; the code is the source of truth
-- Offer a linked idea instead, and on a yes create it per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md):
+- Before a skill writes on a frozen feature (files a decision ticket, redrafts the destination, changes `out-of-scope.md` or `State:`, regenerates the spec, writes a test plan or run, a review, a user doc or a publish), it asks once: "frozen since {date}; the code is the source of truth. Frozen; continue anyway?"
+- Say the way back in the same line: a new idea linked to the feature, created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md) on a yes
   - `Status: needs-triage`
   - Original: the PM's wording, verbatim
   - Link to the frozen feature: `Related to: <ID>`; also `Scope: specific` with the feature as target when the profile has a target type with `route: existing-feature`
-- Then nudge `/triage`
-- Superseded from a later feature: nothing is written here; the frozen feature stays untouched (superseded trail and frozen handling per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md))
+  - Then nudge `/triage`
+- The PM says continue → the override is recorded: a dated line `{date}: frozen override: {skill}, {what was written}` under Notes in the feature's `map.md`; then the skill goes on
+- The PM says no, or does not answer → nothing is written
+- The one last `/to-spec` run that renders the frozen header is part of the handover, not an override
+- A frozen spec is never amended: no "overtaken" pointer, no note that later work supersedes it; the frozen header stays as the handover wrote it (D-03). The docs layer and the code hold the truth after the handover
+- Superseded from a later feature: nothing is written in the frozen feature, no `Superseded by:` line, no heading or Answer change (trail per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md)); the claim stands qualified on the later decision ticket
 - Reading stays open: the context lookup counts frozen features like any other
