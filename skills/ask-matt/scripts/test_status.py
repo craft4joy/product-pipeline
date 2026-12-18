@@ -1211,7 +1211,7 @@ def test_small_fixes():
     check("unclear: `(none)` counts no unclear case either", feat(root)["test_plan"]["unclear"] == [])
     # published copy: no line when no spec issue exists; the nag exists only with one
     sub(root / "pipeline.yaml", r"^publish:.*$", "publish: { spec-issue: on, wiki: on }")
-    sub(f / "map.md", r"^Order:", "Spec issue: #41\nOrder:")
+    sub(f / "map.md", r"^State: review", "State: review\nSpec issue: #41")
     check("publish: a spec issue exists -> the published-copy line stands", has(feat(root), "unknown", "published copy matches"), feat(root)["unknown"])
     sub(root / "pipeline.yaml", r"^publish:.*$", "publish: { spec-issue: off, wiki: on }")
     check("publish: wiki only leaves no trace -> no published-copy line", not has(feat(root), "unknown", "published copy matches"), feat(root)["unknown"])
