@@ -166,6 +166,7 @@ Selecting hands the idea to `wayfinder`, which creates the feature.
 1. Confirm the idea is `ready`; with several ideas for one feature, collect them all first.
 2. Set `Status: selected` on each idea; it crosses `open/` → `closed/`, so move each file to `ideas/closed/` in the same operation, links recomputed.
 3. Read [../wayfinder/SKILL.md](../wayfinder/SKILL.md) and follow its "Chart the map" flow with the idea files as the starting point (it is user-invoked, so it cannot be called), or leave it to the PM: `/wayfinder <idea numbers>`. That flow creates the feature and sets `Picked up by:` on each idea.
+4. Tell the PM that the first grill round may hold many questions with suggested reasons, and that one bare `correct` adopts every suggestion in the round (reply grammar: [../domain-modeling/SKILL.md](../domain-modeling/SKILL.md), "Ask for the reason").
 
 ## Link an idea to a feature
 
