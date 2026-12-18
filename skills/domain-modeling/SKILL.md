@@ -9,7 +9,7 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
-Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense: one `GLOSSARY.md` at the root. If a `GLOSSARY-MAP.md` exists at the root, there are several contexts: product parts with their own language (multi-context), or one per code repo with a shared root `GLOSSARY.md` (multi-repo); the map points to where each glossary lives and how the contexts relate. Which glossary a term goes to: [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Where a term goes".
+Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense: one `GLOSSARY.md` at the root of the docs home (`../pipeline-rules/PROFILE.md`, "Docs": `docs/` of the `write-code.repo` checkout with `docs.home: code-repo`, else the workspace root). If a `GLOSSARY-MAP.md` exists at the root, there are several contexts: product parts with their own language (multi-context), or one per code repo with a shared root `GLOSSARY.md` (multi-repo); the map points to where each glossary lives and how the contexts relate. Which glossary a term goes to: [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Where a term goes".
 
 What this skill writes, each in its one home ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)):
 
@@ -61,13 +61,20 @@ When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up:
 
 Ask for the reason of every decision before the conversation moves on, not only the rare ones. A reason the PM did not give is never recorded.
 
-During the decision (`grilling` replies):
+The reply grammar, one owner (this section; `grilling` and `grill-with-docs` link here). Replies to a question of a round:
 
-- `yes` accepts the decision only and records no reason; it stands as answered with no second ask, and its Answer carries the no-reason marker
-- `correct` adopts the shown suggestion for that decision; the adopted suggestion counts as a PM-given reason for that decision
-- Own wording in a clear accept-plus-reason reply counts as a PM-given reason, recorded with only the prefix stripped
-  - The forms are not a closed list; any clear phrasing that accepts and gives a reason counts
-- In a multi-question round, bare and named tokens settle as `grilling` says; a named token overrides the bare reply for its question
+- `yes` accepts the decision only; no reason is recorded
+  - A bare `yes` stands as answered; no second ask; its Answer carries the no-reason marker
+- `correct` where a `Suggested reason (mine)` line is shown accepts the decision and adopts that suggestion
+  - The adopted suggestion is the PM's reason for that decision, recorded as the PM-agreed reason; no `adopted` mark is written
+- `correct` where no suggestion line is shown means `yes`: the decision only, no reason
+- "yes, because x" or "correct, because x" (any clear accept-plus-reason phrasing; the forms are not a closed list) accepts the decision and records the PM's own wording `x`, only the prefix stripped, not rewritten or polished
+  - With a suggestion shown, the own wording replaces it
+- A question with no suggestion line carries a `Reason?` line (see `grilling`) that asks for the PM's reason; the reply to it follows the bullets above
+- In a multi-question round:
+  - Tokens may be named per question, e.g. `Q1 correct, Q2 yes`; a named token settles only its own question and overrides the bare reply
+  - Bare `yes` to the round accepts every decision and rejects every suggestion
+  - One bare `correct` to the round accepts every decision and adopts every suggestion shown in it (nine suggestions, one `correct`); a question with no suggestion shown is settled as `yes`
 - A suggestion adopted or given for one decision counts for that decision only, never for another
 
 - Still none after the ask → no entry
@@ -83,7 +90,7 @@ What counts as a PM-given reason, and what never counts: [REASONS-FORMAT.md](./R
 Written when the decision ticket resolves, in one go, in this order:
 
 1. **Answer** in the decision ticket: its shape, headings, facts and no-reason marker are owned by [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"
-2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision. A decision still without a PM-given reason after the ask gets no entry and no registry line, and carries its no-reason marker in its Answer (step 1)
+2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision (grammar above). A decision still without a PM-given reason after the ask gets no entry and no registry line, and carries its no-reason marker in its Answer (step 1)
 3. **Core**: mark the entry when the three bars of "Core" in that file hold
 4. **Superseding**: a decision that reverses an active one writes the superseded trail per "Superseding" in [REASONS-FORMAT.md](./REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)
    - On resolving: write the old decision ticket's mapping and this decision ticket's claim, even with no entry

@@ -43,7 +43,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 ### 2. Walk every setting, one at a time
 
-Summarise in a few lines what exploration found and what is missing. Then walk the settings below, in this order, **one setting per question**: no batching, no frontier round, no setting written silently. The user answers, then the next setting comes.
+Summarise in a few lines what exploration found and what is missing. Then walk the settings below, in this order, **one setting per question**: no batching, no setting written silently. The user answers, then the next setting comes.
 
 Every question has the same shape:
 

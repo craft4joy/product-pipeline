@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { spawnSync } from "node:child_process"
 
-// Target models are named by tier, never by version (D-13). Haiku is the smallest target.
+// Target models are named by tier, never by version. Haiku is the smallest target.
 // The value is the alias the host command understands; a version string must not appear here.
 export const TIERS = { haiku: "haiku", sonnet: "sonnet" }
 export const SMALLEST_TIER = "haiku"

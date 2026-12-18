@@ -2,7 +2,7 @@
 
 Across the whole repo: do the records still agree with each other.
 
-Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/`; `GLOSSARY.md` (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
+Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/`; `GLOSSARY.md` with its Retired terms (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
 
 ## Groups
 
@@ -49,6 +49,15 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 
 - Each line the script prints is one finding; a restatement in a repo-wide lint goes to the list reported to the PM
 
+### retired
+
+| Retired | Found by |
+|---|---|
+| Retired term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or baseline matches a row of Retired terms in `GLOSSARY.md` |
+
+- Not a finding: frozen features' records; the legacy-ignore lines listed in Retired terms (`Round:`, `## Rounds`, `Gate: passed`, `Catch-up:`); changelog entries already written
+- Repair: reword the line; a repair with nothing to decide is a decision ticket of `Type: task`
+
 ## Where a finding goes
 
 | Finding | Goes to |
@@ -56,7 +65,7 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | About one feature | a decision ticket there |
 | Contradiction between two features' decisions | a decision ticket on the feature with the newer entry, linking the other |
 | Decision against a rule | a decision ticket on the decision's feature |
-| Repo-wide: rule against baseline, overtaken rule, unused term, idea without feature, idea related to a missing feature | the list reported to the PM |
+| Repo-wide: rule against baseline, overtaken rule, unused term, retired term, idea without feature, idea related to a missing feature | the list reported to the PM |
 | About a frozen feature | the list reported to the PM, marked frozen |
 
 - A repair with nothing to decide (a dead link, a missing map line) is a decision ticket of `Type: task`

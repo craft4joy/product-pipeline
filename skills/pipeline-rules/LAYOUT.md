@@ -41,7 +41,7 @@ docs/agents/                    setup output, only the files the profile uses: i
 
 - Permanent: what outlives a feature and describes the product as it is. The product spec or baseline, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
 - Temporary: the feature's own records and renderings. Feature specs, interaction specs, tickets (decision and implementation), maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
-- `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline (F-11 D-05)
+- `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline
 
 ## Rules of the layout
 
@@ -82,5 +82,5 @@ The one rule for every move between `open/` and `closed/`, of a feature folder, 
   - every inbound relative link pointing into the moved file or tree, the map's Decisions so far line included
   - every outbound relative link of the moved files, for the new location
   - the correct relative path from linking file to target file, never a textual prefix swap
-- Fix-on-next-touch (D-11): an entry reported as a band mismatch moves to its derived band, links recomputed, before other work on it
+- Fix-on-next-touch: an entry reported as a band mismatch moves to its derived band, links recomputed, before other work on it
 - A link that points into a frozen feature now in `closed/` uses the `closed/` path; the frozen feature is not edited to repair it, and a link that cannot resolve is dropped from the file that holds it, not mended in the frozen one
