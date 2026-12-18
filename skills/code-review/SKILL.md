@@ -36,7 +36,7 @@ With the feature found, also collect its test-plan cases: the cases the implemen
 
 ### 3. Identify the standards sources
 
-Search the repo for every file that documents how code should be written. When `CODING_STANDARDS.md` or `CONTRIBUTING.md` exists, it must be on the list.
+Search the repo for every file that documents how code should be written. `CODING_STANDARDS.md` at the docs home (`../pipeline-rules/PROFILE.md`, "Docs") and `CONTRIBUTING.md`, when they exist, must be on the list. Without a `CODING_STANDARDS.md`, the de-facto standards are the sources: `../writing-for-agents/SKILL.md` for skill text, the validate pass, the core rules in `../pipeline-rules/SKILL.md`.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 

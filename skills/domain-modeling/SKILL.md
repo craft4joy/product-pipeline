@@ -9,7 +9,7 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
-Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense: one `GLOSSARY.md` at the root. If a `GLOSSARY-MAP.md` exists at the root, there are several contexts: product parts with their own language (multi-context), or one per code repo with a shared root `GLOSSARY.md` (multi-repo); the map points to where each glossary lives and how the contexts relate. Which glossary a term goes to: [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Where a term goes".
+Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense: one `GLOSSARY.md` at the root of the docs home (`../pipeline-rules/PROFILE.md`, "Docs": `docs/` of the `write-code.repo` checkout with `docs.home: code-repo`, else the workspace root). If a `GLOSSARY-MAP.md` exists at the root, there are several contexts: product parts with their own language (multi-context), or one per code repo with a shared root `GLOSSARY.md` (multi-repo); the map points to where each glossary lives and how the contexts relate. Which glossary a term goes to: [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Where a term goes".
 
 What this skill writes, each in its one home ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)):
 
