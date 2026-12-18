@@ -108,7 +108,7 @@ Every decision ticket of the session ends as exactly one of:
   - On resolving, write the superseded trail (per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)), even with no entry
   - A frozen predecessor is written nowhere (per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md))
 - An item that brings an exclusion back: show the entry of `out-of-scope.md` first; Applied removes it there
-- When the next `to-spec` run will cover this decision ticket in a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)): per Applied decision, collect what that file requires at the feature's state now (reversible, reach, what it causes for whoever builds) into the entry's `Consequences:` line
+- When the next `to-spec` run will cover this decision ticket in a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)): per Applied decision, collect what that file requires (its "Reversible, Reach, For whoever builds": the state it reads is the one when the entry is written) into the entry's `Consequences:` line
 
 ## 5. Resolve and fold back
 

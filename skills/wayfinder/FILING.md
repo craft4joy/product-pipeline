@@ -23,7 +23,7 @@ How a skill that finds something puts it on a feature's map. The single definiti
    - Number: next free `NN` across `tickets/open/` and `tickets/closed/`
    - `Origin:` from the table
    - `State:` from step 3; `Requested by:` from step 2 when there is one
-   - `Type:` `grilling`; `research` when the finding waits on a fact; `task` when it is a repair with nothing to decide
+   - `Type:` `grilling`; `research` when the finding waits on a fact; `task` when work must happen before the question can be decided; a certain fix is never filed, [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md) fixes it in the run
    - `Driver:` `HITL`; `AFK` for `research`
    - `Status: open` — created in `tickets/open/`
    - `## Question`: the finding as one question the PM can answer

@@ -125,7 +125,7 @@ Interaction: F-12-interaction.md › Click-through › Row menu (only with an in
 
 </local-ticket-template>
 
-- `Status:` is `open`, `claimed` or `done`; claim before any work. Claim does not move the file. Setting `done` moves it from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- `Status:`, claim, close and move: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Implementation ticket lifecycle"; a new ticket is written `Status: open` in `implementation-ticket/open/`
 - Acceptance criteria are the test-plan cases first, by id and title; add own criteria only where no case covers a spec rule, and say so in the quiz
 
 <issue-template>

@@ -36,7 +36,7 @@ stateDiagram-v2
 |---|---|
 | `tracking-from` | from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run |
 | `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
-| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline (with `baseline.use: on` and `baseline.kept-current-by: spec`), no further decision tickets |
+| `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline when the fold condition below holds, no further decision tickets |
 
 ## Source of truth
 
@@ -51,7 +51,7 @@ stateDiagram-v2
 - At the handover, once:
   - `State:` set to the handover state, `Frozen: {date}` added to the map
   - One last `/to-spec` run renders the frozen header (`../to-spec/SPEC-TEMPLATE.md`) in the spec and in every interaction spec file; with that header present `to-spec` asks the frozen question
-  - With `baseline.use: on` and `kept-current-by: spec`: the spec's behaviour rules fold into the baseline, tagged with the feature id
+  - Fold condition, stated only here: `baseline.use: on` and `baseline.kept-current-by: spec`. Then the spec's behaviour rules fold into the baseline, tagged with the feature id (`/baseline fold`); otherwise nothing folds. `ask-matt`, `baseline` and `status.py` follow this line
 - After the handover every skill asks "frozen; continue anyway?" before it writes on the feature, with a linked idea as the way back: [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"
 
 ## State stamp
