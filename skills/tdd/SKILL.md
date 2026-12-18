@@ -8,7 +8,7 @@ argument-hint: "What should I build test-first?"
 
 TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
 
-When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
+When exploring the codebase, read `GLOSSARY.md` at the docs home (`../pipeline-rules/PROFILE.md`, "Docs") so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching. The test runner and where tests live are in `CODING_STANDARDS.md` there; the examples below use Jest-style syntax, so write them in that runner's own style.
 
 ## What a good test is
 

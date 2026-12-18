@@ -30,7 +30,7 @@
     },
     {
       "name": "check",
-      "version": "4",
+      "version": "5",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -48,7 +48,7 @@
     },
     {
       "name": "codebase-design",
-      "version": "1",
+      "version": "2",
       "files": [
         "DEEPENING.md",
         "DESIGN-IT-TWICE.md",
@@ -66,7 +66,7 @@
     },
     {
       "name": "diagnosing-bugs",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml",
@@ -126,7 +126,7 @@
     },
     {
       "name": "improve-codebase-architecture",
-      "version": "2",
+      "version": "3",
       "files": [
         "HTML-REPORT.md",
         "SKILL.md",
@@ -148,7 +148,7 @@
     },
     {
       "name": "pr",
-      "version": "1",
+      "version": "2",
       "files": [
         "CREDITS.md",
         "SKILL.md",
@@ -182,7 +182,7 @@
     },
     {
       "name": "retro",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -289,7 +289,7 @@
     },
     {
       "name": "wait-what",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
