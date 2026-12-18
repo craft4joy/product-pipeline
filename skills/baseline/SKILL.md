@@ -6,7 +6,7 @@ argument-hint: '[create | update | answer | fold] [<product> | F-12]'
 
 # Baseline
 
-`baseline/<product>/`: what the product does today. Read by the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`), by `triage` (already exists?) and by `teach`.
+`baseline/<product>/`: what the product does today. Read by the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`) and by `triage` (already exists?).
 
 - Optional: only with `baseline.use: on` in the profile (`../pipeline-rules/PROFILE.md`). Off → say so, name `/setup-product-pipeline`, stop
 - Layout, fact lines, evidence tags, `sources.md`, `open-questions.md`: [BASELINE-FORMAT.md](BASELINE-FORMAT.md). Read it first, every run
