@@ -58,7 +58,7 @@
       "displayName": "Product Pipeline — Write Code",
       "source": "./",
       "description": "Optional build skills for the product pipeline: implement a spec or its tickets, TDD, code review, PRs, bug diagnosis and codebase design. Needs the Product Pipeline plugin.",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "dependencies": [
         "product-pipeline"
       ],
