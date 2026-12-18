@@ -31,7 +31,7 @@ Read the profile (`../pipeline-rules/PROFILE.md`). Each line that fails: say whi
 - `publish.wiki: on` needs `docs/agents/publish.md`, the prose workflow for the wiki
 - Access works: read the spec issue, or list one issue, through the workflow file. No access → name the missing piece; call the Skill tool with "wizard" when a human has to provide it
 - `features/<band>/<ID>/<ID>-spec.md` exists
-- The spec is not behind its records ([../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here", "Resolved newer than the spec"); otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and stop
+- The spec is not behind its records ([../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here", "Resolved newer than the spec"); otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and ask whether to publish anyway; publish only on a yes
 - Every interaction spec file carries the same `Generated` string as the spec; one that differs, or one the map calls for and that is missing → the same message, and stop
 
 ## 2. Compose
