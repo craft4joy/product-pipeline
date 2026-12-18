@@ -70,6 +70,8 @@ TICKET_BAND = {"open": "open", "claimed": "open", "resolved": "closed", "out-of-
 ISSUE_BAND = {"open": "open", "claimed": "open", "done": "closed"}
 GENERATED = re.compile(r"^Generated\s+(\d{4}-\d{2}-\d{2})(?:[ T]+(\d{1,2}:\d{2}))?", re.M)
 TRUE_AS_OF = re.compile(r"^True as of\s+(\d{4}-\d{2}-\d{2})", re.M)
+# a section's "nothing here" placeholder ("None", "n/a", "-", "(none)") is no item
+NO_ITEM = re.compile(r"^[\s(*_`-]*(none|nothing|n/?a|no[ -]one|-+)?[\s).*_`-]*$", re.I)
 DECISION_ID = re.compile(r"\b[A-Za-z]+-\d+\b")
 REASON_HEAD = re.compile(r"^## ([A-Za-z]+-\d+)\s+(.*?)\s+[—–-]+\s+((?:active|superseded)[^\n]*)\n?([^\n]*)", re.M)
 REASON_ID = re.compile(r"^## ([A-Za-z]+-\d+)\b", re.M)
@@ -450,6 +452,13 @@ def ideas_status(ideas, wanted, today):
                    "command": "/triage", "file": i["file"], "number": i["number"], "status": i["status"],
                    "band": i["band"], "expected_band": i["expected_band"]}
                   for i in ideas if i.get("expected_band") and i.get("band") != i["expected_band"]]
+    # picked up in full by a feature: the idea is selected and filed under closed/ (part keeps it open)
+    mismatches += [{"text": f"band mismatch: idea {i['title'] or i['number']} is picked up in full ({i['picked_up_by']}) "
+                            f"but sits in ideas/{i['band']}/ with Status: {i['status']}; it derives ideas/closed/",
+                    "command": "/triage", "file": i["file"], "number": i["number"], "status": i["status"],
+                    "band": i["band"], "expected_band": "closed"}
+                   for i in ideas if i.get("band") == "open" and re.search(r"\(full\)", i.get("picked_up_by", ""), re.I)
+                   and i.get("expected_band") == "open"]
     return {"counts": counts, "needs_triage": [i for i in ideas if i["status"] == "needs-triage"],
             "backlog": backlog, "needs_info_overdue": overdue, "band_mismatches": mismatches}
 
@@ -741,7 +750,7 @@ def bullets(text):
     """The content lines of a section: its bullets, or its plain lines when it has none; comments dropped."""
     lines = [l.strip() for l in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines() if l.strip()]
     items = [re.sub(r"^[-*]\s+", "", l) for l in lines if re.match(r"[-*]\s+", l)]
-    return items or [l for l in lines if not l.startswith("#")]
+    return [i for i in (items or [l for l in lines if not l.startswith("#")]) if not NO_ITEM.match(i)]
 
 
 def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=None):
@@ -980,16 +989,11 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             todo(act, "no test run" if frozen else f"at or past the build state ({profile['build-state']}) without a test run", f"/spec-test run {fid}")
         elif not frozen:
             run_head = header(read(runs[-1]))[1]
-            ran_spec, ran_plan = squash(run_head.get("spec as of", "")), squash(run_head.get("plan as of", ""))
-            out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None, "plan_as_of": ran_plan or None}
+            ran_spec = squash(run_head.get("spec as of", ""))
+            out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None}
             if ran_spec:
                 if not current_or_ahead(ran_spec):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the spec of {ran_spec}; the spec is {spec['label']}", f"/spec-test run {fid}")
-            elif ran_plan:
-                if ran_plan != (plan_as_of or ""):
-                    add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the plan is of {plan_as_of or '?'}", f"/spec-test run {fid}")
-                elif not current_or_ahead(plan_as_of):
-                    add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the spec is {spec['label']}", f"/spec-test run {fid}")
             else:
                 add(unknown, f"which spec the newest test run ({runs[-1].stem}) ran on: it has no `Spec as of:` line")
 
@@ -1033,8 +1037,9 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
 
     # implementation tickets
     issues = banded_files(folder / "implementation-ticket")
+    open_issues = []
     if profile["issue-tracker"] == "local":
-        open_issues, named = [], set()
+        named = set()
         for path in issues:
             fields = header(read(path))[1]
             named |= {d.upper() for d in DECISION_ID.findall(fields.get("spec rules", ""))}
@@ -1077,16 +1082,17 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
 
     # publish
     pub = profile["publish"]
-    if spec and (pub.get("spec-issue") == "on" or pub.get("wiki") == "on"):
-        if pub.get("spec-issue") == "on" and not out["spec_issue"]:
+    if spec and pub.get("spec-issue") == "on":
+        if not out["spec_issue"]:
             add(act, "spec issue not created yet", f"/publish {fid}")
-        else:
+        else:  # a copy exists (the map names the spec issue); a wiki-only copy leaves no trace here, so no line
             add(unknown, "whether the published copy matches the spec file; publish shows old → new before writing", f"/publish {fid}")
 
     # handover
     if profile.get("truth-handover") and state == profile["truth-handover"]:
         add(act, f"state is the truth handover ({state}) but the map has no Frozen: line", f"/wayfinder {fid}")
-    if not act and pos >= 0:
+    unfinished = out["tickets"]["open"] + out["tickets"]["claimed"] + len(open_issues)
+    if not act and pos >= 0 and not unfinished:
         nxt = states[pos + 1] if pos + 1 < len(states) else None
         if nxt:
             add(optional, f"nothing open; moving on to '{nxt}' is your call", f"/wayfinder {fid}")
@@ -1143,6 +1149,8 @@ def migrations_status(root, profile):
     The migrations folder ships with this plugin, beside skills/ (parents[3] from skills/ask-matt/scripts/)."""
     mig_dir = Path(__file__).resolve().parents[3] / "migrations"
     if not mig_dir.is_dir():
+        return []
+    if not (root / "pipeline.yaml").is_file():  # no profile: no workspace to upgrade
         return []
     workspace_version = _ver_tuple(profile.get("pipeline-version") or "0.0.0")
     open_migrations = []

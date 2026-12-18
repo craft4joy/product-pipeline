@@ -14,9 +14,11 @@ LIST="$ROOT/repos.txt"
 
 only=" $* "
 failed=0
+seen=" "
 while read -r name url branch _; do
   case "$name" in ''|'#'*) continue ;; esac
   [ "$#" -gt 0 ] && [[ "$only" != *" $name "* ]] && continue
+  seen="$seen$name "
   target="$ROOT/repos/$name"
   if [ -d "$target/.git" ]; then
     echo "  pull  repos/$name"
@@ -26,5 +28,8 @@ while read -r name url branch _; do
     mkdir -p "$(dirname "$target")"
     git clone ${branch:+--branch "$branch"} "$url" "$target" || { echo "  ✗ clone failed: $url"; failed=1; }
   fi
-done < "$LIST"
+done < <(cat "$LIST"; echo)   # the extra newline keeps a last line without one from being skipped
+for want in "$@"; do
+  [[ "$seen" == *" $want "* ]] || { echo "  ✗ not in repos.txt: $want" >&2; failed=1; }
+done
 exit "$failed"

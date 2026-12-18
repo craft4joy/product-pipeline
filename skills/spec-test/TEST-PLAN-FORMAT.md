@@ -60,5 +60,6 @@ Changed against the previous plan: T2.3 new (D-24); T4.1 removed (draft invoices
 - A case with several conditions lists them as sub-bullets, one per line
 - Roles: one case per role and action the spec allows or denies
 - An unclear case stays in its section with `Expected: unclear` and is listed under "Unclear in the spec" with the precise question
+- The "Unclear in the spec" section is always written; with no unclear case it holds the single line `None`
 - A filed unclear case carries `Decision ticket: <link>` under the case
 - `Spec as of:` the timestamp in the spec's header, copied exactly ([../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp"); a plan whose string differs from the spec's is rewritten before a run

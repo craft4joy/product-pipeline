@@ -107,12 +107,6 @@ tracking-from: review
 build-state: delivery
 truth-handover: released
 
-round-kinds:
-  step:    { opens-in: [specification] }
-  change:  { opens-in: [specification, review, finished, downstream], fed-by: [idea, review, collected, test, questionnaire, build] }
-  request: { opens-in: any, changelog: always, records: requester }
-  check:   { opens-in: any, fed-by: [check, test] }
-
 target-types:
   customer:     { route: tagged-backlog }
   product-part: { route: tagged-backlog, values: [billing, checkout] }
@@ -1206,11 +1200,57 @@ def test_robust():
     json.loads(run(root, "status", "--json"))
 
 
+# ---------- small fixes (F-11 ticket 01) ----------
+
+def test_small_fixes():
+    # F1/F31: a "None" placeholder under "Unclear in the spec" is no unclear case
+    root, f = fresh()
+    sub(f / "tests/test-plan.md", r"^- T4\.1:.*$", "- None")
+    check("unclear: a `None` line counts no unclear case", not items(feat(root), "act", "unclear") and feat(root)["test_plan"]["unclear"] == [], feat(root)["act"])
+    sub(f / "tests/test-plan.md", r"^- None$", "- (none)")
+    check("unclear: `(none)` counts no unclear case either", feat(root)["test_plan"]["unclear"] == [])
+    # published copy: no line when no spec issue exists; the nag exists only with one
+    sub(root / "pipeline.yaml", r"^publish:.*$", "publish: { spec-issue: on, wiki: on }")
+    sub(f / "map.md", r"^State: review", "State: review\nSpec issue: #41")
+    check("publish: a spec issue exists -> the published-copy line stands", has(feat(root), "unknown", "published copy matches"), feat(root)["unknown"])
+    sub(root / "pipeline.yaml", r"^publish:.*$", "publish: { spec-issue: off, wiki: on }")
+    check("publish: wiki only leaves no trace -> no published-copy line", not has(feat(root), "unknown", "published copy matches"), feat(root)["unknown"])
+    # F2: "nothing open" not while a ticket is claimed
+    d = Path(tempfile.mkdtemp(prefix="status-test-"))
+    ROOTS.append(d)
+    put(d / "pipeline.yaml", "downstream: [delivery, released]\ntracking-from: review\nbuild-state: delivery\ntruth-handover: released\n")
+    put(d / "features/open/F-20/map.md", "# F-20 X\n\nState: specification\n\n## Tickets\n\n| 01 |\n")
+    put(d / "features/open/F-20/tickets/open/01-t.md", "# 01 T\n\nType: grilling\nStatus: claimed\n")
+    out = run(d, "F-20")
+    check("nothing open: not said while a ticket is claimed", "nothing open" not in out and "is claimed" in out, out)
+    # F3: no pipeline.yaml -> no migrations line
+    (d / "pipeline.yaml").unlink()
+    out = run(d, "status")
+    check("migrations: no pipeline.yaml -> no migrations line", "Migrations open" not in out and json.loads(run(d, "status", "--json"))["migrations"] == [], out)
+    # workspace without UPSTREAM.md and baseline sources.md runs
+    check("product workspace: no UPSTREAM.md, no baseline sources.md -> runs, no such lines", "Upstream" not in out and "Baseline" not in out, out)
+    # F5: an idea picked up in full still in ideas/open/
+    root, f = fresh()
+    put(root / "ideas/open/0030-taken.md", idea("0030", "Taken", "ready"))
+    sub(root / "ideas/open/0030-taken.md", r"^Picked up by:.*$", "Picked up by: F-12 (full)")
+    mism = json.loads(run(root, "status", "--json"))["ideas"]["band_mismatches"]
+    check("idea picked up in full in ideas/open/ -> band mismatch", len(mism) == 1 and mism[0]["expected_band"] == "closed", mism)
+    sub(root / "ideas/open/0030-taken.md", r"\(full\)", "(part)")
+    check("idea picked up in part stays open -> no mismatch", json.loads(run(root, "status", "--json"))["ideas"]["band_mismatches"] == [])
+    # tier1-spec-test F10: a `Plan as of:` line in a test run has no reader
+    root, f = fresh()
+    sub(root / "pipeline.yaml", r"^build-state: .*$", "build-state: review")
+    put(f / "tests/test-run-1.md", "# Test run 1 — F-12\n\nDate: 2026-12-09\nPlan as of: 2020-01-01 00:00\n")
+    out = json.dumps(feat(root))
+    check("test run: no `Plan as of` reading; a run without `Spec as of:` is unknown", "plan_as_of" not in out and "ran on the plan" not in out and "has no `Spec as of:` line" in out, out)
+    check("fixture: no round-kinds in the profile", "round-kinds" not in PROFILE)
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_robust):
+                     test_upstream_and_migrations, test_banded_mismatches, test_robust, test_small_fixes):
             test()
     finally:
         for root in ROOTS:
