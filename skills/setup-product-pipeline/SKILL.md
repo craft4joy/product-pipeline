@@ -84,7 +84,6 @@ Every question has the same shape:
 | 19 | `baseline.kept-current-by` | only with `baseline.use: on` | `spec` (facts fold in at each truth handover), `team` or `build` |
 | 20 | `user-docs.audiences`, one question per audience | always | for each audience in the recommended profile: keep / change / drop, showing `language`, `internal-notes`, `reasons` (`../user-docs/AUDIENCES.md`); then "add another audience?", repeated until no |
 | 21 | `write-code` | always | `off` (recommended unless the team wants the pipeline to build) or `on`. Without the write-code plugin installed, recommend `off` and say how to install it; `on` is still possible, with a warning that `/implement`, `/tdd` and the other build skills are missing |
-| 21a | `write-code.default-order` | only with `write-code` on | `spec-first` or `build-first`; overridable per feature |
 | 21b | `write-code.branch` | only with `write-code` on | `feature branch only`; shown and confirmed, no other value |
 | 21c | `write-code.push` | only with `write-code` on | `ask` (recommended), `never`, `always` |
 | 21d | `write-code.merge-request` | only with `write-code` on | `never` (recommended) or `ask` |

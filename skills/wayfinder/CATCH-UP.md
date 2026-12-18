@@ -53,7 +53,7 @@ Kept as the "before"; read later only for comparison.
 - Create `features/<band>/<ID>/` in the band the `State:` asked below derives (`open/` before `released`, `closed/` at `released`) ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
 - Write the map ([MAP-FORMAT.md](MAP-FORMAT.md)):
   - `State:` ask which state the feature is in today; never inferred from the document
-  - `Order:`, `Spec weight:`, `Interaction spec:` asked; `Depends on:` as named
+  - `Spec weight:`, `Interaction spec:` asked; `Depends on:` as named
   - Destination: problem and proposed solution drafted from the outside spec; the PM confirms each part
   - Not yet specified: what the outside spec leaves open
 - What the outside spec excludes → entries in `out-of-scope.md` with `source: map (Destination)`; the reason is asked ([SKILL.md](SKILL.md), "Out of scope")

@@ -18,7 +18,6 @@ publish: { spec-issue: on, wiki: off }
 baseline: { use: on, kept-current-by: build }
 
 write-code:
-  default-order: spec-first
   branch: feature branch only
   push: ask
   merge-request: ask

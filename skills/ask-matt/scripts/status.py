@@ -749,7 +749,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     title, head = header(map_text)
     state = head.get("state", "").lower()
     out = {"id": fid, "title": re.sub(rf"^{re.escape(fid)}\s*", "", title), "state": state or None,
-           "frozen": head.get("frozen") or None, "order": head.get("order") or "spec-first",
+           "frozen": head.get("frozen") or None,
            "targets": head.get("targets", ""), "spec_issue": head.get("spec issue") or None,
            "wiki_page": head.get("wiki page") or None,
            "spec_weight": "light" if head.get("spec weight", "").lower().startswith("light") else "full",
@@ -908,9 +908,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     present = sorted(q.name for q in folder.glob("*-interaction*.md") if q.name.startswith(f"{fid}-interaction"))
     out["interaction_spec"] = {"line": "required" if wants else "none", "pages": pages, "required": required,
                                "expected": expected, "present": present, "grilled": bool(grilled)}
-    if light and out["order"].strip().lower() != "build-first":
-        facts.append("`Spec weight: light` on the map without `Order: build-first`: a light spec is allowed only "
-                     "for a feature that is built first; /to-spec writes a full one and says so")
     if odd:
         add(unknown, f"what `Interaction spec: {odd}` on the map means: neither `required` nor `none`; read as none")
     if required and not grilled:
@@ -1169,7 +1166,7 @@ def print_feature(f):
     if f.get("in_build"):
         flags.append("at or past the build state")
     print(f"{f['id']} {f.get('title', '')} — state: {f.get('state') or 'not set'}" + (f" ({'; '.join(flags)})" if flags else ""))
-    meta = [f"order: {f.get('order')}"]
+    meta = []
     if f.get("targets"):
         meta.append(f"targets: {f['targets']}")
     if f.get("spec"):

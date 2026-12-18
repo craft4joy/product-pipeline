@@ -94,7 +94,6 @@ The write-code skills (the separate `product-pipeline-write-code` plugin); they 
 - **`/implement`** per implementation ticket, `/clear`ing context between each one; **`/implement-spec`** for the whole spec in one run, as a **task graph** on one **integration branch**.
 - Either way the code is built by driving **`/tdd`** at the boundaries the test-plan cases name, and closes out with **`/code-review`**, a two-axis review (Standards + Spec); a spec deviation is offered as a fix or as a decision ticket with origin `build`.
 - **`/pr`** shapes the description of a change; **`/diagnosing-bugs`** for the bug that resists a first glance; **`/improve-codebase-architecture`** surveys restructuring candidates.
-- A feature with `Order: build-first` on its map is built before its spec is complete: decisions made while building land as decision tickets and `/to-spec` follows.
 
 ## Vocabulary underneath
 

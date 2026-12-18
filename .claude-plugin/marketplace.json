@@ -1,7 +1,7 @@
 {
   "name": "product-pipeline",
   "description": "One marketplace, two plugins: the planning pipeline from idea to spec to handover, and the optional write-code skills that build the spec.",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "owner": {
     "name": "product-pipeline"
   },
@@ -11,7 +11,7 @@
       "displayName": "Product Pipeline",
       "source": "./",
       "description": "Planning pipeline: ideas, grilling, specs, review, handover, publication, baseline and setup. No code is written.",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "skills": [
         "./skills/ask-matt",
         "./skills/baseline",

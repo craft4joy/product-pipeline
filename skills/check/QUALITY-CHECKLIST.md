@@ -119,7 +119,7 @@ Read the map's `Interaction spec:` and `Spec weight:` lines, the interaction spe
 
 ## J — Spec rules
 
-Read `../to-spec/SPEC-RULES.md`, and `rules/spec.md` when the repo has it; the map's `Spec weight:` and `Order:` lines.
+Read `../to-spec/SPEC-RULES.md`, and `rules/spec.md` when the repo has it; the map's `Spec weight:` line.
 
 | Check | Grade |
 |---|---|
