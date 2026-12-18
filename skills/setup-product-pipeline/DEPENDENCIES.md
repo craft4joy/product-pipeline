@@ -10,13 +10,14 @@ When the user asks to **install all dependencies**: run `./scripts/install-deps.
 |---|---|---|---|
 | macOS | Homebrew | `brew --version` | https://brew.sh |
 | always | git | `git --version` | `brew install git` |
-| always (hooks) | jq | `jq --version` | `brew install jq` |
+| optional (hooks) | jq | `jq --version` | `brew install jq` |
 | always (skill scripts, hooks without jq) | python3 3.10+ | `python3 --version` | `brew install python` |
 | `issue-tracker: github` | gh | `gh --version` | `brew install gh`, then `gh auth login` |
 | `issue-tracker: gitlab` | glab | `glab --version` | `brew install glab`, then `glab auth login` |
 | `.mcp.json` has `atlassian` | uv | `uv --version` | `brew install uv` |
 | `.mcp.json` has `atlassian` | mcp-atlassian | `command -v mcp-atlassian` | `uv tool install --with pydocket==0.27.1 --with atlassian-python-api==4.0.7 --with fakeredis==2.34.1 mcp-atlassian==0.23.1` |
 
+- On Linux the script uses apt-get, dnf, pacman, zypper or apk (Homebrew where present); package names are the same as the brew names
 - Skill scripts use the Python standard library only; no virtual environment
 - The atlassian entry in `.mcp.json` falls back to `uvx` when `mcp-atlassian` is not installed; installing it saves an idle launcher process
 
