@@ -56,7 +56,7 @@ Repair only. A baseline kept current (by `fold`, by the team, or by the build st
 4. Facts tagged `[spec: <ID>]` in a touched topic file: verify in code; confirmed → the tag becomes `[code]`, the link to the spec stays; contradicted → `[conflict]`.
 5. A changed flow a user sees: observe it again when a running system is available.
 6. Citation check, then one audit agent on the touched topic files.
-7. New commits, dates and `Last checked:` into `sources.md`.
+7. New commits, dates and `Last checked:` into `sources.md`, then run the citation check again: every citation is re-resolved against the new recorded commit.
 
 Done when: every changed path is watched or judged; checker 0 problems; `sources.md` carries the new versions.
 

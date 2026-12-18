@@ -19,12 +19,13 @@
     },
     {
       "name": "baseline",
-      "version": "3",
+      "version": "4",
       "files": [
         "BASELINE-FORMAT.md",
         "RESEARCH-BRIEFS.md",
         "SKILL.md",
-        "scripts/check_citations.py"
+        "scripts/check_citations.py",
+        "scripts/test_check_citations.py"
       ]
     },
     {
@@ -187,7 +188,7 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "8",
+      "version": "9",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",

@@ -7,6 +7,7 @@ Rules checked are listed in BASELINE-FORMAT.md -> "Citation check".
 """
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -17,6 +18,16 @@ SPEC = re.compile(r"spec:\s*\S+$")
 CITE = re.compile(r"`([A-Za-z0-9_.@\-]+/[A-Za-z0-9_./@\-]+?)(?::(\d+)(?:-(\d+))?)?`")
 LINK = re.compile(r"\]\(([^)#\s]+)?(#[^)\s]*)?\)")
 BULLET = re.compile(r"^\s*(?:[-*+]|\d+\.)\s+(.*)$")
+MAX_FACT_CHARS = 250  # warning only: one fact per line, one tag per fact
+
+
+def git(path, *args):
+    """Run git in path; return stdout bytes, or None when it fails."""
+    try:
+        out = subprocess.run(["git", "-C", str(path), *args], capture_output=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    return out.stdout
 
 
 def table_rows(text, heading):
@@ -35,43 +46,84 @@ def table_rows(text, heading):
     return rows
 
 
+class Repo:
+    """A cited repo: where it is, which commit the baseline records, and a cache of file lengths."""
+
+    def __init__(self, path, commit):
+        self.path, self.commit, self.lengths = path, commit, {}
+        self.commit_ok = bool(path and commit and git(path, "cat-file", "-e", f"{commit}^{{commit}}") is not None)
+
+    def length(self, rest):
+        """Line count of the file at the recorded commit (working tree without a commit); None = no such file."""
+        if rest not in self.lengths:
+            if self.commit_ok:
+                data = git(self.path, "show", f"{self.commit}:{rest}")
+            else:
+                target = self.path / rest
+                data = target.read_bytes() if target.is_file() else None
+            self.lengths[rest] = None if data is None else len(data.decode("utf-8", errors="ignore").splitlines())
+        return self.lengths[rest]
+
+
 def load_repos(folder, root):
-    repos = {}
+    repos, notes = {}, []
     src = folder / "sources.md"
     if src.is_file():
         for row in table_rows(src.read_text(encoding="utf-8"), "Source versions"):
-            if row.get("repo"):
-                path = (root / row["path"]).resolve() if row.get("path") else None
-                repos[row["repo"]] = path if path and path.is_dir() else None
-    return repos
+            if not row.get("repo"):
+                continue
+            path = (root / row["path"]).resolve() if row.get("path") else None
+            path = path if path and path.is_dir() else None
+            commit = row.get("commit") or None
+            repo = Repo(path, commit)
+            repos[row["repo"]] = repo
+            if path and commit and not repo.commit_ok:
+                notes.append(f"sources.md: recorded commit {commit} not found in {row['repo']} "
+                             f"(shallow clone? run `git -C {row['path']} fetch --unshallow`); its citations are not verified")
+            elif path and commit:
+                ahead = git(path, "rev-list", "--count", f"{commit}..HEAD")
+                if ahead is not None:
+                    notes.append(f"info: {row['repo']} is {ahead.decode().strip()} commit(s) ahead of recorded {commit}")
+    return repos, notes
 
 
 def check_citation(match, repos, stats):
     """Return a problem text, or None."""
     path, first, last = match.group(1), match.group(2), match.group(3)
-    repo, _, rest = path.partition("/")
-    if repo not in repos:
-        return f"repo '{repo}' is not listed in sources.md"
-    if repos[repo] is None:
+    repo_name, _, rest = path.partition("/")
+    if repo_name not in repos:
+        return f"repo '{repo_name}' is not listed in sources.md"
+    repo = repos[repo_name]
+    if first and (int(first) < 1 or (last and int(last) < int(first))):
+        return f"invalid line range {first}{'-' + last if last else ''} in {path}"
+    if repo.path is None or (repo.commit and not repo.commit_ok):
         stats["unverified"] += 1
         return None
-    target = repos[repo] / rest
-    if not target.is_file():
-        return f"cited file does not exist: {path}"
-    if first:
-        with target.open(encoding="utf-8", errors="ignore") as fh:
-            length = sum(1 for _ in fh)
-        if int(last or first) > length:
-            return f"cited line {last or first} is past the end of {path} ({length} lines)"
+    length = repo.length(rest)
+    if length is None:
+        where = f" at {repo.commit}" if repo.commit_ok else ""
+        return f"cited file does not exist{where}: {path}"
+    if first and int(last or first) > length:
+        return f"cited line {last or first} is past the end of {path} ({length} lines)"
     stats["verified"] += 1
     return None
 
 
-def check_fact(text, repos, stats):
+def fact_warnings(text, tags):
+    out = []
+    if len(text) > MAX_FACT_CHARS:
+        out.append(f"fact line has {len(text)} characters (over {MAX_FACT_CHARS}): split it")
+    if len(tags) > 1:
+        out.append(f"fact line has {len(tags)} evidence tags: one fact, one tag")
+    return out
+
+
+def check_fact(text, repos, stats, warnings):
     problems = []
     tags = [m.group(1) for m in TAG.finditer(text)]
     if not tags:
         return ["fact without an evidence tag"]
+    warnings += fact_warnings(text, tags)
     cites = list(CITE.finditer(text))
     for tag in tags:
         if tag in ("seen", "api", "code") and not cites:
@@ -87,7 +139,7 @@ def check_fact(text, repos, stats):
     return problems
 
 
-def check_topic(path, repos, stats):
+def check_topic(path, repos, stats, warnings):
     problems, fenced, in_table = [], False, False
     intro = "none"  # none | open (title seen) | in (inside the one paragraph under the title)
     for no, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
@@ -113,7 +165,9 @@ def check_topic(path, repos, stats):
                 continue
             stats["facts"] += 1
             if "[conflict]" not in body:
-                problems += [(no, p) for p in check_fact(body, repos, stats)]
+                found = []
+                problems += [(no, p) for p in check_fact(body, repos, stats, found)]
+                warnings += [(no, w) for w in found]
         elif line.lstrip().startswith("|"):
             intro = "none"
             cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -121,7 +175,9 @@ def check_topic(path, repos, stats):
                 in_table = True  # header row
             elif not all(re.fullmatch(r":?-+:?", c) for c in cells if c):
                 stats["facts"] += 1
-                problems += [(no, p) for p in check_fact(line, repos, stats)]
+                found = []
+                problems += [(no, p) for p in check_fact(line, repos, stats, found)]
+                warnings += [(no, w) for w in found]
         elif intro in ("open", "in"):
             intro = "in"  # the line saying what the file covers
         else:
@@ -129,12 +185,23 @@ def check_topic(path, repos, stats):
     return problems
 
 
+def dedupe(items):
+    """Same problem text on several lines is shown once, at its first line, with a count."""
+    seen = {}
+    for where, text in items:
+        seen.setdefault(text, []).append(where)
+    return [(wheres[0], text + (f" (and {len(wheres) - 1} more line(s))" if len(wheres) > 1 else ""))
+            for text, wheres in seen.items()]
+
+
 def check_folder(folder, root):
     stats = {"facts": 0, "verified": 0, "unverified": 0}
-    problems = []
+    problems, warnings, notes = [], [], []
     if not folder.is_dir():
-        return [f"{folder}: not a folder"], stats
-    repos = load_repos(folder, root)
+        return [f"{folder}: not a folder"], warnings, notes, stats
+    repos, notes = load_repos(folder, root)
+    problems += [n for n in notes if not n.startswith("info:")]
+    notes = [n for n in notes if n.startswith("info:")]
     topics = sorted(p for p in folder.glob("*.md") if p.name not in NOT_TOPIC)
     index = folder / "index.md"
     if not index.is_file():
@@ -151,9 +218,12 @@ def check_folder(folder, root):
     for topic in topics:
         if topic.name not in linked:
             problems.append(f"{folder.name}/{topic.name}: not in the routing table of index.md")
-        for no, text in check_topic(topic, repos, stats):
-            problems.append(f"{folder.name}/{topic.name}:{no}: {text}")
-    return problems, stats
+        found, warned = [], []
+        check = check_topic(topic, repos, stats, warned)
+        found += [((topic.name, no), text) for no, text in check]
+        problems += [f"{folder.name}/{n}:{no}: {t}" for (n, no), t in dedupe(found)]
+        warnings += [f"{folder.name}/{topic.name}:{no}: {t}" for no, t in warned]
+    return problems, warnings, notes, stats
 
 
 def main():
@@ -165,12 +235,12 @@ def main():
     total = 0
     for name in args.folders:
         folder = Path(name) if Path(name).is_absolute() else root / name
-        problems, stats = check_folder(folder, root)
-        for problem in problems:
-            print(problem)
+        problems, warnings, notes, stats = check_folder(folder, root)
+        for line in notes + [f"warning: {w}" for w in warnings] + problems:
+            print(line)
         total += len(problems)
         print(f"{folder.name}: {stats['facts']} fact lines, {stats['verified']} citations verified in code, "
-              f"{stats['unverified']} not verified (repo not found), {len(problems)} problems")
+              f"{stats['unverified']} not verified, {len(warnings)} warnings, {len(problems)} problems")
     return 1 if total else 0
 
 
