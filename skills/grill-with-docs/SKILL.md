@@ -86,7 +86,7 @@ The decision tickets are the roots of the design tree; their `Blocked by:` lines
 - **A new question that is not a branch of a decision ticket in scope**: fog-or-decision-ticket test ([../wayfinder/SKILL.md](../wayfinder/SKILL.md), "Fog of war"); note it for the fold-back, do not chase it now.
 - **Past the destination** → ruled out of scope, section 4.
 
-Done when the frontier of the scope is empty and every fact is looked up; the PM's confirmation follows in section 5.
+Done when the frontier of the scope is empty, except the `prototype` and `task` decision tickets named in section 1 and left open, and every fact is looked up; the PM's confirmation follows in section 5.
 
 ## 4. Outcome per item
 

@@ -7,7 +7,6 @@
 
 Date: 2026-12-10
 Scope: full
-State: <the feature's state at the run>
 Spec as of: 2026-12-09 12:00
 Code: billing @ main a1b2c3d (2026-12-10)
 
