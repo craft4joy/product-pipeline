@@ -10,7 +10,7 @@ Every other skill links to these; none restates them.
 - **Band**: a feature's band follows its state; the move and the links it recomputes are in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves". Fix-on-next-touch (D-11) is there too
 - **Freeze**: the truth handover below sets `Frozen:`; what a frozen feature means for every skill: "The frozen rule" below
 - **One decision ticket per session**: `wayfinder` working a decision ticket resolves one per session, except `research`. A grilling session through `/grill-with-docs` covers the whole frontier of its scope, as its own scope step says
-- **Resolved newer than the spec**: a decision ticket whose `Resolved:` is later than the `Generated` timestamp of the spec file means the spec is behind its records. The consequence is the caller's: `finished` is refused (step 4 below), the handover stops (its step 2), `publish` stops, `to-spec` regenerates, `status.py` reports it with `/to-spec <ID>`. None of them restates the comparison
+- **Resolved newer than the spec**: a decision ticket whose `Resolved:` is later than the `Generated` timestamp of the spec file means the spec is behind its records. The consequence is the caller's: `status.py move` reports it as a check at `finished` and at the handover, `publish` asks, `to-spec` regenerates, `status.py` reports it with `/to-spec <ID>`. None of them restates the comparison
 
 ## Change the state
 
@@ -19,23 +19,29 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
 1. **Validate.**
    - The new state is one of the fixed states or one of the profile's `downstream`; otherwise list the valid ones and stop
    - A marker (`tracking-from`, `build-state`, `truth-handover`) naming an unknown state → say so and stop
-2. **Show what is open** before writing: open or claimed decision tickets, the frontier, fog left in Not yet specified, resolved decision tickets newer than the spec file.
-3. **Say what the move means**, read from the markers:
+2. **Run the checks.** `python3 ../ask-matt/scripts/status.py move <ID> <new state>` from the repo root, for every move, every jump included (no move skips them). The script decides each check from the files; the PM is not asked about those
+   - Each failed check is one reminder line: what failed, what it protects, how to proceed. The count is shown. Nothing is labelled `optional`
+   - A line marked "the PM answers" is a question the script cannot decide: ask it
+   - A check that passed shows nothing. A passed gate is not recorded anywhere: the next session asks again
+3. **Show what is open** before writing: open or claimed decision tickets, the frontier, fog left in Not yet specified, resolved decision tickets newer than the spec file.
+4. **Say what the move means**, read from the markers:
    - At or past `tracking-from`: every due decision ticket resolved from now on is covered by a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md))
    - Entering `build-state`: the feature is built here
    - Entering `truth-handover`: the handover below
-4. **Refuse or go on.**
-   - To `finished`: refused while any decision ticket is open or claimed, or while the spec is older than the newest resolved decision ticket; `finished` means the spec is finished. Say what is in the way and stop
-   - Between downstream states with decision tickets open: allowed; list what is open and go on
+5. **Ask, then go on or stop.** The PM is never refused (D-02); a failed check is a reminder with a way to fix it
+   - The PM fixes it → run the checks again
+   - The PM moves anyway → the override is one dated line under Notes in the feature's `map.md`: `{date}: state-move override: {from} → {to}: {names of the failed checks}`. A move outside a feature (no map) leaves no line
+   - `auto-build`'s build move runs the same checks and stops on a failure: its invocation is not consent to override
+   - Between downstream states with decision tickets open: no extra rule; the checks above say what applies
    - Entering `truth-handover`: the conditions below
-5. The PM confirms (for `auto-build`, the invocation) → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the `truth-handover` state `released` moves the feature folder)
+6. The PM confirms (for `auto-build`, the invocation, when no check failed) → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the `truth-handover` state `released` moves the feature folder)
 
 - Any other move between states is allowed before the handover, forward or back
 - A move back does not reopen resolved decision tickets, and never changes a decision ticket's `State:`
 
 ## The truth handover
 
-On entering the profile's `truth-handover` state. Once per feature, and not undone. Steps 1 and 2 are hard conditions; step 3 is the PM's call.
+On entering the profile's `truth-handover` state. Once per feature, and not undone. Steps 1 and 2 are the `open-decisions` and `spec-behind` checks above: reminders the PM may override (recorded as the step 5 line), not refusals. Step 3 is the PM's call.
 
 ```mermaid
 flowchart LR
@@ -47,8 +53,8 @@ flowchart LR
     E --> F["baseline fold-in, when the profile says so"]
 ```
 
-1. **Nothing open.** Every open or claimed decision ticket is first resolved, or ruled out of scope (not done, or deferred to a linked idea). Otherwise list what is open and stop.
-2. **Spec current.** A resolved decision ticket newer than the spec → nudge `/to-spec <ID>` and stop.
+1. **Nothing open.** Every open or claimed decision ticket is first resolved, or ruled out of scope (not done, or deferred to a linked idea). Otherwise list what is open and ask whether to go on.
+2. **Spec current.** A resolved decision ticket newer than the spec → nudge `/to-spec <ID>` and ask whether to go on.
 3. **Soft list.** Nothing can be repaired after the freeze. Show every item that applies; the PM confirms each one as it is, or fixes it first:
    - Implementation tickets still open (a tracker that cannot be read → say so; the PM answers)
    - Active decisions that no implementation ticket names

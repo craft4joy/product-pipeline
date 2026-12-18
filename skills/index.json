@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "9",
+      "version": "10",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
@@ -12,7 +12,7 @@
     },
     {
       "name": "auto-build",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md"
       ]
@@ -167,7 +167,7 @@
     },
     {
       "name": "publish",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md"
       ]
@@ -297,7 +297,7 @@
     },
     {
       "name": "wayfinder",
-      "version": "5",
+      "version": "6",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
