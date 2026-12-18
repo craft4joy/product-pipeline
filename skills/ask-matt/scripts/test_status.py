@@ -1296,11 +1296,39 @@ def test_next_mode():
     check("next: several open features without an id name them", "F-12, F-13" in run(root, "next") and len(run(root, "next").splitlines()) == 1, run(root, "next"))
 
 
+def test_move_checks():
+    root, f = fresh()
+    out = run(root, "move", "F-12", "finished")
+    check("move: a jump to finished shows the open decision tickets as one reminder line with what it protects and how to go on",
+          len(lines(out, "open-decisions")) == 1 and "protects:" in out and "to proceed:" in out, out)
+    check("move: the count is shown", "check(s) to look at" in out.splitlines()[0], out)
+    jump = run(root, "move", "F-12", "released")
+    check("move: a jump past finished runs the finished checks too (no bypass)", "open-decisions" in jump, jump)
+    check("move: a script-decided check is not an ask", "the PM answers" not in out, out)
+    back = run(root, "move", "F-12", "specification")
+    check("move: a move back checks nothing", "all checks passed" in back, back)
+    data = json.loads(run(root, "move", "F-12", "finished", "--json"))
+    check("move: json lists the failed checks with kind, text, protects, proceed",
+          data["failed"] and all({"name", "kind", "text", "protects", "proceed"} <= set(c) for c in data["failed"]), data)
+    check("move: the mover names no check for a state with nothing failing", "open-decisions" not in run(root, "move", "F-12", "review"))
+    for name in ("07-invoice-wording.md", "08-revenue-overview.md"):
+        sub(f / "tickets/open" / name, r"^Status: open", "Status: out-of-scope\nResolved: 2026-12-08 09:00")
+        (f / "tickets/open" / name).rename(f / "tickets/closed" / name)
+    settled = run(root, "move", "F-12", "finished")
+    check("move: a settled decision ticket no longer reminds", "open-decisions" not in settled, settled)
+    (f / "material" / "review-ines.md").unlink()
+    check("move: no peer review is a reminder at finished", "no-peer-review" in run(root, "move", "F-12", "finished"))
+    check("move: the map is not written by the check", "override" not in (f / "map.md").read_text(encoding="utf-8"))
+    run(root, "move", "F-99", "finished", code=2)
+    run(root, "move", "F-12", "nowhere", code=2)
+    check("move: a frozen feature is checked by the frozen rule, not here", "all checks passed" in run(root, "move", "F-7", "released"))
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks):
             test()
     finally:
         for root in ROOTS:

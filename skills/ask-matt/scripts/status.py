@@ -899,6 +899,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         tell = lambda ts: ", ".join(f"{t['number']} ({t['status']}, changed {when(t)})" for t in ts)
         if newer:
             stale = True
+            out["spec_behind"] = len(newer)
             todo(act, f"spec ({spec['label']}) does not hold {len(newer)} decision ticket(s) settled since: {tell(newer)}", f"/to-spec {fid}")
         elif same_day:
             add(unknown, f"spec is dated to the day only ({spec['stamp']}) and {len(same_day)} decision ticket(s) changed that day after "
@@ -960,10 +961,12 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             out["checks"][kind] = as_of
             if not current(as_of):
                 due.append(f"{kind} ({'never run' if not records else 'last on the spec of ' + as_of if as_of else 'last record names no spec'})")
+        out["checks_due"] = [d.split(" (")[0] for d in due]
         if due and not stale and not stamp_ahead:
             add(act if pos >= states.index("review") else optional,
                 f"spec ({spec['label']}) has no check on this version: {', '.join(due)}", f"/check {fid}")
-        if state == "review" and not list((folder / "material").glob("review-*.md")):
+        out["peer_review"] = bool(list((folder / "material").glob("review-*.md")))
+        if state == "review" and not out["peer_review"]:
             add(optional, "no peer review on record yet", f"/spec-review {fid}")
 
     # tests
@@ -1227,6 +1230,100 @@ def print_feature(f):
     print()
 
 
+# ---------- checks at a state move (D-02) ----------
+# One named check per between-runs step. A check is decided from the files (the script decides, the PM is not
+# asked) or it is "ask" (not derivable: the PM answers). The reminder is one line: what failed; what it protects;
+# how to go on. Never a refusal: the PM may move anyway, the caller records the override (wayfinder/STATE.md).
+
+def move_checks(f, profile, to_state):
+    """The failed checks of moving feature status `f` to `to_state`: [{name, kind, text, protects, proceed}].
+
+    Forward moves only (a move back checks nothing); every jump counts, by the position of the target."""
+    states = profile["_states"]
+    if f.get("frozen") or f.get("state") not in states or to_state not in states:
+        return []
+    cur, new = states.index(f["state"]), states.index(to_state)
+    if new <= cur:
+        return []
+    fid = f["id"]
+    reach = lambda name: name in states and new >= states.index(name)
+    leaving = lambda name: name in states and cur <= states.index(name) < new
+    finishing = reach("finished")
+    building = reach(profile.get("build-state") or "") if profile.get("build-state") else False
+    handover = reach(profile.get("truth-handover") or "") if profile.get("truth-handover") else False
+    failed = []
+
+    def fail(name, text, protects, proceed, kind="script"):
+        failed.append({"name": name, "kind": kind, "text": text, "protects": protects, "proceed": proceed})
+
+    t = f.get("tickets") or {"open": 0, "claimed": 0}
+    n = t["open"] + t["claimed"]
+    if finishing and n:
+        fail("open-decisions", f"{n} decision ticket(s) still open or claimed",
+             "`finished` means the spec is finished", f"/wayfinder {fid} to settle them, or move anyway")
+    if finishing and f.get("spec_behind"):
+        fail("spec-behind", f"the spec does not hold {f['spec_behind']} decision ticket(s) settled since",
+             "builders read the spec, not the tickets", f"/to-spec {fid}, or move anyway")
+    if finishing and not f.get("spec"):
+        fail("no-spec", "there is no spec file", "the spec is what gets built and frozen", f"/to-spec {fid}, or move anyway")
+    fog = f.get("not_yet_specified") or []
+    if (leaving("specification") or finishing) and fog:
+        fail("fog", f"{len(fog)} item(s) under Not yet specified on the map",
+             "unspecified items are decided by the builder, unseen", f"/wayfinder {fid}, or move anyway")
+    if reach("review") and f.get("spec") and f.get("checks_due"):
+        fail("no-check", f"no check on this spec version: {', '.join(f['checks_due'])}",
+             "hidden cross-effects and quality gaps reach the build", f"/check {fid}, or move anyway")
+    if finishing and f.get("spec") and not f.get("peer_review"):
+        fail("no-peer-review", "no peer review on record", "a second reader finds what the author cannot",
+             f"/spec-review {fid}, or move anyway")
+    if finishing and f.get("spec") and not f.get("test_plan"):
+        fail("no-test-plan", "no test plan", "the acceptance cases are written before the build",
+             f"/spec-test plan {fid}, or move anyway")
+    it = f.get("implementation_tickets") or {}
+    if building and f.get("spec") and not it.get("total"):
+        fail("no-implementation-tickets", "no implementation tickets", "the build works from tickets, not the spec file",
+             f"/to-tickets {fid}, or move anyway")
+    if handover and f.get("in_build") and not f.get("last_collect"):
+        fail("uncollected", "build decisions never collected", "the spec stays true to what was built",
+             f"/collect {fid}, or move anyway")
+    if handover and it.get("open"):
+        fail("implementation-tickets-open", f"{it['open']} implementation ticket(s) still open",
+             "nothing can be repaired after the freeze", "finish them, or move anyway")
+    if handover and f.get("spec") and not f.get("last_test_run") and not f.get("test_runs"):
+        fail("no-test-run", "no test run", "the code is the truth after the freeze; the run shows it matches",
+             f"/spec-test run {fid}, or move anyway")
+    if handover and it.get("total") and it.get("open") is None:
+        fail("implementation-tickets-unknown", "implementation ticket states are in the tracker, not derivable here",
+             "nothing can be repaired after the freeze", "the PM says whether they are done", kind="ask")
+    return failed
+
+
+def move_lines(fid, from_state, to_state, failed):
+    """The reminder lines of a move: the count, then one line per failed check (no line when all passed)."""
+    if not failed:
+        return [f"Move {fid} {from_state} → {to_state}: all checks passed"]
+    asked = sum(c["kind"] == "ask" for c in failed)
+    head = f"Move {fid} {from_state} → {to_state}: {len(failed)} check(s) to look at" + (f" ({asked} the PM answers)" if asked else "")
+    return [head] + [f"- {c['name']}: {c['text']}; protects: {c['protects']}; to proceed: {c['proceed']}" for c in failed]
+
+
+def move_mode(root, profile, times, folders, wanted, to_state, as_json):
+    match = [p for p in folders if p.name.lower() == wanted.lower()]
+    if not match:
+        print(f"no feature folder features/<band>/{wanted} under {root}", file=sys.stderr)
+        return 2
+    if to_state not in profile["_states"]:
+        print(f"'{to_state}' is not a state of the profile ({', '.join(profile['_states'])})", file=sys.stderr)
+        return 2
+    f = feature_status(match[0], profile, times, root, run_at=datetime.datetime.now(), trail=trail_index(root, times))
+    failed = move_checks(f, profile, to_state)
+    if as_json:
+        print(json.dumps({"feature": f["id"], "from": f["state"], "to": to_state, "failed": failed}, indent=2, ensure_ascii=False))
+    else:
+        print("\n".join(move_lines(f["id"], f["state"], to_state, failed)))
+    return 0
+
+
 def next_line(fid, f):
     """The one next-step line of a feature: first Act now, else Optional, else Waiting command; else nothing to do."""
     for key in ("act", "optional", "waiting"):
@@ -1257,7 +1354,8 @@ def next_mode(root, profile, times, folders, wanted):
 def main():
     ap = argparse.ArgumentParser(description="Derived status of the product pipeline; reads files, writes nothing.")
     ap.add_argument("what", nargs="?", default="status", help="a feature id, or 'status' for everything")
-    ap.add_argument("feature", nargs="?", default="", help="with 'next': the feature id (default: the one open feature)")
+    ap.add_argument("feature", nargs="?", default="", help="with 'next': the feature id (default: the one open feature); with 'move': the feature id")
+    ap.add_argument("to_state", nargs="?", default="", help="with 'move': the state the feature is to move to")
     ap.add_argument("--root", default=".")
     ap.add_argument("--target", default="")
     ap.add_argument("--json", action="store_true")
@@ -1271,8 +1369,12 @@ def main():
     folders = feature_folders(root)
     if args.what.lower() == "next":
         return next_mode(root, profile, times, folders, args.feature)
-    if args.feature:
-        ap.error("a second argument is only for 'next'")
+    if args.what.lower() == "move":
+        if not (args.feature and args.to_state):
+            ap.error("move needs a feature id and a state: status.py move <ID> <state>")
+        return move_mode(root, profile, times, folders, args.feature, args.to_state, args.json)
+    if args.feature or args.to_state:
+        ap.error("a second argument is only for 'next' and 'move'")
     result = {"date": today, "notes": profile["_notes"],
               "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
     ideas = read_ideas(root, profile)
