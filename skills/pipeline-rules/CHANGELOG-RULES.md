@@ -39,6 +39,7 @@ For whoever builds: recalculate open invoices
 
 - Heading: the run's `Generated` stamp, the same string as in the spec header (`## 2026-12-17 14:30`)
 - Requesters: when any candidate has a `Requested by:` line, the heading adds ` — requested by <names>`, every distinct requester once, comma-separated; none → the stamp alone
+- A decision with no entry (no-reason marker) gets its line all the same, linking only the decision ticket: `- <new>, was <old> — [decision ticket 07](tickets/closed/07-….md)`
 - An item line from a decision ticket with a `Requested by:` line ends with `— requested by <name>, <date>` before its links
 - Order: newest first
 - An entry is never rewritten; a correction is a new entry
@@ -64,7 +65,7 @@ Required by the feature's state at the moment the entry is written, never by a d
 | `Reversible`, `Reach` | at or past `finished` |
 | `For whoever builds` | at or past `build-state`; the actions the change causes |
 
-- One line each per entry, merged from the `Consequences:` of the candidates' decisions (`../domain-modeling/REASONS-FORMAT.md`)
+- One line each per entry, merged from the `Consequences:` of the candidates' decisions: the entry's, or the no-reason marker's for a decision with no entry (`../domain-modeling/REASONS-FORMAT.md`)
 - `Reversible: no` if any part is not
 - `Reach`: the union
 - Required and not on record, also for a run with no applied decision → `to-spec` asks the PM for exactly what is missing

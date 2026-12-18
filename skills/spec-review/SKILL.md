@@ -88,7 +88,7 @@ What became of this reviewer's remarks. Derived by following each remark's decis
 |---|---|
 | `open` | waiting |
 | `claimed` | in work |
-| `resolved` | the Answer, its decision ids with their reasons from `reasons.md`, the `CHANGELOG.md` line when one was written |
+| `resolved` | the Answer, its decision ids with their reasons from `reasons.md` (a decision with no entry: the id and its decision ticket, no reason), the `CHANGELOG.md` line when one was written |
 | `out-of-scope` | the `out-of-scope.md` entry with its reason |
 
 - For each decided remark, find the quote in the current spec; not found → "passage changed since the review", with the stored quote

@@ -16,7 +16,9 @@ Higher tiers first.
 8. **Baseline** — `baseline/`, when the profile uses one: what ships today
 
 - Tiers 6 and 7 together: at most 5 entries per topic
-- A superseded entry is never shown, only its successor
+- A superseded or overtaken decision is shown with its status and its successor, never as active, and never offered as the recommended answer
+  - Status is read from the entry heading (`superseded by D-x`) and, for a decision whose feature is frozen, from the `Supersedes:` headers of later features' decision tickets (`grep -rn "^Supersedes:" features/*/*/tickets/*/*.md`, claims qualified `F-01 D-02`); the frozen feature itself is not changed (`../wayfinder/STATE.md`, "The frozen rule")
+  - A decision claimed by a `Supersedes:` line is superseded by that decision ticket's decision even where its own entry heading still says `active`
 - Every feature counts, frozen or not; a reason can hold either way
 - To read what an entry decided, follow its `source:` to the decision ticket's Answer
 - A no-reason marker in a resolved Answer (marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts") is on record for that decision's reason: the decision stands in that Answer, and its reason is not asked again; follow the marker's file to the Answer for what was decided
@@ -34,6 +36,9 @@ grep -h "^## D-.*active · core" features/*/*/reasons.md
 # features sharing a target
 grep -l "^Targets:.*product-part: B" features/*/*/map.md
 
+# decisions superseded from another feature (frozen ones carry no heading change)
+grep -rn "^Supersedes:" features/*/*/tickets/*/*.md
+
 # no-reason markers in resolved Answers (a marked id's reason is settled, entry or no entry)
 grep -rn "no reason recorded" features/*/*/tickets/*/*.md
 ```
@@ -45,7 +50,7 @@ grep -rn "no reason recorded" features/*/*/tickets/*/*.md
 | The question is already answered on record | do not ask it; show the answer with its source |
 | A no-reason marker for the decision in question | the marker is the on-record answer for its reason: do not ask the reason again; show the decision from its Answer with the marker as source |
 | A new decision with no marker on record | its reason is asked the first time, before moving on |
-| A precedent on the same topic | make it the recommended answer and state its reason |
+| A precedent on the same topic | make it the recommended answer and state its reason; a superseded one is shown with its successor instead |
 | A rule that applies | recommend what the rule says; an answer against it follows RULE-FORMAT.md → contradiction |
 | A fact in the baseline that the PM's statement contradicts | surface it at once: "the baseline says X; does this feature change that?" |
 | A term used against the glossary | call it out and settle the term first |
