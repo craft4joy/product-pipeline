@@ -15,7 +15,7 @@ Run typechecking regularly, single test files regularly, and the full test suite
 
 With `docs.kept-current-by: builder`, update the permanent docs the change makes untrue in the same change ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"); say in the report which files, or that none needed it.
 
-Once done, commit your work to the current branch.
+Once done, commit your work on a feature branch as [../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "git" says (`write-code.branch`, never the default branch).
 
 Write each behaviour you decided that the spec does not state as one dated line under `## Decisions during the build` in the implementation ticket (the lines `collect` reads).
 

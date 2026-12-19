@@ -175,7 +175,7 @@
     },
     {
       "name": "prototype",
-      "version": "2",
+      "version": "3",
       "files": [
         "LOGIC.md",
         "SKILL.md",
@@ -340,7 +340,7 @@
     },
     {
       "name": "wizard",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "template.sh",
