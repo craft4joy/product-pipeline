@@ -2,7 +2,7 @@
 // Usage: node tests/evals/run.mjs [--tier haiku|sonnet] [--skill name] [--dry]
 // Runs the case files in cases/ plus one empty-profile case per skill, on every target tier.
 // Needs a host command (EVAL_COMMAND, default `claude -p ...`). Cost is reported, never capped.
-import { readFileSync } from "node:fs"
+import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { TIERS, loadCases, emptyProfileCases, runCase, costReport, bareNameProblems } from "./harness.mjs"
 
@@ -17,7 +17,8 @@ const names = index.skills.map((s) => s.name)
 const problems = bareNameProblems(join(here, "..", "..", "skills"), names)
 for (const p of problems) console.error(`static: ${p}`)
 
-let cases = [...loadCases(join(here, "cases", "cross-skill")), ...emptyProfileCases(names)]
+const caseDirs = readdirSync(join(here, "cases")).filter((d) => statSync(join(here, "cases", d)).isDirectory()).sort()
+let cases = [...caseDirs.flatMap((d) => loadCases(join(here, "cases", d))), ...emptyProfileCases(names)]
 if (opt("skill")) cases = cases.filter((c) => c.skill === opt("skill"))
 console.log(`${cases.length} cases x ${tiers.length} tiers (${tiers.join(", ")})`)
 if (args.includes("--dry")) process.exit(problems.length ? 1 : 0)

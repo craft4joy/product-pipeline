@@ -25,4 +25,4 @@ Read: 6 implementation tickets, 3 merge requests, 4 comments
 - `Tickets:` the numbers of the decision tickets filed, for example `17, 18`; `none` when no item needed one
 - `Source`: enough to find the item again: issue or merge request id, part (description, comment with author and date); with the local issue tracker the file and the line's date
 - `Item`: one behaviour, one line
-- A source item already in an earlier section is not listed again, unless it changed; then it is listed with `(changed)`
+- A source item already in an earlier section is not listed again, unless it changed after that section's `Harvested:` date (the rule is in `SKILL.md`, step 1); then it is listed again with `(changed)` after its Source
