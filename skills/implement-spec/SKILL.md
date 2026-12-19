@@ -42,6 +42,6 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all implementation tickets are complete, call the Skill tool with `code-review` on the integration branch and settle its findings by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md). The facts here: the fix list goes to a single fresh **implementer subagent**; step 8 does not run while a decision ticket it filed stays open; the retry is `code-review` on the integration branch, in full.
 
-8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each implementation ticket the way the issue tracker closes work, and report the integration branch. With the local tracker, this session closes each implementation ticket as the lifecycle in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) says.
+8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each implementation ticket the way the issue tracker closes work, and report the integration branch. With the local tracker, this session closes each implementation ticket, ticking its acceptance boxes, as the lifecycle in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) says.
 
 9. Clean up all **implementer subagent** worktrees.

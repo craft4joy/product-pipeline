@@ -91,6 +91,7 @@ How much the spec carries. Home: the map's `Spec weight:` line ([../wayfinder/MA
 - `light` only on the PM's word, for a feature whose screens and click paths the build shows
 - A light spec has no User stories, no Flows, no Prototypes section, and no interaction spec, whatever the map's `Interaction spec:` line says
 - A light spec says so in its header (SPEC-TEMPLATE.md)
+- A spec generated while decision tickets are open or claimed says so in its header: `Built from N of M decisions` (N settled, M every decision ticket of the feature), the open ones named; no line when none is open. A settled ticket is `resolved` or `out-of-scope`
 - Every other rule of this file holds for a light spec too: ranking, boundary, language, at least one acceptance scenario per behaviour rule
 - Always `full`, whatever the map says; a feature that changes:
   - money charged or paid

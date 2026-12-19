@@ -140,6 +140,6 @@ The one rule for an implementation ticket of the local tracker (`features/<band>
 - `Status:` is `open`, `claimed` or `done`
 - **Mover**: the build session that sets the `Status:` moves the file in the same operation: `/implement-spec` for the tickets of its run, `/implement` for its one ticket. Subagents never write the status
 - Claim: set `Status: claimed` and save before any work, after re-reading the file; a ticket already `claimed` is left alone, so two sessions cannot take one. A claim does not move the file: `open` and `claimed` share `implementation-ticket/open/`
-- Close: when the work is merged and its checks pass, set `Status: done` and move the file to `implementation-ticket/closed/`; band rules and link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- Close: when the work is merged and its checks pass, tick every acceptance box that holds (`- [x]`; one that does not hold stays unticked and the ticket stays open), set `Status: done` and move the file to `implementation-ticket/closed/`; band rules and link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
 - Fix-on-next-touch (D-11): a ticket reported as a band mismatch is moved to its derived band, links recomputed, by the next session that touches it, before other work
 - Whoever builds writes `## Decisions during the build`, `spec-test` writes `## Test deviations`; neither changes `Status:`

@@ -25,7 +25,7 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
    - A check that passed shows nothing. A passed gate is not recorded anywhere: the next session asks again
 3. **Show what is open** before writing: open or claimed decision tickets, the frontier, fog left in Not yet specified, resolved decision tickets newer than the spec file.
 4. **Say what the move means**, read from the markers:
-   - At or past `tracking-from`: every due decision ticket resolved from now on is covered by a changelog entry ([../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md))
+   - At or past `tracking-from`: a decision ticket filed from now on is due for the changelog entry; "due" is defined once in [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md)
    - Entering `build-state`: the feature is built here
    - Entering `truth-handover`: the handover below
 5. **Ask, then go on or stop.** The PM is never refused (D-02); a failed check is a reminder with a way to fix it

@@ -35,7 +35,7 @@ flowchart LR
    - `out-of-scope.md`: every entry
    - `GLOSSARY.md`, and the rule files of the decisions' topics, found as the context lookup does ([../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md))
    - `rules/spec.md`, when the repo has it: the team's own spec rules, read on every run (SPEC-RULES.md, "Team rules")
-   - Not read as a source: open or claimed decision tickets, Not yet specified, `material/`, the previous spec
+   - Not read as a source (open or claimed decision tickets are only counted for the header line): open or claimed decision tickets, Not yet specified, `material/`, the previous spec
 
 3. **Check the records against each other.** Nothing is settled here; each finding is named in the report with the way to settle it.
    - Two active decisions that contradict each other
@@ -49,6 +49,7 @@ flowchart LR
 4. **Write the spec** to `features/<band>/<ID>/<ID>-spec.md`, using [SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), by the rules of [SPEC-RULES.md](SPEC-RULES.md) and of the team's `rules/spec.md`. Regenerate the whole file on every run; a section is never patched, by this skill or by hand.
    - The header's `Generated` stamp is `date '+%Y-%m-%d %H:%M'` at this write moment (SPEC-TEMPLATE.md, "Spec timestamp")
    - Decisions become Behaviour rules; facts appear under Assumptions only
+   - Decision tickets still open or claimed (read only to count and name them) → the header line `Built from N of M decisions`, as SPEC-RULES.md says
    - In copied fact or link wording, expand a bare `ticket` naming a decision ticket to `decision ticket`
    - **Interaction spec**, when the map says `Interaction spec: required` and the weight is `full`: write `features/<band>/<ID>/<ID>-interaction.md`, or one file per page, using [INTERACTION-TEMPLATE.md](INTERACTION-TEMPLATE.md)
      - From the active decisions with the topic `interaction`; in the same run, regenerated in full, with the same timestamp string as the spec, reused exactly with no second clock read
@@ -65,4 +66,5 @@ flowchart LR
 
 6. **Present.** Show the spec, the interaction spec, the new changelog entry, and the findings of step 3.
    - A change is wanted → it is a decision ticket: `/wayfinder <ID>` files it, `/grill-with-docs <ID>` resolves it, then this skill runs again
+   - The new spec has no `check` on this version → nudge `/check <ID>` (the spec changed; a check on the old one no longer holds)
    - End with the next step, as [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step", says: print the line of `status.py next <ID>`; the file is the result
