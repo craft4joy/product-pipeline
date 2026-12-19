@@ -30,7 +30,7 @@
     },
     {
       "name": "check",
-      "version": "5",
+      "version": "6",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
