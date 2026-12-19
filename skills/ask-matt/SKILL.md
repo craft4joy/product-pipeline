@@ -96,7 +96,7 @@ The write-code skills (the separate `product-pipeline-write-code` plugin); they 
 - **`/implement`** per implementation ticket, `/clear`ing context between each one; **`/implement-spec`** for the whole spec in one run, as a **task graph** on one **integration branch**.
 - Either way the code is built by driving **`/tdd`** at the boundaries the test-plan cases name, and closes out with **`/code-review`**, a two-axis review (Standards + Spec); a spec deviation is offered as a fix or as a decision ticket with origin `build`.
 - **`/pr`** shapes the description of a change; **`/diagnosing-bugs`** for the bug that resists a first glance; **`/improve-codebase-architecture`** surveys restructuring candidates.
-- **`/setup-pre-commit`** adds commit-time checks (Husky, lint-staged, typecheck, tests) to the code repo; **`/git-guardrails-claude-code`** blocks dangerous git commands in the session (`/setup-product-pipeline` writes it into the workspace).
+- **`/setup-pre-commit`** adds commit-time checks (Husky, lint-staged, typecheck, tests) to the code repo.
 
 ## Vocabulary underneath
 
