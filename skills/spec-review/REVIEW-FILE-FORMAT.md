@@ -37,6 +37,8 @@
 - `Record:` what the lookup found, as a link (decision id, rule section, `out-of-scope.md` entry, Known gaps item) or `none`; never the reason restated; a decision id links to `reasons.md` without an anchor; a decision with no entry (no-reason marker) links its decision ticket instead, e.g. `[D-24](../tickets/closed/07-….md)` (`../domain-modeling/REASONS-FORMAT.md`, "Linking to an entry")
 - `Reviewer's reason:` required for `objection`, `change` and `re-raise`
 - `Re:` the earlier remark's id, only on a follow-up after `status`
-- `Decision ticket:` the link, added once filed
+- `Decision ticket:` the link, written with the remark: the ticket is filed first, then the remark is appended
+- File header: `# Review — <ID> — <reviewer>`; one `## <date>` heading (`YYYY-MM-DD`) per day with remarks, new day, new heading
+- First remark of a file: `<nn>` is `01`
 
-A remark is never edited after it was written; what became of it is read from its decision ticket.
+A remark is never edited after it was written, and it is written once, already with its `Decision ticket:` line; what became of it is read from its decision ticket.
