@@ -1407,6 +1407,37 @@ def test_collect_before_freeze():
           has(f12, "act", "01-a (D-1)", "/to-tickets F-12") and f12["implementation_tickets"]["stale"] == {"01-a": ["D-1"]}, f12)
 
 
+def test_links_mode():
+    root, f = fresh()
+    for rec in ("map.md",):  # the base fixture's own dangling links are not under test
+        sub(f / rec, r"\(\.\./\.\./\.\./ideas/closed/0001-per-day\.md\)", "(../../../ideas/open/0004-pause.md)")
+        sub(f / rec, r"\]\(out-of-scope\.md\)", "](reasons.md)")
+    clean = run(root, "links")
+    check("links: a clean repo reports nothing to fix", "all relative links resolve" in clean, clean)
+    put(f / "material" / "note.md", "See [ticket](../tickets/open/07-invoice-wording.md) and [moved](../tickets/open/99-gone.md#x), "
+        "`[code](../nope.md)`, [web](https://example.com), [anchor](#a), [line](../map.md:3).\n\n```\n[fenced](../nope.md)\n```\n")
+    out = run(root, "links", "F-12")
+    check("links: one unresolved relative link is reported with file, line and link",
+          "material/note.md:1: ../tickets/open/99-gone.md#x" in out and "1 link(s) not resolved" in out, out)
+    check("links: urls, anchors, code spans, fenced code and path:line pointers are not links to check",
+          "nope.md" not in out and "example.com" not in out and "map.md" not in out, out)
+    g = root / "features" / "closed" / "F-7"
+    put(root / "features" / "open" / "F-12" / "tickets" / "closed" / "x.md", "[frozen](../../../../open/F-7/F-7-spec.md)\n")
+    check("links: an inbound link to a feature that moved to closed/ is found",
+          "F-7/F-7-spec.md" in run(root, "links", "F-7"), run(root, "links", "F-7"))
+    (f / "implementation-ticket" / "open").mkdir(parents=True)
+    put(f / "implementation-ticket" / "01-flat.md", "# flat\n")
+    out = run(root, "links", "F-12")
+    check("links: an empty band folder and a flat leftover are reported",
+          "empty band folder" in out and "flat leftover" in out, out)
+    (g.parent.parent / "open" / "F-7").mkdir(parents=True)
+    check("links: a feature folder left empty in the other band is reported", "feature folder left in the other band" in run(root, "links", "F-7"))
+    data = json.loads(run(root, "links", "F-12", "--json"))
+    check("links: json lists broken_links and leftovers", data["broken_links"] and data["leftovers"], data)
+    check("links: the check writes nothing", (f / "implementation-ticket" / "open").exists())
+    run(root, "links", "F-99", code=2)
+
+
 def test_record_checks():
     root, f = in_build()
     sub(f / "map.md", r"^State: delivery", "State: review")
@@ -1450,7 +1481,7 @@ def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks, test_collect_before_freeze, test_record_checks):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks, test_collect_before_freeze, test_links_mode, test_record_checks):
             test()
     finally:
         for root in ROOTS:
