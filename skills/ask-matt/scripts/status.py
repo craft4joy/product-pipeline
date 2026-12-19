@@ -1235,7 +1235,51 @@ def print_feature(f):
 # asked) or it is "ask" (not derivable: the PM answers). The reminder is one line: what failed; what it protects;
 # how to go on. Never a refusal: the PM may move anyway, the caller records the override (wayfinder/STATE.md).
 
-def move_checks(f, profile, to_state):
+def _stamp_ts(text):
+    """Epoch seconds of a `YYYY-MM-DD[ HH:MM]` stamp, None when it does not parse."""
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return datetime.datetime.strptime((text or "").strip(), fmt).timestamp()
+        except ValueError:
+            pass
+    return None
+
+
+def _last_commit(repo, *paths):
+    """Epoch seconds of the last commit touching `paths` in `repo`, None when there is none or git cannot say."""
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%ct", "--", *paths],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else None
+
+
+def docs_facts(root, profile, f, folders):
+    """What the code repo's history says about permanent knowledge, for the handover checks: {} when it cannot say.
+
+    `docs_untouched`: `docs.kept-current-by: builder` with the docs in the code repo, and no commit under `docs/` since the spec was generated.
+    `stale_concept`: the files of CONCEPT.md and README.md that no commit touched since the last release (the latest `Frozen:` of another feature)."""
+    wc, docs = profile.get("write-code"), profile.get("docs")
+    repo = wc.get("repo") if isinstance(wc, dict) else None
+    where = root / str(repo) if repo else None
+    if not where or not (where / ".git").exists():
+        return {}
+    facts = {}
+    spec_ts = _stamp_ts(f.get("spec"))
+    if isinstance(docs, dict) and docs.get("home") == "code-repo" and docs.get("kept-current-by") == "builder" and spec_ts:
+        last = _last_commit(where, "docs")
+        facts["docs_untouched"] = last is None or last < spec_ts
+    frozen = [_stamp_ts(header(read(p / "map.md"))[1].get("frozen")) for p in folders if p.name.lower() != f["id"].lower()]
+    released = max([t for t in frozen if t], default=None)
+    if released:
+        stale = [n for n in ("CONCEPT.md", "README.md") if (where / n).is_file()
+                 and (_last_commit(where, n) or released) < released]
+        facts["stale_concept"] = stale
+    return facts
+
+
+def move_checks(f, profile, to_state, docs=None):
     """The failed checks of moving feature status `f` to `to_state`: [{name, kind, text, protects, proceed}].
 
     Forward moves only (a move back checks nothing); every jump counts, by the position of the target."""
@@ -1292,6 +1336,15 @@ def move_checks(f, profile, to_state):
     if handover and f.get("spec") and not f.get("last_test_run") and not f.get("test_runs"):
         fail("no-test-run", "no test run", "the code is the truth after the freeze; the run shows it matches",
              f"/spec-test run {fid}, or move anyway")
+    docs = docs or {}
+    if handover and docs.get("docs_untouched"):
+        fail("docs-not-kept", "no commit under docs/ of the code repo since the spec was generated",
+             "permanent knowledge is kept current by the builder in the same change as the code",
+             "update docs/ (glossary, rules, baseline, coding standards) in the code repo, or move anyway")
+    if handover and docs.get("stale_concept"):
+        fail("concept-readme-stale", f"{' and '.join(docs['stale_concept'])} untouched since the last release",
+             "the concept and the README describe the product to newcomers",
+             "update them in the code repo if this release changed what they say, or move anyway")
     if handover and it.get("total") and it.get("open") is None:
         fail("implementation-tickets-unknown", "implementation ticket states are in the tracker, not derivable here",
              "nothing can be repaired after the freeze", "the PM says whether they are done", kind="ask")
@@ -1316,7 +1369,7 @@ def move_mode(root, profile, times, folders, wanted, to_state, as_json):
         print(f"'{to_state}' is not a state of the profile ({', '.join(profile['_states'])})", file=sys.stderr)
         return 2
     f = feature_status(match[0], profile, times, root, run_at=datetime.datetime.now(), trail=trail_index(root, times))
-    failed = move_checks(f, profile, to_state)
+    failed = move_checks(f, profile, to_state, docs_facts(root, profile, f, folders))
     if as_json:
         print(json.dumps({"feature": f["id"], "from": f["state"], "to": to_state, "failed": failed}, indent=2, ensure_ascii=False))
     else:
