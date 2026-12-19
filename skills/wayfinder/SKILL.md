@@ -1,10 +1,12 @@
 ---
 name: wayfinder
-description: Chart a feature as a map of decision tickets in its folder, file decision tickets on it, change its state, and resolve its decision tickets one at a time until the way to the destination is clear. Also catches up a feature whose spec fell behind, or adopts one specified elsewhere. Use when a selected idea needs charting, when a feature has open decision tickets, when something must be filed on a feature's map, or when a feature's state or scope changes.
+description: Chart a feature as a map of decision tickets, file decision tickets on it, change its state, and resolve them one at a time until the way is clear. Also catches up a feature whose spec fell behind, or adopts one specified elsewhere. Use when a selected idea needs charting, a feature has open decision tickets, something must be filed on its map, or its state or scope changes.
 argument-hint: '[catch-up] [<idea | F-12>] [<items> | <state> | <exclusion> | redraft]'
 ---
 
-A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination. This skill charts the way as a **map** in the feature's folder, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
+A loose idea has arrived, too big for one agent session, and wrapped in fog: the way from here to the **destination** isn't visible yet. Wayfinding is about finding that way, not charging at the destination.
+
+This skill charts the way as a **map** in the feature's folder, then works its **decision tickets** (questions whose resolution is a decision, not slices of a build to execute) one at a time until the route is clear.
 
 The destination is a feature settled well enough that `to-spec` can render its spec. Naming it, as a problem and a proposed solution, is the first act of charting: it shapes every decision ticket.
 
@@ -14,11 +16,19 @@ The destination is a feature settled well enough that `to-spec` can render its s
 
 ## Plan, don't do
 
-Wayfinder is **planning**: each decision ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before `to-spec` renders the spec. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. A feature can override this in its **Notes**, carrying execution into the map itself, but absent that, produce decisions, not deliverables. Notes can also override how `research` decision tickets start (for example, the PM starts them): what the Notes say wins over step 6 of "Chart the map" and step 4 of "File items".
+Wayfinder is **planning**: each decision ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before `to-spec` renders the spec.
+
+The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off.
+
+- A feature can override this in its **Notes**, carrying execution into the map itself; absent that, produce decisions, not deliverables.
+- Notes can also override how `research` decision tickets start (for example, the PM starts them): what the Notes say wins over step 6 of "Chart the map" and step 4 of "File items".
 
 ## Refer by name
 
-Every map and decision ticket has a **name**: its title, which carries the number (`# 07 Audit skill ask-matt`). In everything the human reads (narration, the map's Decisions so far), refer to it by that name, never by a bare number or slug. A wall of `07, 08, 09` is illegible; names read at a glance. The number and path don't vanish; a name wraps its link, but they ride _inside_ the name, never stand in for it.
+Every map and decision ticket has a **name**: its title, which carries the number (`# 07 Audit skill ask-matt`).
+
+- In everything the human reads (narration, the map's Decisions so far), refer to it by that name, never by a bare number or slug. A wall of `07, 08, 09` is illegible; names read at a glance.
+- The number and path don't vanish; a name wraps its link, but they ride _inside_ the name, never stand in for it.
 
 ## The map
 
@@ -38,15 +48,22 @@ The map is an **index**, not a store. It lists the decisions made and points at 
 - Every decision ticket is **HITL** (worked _with_ a human who speaks for themselves) or **AFK** (driven by the agent alone)
 - A HITL decision ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this)
 - Resolve each by its `Type:` line:
-  - `research` (AFK): a background sub-agent with a fresh context window that calls the Skill tool with "research"; several run in parallel; each saves its findings to the feature's `material/` and writes nothing else (the caller records the resolution, "Work through the map", step 4); the caller passes the output location (`features/<band>/<ID>/material/`) and the file name (`research-<NN>-<slug>.md`), per [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Sub-agents"; use when knowledge outside the current working directory is required
+  - `research` (AFK): a background sub-agent with a fresh context window that calls the Skill tool with "research"; use when knowledge outside the current working directory is required
+    - Several run in parallel; each saves its findings to the feature's `material/` and writes nothing else (the caller records the resolution, "Work through the map", step 4)
+    - The caller passes the output location (`features/<band>/<ID>/material/`) and the file name (`research-<NN>-<slug>.md`), per [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Sub-agents"
   - `prototype` (HITL): call the Skill tool with "prototype"; save it under `prototypes/` and link it under Assets; use when "how should it look" or "how should it behave" is the key question
   - `grilling` (HITL): the default; read [../grill-with-docs/SKILL.md](../grill-with-docs/SKILL.md) and follow it for this one decision ticket
-  - `task` (HITL or AFK): manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done (signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen); it earns its place by unblocking a decision, not by delivering the destination; the agent drives it alone where it can; otherwise it hands the human a precise checklist; resolved when the work is done, the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later decision tickets depend on
+  - `task` (HITL or AFK): manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done (signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen)
+    - It earns its place by unblocking a decision, not by delivering the destination
+    - The agent drives it alone where it can; otherwise it hands the human a precise checklist
+    - Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later decision tickets depend on
 - Blocking is the `Blocked by:` line; the **frontier** is the edge of the known
 
 ## Fog of war
 
-The map is _deliberately_ incomplete: don't chart what you can't yet see. Beyond the live decision tickets lies the **fog of war**: the dim view of decisions and investigations you can tell are coming but can't yet pin down, because they hang on questions still open. Resolving a decision ticket clears the fog ahead of it, graduating whatever's now specifiable into fresh decision tickets, one at a time, until the way to the destination is clear and none remain.
+The map is _deliberately_ incomplete: don't chart what you can't yet see.
+
+Beyond the live decision tickets lies the **fog of war**: the dim view of decisions and investigations you can tell are coming but can't yet pin down, because they hang on questions still open. Resolving a decision ticket clears the fog ahead of it, graduating whatever's now specifiable into fresh decision tickets, one at a time, until the way to the destination is clear and none remain.
 
 The map's **Not yet specified** section is where that dim view is written down: the suspected question, the area to revisit later. Everything here is in scope, just not sharp enough for a decision ticket. Write as loosely or as fully as the view allows; it doubles as a signpost for collaborators reading where the feature is headed.
 
@@ -118,7 +135,9 @@ User invokes with a feature id. A decision ticket is **optional**: without one, 
 4. Record the resolution:
    - Call the Skill tool with "domain-modeling": it writes the Answer and the `reasons.md` entries
    - Set `Status: resolved`; add the line under the map's `## Decisions so far` heading; move the ticket to `tickets/closed/` in the same operation, recomputing links to it (the Decisions line included)
-5. Add newly-surfaced decision tickets (create, then wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified**. If the answer reveals that a decision ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update those decision tickets, or rule them out of scope.
+5. Add newly-surfaced decision tickets (create, then wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified**.
+   - If the answer reveals that a decision ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route.
+   - If the decision invalidates other parts of the map, update those decision tickets, or rule them out of scope.
 6. Frontier empty and no fog left → nudge `/to-spec <ID>`.
 
 Other sessions may be working unblocked decision tickets in parallel: re-read a file before writing it, and leave claimed decision tickets alone.

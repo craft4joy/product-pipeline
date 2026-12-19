@@ -5,7 +5,8 @@
 ## Profile keys
 
 - `downstream`: ordered states after `finished`, any number also none; default `[delivery, approval, released]` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:9`
-- `tracking-from` (default `review`; the state from which a decision ticket filed in it is due for the changelog entry), `build-state` (default `delivery`), `truth-handover` (default `released`): the three markers on the states [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:10`
+- `tracking-from` (default `review`; the state from which a decision ticket filed in it is due for the changelog entry) [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:10`
+- `build-state` (default `delivery`) and `truth-handover` (default `released`): with `tracking-from`, the three markers on the states [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:10`
 - `gates`: map of state name → a question, one entry per state, default none [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:13`
 - `target-types`: map of type → `route` (+ optional `values`), default none [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:14`
 - `grilling`: `frontier` (default) or `one-at-a-time` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:15`
@@ -27,7 +28,8 @@
 - Tracker details live in docs/agents/issue-tracker.md, wiki details in docs/agents/publish.md [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:110`
 - Target routes: `tagged-backlog` (specific idea stays in the backlog, tagged) and `existing-feature` (decision ticket on that feature's map; a new linked idea when frozen) [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:69`
 - `values` is an optional fixed list [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:70`
-- `write-code` map: `default-order` (spec-first/build-first, overridable per feature), `branch: feature branch only`, `push: ask/never/always`, `merge-request: never/ask`, `repo` (relative or absolute checkout), `run: {test, start}` commands [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:76`
+- `write-code` map: `default-order` (spec-first/build-first, overridable per feature), `branch: feature branch only`, `push: ask/never/always`, `merge-request: never/ask` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:76`
+- `write-code` map: `repo` (relative or absolute checkout), `run: {test, start}` commands [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:76`
 - `write-code`, one named exception to the phase rule: `auto-build` may run its spec half (`to-spec`, `check`, `spec-test plan`) while the feature is in `specification` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:86`
 - Write-code on and the plugin are still needed, and its build half runs in `build-state` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:86`
 - `internal-notes: on` audiences hold known gaps, workarounds and what to tell a customer [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:101`
@@ -35,7 +37,8 @@
 
 ## Setup
 
-- Setup is prompt-driven, not a script: explore first (existing profile, remotes, Atlassian, agents files, ideas/features, repos, example profiles shipped in the skill folder); walk every applicable setting one question at a time, confirm a full draft; write; nothing is written before confirmation [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:18`
+- Setup is prompt-driven, not a script: it explores first (existing profile, remotes, Atlassian, agents files, ideas/features, repos, example profiles shipped in the skill folder) [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:18`
+- Setup walks every applicable setting one question at a time and confirms a full draft; nothing is written before confirmation [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:18`
 - Argument hint: `[setup | check | upgrade]` [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:5`
 - Each setting question shows its key, one line on what it controls, options [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:50`
 - A recommended answer (existing profile → example profile → detected → PROFILE.md default) [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:55`
@@ -44,7 +47,9 @@
 - `pipeline.yaml` is written with every key spelled out, also those left at their default [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:173`
 - `pipeline-version` (installed plugin version, read from the plugin's `package.json`) is among them but never asked [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:251`
 - The `## Agent skills` block goes into `CLAUDE.md` if it exists, else `AGENTS.md`, else the user picks; never both, an existing block is updated in place [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:193`
-- Docs files are written from seed templates in the setup skill folder with every `<…>` filled from the answers; scripts/install-deps.sh created only when missing, never replacing a user's file; clones, dependency installs and secret steps run in the write step [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:242-243`
+- Docs files are written from seed templates in the setup skill folder with every `<…>` filled from the answers [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:242-243`
+- scripts/install-deps.sh is created only when missing, never replacing a user's file [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:242-243`
+- Clones, dependency installs and secret steps run in the write step [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:242-243`
 - When Atlassian files were written and needed variables are empty, secrets are entered by the user only: the agent never opens or creates an env file (the guard blocks it) [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:243`
 - The user copies `.env.example`, fills it (wizard offered for tokens), restarts, then runs `check` — with GitHub, GitLab or local no secret setup is needed [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:243`
 - After writing, setup runs `ask-matt`'s `status.py status` and is done when it prints no profile note [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:253`
@@ -57,7 +62,8 @@
 
 ## Modes: check and upgrade
 
-- `/setup-product-pipeline check`: no questions, no settings; one line per check (dependencies, code repos cloned, secrets present where needed, access reads), fixes nothing without asking [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:261`
+- `/setup-product-pipeline check`: no questions, no settings; one line per check (dependencies, code repos cloned, secrets present where needed, access reads) [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:261`
+- `/setup-product-pipeline check` fixes nothing without asking [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:261`
 - `check` also names every open migration by file; none open → the workspace is up to date [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:267`
 - No `pipeline-version` reads as oldest [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:273`
 - `/setup-product-pipeline upgrade`: no settings asked [code] `product-pipeline/skills/setup-product-pipeline/SKILL.md:271`
@@ -71,6 +77,8 @@
 - `default.yaml`: downstream delivery/approval/released, markers review/delivery/released, no gates, local tracker, publish off, baseline off, write-code off, git by-hand [code] `product-pipeline/skills/setup-product-pipeline/profiles/default.yaml:5`
 - `minimal.yaml`: one person, no downstream phase [code] `product-pipeline/skills/setup-product-pipeline/profiles/minimal.yaml:4` `product-pipeline/skills/setup-product-pipeline/profiles/minimal.yaml:10`
 - `downstream: []` with all markers at `finished`, no gates, `grilling: one-at-a-time` [code] `product-pipeline/skills/setup-product-pipeline/profiles/minimal.yaml:14`
-- `solo-builder.yaml`: one person who specifies and builds — downstream `[build, released]`, github tracker, spec-issue publishing, baseline on kept by build, write-code on (spec-first, feature branch only, push ask, merge-request ask, run test `npm test` / start `npm run dev`) [code] `product-pipeline/skills/setup-product-pipeline/profiles/solo-builder.yaml:3`
+- `solo-builder.yaml`: one person who specifies and builds — downstream `[build, released]`, github tracker, spec-issue publishing, baseline on kept by build [code] `product-pipeline/skills/setup-product-pipeline/profiles/solo-builder.yaml:3`
+- `solo-builder.yaml`: write-code on (spec-first, feature branch only, push ask, merge-request ask, run test `npm test` / start `npm run dev`) [code] `product-pipeline/skills/setup-product-pipeline/profiles/solo-builder.yaml:3`
 - `tracked-delivery.yaml`: larger team [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:5`
-- Five downstream states to `closed`, a gate "Must this happen right now?" on `rollout` and `monitoring`, customer/product-part/feature target types, baseline on kept by spec [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:11-13`
+- `tracked-delivery.yaml`: five downstream states to `closed`, a gate "Must this happen right now?" on `rollout` and `monitoring` [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:11-13`
+- `tracked-delivery.yaml`: customer/product-part/feature target types, baseline on kept by spec [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:11-13`

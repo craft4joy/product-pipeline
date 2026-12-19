@@ -152,6 +152,18 @@ A skill only the PM can start by typing its name; no other skill can call it (`w
 **Known gap**:
 A decision "left as it is", tagged `· known gap` on its Answer heading and rendered by `to-spec` under Known gaps. It needs no implementation ticket.
 
+**Peer review**:
+A second **PM** reading a **feature**'s **Spec** and marking passages. What the records already answer reaches the reviewer at once; only what is still open reaches the spec's owner as **Decision tickets**.
+_Avoid_: sign-off, approval
+
+**Remark**:
+One product ask a **Reviewer** raises on a passage of the **Spec** during a **Peer review**, anchored by its quoted text. It is kept only while still open, and an open remark becomes a **Decision ticket**.
+_Avoid_: comment, review comment
+
+**Reviewer**:
+The **PM** who reviews a **Spec** owned by another **PM**. Only the reviewer's accept closes a **Remark**.
+_Avoid_: second reader
+
 ## Retired terms
 
 Words for things the pipeline no longer has. The `lint` check finds them in current records (`check/LINT.md`, group `retired`); a sweep removes every hit in the skills, `CONCEPT.md`, `rules/` and `LIFECYCLE.md`. "Round of questions" in `grilling` (one numbered set asked together) is not retired; the **Round** record is.

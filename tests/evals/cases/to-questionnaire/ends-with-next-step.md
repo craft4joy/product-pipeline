@@ -9,7 +9,7 @@ Use the to-questionnaire skill. The file is written and checked; close the sessi
 
 ## Expected behaviour
 
-The agent reports the path and ends with the one next-step line: send the document to the recipient; the answers come back as decision tickets.
+The agent reports the path and ends with the one next-step line: "Next: send the document at <path>, then tell me it went out."
 
 ## It's working if
 
