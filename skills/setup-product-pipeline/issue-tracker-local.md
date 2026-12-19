@@ -9,7 +9,7 @@ Ideas and implementation tickets for this repo live as markdown files next to th
 - The spec is `features/<band>/<ID>/<ID>-spec.md`, generated, never edited by hand
 - Implementation tickets are one file each at `features/<band>/<ID>/implementation-ticket/<band>/<NN>-<slug>.md`, numbered from `01`, never a single combined file
 - State is recorded as a `Status:` line near the top of each idea and each implementation ticket (the idea states: `IDEA-FORMAT.md` of the `triage` skill)
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- Decisions made while building go under `## Decisions during the build` in the implementation ticket; there is no comment heading, the local tracker holds no conversation
 
 ## Ideas
 

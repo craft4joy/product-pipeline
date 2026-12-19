@@ -77,9 +77,11 @@ Then ask: accept, or still object? The kind of an open remark follows from what 
 After each open remark, before the next one:
 
 1. Frozen feature without a yes to the frozen question: nothing is written; report the remark in the conversation
-2. File it: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `review`; one decision ticket at most, per that file's duplicate and merge steps; its Context names the review file and the remark id (`<reviewer>-<nn>`)
+2. File it, the number taken at this moment: list `tickets/open/` and `tickets/closed/` again just before writing, create the file without overwriting one (a number that exists, whatever its slug: take the next number), never a number remembered from earlier in the session; [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `review`; one decision ticket at most, per that file's duplicate and merge steps; its Context names the review file and the remark id (`<reviewer>-<nn>`)
 3. Append the remark to the review file once, complete, with the `Decision ticket:` line: the new ticket, or the existing one it was linked to. A remark already written is never edited
 4. Check: re-read the review file and the ticket; the remark is there once with its quote, heading path, kind and a `Decision ticket:` link to a file that exists. A failure → stop, report what is missing, and do not start the next remark
+
+Two reviewers on separate clones can still file the same ticket number; the second to merge renumbers their ticket file and the links to it before the merge is finished. The remark ids carry the reviewer's name and cannot collide. A PM who is not the reviewer moves the feature back to `specification` by their own word, never by this skill.
 
 End with the files changed, and one line: the spec's owner gets the remarks once the reviewer has shared them by git. Last line, the next step: [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step".
 

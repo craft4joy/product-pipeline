@@ -1,7 +1,7 @@
 ---
 name: collect
 description: Read-only harvest from outside into decision tickets - review comments on the published spec, and behaviour decisions made during the build in implementation tickets and merge or pull requests, each classified against the current spec. Use when the user asks what the builders decided, whether the spec is still current with the build, or to pull in comments on the spec.
-argument-hint: '[F-12] [comments | build] [--all]'
+argument-hint: '[F-12] [comments | build | answers] [--all]'
 ---
 
 # Collect
@@ -22,6 +22,7 @@ A hard dependency. Check before anything else:
 |---|---|---|
 | `local` | the workspace files `features/<band>/<ID>/implementation-ticket/<band>/*.md`: the lines under `## Decisions during the build` | no such files → say there is nothing to harvest from the build and stop |
 | anything else | the tracker, through the workflow in the workspace file `docs/agents/issue-tracker.md` | workflow file missing, or its commands fail → say which access is missing and stop |
+| any tracker | `material/to-questionnaire-*.md` of the feature: questionnaires with a `Sent:` line | none sent → skip the source |
 | `publish.wiki: on`, any tracker | the comments on the wiki page, through the workflow in the workspace file `docs/agents/publish.md` | workflow file missing, or it names no way to read comments → say so and skip the wiki page |
 
 - Never fall back from the configured tracker to guesses or to the local files
@@ -31,11 +32,13 @@ A hard dependency. Check before anything else:
 | Argument | Source | Needs |
 |---|---|---|
 | `comments` | review comments on the published spec issue or wiki page | `publish.spec-issue` or `publish.wiki` on |
+| `answers` | filled-in answers in the feature's sent questionnaires | a questionnaire with `Sent:` and an answer under a question |
 | `build` | implementation tickets (description, comments) and the descriptions of their merge or pull requests | implementation tickets exist |
 | none | both, each when its need is met | |
 
 - With `issue-tracker: local` there is no spec issue: `comments` reads the wiki page only, and with `publish.wiki` off it has nothing to read; say so
 - Where the sources are: the spec issue in the map's `Spec issue:` header line (`publish` writes it), the implementation tickets in the map's `## Implementation tickets` list (`to-tickets` writes it); none found → ask the PM where they are (local tracker: the glob in Access settles it, the map list is not needed)
+- Questionnaires: the file's `Decision ticket:` line names the ticket they serve. Each answered question is one item, read-only: the file is never edited here (`to-questionnaire` records `Answered:`); an answer the file's `Answered:` line already covers and the log lists is skipped by the harvest rule below. Filed with origin `collected`, the questionnaire file named in Context; the ticket in the file's `Decision ticket:` line, when still open, is the "same question" of [../wayfinder/FILING.md](../wayfinder/FILING.md), step 5: the item is linked to it and in the log its Decision ticket column names it, no second ticket
 - Never the diff: what the code does is `spec-test`'s job
 
 ## Steps
@@ -62,7 +65,7 @@ Read first: the generated spec, `out-of-scope.md`, the active entries of `reason
 | Class | When | Decision ticket |
 |---|---|---|
 | **contradicts** | differs from a spec passage or an active decision; a comment asking for different behaviour | yes |
-| **new detail** | behaviour, rule, default, permission or text a user would notice and the spec does not state; a product question the records leave open | yes |
+| **new detail** | an answer from a questionnaire that settles or adds a fact the spec lacks; behaviour, rule, default, permission or text a user would notice and the spec does not state; a product question the records leave open | yes |
 | **matches** | the spec or an active decision already says it | no |
 | **tech only** | restructuring, tests, tooling, data repairs, fixes restoring spec behaviour, wording remarks without a product point | no |
 

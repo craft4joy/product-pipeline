@@ -9,6 +9,7 @@ Reads what happened outside the pipeline after a spec was written - review comme
 - The builders ask or you want to know what they decided while building
 - You wonder whether the spec is still current with the build
 - You want review comments on the spec pulled in
+- Answers to a questionnaire came back and should become decision tickets (`/collect <ID> answers`)
 - Before a feature is frozen, so late decisions are settled first
 - To check the spec itself against the code, use `spec-test`; to push the spec out, use `publish`
 

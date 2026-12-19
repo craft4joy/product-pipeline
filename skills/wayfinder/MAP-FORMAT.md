@@ -13,6 +13,7 @@ Ideas: [0012](../../../ideas/closed/0012-partial-months.md), [0031](../../../ide
 Depends on: F-7
 Spec issue: <URL or id, only with a published spec>
 Wiki page: <URL, only with a published wiki copy>
+Last published: <date> · <the spec's Generated string, only after a publish>
 
 ## Destination
 
@@ -57,6 +58,7 @@ See [out-of-scope.md](out-of-scope.md).
 | `Ideas:` | the ideas this feature picks up |
 | `Depends on:` | features whose decisions this one builds on; read by the context lookup |
 | `Spec issue:`, `Wiki page:` | written by `publish` when it first creates the copy; absent without one |
+| `Last published:` | written by `publish` after each checked write: the date and the spec's `Generated` string; the changelog test and the foreign-edit check of `publish` read it; absent before the first publish |
 
 ## Sections
 

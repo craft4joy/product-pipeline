@@ -21,6 +21,7 @@ Read the profile (`../pipeline-rules/PROFILE.md`). Each line that fails: say whi
 - `publish.spec-issue: on` needs an `issue-tracker` other than `local` and `docs/agents/issue-tracker.md`
 - `publish.wiki: on` needs `docs/agents/publish.md`, the prose workflow for the wiki
 - Access works: read the spec issue, or list one issue, through the workflow file. No access → name the missing piece; call the Skill tool with "wizard" when a human has to provide it
+- `publish.repo-url` is set; not set → say so, ask the PM for the base URL and tell them to add it to the profile (the skill never writes the profile, and never derives the URL from `origin`) (`../pipeline-rules/PROFILE.md`), and stop. Without it the Home link and the rewritten links cannot be built
 - `features/<band>/<ID>/<ID>-spec.md` exists
 - The spec is not behind its records ([../wayfinder/STATE.md](../wayfinder/STATE.md), "Rules owned here", "Resolved newer than the spec"); otherwise say "the spec is behind its records, run `/to-spec <ID>` first" and ask whether to publish anyway; publish only on a yes. That yes answers the ask of step 3 too, which is then not repeated
 - Every interaction spec file carries the same `Generated` string as the spec; one that differs, or one the map calls for and that is missing → the same message, and stop
@@ -31,10 +32,10 @@ Nothing is written to the spec file.
 
 - **Interaction spec**: published with the spec, never alone: each file in full, without the first line above, below the spec in the same body, in the order of the map's `Interaction spec:` line
 - **Body**: the spec file in full, changed only by the link rewrite below, under one first line added only in the copy:
-  `Home of this spec: <link to features/<band>/<ID>/<ID>-spec.md in the repo>. This copy is replaced on every change; comment here, edit there.`
+  `Home of this spec: <publish.repo-url>/features/<band>/<ID>/<ID>-spec.md. This copy is replaced on every change; comment here, edit there.`
 - **Title**: `Spec <ID>: <feature title>`, from the map's first line
-- **Comment**: the newest entry of `features/<band>/<ID>/CHANGELOG.md`, verbatim, when it is newer than the last one published: the last comment on the copy whose first line is the marker line of step 4 names it. No new entry (see `../pipeline-rules/CHANGELOG-RULES.md` for when one is written) → no comment
-- Relative links in the body (spec and interaction spec files): rewritten to links into the repo (the code repo's `origin` URL and default branch), so they resolve from the copy; nothing else in the body changes
+- **Comment**: the newest entry of `features/<band>/<ID>/CHANGELOG.md`, verbatim, when it is newer than the map's `Last published:` date (read it in this step, before step 5 replaces it); the last comment on the copy whose first line is the marker line of step 4 is the cross-check, and a mismatch is reported and the map's date wins No new entry (see `../pipeline-rules/CHANGELOG-RULES.md` for when one is written) → no comment
+- Relative links in the body (spec and interaction spec files): rewritten to links under `publish.repo-url`, so they resolve from the copy; nothing else in the body changes
 - A frozen feature (map has `Frozen:`): the one frozen question first, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"; the one last publish with the spec's "true as of" header is part of the handover
 
 ## 3. Show old → new, ask
@@ -44,7 +45,7 @@ Read the current copy and compare it with the composed body.
 - First run: "creates spec issue `<title>`", plus the section headings of the spec
 - Later runs: per changed section, one line old → new; the changelog entry that will be posted
 - Copy equals the composed body → say "already in step" and stop
-- The copy was edited outside (it differs from the last published spec in a way the spec file does not explain) → show the foreign edit; it will be overwritten; offer to take it to `collect` first
+- The copy was edited outside (it differs from the composed body in a passage the spec file has not changed since the map's `Last published:` date, by `git log`; no `Last published:` line → every difference counts, and the report says the base is missing) → show the foreign edit; it will be overwritten; offer to take it to `collect` first
 - Ask once: publish, or not. No write before the yes; "and publish" in the request is not that yes, it comes after this summary
 
 ## 4. Write
@@ -66,7 +67,7 @@ Operations by their names in `docs/agents/issue-tracker.md` → "Spec issue".
 
 ## 5. Check what was written
 
-Read each copy back and compare it with the composed body, ignoring the tracker's own storage format; check the map's `Spec issue:` / `Wiki page:` line where this run added one. A difference or a missing line: stop and report which copy and what differs; no report of success. Then post the composed comment (see Compose), first line `> *Changelog entry, generated from the feature's records.*`; wiki: where the workflow says.
+Read each copy back and compare it with the composed body, ignoring the tracker's own storage format; check the map's `Spec issue:` / `Wiki page:` line where this run added one. A difference or a missing line: stop and report which copy and what differs; no report of success. Then write the map's `Last published: <system date> · <Generated string of the spec>` line (replace the one there); only after the check passed. Then post the composed comment (see Compose), first line `> *Changelog entry, generated from the feature's records.*`; wiki: where the workflow says.
 
 ## 6. Report
 
