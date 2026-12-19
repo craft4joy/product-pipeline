@@ -12,16 +12,20 @@
 ```mermaid
 flowchart TD
     S["1 snapshot or import<br/>→ material/"] --> Q{"map exists?"}
-    Q -->|no: adoption| A["2 folder + map"]
-    Q -->|yes: fell behind| R
+    Q -->|no: adoption (b)| A["2 folder + map"]
+    Q -->|yes: fell behind (a)| T
     A --> T["3 taken-over decision tickets"]
-    A --> C["4 /collect --all"]
-    A --> X["5 /spec-test run:<br/>the build is right"]
-    T --> G["6 /grill-with-docs"]
-    C --> G
-    X --> G
+    T --> C["4 /collect --all"]
+    C --> X{"situation"}
+    X -->|a| V["5 /spec-test run:<br/>the build is right"]
+    X -->|b| G
+    V --> G["6 /grill-with-docs"]
     G --> TS["7 /to-spec"]
-    TS --> P["PM decides: /publish"]
+    TS --> Y{"situation"}
+    Y -->|b| V2["5 /spec-test run, now"]
+    Y -->|a| P
+    V2 --> G2["6 /grill-with-docs on what it filed"]
+    G2 --> P["PM decides: /publish"]
 ```
 
 ## Before the first step
@@ -83,7 +87,7 @@ What is specified without a decision record becomes decision tickets marked `Tak
 
 - (a): tell the PM to run `/spec-test run <ID>`; every FAIL where they pick "the build is right", and every SPEC UNCLEAR, is filed as a decision ticket through [FILING.md](FILING.md)
 - "The spec is right" is not filed: it goes to whoever builds, as `spec-test` says
-- (b): there is no generated spec yet; this step comes after step 7, and what it files is filed as above
+- (b): there is no generated spec yet; this step comes after step 7, and what it files is filed as above; the PM then runs `/grill-with-docs <ID>` once more on it
 - No code access → skipped; say so in the report: the spec then follows what was written down, never what was built
 
 ### 6. Grill
