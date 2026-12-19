@@ -55,7 +55,7 @@ flowchart LR
 ```
 
 1. **`/triage`** runs the idea backlog: capture, verify the claim, duplicate and already-exists checks, scope and targets, polish, rank, select. A selected idea starts a feature in `/wayfinder`.
-2. **`/wayfinder`** charts the feature's **map**: destination first, then **decision tickets**. It is also where every later change enters, and writes the feature's state on the PM's word; `auto-build`'s build move is the other writer ([STATE.md](../wayfinder/STATE.md)).
+2. **`/wayfinder`** charts the feature's **map**: destination first, then **decision tickets**. It is also where every later change enters, and writes the feature's state on the PM's word ([STATE.md](../wayfinder/STATE.md)).
 3. **`/grill-with-docs`** works the **frontier**: context first, then a set of questions, each with a recommended answer. Answers land in the decision ticket, reasons in `reasons.md`, terms in `GLOSSARY.md`.
 4. **`/to-spec`** generates the spec from the records, and the changelog entry when the changelog rules ask for one. Run it after decision tickets are resolved; the spec is never edited by hand. With `Interaction spec: required` on the map it writes the interaction spec in the same run; the rules for both are in `../to-spec/SPEC-RULES.md`.
 5. **`/check`** (its kinds: `cross-effects`, `quality`, `lint`; the first two run in a fresh read-only sub-agent) and **`/spec-review`** (a peer's remarks, anchored in the spec; due before `finished` when the profile's `peer-review` is `on`, never reminded when `off`) file their findings as decision tickets; back to step 3.
@@ -92,9 +92,9 @@ A starting situation that generates work, then merges onto the main flow.
 
 ## Only with `write-code` on and the write-code plugin
 
-The write-code skills (the separate `product-pipeline-write-code` plugin); they run in `build-state`, except `auto-build`'s spec half (`to-spec`, `check`, `spec-test plan`), which runs while the feature is still in `specification`. With `write-code: off`, or without that plugin installed, none of them is offered.
+The write-code skills (the separate `product-pipeline-write-code` plugin); they run in `build-state`. With `write-code: off`, or without that plugin installed, none of them is offered.
 
-- **`/auto-build`** drives the whole chain in one run: its spec half, the move to build, then implementation tickets, implementation and the spec test; it reports one line per step and stops for a question for the PM.
+- **`/auto-build`** drives the chain from spec to tested build in one run and reports one line per step; the chain and its stops are in its own skill.
 - **`/implement`** per implementation ticket, `/clear`ing context between each one; **`/implement-spec`** for the whole spec in one run, as a **task graph** on one **integration branch**.
 - Either way the code is built by driving **`/tdd`** at the boundaries the test-plan cases name, and closes out with **`/code-review`**, a two-axis review (Standards + Spec); a spec deviation is offered as a fix or as a decision ticket with origin `build`.
 - **`/pr`** shapes the description of a change; **`/diagnosing-bugs`** for the bug that resists a first glance; **`/improve-codebase-architecture`** surveys restructuring candidates.
