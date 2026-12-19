@@ -18,7 +18,7 @@ wayfinder/TICKET-FORMAT.md, triage/IDEA-FORMAT.md, to-spec/SPEC-TEMPLATE.md (hea
 to-spec/INTERACTION-TEMPLATE.md (header lines), domain-modeling/REASONS-FORMAT.md (headings, topics),
 wayfinder/CATCH-UP.md, check/RUN-RECORD.md, spec-test/TEST-PLAN-FORMAT.md, spec-test/TEST-RUN-FORMAT.md,
 collect/COLLECT-LOG-FORMAT.md, to-tickets/SKILL.md, user-docs/DOC-TEMPLATE.md (header lines, placeholders),
-user-docs/AUDIENCES.md, baseline/BASELINE-FORMAT.md (sources.md), UPSTREAM.md.
+user-docs/AUDIENCES.md, documentation/DOCUMENTATION-FORMAT.md (sources.md), UPSTREAM.md.
 
 Time: the spec's timestamp is its own `Generated YYYY-MM-DD HH:MM` line (file time only without one).
 A record is current when its `Spec as of:` equals that string; an interaction spec file when its own
@@ -48,7 +48,7 @@ DEFAULTS = {
     "issue-tracker": "local",
     "publish": {"spec-issue": "off", "wiki": "off"},
     "peer-review": "on",
-    "baseline": {"use": "off", "kept-current-by": "spec"},
+    "tech-documentation": {"use": "off", "kept-current-by": "spec"},
     "docs": {"home": "workspace", "kept-current-by": "pm"},
     "write-code": "off",
     "git": {"commits": "by-hand"},
@@ -62,8 +62,9 @@ DEFAULTS = {
 }
 MARKERS = ["tracking-from", "build-state", "truth-handover"]
 # the Keys table of pipeline-rules/PROFILE.md (a test keeps the two equal)
+IGNORED_KEYS = {"baseline"}  # the key before the rename to tech-documentation: ignored, no migration, no flag (F-11 D-21)
 PROFILE_KEYS = ["downstream", "tracking-from", "build-state", "truth-handover", "gates", "target-types", "deferred-outcome",
-                "issue-tracker", "publish", "peer-review", "baseline", "docs", "write-code", "git", "user-docs", "feature-word", "id-pattern",
+                "issue-tracker", "publish", "peer-review", "tech-documentation", "docs", "write-code", "git", "user-docs", "feature-word", "id-pattern",
                 "pipeline-version"]
 DONE_WORDS = {"done", "closed"}
 STALE_CLAIM_DAYS = 7  # a claim not touched for this long is stale (record checks, D-02)
@@ -249,7 +250,7 @@ def profile_checks(root, profile, bump=False):
         elif pos(tf) > pos(bs):
             fail("marker-order", f"tracking-from '{tf}' is after build-state '{bs}'", "the changelog covers the build", edit)
     for key in given:
-        if key not in PROFILE_KEYS:
+        if key not in PROFILE_KEYS and key not in IGNORED_KEYS:
             fail("unknown-key", f"key '{key}' is not in the Keys table of PROFILE.md", "an unknown key is read by no skill", f"remove '{key}' from pipeline.yaml")
     text = ""
     try:
@@ -267,7 +268,7 @@ def profile_checks(root, profile, bump=False):
         r = subprocess.run(["git", "-C", str(root), "remote"], capture_output=True, text=True)
         if r.returncode or not r.stdout.strip():
             fail("tracker-remote", f"issue-tracker is '{tracker}' but the repo has no git remote", "tickets cannot reach the tracker", f"add the remote, or set issue-tracker: local")
-    wc, docs, base = profile.get("write-code"), profile.get("docs") or {}, profile.get("baseline") or {}
+    wc, docs, base = profile.get("write-code"), profile.get("docs") or {}, profile.get("tech-documentation") or {}
     writes = isinstance(wc, dict)
     if isinstance(docs, dict) and docs.get("kept-current-by") == "builder" and not writes:
         fail("no-performer", "docs.kept-current-by is builder but write-code is off: no build step runs", "permanent docs get no writer", "set write-code, or docs.kept-current-by: pm")
@@ -931,13 +932,13 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         elif not spec["true_as_of"]:
             add(act, f"spec lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
         # fold condition: pipeline-rules/LIFECYCLE.md, "Source of truth", at the handover (the one home)
-        base = profile["baseline"]
+        base = profile["tech-documentation"]
         if base.get("use") == "on" and base.get("kept-current-by") == "spec":
             tag = f"[spec: {fid}"
-            bdir = baseline_dir(root, profile)
+            bdir = tech_documentation_dir(root, profile)
             folded = any(tag in read(p) for p in bdir.rglob("*.md")) if bdir.is_dir() else False
             if not folded:
-                add(act, "spec facts are not folded into the baseline yet", f"/baseline fold {fid}")
+                add(act, "spec facts are not folded into the tech-documentation yet", f"/documentation fold {fid}")
     else:
         # what can be worked now
         if not tickets and pos <= states.index("specification"):
@@ -1244,33 +1245,44 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     return out
 
 
-# ---------- baseline, upstream ----------
+# ---------- tech-documentation, upstream ----------
 
-def baseline_dir(root, profile):
-    """Where the baseline lives: `baseline.home` (default: `docs.home`), `code-repo` = docs/baseline/ in the write-code repo."""
-    base, docs, wc = profile.get("baseline"), profile.get("docs"), profile.get("write-code")
+def tech_documentation_home(root, profile):
+    """Where the tech-documentation lives: `tech-documentation.home` (default: `docs.home`). Returns (folder, flat):
+    `code-repo` = docs/tech-documentation/ in the write-code repo, no product subfolder (flat); the workspace has tech-documentation/<product>/."""
+    base, docs, wc = profile.get("tech-documentation"), profile.get("docs"), profile.get("write-code")
     home = (base.get("home") if isinstance(base, dict) else None) or (docs.get("home") if isinstance(docs, dict) else None)
     repo = wc.get("repo") if isinstance(wc, dict) else None
     if home == "code-repo" and repo:
-        return (root / str(repo) / "docs" / "baseline")
-    return root / "baseline"
+        return root / str(repo) / "docs" / "tech-documentation", True
+    return root / "tech-documentation", False
 
 
-def baseline_missing(root, profile):
-    """The place named in a status line when `baseline.use` is on and no baseline file exists there, else None."""
-    base = profile.get("baseline")
+def tech_documentation_dir(root, profile):
+    return tech_documentation_home(root, profile)[0]
+
+
+def tech_documentation_sources(root, profile):
+    """The `sources.md` files: [(product, path)]. The code-repo home has one product, named after the repo folder."""
+    folder, flat = tech_documentation_home(root, profile)
+    if flat:
+        return [(folder.parent.parent.name, folder / "sources.md")] if (folder / "sources.md").is_file() else []
+    return [(p.parent.name, p) for p in sorted(folder.glob("*/sources.md"))]
+
+
+def tech_documentation_missing(root, profile):
+    """The place named in a status line when `tech-documentation.use` is on and no sources.md exists there, else None."""
+    base = profile.get("tech-documentation")
     if not isinstance(base, dict) or base.get("use") != "on":
         return None
-    bdir = baseline_dir(root, profile)
-    if bdir.is_dir() and any(bdir.glob("*/sources.md")):
+    if tech_documentation_sources(root, profile):
         return None
-    return bdir.relative_to(root).as_posix() + "/"
+    return tech_documentation_dir(root, profile).relative_to(root).as_posix() + "/"
 
 
-def baseline_status(root, profile):
+def tech_documentation_status(root, profile):
     notes = []
-    for src in sorted(baseline_dir(root, profile).glob("*/sources.md")):
-        product = src.parent.name
+    for product, src in tech_documentation_sources(root, profile):
         text = read(src)
         checked = re.search(r"^Last checked:\s*(\S+)", text, re.M)
         rows = [r for r in table(section(text, "Source versions")) if r.get("commit")]
@@ -1292,7 +1304,7 @@ def baseline_status(root, profile):
         questions = len(re.findall(r"^### ", read(src.parent / "open-questions.md"), re.M))
         notes.append({"product": product, "last_checked": checked.group(1) if checked else None,
                       "sources": parts, "drift": drift, "open_questions": questions,
-                      "command": f"/baseline update {product}" if drift else None})
+                      "command": f"/documentation update {product}" if drift else None})
     return notes
 
 
@@ -1537,7 +1549,7 @@ def move_checks(f, profile, to_state, docs=None, root=None):
     if handover and docs.get("docs_untouched"):
         fail("docs-not-kept", "no commit under docs/ of the code repo since the spec was generated",
              "permanent knowledge is kept current by the builder in the same change as the code",
-             "update docs/ (glossary, rules, baseline, coding standards) in the code repo, or move anyway")
+             "update docs/ (glossary, rules, tech-documentation, coding standards) in the code repo, or move anyway")
     if handover and docs.get("stale_concept"):
         fail("concept-readme-stale", f"{' and '.join(docs['stale_concept'])} untouched since the last release",
              "the concept and the README describe the product to newcomers",
@@ -1734,7 +1746,7 @@ def main():
     if args.feature or args.to_state:
         ap.error("a second argument is only for 'next', 'links' and 'move'")
     result = {"date": today, "notes": profile["_notes"],
-              "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
+              "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "tech-documentation", "write-code")}}
     ideas = read_ideas(root, profile)
 
     result["migrations"] = migrations_status(root, profile)
@@ -1749,8 +1761,8 @@ def main():
         feats = [feature_status(p, profile, times, root, ideas, run_at=run_at, trail=trail) for p in folders]
         result["features"] = [f for f in feats if has_target(f.get("targets", ""), args.target)]
         result["ideas"] = ideas_status(ideas, args.target, today)
-        result["baseline"] = baseline_status(root, profile)
-        result["baseline_missing"] = baseline_missing(root, profile)
+        result["tech_documentation"] = tech_documentation_status(root, profile)
+        result["tech_documentation_missing"] = tech_documentation_missing(root, profile)
         result["upstream"] = upstream_status(root)
         if args.target:
             result["target"] = args.target
@@ -1794,12 +1806,12 @@ def main():
                 via = f" (+ {', '.join(i['from_features'])})" if i["from_features"] else ""
                 print(f"  {n}. {i['title']} — demand {i['demand']}, {i['reporters']} reporter(s){via}, newest {i['newest'] or '?'}{extra}{part}")
         print()
-        for b in result["baseline"]:
-            line = (f"Baseline {b['product']} — last checked {b['last_checked'] or '?'}; {b['open_questions']} open question(s); "
+        for b in result["tech_documentation"]:
+            line = (f"Tech-documentation {b['product']} — last checked {b['last_checked'] or '?'}; {b['open_questions']} open question(s); "
                     + "; ".join(b["sources"] or ["no source versions recorded"]))
             print(line + (f" → {b['command']}" if b["command"] else ""))
-        if result.get("baseline_missing"):
-            print(f"Baseline: baseline.use is on but no baseline exists in {result['baseline_missing']} → /baseline create")
+        if result.get("tech_documentation_missing"):
+            print(f"Tech-documentation: tech-documentation.use is on but no tech-documentation exists in {result['tech_documentation_missing']} → /documentation create")
         up = result["upstream"]
         if up:
             print(f"Upstream last checked on {up['last_checked'] or '?'} → ./scripts/check_upstream.sh")

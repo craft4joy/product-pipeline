@@ -13,7 +13,7 @@ Higher tiers first.
 5. **Features it depends on** — active entries with a matching topic in the `reasons.md` of every feature in the map's `Depends on:` line; all of them
 6. **Core, same targets** — `active · core` entries in other features whose targets overlap this feature's
 7. **Topic precedents** — newest active entries with a matching topic from any other feature
-8. **Baseline** — `baseline/`, when the profile uses one: what ships today
+8. **Tech-documentation** — `tech-documentation/`, when the profile uses one: what ships today
 
 - Tiers 6 and 7 together: at most 5 entries per topic; tier 6 (core, overlapping targets) comes first and is never cut by tier 7
 - Neighbours are found by more than a topic's spelling: besides the topic match, an entry is offered when it shares a target with this feature, or when its title or reason shares at least two significant words with the question being put (grep the question's key words over `reasons.md` titles and reasons); such entries count toward the cap of their topic, or toward a cap of 5 in all when they have none
@@ -53,7 +53,7 @@ grep -rn "no reason recorded" features/*/*/tickets/*/*.md
 | A new decision with no marker on record | its reason is asked the first time, before moving on |
 | A precedent on the same topic | make it the recommended answer and state its reason; a superseded one is shown with its successor instead |
 | A rule that applies | recommend what the rule says; an answer against it follows RULE-FORMAT.md → contradiction |
-| A fact in the baseline that the PM's statement contradicts | surface it at once: "the baseline says X; does this feature change that?" |
+| A fact in the tech-documentation that the PM's statement contradicts | surface it at once: "the tech-documentation says X; does this feature change that?" |
 | A term used against the glossary | call it out and settle the term first |
 | Nothing | ask the question open, still with a recommended answer |
 

@@ -122,7 +122,7 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 | The spec | `to-spec`, `check`, `spec-review` |
 | Handing over | `to-tickets`, `publish`, `user-docs` |
 | While it is built | `collect`, `spec-test` |
-| What ships | `baseline` |
+| What ships | `documentation` |
 | Finding your way | `ask-matt`, `handoff`, `wait-what` |
 | Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `writing-for-agents`, `wizard` |
 | Around the flow | `retro` |

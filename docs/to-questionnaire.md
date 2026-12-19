@@ -7,7 +7,7 @@ Turns a decision you cannot settle alone into a Markdown questionnaire for one p
 ## When to use it
 
 - Only someone else knows the fact or can make the decision, and they will answer async or in a meeting
-- A decision ticket or a baseline open question waits for an answer from outside the session
+- A decision ticket or a tech-documentation open question waits for an answer from outside the session
 - Use `grill-with-docs` instead when you can answer the questions yourself
 
 ## Common questions
@@ -19,7 +19,7 @@ In the `material/` folder of the feature in play, as `to-questionnaire-<slug>.md
 Only about the send: who the recipient is and what you need back. The questions in the document aim at the gap between what they know and what you need.
 
 **What happens with the answers?**
-Tell the skill when it went out and when the answers are back: it records `Sent:` and `Answered:` in the file and links the decision ticket. `/collect <ID> answers` reads them and files what is new as decision tickets with `Origin: questionnaire`; for open baseline questions, `baseline answer` records them.
+Tell the skill when it went out and when the answers are back: it records `Sent:` and `Answered:` in the file and links the decision ticket. `/collect <ID> answers` reads them and files what is new as decision tickets with `Origin: questionnaire`; for open tech-documentation questions, `documentation answer` records them.
 
 ## It's working if
 

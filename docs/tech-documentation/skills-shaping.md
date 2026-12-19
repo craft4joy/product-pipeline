@@ -15,7 +15,7 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - With a non-local tracker the file stays the home and the tracker issue is where it arrived and where the outcome is written back [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:3`
 - `Original` is the reporter's wording, verbatim, never edited; `Demand` gains a row every time the same need arrives again [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:61` `product-pipeline/skills/triage/IDEA-FORMAT.md:62`
 - Backlog = every idea with `Status: ready`, ranked by demand: number of Demand rows, then distinct reporters, then newest row date [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:67` `product-pipeline/skills/triage/SKILL.md:164`
-- Triage of one idea runs in order: gather (idea file, tracker issue, prior notes, context lookup), verify the claim against baseline/specs/demand [code] `product-pipeline/skills/triage/SKILL.md:112`
+- Triage of one idea runs in order: gather (idea file, tracker issue, prior notes, context lookup), verify the claim against tech-documentation/specs/demand [code] `product-pipeline/skills/triage/SKILL.md:112`
 - Triage then runs the already-exists search over finished-or-later features by concept, the duplicate comparison by meaning, and the prior-rejection check in `.out-of-scope/` [code] `product-pipeline/skills/triage/SKILL.md:112`
 - Triage ends with scope and targets, a recommendation to the PM, and applying it with reason and date [code] `product-pipeline/skills/triage/SKILL.md:112`
 - Scope `specific` routes by the target type's `route`: `tagged-backlog` stays in the backlog tagged [code] `product-pipeline/skills/triage/SKILL.md:140`
@@ -103,7 +103,7 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - Fail → ruled out of scope, deferred or not done [code] `product-pipeline/skills/grill-with-docs/SKILL.md:48`
 - Context lookup runs before every round of questions, for the topics that round touches [code] `product-pipeline/skills/grill-with-docs/SKILL.md:54`
 - Interview mode comes from the profile's `grilling:`: `frontier` (default, whole frontier in one round) or `one-at-a-time` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:56` `product-pipeline/skills/grill-with-docs/SKILL.md:57`
-- Facts are looked up in order — context lookup, baseline, readable code, a background `research` sub-agent — never asked; a round waits only for facts it depends on [code] `product-pipeline/skills/grill-with-docs/SKILL.md:58`
+- Facts are looked up in order — context lookup, tech-documentation, readable code, a background `research` sub-agent — never asked; a round waits only for facts it depends on [code] `product-pipeline/skills/grill-with-docs/SKILL.md:58`
 - A question only someone else can answer is not put to the PM as a choice: with `Consulted:` in context the session proceeds on what they said [code] `product-pipeline/skills/grill-with-docs/SKILL.md:59`
 - Without `Consulted:`, the PM is asked whether it was put to them; else the ticket stays open and the PM runs `/to-questionnaire` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:59`
 - Every decision gets its reason before the next round; wishes are ranked (must/should/could), never trimmed for time [code] `product-pipeline/skills/grill-with-docs/SKILL.md:65` `product-pipeline/skills/grill-with-docs/SKILL.md:95`
@@ -125,9 +125,9 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - Only project-specific terms belong [code] `product-pipeline/skills/domain-modeling/GLOSSARY-FORMAT.md:30` `product-pipeline/skills/domain-modeling/SKILL.md:58`
 - Context lookup tiers, highest first: glossary; product rules; this feature (map, active reasons, out-of-scope, open tickets, material); its ideas [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:9`
 - Depended-on features (active, same topic); core entries of overlapping-target features; newest same-topic precedents anywhere (tiers 6+7 capped at 5 per topic) [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:18`
-- Baseline [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:16`
+- Tech-documentation [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:16`
 - Found-and-answered is shown, not asked [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:45`
-- A precedent is recommended with its reason; a rule is recommended; a baseline fact the PM contradicts is surfaced as a question [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:48-50`
+- A precedent is recommended with its reason; a rule is recommended; a tech-documentation fact the PM contradicts is surfaced as a question [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:48-50`
 - A superseded entry is never shown, only its successor [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:19`
 - `reasons.md` entries are never rewritten (only status and an appended `Rule:` change) [code] `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:8`
 - Heading is `## D-{n} {title} — {active | superseded by D-x | superseded by F-ID D-x}[ · core]`, the successor qualified with its feature id when it sits in another feature [code] `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:26`

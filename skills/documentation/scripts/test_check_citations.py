@@ -37,7 +37,7 @@ class Check(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def baseline(self, facts, commit=None):
+    def tech_docs(self, facts, commit=None):
         d = self.root / "b" / "p"
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.md").write_text("# i\n| t |\n|---|\n| [t](t.md) |\n")
@@ -47,31 +47,31 @@ class Check(unittest.TestCase):
         (d / "t.md").write_text("# t\nCovers t.\n" + "\n".join(facts) + "\n")
 
     def test_reads_content_at_recorded_commit(self):
-        self.baseline(["- ok `r/f.txt:3` [code]"])
+        self.tech_docs(["- ok `r/f.txt:3` [code]"])
         code, out = run(self.root)
         self.assertEqual(code, 0, out)
         self.assertIn("1 commit(s) ahead", out)
 
     def test_zero_and_reversed_range_rejected(self):
-        self.baseline(["- a `r/f.txt:0` [code]", "- b `r/f.txt:3-2` [code]"])
+        self.tech_docs(["- a `r/f.txt:0` [code]", "- b `r/f.txt:3-2` [code]"])
         code, out = run(self.root)
         self.assertEqual(code, 1)
         self.assertEqual(out.count("invalid line range"), 2)
 
     def test_past_end_at_commit(self):
-        self.baseline(["- a `r/f.txt:4` [code]"])
+        self.tech_docs(["- a `r/f.txt:4` [code]"])
         code, out = run(self.root)
         self.assertEqual(code, 1)
         self.assertIn("past the end", out)
 
     def test_missing_commit_is_one_problem(self):
-        self.baseline(["- a `r/f.txt:1` [code]", "- b `r/f.txt:2` [code]"], commit="deadbee")
+        self.tech_docs(["- a `r/f.txt:1` [code]", "- b `r/f.txt:2` [code]"], commit="deadbee")
         code, out = run(self.root)
         self.assertEqual(code, 1)
         self.assertEqual(out.count("recorded commit deadbee not found"), 1)
 
     def test_warns_on_length_and_tags(self):
-        self.baseline(["- two `r/f.txt:1` [code] [seen]", "- " + "x" * 260 + " `r/f.txt:1` [code]"])
+        self.tech_docs(["- two `r/f.txt:1` [code] [seen]", "- " + "x" * 260 + " `r/f.txt:1` [code]"])
         code, out = run(self.root)
         self.assertEqual(code, 0, out)
         self.assertIn("2 evidence tags", out)

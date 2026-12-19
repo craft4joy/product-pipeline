@@ -50,7 +50,7 @@ flowchart LR
     C --> D["State + Frozen on the map"]
     D --> L["links recomputed, empty band folders removed"]
     L --> E["mover calls /to-spec: frozen header written"]
-    E --> F["baseline fold-in, when the profile says so"]
+    E --> F["tech-documentation fold-in, when the profile says so"]
 ```
 
 1. **Nothing open.** Every open or claimed decision ticket is first resolved, or ruled out of scope (not done, or deferred to a linked idea). Otherwise list what is open and ask whether to go on.
@@ -65,7 +65,7 @@ flowchart LR
 4. **Confirm.** Tell the PM: from now on the code is the source of truth, no decision ticket is filed on this feature, a later wish is a new idea.
 5. **Write the map.** `State:` set to the handover state; `Frozen: {date}` added below it. The band follows the handover state: move the whole folder to `features/closed/<ID>/` in the same operation, per "Band moves" in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md): links recomputed, empty band folders and flat leftovers removed. Then run `python3 ../ask-matt/scripts/status.py links <ID>` from the repo root and show what it could not rewrite; the PM decides, nothing is guessed.
 6. **Spec header.** The mover calls `to-spec` itself (Skill tool, "to-spec", with the feature id), no nudge: its last run on the feature renders the frozen header from the `Frozen:` line, in the spec and in every interaction spec file. This run is part of the handover, not an override, and `to-spec` does not ask the frozen question for it. The spec is not touched by hand. A run that fails → say so and name `/to-spec <ID>` as the step left; the handover is not otherwise undone.
-7. **Baseline.** With `baseline.use: on` and `kept-current-by: spec`: once the spec carries the frozen header, the spec's behaviour rules fold into `baseline/` through the `fold` mode of [../baseline/SKILL.md](../baseline/SKILL.md) (`/baseline fold <ID>`; call the Skill tool with "baseline"). Any other setting: nothing to do here.
+7. **Tech-documentation.** With `tech-documentation.use: on` and `kept-current-by: spec`: once the spec carries the frozen header, the spec's behaviour rules fold into `tech-documentation/` through the `fold` mode of [../documentation/SKILL.md](../documentation/SKILL.md) (`/documentation fold <ID>`; call the Skill tool with "tech-documentation"). Any other setting: nothing to do here.
 
 ## The frozen rule
 

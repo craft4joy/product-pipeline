@@ -10,11 +10,11 @@
       "name": "product-pipeline",
       "displayName": "Product Pipeline",
       "source": "./",
-      "description": "Planning pipeline: ideas, grilling, specs, review, handover, publication, baseline and setup. No code is written.",
+      "description": "Planning pipeline: ideas, grilling, specs, review, handover, publication, documentation and setup. No code is written.",
       "version": "0.3.8",
       "skills": [
         "./skills/ask-matt",
-        "./skills/baseline",
+        "./skills/documentation",
         "./skills/check",
         "./skills/collect",
         "./skills/domain-modeling",

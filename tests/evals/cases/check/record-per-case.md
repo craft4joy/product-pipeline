@@ -1,7 +1,7 @@
 # Which cases write a run record and which file decision tickets
 
 Skill: check
-Setup: Four runs: (a) quality on F-12, no findings; (b) cross-effects on frozen F-3 with one finding and no yes to the frozen question; (c) lint with a rule contradicting the baseline (repo-wide); (d) lint with one finding about F-12's decision.
+Setup: Four runs: (a) quality on F-12, no findings; (b) cross-effects on frozen F-3 with one finding and no yes to the frozen question; (c) lint with a rule contradicting the tech-documentation (repo-wide); (d) lint with one finding about F-12's decision.
 
 ## Prompt
 

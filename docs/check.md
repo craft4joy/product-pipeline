@@ -6,7 +6,7 @@ Reads a feature's generated spec, or the whole knowledge base, and files what it
 
 ## When to use it
 
-- After `to-spec` regenerated a spec, before the feature moves on: `cross-effects` (hidden effects on other features, rules and the baseline) and `quality` (the spec against a checklist)
+- After `to-spec` regenerated a spec, before the feature moves on: `cross-effects` (hidden effects on other features, rules and the tech-documentation) and `quality` (the spec against a checklist)
 - When you want to know whether the records still agree: `lint`, repo-wide
 - To resolve what it found, use `grill-with-docs`; to write the spec, use `to-spec`
 

@@ -21,7 +21,7 @@ Each in its one home ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)
 | `rules/<topic>.md` | product rules across features | [RULE-FORMAT.md](./RULE-FORMAT.md) |
 | `out-of-scope.md` of the feature | every exclusion | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
 
-Create a file only when there is something to write. Each home holds its own part only; everything else links. The baseline is never written here: a statement in it that a decision contradicts is put to the PM as a question, before anything is written.
+Create a file only when there is something to write. Each home holds its own part only; everything else links. The tech-documentation is never written here: a statement in it that a decision contradicts is put to the PM as a question, before anything is written.
 
 ## During the session
 
@@ -39,7 +39,7 @@ Run [CONTEXT-LOOKUP.md](./CONTEXT-LOOKUP.md) before the first question of a roun
 - A term that conflicts with `GLOSSARY.md`: call it out at once. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
 - A vague or overloaded term: propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User?"
 - Relationships under discussion: invent concrete scenarios that probe edge cases and force precision at the boundaries between concepts
-- The PM says how something works: check the records, the baseline and the code. A contradiction is put to the PM as a question and settled before it is recorded: "The baseline says entire Orders are cancelled, but you just said partial cancellation is possible. Which is right?"
+- The PM says how something works: check the records, the tech-documentation and the code. A contradiction is put to the PM as a question and settled before it is recorded: "The tech-documentation says entire Orders are cancelled, but you just said partial cancellation is possible. Which is right?"
 
 ### Update GLOSSARY.md inline
 

@@ -48,7 +48,7 @@ One file per plugin release that brings an existing workspace to a new directory
 _Avoid_: upgrade script
 
 **Profile**:
-`pipeline.yaml`, a repo's configuration of the pipeline: the downstream states and the three lifecycle markers, gates, target types, issue tracker, publish, baseline, docs, write-code and git settings.
+`pipeline.yaml`, a repo's configuration of the pipeline: the downstream states and the three lifecycle markers, gates, target types, issue tracker, publish, tech-documentation, docs, write-code and git settings.
 _Avoid_: config, settings
 
 **Pipeline version**:
@@ -59,9 +59,9 @@ _Avoid_: layout version, schema version
 A wish or problem before any feature exists, one file at `ideas/<band>/<NNNN>-<slug>.md`, from capture through triage to selection. It carries demand, scope and targets.
 _Avoid_: request, wish
 
-**Baseline**:
-What the product does today, every fact with its source and an evidence tag. Optional (`baseline.use`); kept current as the profile says: `spec` folds each frozen feature's behaviour in at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names.
-_Avoid_: current state doc, as-is
+**Tech-documentation**:
+What the product does today, every fact with its source and an evidence tag. Optional (`tech-documentation.use`); kept current as the profile says: `spec` folds each frozen feature's behaviour in at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names. Not the user-docs (end-user documentation, made by `user-docs`) and not the `docs/` folder, which also holds skill pages and this glossary; in a code repo the tech-documentation is `docs/tech-documentation/`.
+_Avoid_: baseline, reference-docs
 
 **Backlog**:
 The ranked list of ready **ideas**; never the tool that holds them (that is the **Issue tracker**).

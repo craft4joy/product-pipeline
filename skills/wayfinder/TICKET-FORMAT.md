@@ -99,7 +99,7 @@ Two kinds of content: decisions and facts.
 **Facts**
 
 - One `### Facts` heading per Answer, one bullet per fact
-- Each bullet names its source: a link (research findings, baseline, code), or `stated by <who>, <date>`
+- Each bullet names its source: a link (research findings, tech-documentation, code), or `stated by <who>, <date>`
 - A fact gets no id and no `reasons.md` entry
 - A fact stated by the PM stands as stated, with its source as written; no further verification is added to it
 - No-reason marker: a decision whose reason the PM did not give after the ask carries one marker bullet here, in its owning Answer: `- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}`, one bullet per such id, written on resolving; found by grepping `no reason recorded`
@@ -108,7 +108,7 @@ Two kinds of content: decisions and facts.
   - The marker is not a product fact: it gets no `reasons.md` entry and no registry line, and it is never rendered in the spec
   - The id is the decision's own, with or without an entry: it is what the changelog line, the review row, the trace comment and the spec tag name
   - Optional second half, only when needed: `· topics: interaction` when the Answer describes navigation, an element or a screen state (the topic an entry would carry); and an indented `Consequences:` sub-bullet with the fields of an entry's `Consequences:` (`Reversible`, `Reach`, `For whoever builds`; `../domain-modeling/REASONS-FORMAT.md`)
-- Answered from the record: a decision the PM did not have to decide because the record already held the answer carries `- D-{n}: answered from the record — {source: reasons entry, rule or baseline}`; status.py counts these and the decisions per feature
+- Answered from the record: a decision the PM did not have to decide because the record already held the answer carries `- D-{n}: answered from the record — {source: reasons entry, rule or tech-documentation}`; status.py counts these and the decisions per feature
 - Exception without a reason: `- D-{n}: deviates from rules/<file>.md#<section> — PM: "{word}", {date}` ([../domain-modeling/RULE-FORMAT.md](../domain-modeling/RULE-FORMAT.md), "Exception without a reason")
 - A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
 - A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`

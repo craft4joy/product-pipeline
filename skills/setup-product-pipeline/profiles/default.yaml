@@ -16,7 +16,7 @@ deferred-outcome: new idea
 
 issue-tracker: local         # local / github / gitlab / jira / other
 publish: { spec-issue: off, wiki: off }   # wiki on: Confluence or other, details in docs/agents/publish.md
-baseline: { use: off, kept-current-by: spec }
+tech-documentation: { use: off, kept-current-by: spec }
 docs: { home: workspace, kept-current-by: pm }
 
 write-code: off

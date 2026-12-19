@@ -25,7 +25,7 @@ deferred-outcome: new idea
 
 issue-tracker: github        # example; setup asks which tracker
 publish: { spec-issue: on, wiki: on }   # needs a wiki account
-baseline: { use: on, kept-current-by: spec }
+tech-documentation: { use: on, kept-current-by: spec }
 docs: { home: workspace, kept-current-by: pm }
 
 write-code: off

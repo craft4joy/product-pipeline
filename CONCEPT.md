@@ -17,7 +17,7 @@ Three hand-overs follow from that, and the pipeline is built around them:
 |---|---|---|
 | Review | PM → peer PMs, stakeholders | remarks anchored in the spec, answered from the recorded decisions first; open ones become decision tickets |
 | Build | PM → whoever builds | a finished spec, implementation tickets cut from it, tracked changes with a changelog from then on |
-| Truth | spec → code | the truth handover: the spec is frozen, the code is the source of truth, the baseline describes it |
+| Truth | spec → code | the truth handover: the spec is frozen, the code is the source of truth, the tech-documentation describes it |
 
 ## The promise
 
@@ -27,7 +27,7 @@ Until a feature is built, anyone can answer three questions without asking aroun
 2. **What is the reason it behaves that way?** → `reasons.md` for a decision with a PM-given reason; a decision without one stands in its Answer with its no-reason marker (see Core rules below)
 3. **What changed when?** → the feature's changelog, each change linked to where it was decided
 
-After the feature is built, the code answers the first question, and the baseline describes it.
+After the feature is built, the code answers the first question, and the tech-documentation describes it.
 
 ## Two layers
 
@@ -82,8 +82,8 @@ Definitions live in [docs/GLOSSARY.md](docs/GLOSSARY.md); the table says only wh
 | Implementation ticket | cut from the finished spec |
 | Collector | a read-only source of decision tickets: review comments, decisions made while building, test deviations |
 | Product rule | a reason that holds across features, promoted from decisions |
-| Baseline | optional; every fact has its source |
-| Context lookup | what is read before any question is asked: glossary, rules, this feature, its ideas, related features, baseline |
+| Tech-documentation | optional; every fact has its source |
+| Context lookup | what is read before any question is asked: glossary, rules, this feature, its ideas, related features, tech-documentation |
 | Status | derived from the files; never written by hand |
 
 ## Core rules
@@ -109,7 +109,7 @@ flowchart LR
 |---|---|---|
 | before `finished` | the records; the spec renders them | a decision ticket |
 | `finished` up to the handover | the spec; the build is tested against it | spec is right → fix the build; build is right → decision ticket |
-| after the handover | the code; the baseline describes it | a new idea linked to the frozen feature |
+| after the handover | the code; the tech-documentation describes it | a new idea linked to the frozen feature |
 
 - Reason for the handover: one feature's spec cannot stay true once other features change the same behaviour; only the code can
 
@@ -119,7 +119,7 @@ flowchart LR
 flowchart LR
     G["grilling, feature N"] --> D["reasons.md<br/>reason + topics + targets"]
     D -->|holds generally| R["rules/"]
-    D -->|truth handover| BL["baseline/"]
+    D -->|truth handover| BL["tech-documentation/"]
     R --> LK["context lookup"]
     D --> LK
     BL --> LK
@@ -137,10 +137,10 @@ flowchart LR
 
 ## Permanent knowledge
 
-- What outlives a feature (baseline or product spec, product rules, glossary, coding standards, the concept) is permanent; feature specs and tickets are temporary ([LAYOUT.md](skills/pipeline-rules/LAYOUT.md))
+- What outlives a feature (tech-documentation or product spec, product rules, glossary, coding standards, the concept) is permanent; feature specs and tickets are temporary ([LAYOUT.md](skills/pipeline-rules/LAYOUT.md))
 - The profile key `docs` says where permanent knowledge lives (`docs/` of the code repo, or the workspace) and who keeps it current (the builder or the PM)
 
 ## Where the skills come from
 
 - Grilling, the map, triage and most of the other skills come from [mattpocock/skills](https://github.com/mattpocock/skills), copied in verbatim or adapted: [UPSTREAM.md](UPSTREAM.md)
-- The spec that stays true, reasons, checks, collectors and the baseline come from a product team's own harness
+- The spec that stays true, reasons, checks, collectors and the tech-documentation come from a product team's own harness

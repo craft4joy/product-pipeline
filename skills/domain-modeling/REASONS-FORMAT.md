@@ -36,7 +36,7 @@ source: tickets/closed/03-downgrade.md · 2026-12-02 · topics: billing
     - agent wording the PM explicitly adopts as their reason for that decision
   - Never counts as the PM's reason:
     - rationale inferred from the Answer, including its Rejected options
-    - a pattern from the baseline or a precedent
+    - a pattern from the tech-documentation or a precedent
     - plausibility alone
     - "that is how it works today" — not a reason; ask for the original reason
   - None given → ask for it before moving on

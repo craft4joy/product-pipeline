@@ -20,10 +20,10 @@
       ]
     },
     {
-      "name": "baseline",
+      "name": "documentation",
       "version": "6",
       "files": [
-        "BASELINE-FORMAT.md",
+        "DOCUMENTATION-FORMAT.md",
         "RESEARCH-BRIEFS.md",
         "SKILL.md",
         "scripts/check_citations.py",

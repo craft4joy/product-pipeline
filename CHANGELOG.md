@@ -7,6 +7,7 @@ One entry per release of the `product-pipeline` plugin, newest first. Each entry
 - Hooks (git guard, secrets guard) leave the plugin; `/setup-product-pipeline` writes them into the workspace `.claude/` so the user can edit them. Re-running setup refreshes them.
 - Git guard is the shipped `git-guardrails-claude-code` skill; it blocks every `git push`. The `write-code.push` profile key is dropped.
 - Migration `0.3.8-hooks-in-workspace`.
+- The baseline is renamed tech-documentation: the skill `/baseline` is `/documentation`, the profile key `baseline:` is `tech-documentation:` (same sub-keys), and a code repo keeps it in `docs/tech-documentation/` without a product subfolder. A `pipeline.yaml` that still has `baseline:` has the key ignored; there is no migration, so rename the key by hand.
 
 ## 0.3.7 - 2026-12-18
 
