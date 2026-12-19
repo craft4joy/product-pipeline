@@ -218,6 +218,7 @@
       "name": "setup-product-pipeline",
       "version": "10",
       "files": [
+        "ATLASSIAN-AND-WIKI.md",
         "DEPENDENCIES.md",
         "SKILL.md",
         "agents/openai.yaml",

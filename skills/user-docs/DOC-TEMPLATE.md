@@ -22,9 +22,9 @@ Language: <language>
 Spec as of: <the spec's Generated timestamp, copied exactly>
 Status: draft
 
-<!-- only when created on a frozen feature: -->
+<!-- only when created on a frozen feature (override recorded): -->
 > True as of <frozen date>.
-<!-- only for an internal audience: -->
+<!-- only with internal-notes: on: -->
 > Internal: not to be handed outside the team.
 
 ## Overview
@@ -40,6 +40,8 @@ Status: draft
 
 ### <What the reader wants to do, e.g. "Change a plan mid-month">
 <!-- from: D-23, D-24 -->
+<!-- only with internal-notes: on: -->
+Performed by: <role, in the glossary's term>
 
 **Before you start**
 
@@ -65,13 +67,12 @@ Status: draft
 
 - <what this task cannot do, a boundary, a waiting time>
 
-<!-- only for an internal audience: -->
+<!-- only with internal-notes: on: -->
 **Internal notes**
 
 - Known gap: <from the spec's Known gaps>
 - Workaround: <only when the spec holds one; else [TO COMPLETE: workaround for <gap>]>
 - Tell them: <wording for the person asking, in the glossary's term for them, that promises nothing the spec does not hold>
-- Reason: <only with `reasons: on`; in plain words>
 
 ## What it does not do
 
@@ -100,26 +101,24 @@ Status: draft
 | Section | Source in the spec | Rule |
 |---|---|---|
 | Header | spec header; profile | four field lines, in this order; `Spec as of:` as `../to-spec/SPEC-TEMPLATE.md`, "Spec timestamp", says |
-| Overview | Goal › Solution; Permissions | the problem is not retold; only the rows of the audience's `roles` for an external audience, every row for an internal one |
+| Overview | Goal › Solution; Permissions | the problem is not retold; only the rows of the audience's `roles` (every row when the audience has no `roles`) |
 | Tasks | User stories, Behaviour rules, Flows, Acceptance scenarios | one task per thing the reader wants to do; ordered as a reader meets them: set up, daily use, change, undo; a flow becomes numbered steps |
 | What it does not do | Out of Scope | only entries a reader would look for; the entry's kind (not done, deferred) is not shown to an external audience, and nothing is promised for later |
-| Questions | Acceptance scenarios, cases of rules; internal audience: also the internal sources of [SKILL.md](SKILL.md) | questions people are likely to ask: the edge, the error, the empty case; a question a task already answers is not repeated |
+| Questions | Acceptance scenarios, cases of rules | questions people are likely to ask: the edge, the error, the empty case; a question a task already answers is not repeated |
 | Terms | Glossary terms used | only the terms this document uses; definition copied |
 | To complete before publishing | the placeholders in the text | every placeholder once, with the place it sits; the section is removed when the list is empty |
 
-- An internal document names, under each task's trace comment, who performs it: `Performed by: <role, in the glossary's term>`
+- With `internal-notes: on`, each task carries the `Performed by:` line (under its trace comment); without it the line is left out
 - Fixed template text never overrides the glossary: where a template literal uses a word the product's glossary lists under `_Avoid_`, the glossary's term is written instead
 
 ## Per audience
 
-| Part | External audience | Internal audience |
+| Part | `internal-notes: off` | `internal-notes: on` |
 |---|---|---|
 | "Internal" line under the header | no | yes |
-| Tasks | those the audience's `roles` can perform | all, each naming the role that performs it |
+| Tasks | those the audience's `roles` can perform | the same, each with its `Performed by:` line |
 | Internal notes | no | yes |
-| Reasons | no | only with `reasons: on` |
-| What it does not do | the excluded thing, and what to do instead | plus the spec's reason, and the wording for the person asking |
-| Questions | from the spec | plus those from review remarks and collected items |
+| What it does not do | the excluded thing, and what to do instead | plus the wording for the person asking |
 | Trace comments | kept as comments; the visible text holds no internal id | same |
 
 ## Placeholders

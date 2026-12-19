@@ -11,7 +11,7 @@ Ideas, the spec issue and implementation tickets for this repo live as GitLab is
 - **Comment on an issue**: `glab issue note <number> --message "..."`. GitLab calls comments "notes".
 - **Apply / remove labels**: `glab issue update <number> --label "..."` / `--unlabel "..."`. Multiple labels can be comma-separated or by repeating the flag.
 - **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the explanation first with `glab issue note <number> --message "..."`, then close.
-- **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note`, etc., the same shape as `gh pr ...` with `mr` in place of `pr` and `note`/`--message` in place of `comment`/`--body`. Write merge request descriptions with the `pr` skill.
+- **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note`, etc., the same shape as `gh pr ...` with `mr` in place of `pr` and `note`/`--message` in place of `comment`/`--body`. With the write-code plugin, the `pr` skill writes the description.
 - **Blocking**: GitLab's **native blocking link**, the canonical, UI-visible representation. Add it with the `/blocked_by #<n>` quick action, posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native blocking links are a Premium/Ultimate feature; on the free tier (or where unavailable) fall back to a `Blocked by: #<n>, #<n>` line at the top of the description. An implementation ticket is unblocked when every blocker is closed.
 
 Infer the repo from `git remote -v`; `glab` does this automatically when run inside a clone.
@@ -39,11 +39,3 @@ Used by `/to-tickets` to create, by `/collect` and `/ask-matt` to read.
 - **Create**: an issue labelled `implementation`, carrying `Part of #<spec-issue>` at the top of its description and linked to the spec issue (`glab issue create --linked-issues <spec-issue> --link-type relates_to`), with its blocking edges (see **Blocking**).
 - **States of a feature's implementation tickets**: `glab api projects/:id/issues/<spec-issue>/links`, keeping issues that carry the `implementation` label; each with its `state`.
 - **Decisions made while building** (read-only): the notes of each implementation ticket (see **Read an issue**), and the merge requests that close it: `glab api projects/:id/issues/<number>/closed_by`, then `glab mr view <mr> --comments`.
-
-## When a skill says "publish to the issue tracker"
-
-Create a GitLab issue.
-
-## When a skill says "fetch the relevant ticket"
-
-Run `glab issue view <number> --comments`.
