@@ -27,7 +27,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the implementation tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and implementation tickets.
+3. Create the integration branch, off the default branch ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "git": `write-code.branch`). If the issue tracker closes work through PRs, or the user asks for one, and `write-code.merge-request` allows it (`never` opens none, `ask` asks the PM first), open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and implementation tickets. The PM pushes the branch by hand first: every push is blocked.
 
 4. Claim the implementation ticket before its subagent starts ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Implementation ticket lifecycle"); a claimed ticket is left alone by other sessions. Use a fresh **implementer subagent** for each implementation ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;

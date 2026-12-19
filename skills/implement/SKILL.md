@@ -13,7 +13,7 @@ Call the Skill tool with "tdd" where possible, at pre-agreed seams.
 
 Run typechecking regularly, single test files regularly, and the full test suite once at the end.
 
-Once done, commit your work to the current branch.
+Once done, commit your work on a feature branch as [../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "git" says (`write-code.branch`, never the default branch).
 
 Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
 
