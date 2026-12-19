@@ -48,4 +48,4 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 ## Next step
 
-End with the next-step line ([../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"). Every stop (`write-code` off, no spec or tickets, a filed decision ticket) ends with it too.
+The last line is the one `status.py next <ID>` prints, unchanged ([Next step](../pipeline-rules/SKILL.md)). Every stop (`write-code` off, no spec or tickets, a filed decision ticket) ends with it too.
