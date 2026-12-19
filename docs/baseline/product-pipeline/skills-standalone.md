@@ -23,17 +23,22 @@ Off the main flow: the router (`ask-matt`), phase boundaries, and the vocabulary
 - Compacts the current conversation into a handoff document for another agent; `disable-model-invocation: true` [code] `product-pipeline/skills/handoff/SKILL.md:5`
 - Argument hint: `What will the next session be used for?` [code] `product-pipeline/skills/handoff/SKILL.md:4`
 - Saved to the OS temp directory, not the workspace [code] `product-pipeline/skills/handoff/SKILL.md:8`
-- Opens with what was true at writing time (check branches/PRs/issues before acting), carries a suggested-skills section, references other artifacts by path instead of duplicating them; redacts secrets [code] `product-pipeline/skills/handoff/SKILL.md:10`
+- Opens with what was true at writing time (check branches/PRs/issues before acting), carries a suggested-skills section [code] `product-pipeline/skills/handoff/SKILL.md:10`
+- References other artifacts by path instead of duplicating them; redacts secrets [code] `product-pipeline/skills/handoff/SKILL.md:10`
 
 ## wait-what
 
-- Re-pitches the last message that did not land, in ASD-STE100 Simplified Technical English and the `GLOSSARY.md` vocabulary (via `GLOSSARY-MAP.md` when several glossaries); `disable-model-invocation: true` [code] `product-pipeline/skills/wait-what/SKILL.md:7`
+- Re-pitches the last message that did not land, in ASD-STE100 Simplified Technical English and the `GLOSSARY.md` vocabulary (via `GLOSSARY-MAP.md` when several glossaries) [code] `product-pipeline/skills/wait-what/SKILL.md:7`
+- `wait-what` sets `disable-model-invocation: true` [code] `product-pipeline/skills/wait-what/SKILL.md:7`
 
 ## teach
 
-- Teaches a topic over multiple sessions from workspace files: `MISSION.md`, `RESOURCES.md`, `learning-records/`, `lessons/`, `reference/`, `assets/`, `NOTES.md`; paths resolve from where `/teach` was run; `disable-model-invocation: true` [code] `product-pipeline/skills/teach/SKILL.md:12`
+- Teaches a topic over multiple sessions from workspace files: `MISSION.md`, `RESOURCES.md`, `learning-records/`, `lessons/`, `reference/`, `assets/`, `NOTES.md` [code] `product-pipeline/skills/teach/SKILL.md:12`
+- Paths resolve from where `/teach` was run; `disable-model-invocation: true` [code] `product-pipeline/skills/teach/SKILL.md:12`
 - Argument hint: `What would you like to learn about?` [code] `product-pipeline/skills/teach/SKILL.md:5`
-- Knowledge, skills and wisdom are taught differently: trusted resources first (parametric knowledge never trusted), interactive lessons with tight feedback (quiz answers equal-length, correct position varied), wisdom delegated to a community after attempting an answer, unless the user declines to join one [code] `product-pipeline/skills/teach/SKILL.md:30`
+- Knowledge, skills and wisdom are taught differently: trusted resources first (parametric knowledge never trusted) [code] `product-pipeline/skills/teach/SKILL.md:30`
+- Skills are taught through interactive lessons with tight feedback (quiz answers equal-length, correct position varied) [code] `product-pipeline/skills/teach/SKILL.md:30`
+- Wisdom is delegated to a community after attempting an answer, unless the user declines to join one [code] `product-pipeline/skills/teach/SKILL.md:30`
 - An unclear mission is questioned first; storage strength (retrieval practice, spacing, interleaving) is the goal, not fluency [code] `product-pipeline/skills/teach/SKILL.md:75` `product-pipeline/skills/teach/SKILL.md:39-45`
 
 ## retro
@@ -60,7 +65,9 @@ Off the main flow: the router (`ask-matt`), phase boundaries, and the vocabulary
 
 - Generates an interactive bash wizard for steps only a human can take (credentials, CI secrets, unfamiliar dashboards, one-off migrations); never for steps the agent can do itself [code] `product-pipeline/skills/wizard/SKILL.md:3`
 - Argument hint: `What manual procedure should I walk a human through?` [code] `product-pipeline/skills/wizard/SKILL.md:4`
-- The shipped `template.sh` library (progress, confirmations, cross-platform URL opening, hidden secret entry, idempotent `.env` upserts, `gh secret` writes) is identical in every wizard and never hand-edited; the agent scopes stages and authors only them [code] `product-pipeline/skills/wizard/SKILL.md:11`
+- The shipped `template.sh` library (progress, confirmations, cross-platform URL opening, hidden secret entry, idempotent `.env` upserts, `gh secret` writes) [code] `product-pipeline/skills/wizard/SKILL.md:11`
+- The `template.sh` library is identical in every wizard and never hand-edited [code] `product-pipeline/skills/wizard/SKILL.md:11`
+- The agent scopes stages and authors only them [code] `product-pipeline/skills/wizard/SKILL.md:11`
 - Scoping (repo first, then a confirmed ordered stage list with per-value source/destination/secret flags) precedes authoring [code] `product-pipeline/skills/wizard/SKILL.md:21` `product-pipeline/skills/wizard/SKILL.md:24`
 - A wizard is ephemeral unless the user wants it repeatable in the repo [code] `product-pipeline/skills/wizard/SKILL.md:13`
 - Verification is static only (`bash -n`, shellcheck when available, `chmod +x`); never run end-to-end [code] `product-pipeline/skills/wizard/SKILL.md:42-44`

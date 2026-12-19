@@ -22,7 +22,8 @@ The optional build skills: who may run them is a profile rule (see `setup-profil
 - One retry per step, never two [code] `product-pipeline/skills/auto-build/SKILL.md:89`
 - Before pushing or opening a merge request, `write-code.push` (`ask`/`never`/`always`) and `write-code.merge-request` (`ask`/`never`) decide; an ask stops the run until the PM answers [code] `product-pipeline/skills/auto-build/SKILL.md:93-102`
 - The run never starts itself; resolving the filed decision tickets continues it only on a new invocation [code] `product-pipeline/skills/auto-build/SKILL.md:120` `product-pipeline/skills/auto-build/SKILL.md:121`
-- A new invocation compares each resolved or out-of-scope decision ticket's `Resolved:` stamp with the spec's `Generated` stamp: a resolved ticket newer than the spec (or both kinds) restarts at `to-spec` and every later step runs again in order [code] `product-pipeline/skills/auto-build/SKILL.md:122`
+- A new invocation compares each resolved or out-of-scope decision ticket's `Resolved:` stamp with the spec's `Generated` stamp [code] `product-pipeline/skills/auto-build/SKILL.md:122`
+- A resolved ticket newer than the spec (or both kinds) restarts at `to-spec` and every later step runs again in order [code] `product-pipeline/skills/auto-build/SKILL.md:122`
 - Only out-of-scope decision tickets newer than the spec resume at the step that stopped, on the existing spec, with one final `to-spec` after the last step [code] `product-pipeline/skills/auto-build/SKILL.md:124`
 - `check`, `spec-test plan` and the tests are not run again [code] `product-pipeline/skills/auto-build/SKILL.md:126`
 - The report is one line per step (step, outcome, files written) [code] `product-pipeline/skills/auto-build/SKILL.md:135`
@@ -57,7 +58,8 @@ The optional build skills: who may run them is a profile rule (see `setup-profil
 - An implementer confirms its worktree is based on the integration branch (resets onto it if not), builds with `tdd` [code] `product-pipeline/skills/implement-spec/SKILL.md:33` `product-pipeline/skills/implement-spec/SKILL.md:34`
 - Merges the integration tip into its branch before reporting done [code] `product-pipeline/skills/implement-spec/SKILL.md:35`
 - If the tracker closes work through PRs (or the user asks), a draft PR opens after the first merge, marked as closing the spec and tickets [code] `product-pipeline/skills/implement-spec/SKILL.md:30`
-- At the end, with the PR's body rewritten and the review reports commented on it, it is marked ready for review, otherwise each ticket is resolved the tracker way and the integration branch reported [code] `product-pipeline/skills/implement-spec/SKILL.md:46`
+- At the end, with the PR's body rewritten and the review reports commented on it, it is marked ready for review [code] `product-pipeline/skills/implement-spec/SKILL.md:46`
+- Otherwise each ticket is resolved the tracker way and the integration branch reported [code] `product-pipeline/skills/implement-spec/SKILL.md:46`
 - Step 8, local tracker: setting `Status: done` moves the ticket file from implementation-ticket/open/ to implementation-ticket/closed/ and recomputes its relative links [code] `product-pipeline/skills/implement-spec/SKILL.md:46`
 - Claiming does not move it [code] `product-pipeline/skills/implement-spec/SKILL.md:46`
 - A band mismatch (D-11) moves it to its derived band first [code] `product-pipeline/skills/implement-spec/SKILL.md:46`
@@ -88,7 +90,8 @@ The optional build skills: who may run them is a profile rule (see `setup-profil
 - The fixed point must resolve and the diff (`git diff --merge-base` plus untracked files, commit list) must be non-empty [code] `product-pipeline/skills/code-review/SKILL.md:22` `product-pipeline/skills/code-review/SKILL.md:24`
 - Step 2: the spec source is the feature's generated spec, located by branch name, ticket reference, passed id or path, else the user is asked [code] `product-pipeline/skills/code-review/SKILL.md:30`
 - With no spec the Spec sub-agent is skipped and reports "no spec available" [code] `product-pipeline/skills/code-review/SKILL.md:33` `product-pipeline/skills/code-review/SKILL.md:77`
-- Step 3: Standards sources are the repo's documented coding standards (searched; `CODING_STANDARDS.md`/`CONTRIBUTING.md` must be included when present) plus a fixed Fowler smell baseline that always applies [code] `product-pipeline/skills/code-review/SKILL.md:41`
+- Step 3: Standards sources are the repo's documented coding standards (searched; `CODING_STANDARDS.md`/`CONTRIBUTING.md` must be included when present) [code] `product-pipeline/skills/code-review/SKILL.md:41`
+- Step 3: Standards sources also include a fixed Fowler smell baseline that always applies [code] `product-pipeline/skills/code-review/SKILL.md:41`
 - The repo's documented standard always wins over the baseline [code] `product-pipeline/skills/code-review/SKILL.md:43`
 - Each smell is a heuristic judgement call, never a hard violation; tooling-enforced items are skipped [code] `product-pipeline/skills/code-review/SKILL.md:44`
 - Step 5: the two reports are presented under `## Standards` and `## Spec` without merging or reranking, ending with a one-line summary per axis [code] `product-pipeline/skills/code-review/SKILL.md:81` `product-pipeline/skills/code-review/SKILL.md:83`
@@ -125,7 +128,8 @@ The optional build skills: who may run them is a profile rule (see `setup-profil
 - Performance bugs measure a baseline, then bisect [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:113`
 - Phase 5 writes a regression test before the fix when a correct seam exists [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:117` `product-pipeline/skills/diagnosing-bugs/SKILL.md:119`
 - A missing seam is itself a finding (the architecture prevents lockdown) [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:121`
-- Phase 6 cleanup before done: repro no longer reproduces, test passes (or seam absence documented), debug logs removed, throwaway prototypes deleted or moved to a marked debug location, the correct hypothesis stated in the commit/PR message [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:135`
+- Phase 6 cleanup before done: repro no longer reproduces, test passes (or seam absence documented), debug logs removed [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:135`
+- Phase 6 cleanup before done: throwaway prototypes deleted or moved to a marked debug location, the correct hypothesis stated in the commit/PR message [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:135`
 
 ## codebase-design
 

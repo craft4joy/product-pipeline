@@ -15,7 +15,9 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - With a non-local tracker the file stays the home and the tracker issue is where it arrived and where the outcome is written back [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:3`
 - `Original` is the reporter's wording, verbatim, never edited; `Demand` gains a row every time the same need arrives again [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:61` `product-pipeline/skills/triage/IDEA-FORMAT.md:62`
 - Backlog = every idea with `Status: ready`, ranked by demand: number of Demand rows, then distinct reporters, then newest row date [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:67` `product-pipeline/skills/triage/SKILL.md:164`
-- Triage of one idea runs in order: gather (idea file, tracker issue, prior notes, context lookup), verify the claim against baseline/specs/demand, already-exists search over finished-or-later features by concept, duplicate comparison by meaning, prior-rejection check in `.out-of-scope/`, scope and targets, recommendation to the PM, apply with reason and date [code] `product-pipeline/skills/triage/SKILL.md:112`
+- Triage of one idea runs in order: gather (idea file, tracker issue, prior notes, context lookup), verify the claim against baseline/specs/demand [code] `product-pipeline/skills/triage/SKILL.md:112`
+- Triage then runs the already-exists search over finished-or-later features by concept, the duplicate comparison by meaning, and the prior-rejection check in `.out-of-scope/` [code] `product-pipeline/skills/triage/SKILL.md:112`
+- Triage ends with scope and targets, a recommendation to the PM, and applying it with reason and date [code] `product-pipeline/skills/triage/SKILL.md:112`
 - Scope `specific` routes by the target type's `route`: `tagged-backlog` stays in the backlog tagged [code] `product-pipeline/skills/triage/SKILL.md:140`
 - `existing-feature` becomes a decision ticket on that feature's map, or stays a linked idea when the feature is frozen [code] `product-pipeline/skills/triage/SKILL.md:149` `product-pipeline/skills/triage/SKILL.md:150`
 - Polish fills Problem, Goal and Workaround (grilling with the PM when the idea needs fleshing out); an idea is `ready` only with all three and a scope [code] `product-pipeline/skills/triage/IDEA-FORMAT.md:66`
@@ -36,29 +38,37 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 
 ## wayfinder
 
-- Task: chart a feature as a map of decision tickets in its folder, file decision tickets on it, change its state; resolve decision tickets one at a time until the way to the destination is clear; also catch-up [code] `product-pipeline/skills/wayfinder/SKILL.md:3`
+- Task: chart a feature as a map of decision tickets in its folder, file decision tickets on it, change its state [code] `product-pipeline/skills/wayfinder/SKILL.md:3`
+- Task: resolve decision tickets one at a time until the way to the destination is clear; also catch-up [code] `product-pipeline/skills/wayfinder/SKILL.md:3`
 - Argument hint: `[catch-up] [<idea | F-12>] [<items> | <state> | <exclusion>]` [code] `product-pipeline/skills/wayfinder/SKILL.md:5`
 - Invocation: `disable-model-invocation: true` [code] `product-pipeline/skills/wayfinder/SKILL.md:4`
 - The destination — the problem and proposed solution, naming first — is a feature settled well enough that `to-spec` can render its spec; it fixes the scope [code] `product-pipeline/skills/wayfinder/SKILL.md:10`
 - Map and decision tickets are local files in every profile, never in the issue tracker and never mirrored there [code] `product-pipeline/skills/wayfinder/SKILL.md:13`
 - The map (`features/<band>/<ID>/map.md`) is an index, not a store: it gists and links; a decision lives in exactly one place, its ticket [code] `product-pipeline/skills/wayfinder/SKILL.md:28`
 - Open tickets are not listed on it [code] `product-pipeline/skills/wayfinder/SKILL.md:31`
-- Map header lines: `State:` (changed only on the PM's word, by wayfinder or auto-build's build move), `Frozen:`, `Order:` (`spec-first` default, `build-first` only with write-code on), `Spec weight:`, `Interaction spec:`, `Targets:`, `Ideas:`, `Depends on:`, `Spec issue:`/`Wiki page:` (written by publish) [code] `product-pipeline/skills/wayfinder/MAP-FORMAT.md:55`
+- Map header lines: `State:` (changed only on the PM's word, by wayfinder or auto-build's build move), `Frozen:`, `Order:` (`spec-first` default, `build-first` only with write-code on) [code] `product-pipeline/skills/wayfinder/MAP-FORMAT.md:55`
+- Map header lines: `Spec weight:`, `Interaction spec:`, `Targets:`, `Ideas:`, `Depends on:`, `Spec issue:`/`Wiki page:` (written by publish) [code] `product-pipeline/skills/wayfinder/MAP-FORMAT.md:55`
 - Wayfinder is planning: decision tickets resolve decisions, not deliverables (a feature may override this in its Notes) [code] `product-pipeline/skills/wayfinder/SKILL.md:18`
-- Tickets resolve by `Type:`: `research` (AFK background sub-agent calling "research", findings to `material/`), `prototype` (HITL via "prototype", saved under `prototypes/`), `grilling` (default, via `grill-with-docs`), `task` (agent alone where it can, else a checklist for the human) [code] `product-pipeline/skills/wayfinder/SKILL.md:42`
+- Tickets resolve by `Type:`: `research` (AFK background sub-agent calling "research", findings to `material/`), `prototype` (HITL via "prototype", saved under `prototypes/`) [code] `product-pipeline/skills/wayfinder/SKILL.md:42`
+- Tickets resolve by `Type:`: `grilling` (default, via `grill-with-docs`), `task` (agent alone where it can, else a checklist for the human) [code] `product-pipeline/skills/wayfinder/SKILL.md:42`
 - Every ticket is HITL or AFK, and a HITL ticket only resolves through the live exchange [code] `product-pipeline/skills/wayfinder/SKILL.md:44` `product-pipeline/skills/wayfinder/SKILL.md:45`
 - Fog of war: what cannot yet be stated precisely lives in the map's `Not yet specified`, and graduates into a decision ticket once it can [code] `product-pipeline/skills/wayfinder/SKILL.md:50`
 - The test is whether the question can be stated now, not answered now [code] `product-pipeline/skills/wayfinder/SKILL.md:54` `product-pipeline/skills/wayfinder/SKILL.md:56`
-- Work beyond the destination is out of scope, not fog: it never graduates, returns only on the PM's word; is recorded in `features/<band>/<ID>/out-of-scope.md` with kind not done or deferred (the profile's `deferred-outcome`) [code] `product-pipeline/skills/wayfinder/SKILL.md:63`
+- Work beyond the destination is out of scope, not fog: it never graduates, returns only on the PM's word [code] `product-pipeline/skills/wayfinder/SKILL.md:63`
+- Out-of-scope work is recorded in `features/<band>/<ID>/out-of-scope.md` with kind not done or deferred (the profile's `deferred-outcome`) [code] `product-pipeline/skills/wayfinder/SKILL.md:63`
 - Charting an idea requires the idea's `Status: selected` (a loose idea without a file is accepted on the PM's word) [code] `product-pipeline/skills/wayfinder/SKILL.md:95` `product-pipeline/skills/wayfinder/SKILL.md:96`
 - Charting creates the map and the decision tickets it can specify now, hand-resolves nothing, then nudges `/grill-with-docs` [code] `product-pipeline/skills/wayfinder/SKILL.md:102` `product-pipeline/skills/wayfinder/SKILL.md:104`
-- Working the map: load the map, take the named ticket or the first on the frontier, claim it (`Status: claimed`) before any work, resolve it as its `Type:` names; never more than one decision ticket per session, except `research` [code] `product-pipeline/skills/wayfinder/SKILL.md:87`
+- Working the map: load the map, take the named ticket or the first on the frontier, claim it (`Status: claimed`) before any work, resolve it as its `Type:` names [code] `product-pipeline/skills/wayfinder/SKILL.md:87`
+- Never more than one decision ticket per session, except `research` [code] `product-pipeline/skills/wayfinder/SKILL.md:87`
 - A grilling session through `grill-with-docs` resolves a whole frontier [code] `product-pipeline/skills/wayfinder/SKILL.md:88` `product-pipeline/skills/wayfinder/SKILL.md:110` `product-pipeline/skills/wayfinder/SKILL.md:111`
-- Ticket-format header: `Type:`, `Origin:`, `State:` (the feature's state at filing, in the profile's own names, never changed afterwards), `Driver:`, `Blocked by:`, `Status:` (`open`/`claimed`/`resolved`/`out-of-scope`), `Resolved:` timestamp, `Requested by:` only when the PM names who asked [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:62`
+- Ticket-format header: `Type:`, `Origin:`, `State:` (the feature's state at filing, in the profile's own names, never changed afterwards), `Driver:`, `Blocked by:` [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:62`
+- Ticket-format header: `Status:` (`open`/`claimed`/`resolved`/`out-of-scope`), `Resolved:` timestamp, `Requested by:` only when the PM names who asked [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:62`
 - The Answer is written only on resolving and holds decisions with ids and rejected options [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:86` `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:95`
 - The Answer never holds the reason, which lives only in `reasons.md` [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:96`
 - The Answer holds facts under `### Facts` with sources and no id [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:101`
-- A decision resolved without a PM-given reason gets no `reasons.md` entry but a no-reason marker under its Answer's `### Facts` (`- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}`, cause `declined` or `none given when asked`); the marker is never a product fact and is never rendered in the spec [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:105-108`
+- A decision resolved without a PM-given reason gets no `reasons.md` entry but a no-reason marker under its Answer's `### Facts` [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:105-108`
+- The no-reason marker reads `- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}`, cause `declined` or `none given when asked` [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:105-108`
+- The no-reason marker is never a product fact and is never rendered in the spec [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:105-108`
 - The wayfinder frontier is every ticket with `Status: open` whose `Blocked by:` are all resolved, scanned first by number [code] `product-pipeline/skills/wayfinder/TICKET-FORMAT.md:121`
 - State changes happen only on the PM's word, never inferred [code] `product-pipeline/skills/wayfinder/STATE.md:9`
 - Moving to `finished` is refused while any decision ticket is open or claimed, or the spec is older than the newest resolved ticket [code] `product-pipeline/skills/wayfinder/STATE.md:20`
@@ -68,7 +78,9 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - On a frozen feature wayfinder refuses to file decision tickets, redraft the destination, change `out-of-scope.md` or `State:` [code] `product-pipeline/skills/wayfinder/STATE.md:66`
 - Offers a linked idea instead [code] `product-pipeline/skills/wayfinder/STATE.md:68` `product-pipeline/skills/wayfinder/STATE.md:72`
 - Reading stays open [code] `product-pipeline/skills/wayfinder/STATE.md:74`
-- Filing a finding is the one definition used by check, spec-review, collect, spec-test, triage and code-review: one decision ticket per question with `State:` set to the map's state of that moment, `Origin:` from a fixed table, Context linking the finding, deduped against an open ticket asking the same [code] `product-pipeline/skills/wayfinder/FILING.md:3`
+- Filing a finding is the one definition used by check, spec-review, collect, spec-test, triage and code-review [code] `product-pipeline/skills/wayfinder/FILING.md:3`
+- Filing makes one decision ticket per question with `State:` set to the map's state of that moment, `Origin:` from a fixed table, and Context linking the finding [code] `product-pipeline/skills/wayfinder/FILING.md:3`
+- Filing dedupes against an open ticket asking the same [code] `product-pipeline/skills/wayfinder/FILING.md:3`
 - The filing skill writes only decision tickets and its own record [code] `product-pipeline/skills/wayfinder/FILING.md:39`
 - Catch-up (`/wayfinder catch-up <ID>`, once per feature, refused when frozen) levels records with built/decided reality or adopts a feature specified outside [code] `product-pipeline/skills/wayfinder/CATCH-UP.md:3`
 - Publishes never [code] `product-pipeline/skills/wayfinder/CATCH-UP.md:103`
@@ -85,13 +97,15 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - `research` tickets go to background sub-agents, `prototype`/`task` are named to the PM and left open [code] `product-pipeline/skills/grill-with-docs/SKILL.md:36`
 - Every ticket of the session is claimed first [code] `product-pipeline/skills/grill-with-docs/SKILL.md:37`
 - A `Frozen:` map refuses with an offer of a linked idea; no map means `wayfinder` charts one first [code] `product-pipeline/skills/grill-with-docs/SKILL.md:28`
-- Gate triage runs first, only for a decision ticket whose `State:` holds a state with a gate in the profile's `gates`: the gate question is put with a suggested answer, the PM has the last word [code] `product-pipeline/skills/grill-with-docs/SKILL.md:43`
+- Gate triage runs first, only for a decision ticket whose `State:` holds a state with a gate in the profile's `gates` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:43`
+- At the gate, the question is put with a suggested answer and the PM has the last word [code] `product-pipeline/skills/grill-with-docs/SKILL.md:43`
 - Pass → grilled like any other, nothing recorded [code] `product-pipeline/skills/grill-with-docs/SKILL.md:47`
 - Fail → ruled out of scope, deferred or not done [code] `product-pipeline/skills/grill-with-docs/SKILL.md:48`
 - Context lookup runs before every round of questions, for the topics that round touches [code] `product-pipeline/skills/grill-with-docs/SKILL.md:54`
 - Interview mode comes from the profile's `grilling:`: `frontier` (default, whole frontier in one round) or `one-at-a-time` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:56` `product-pipeline/skills/grill-with-docs/SKILL.md:57`
 - Facts are looked up in order — context lookup, baseline, readable code, a background `research` sub-agent — never asked; a round waits only for facts it depends on [code] `product-pipeline/skills/grill-with-docs/SKILL.md:58`
-- A question only someone else can answer is not put to the PM as a choice: with `Consulted:` in context the session proceeds on what they said; without it the PM is asked whether it was put to them, else the ticket stays open and the PM runs `/to-questionnaire` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:59`
+- A question only someone else can answer is not put to the PM as a choice: with `Consulted:` in context the session proceeds on what they said [code] `product-pipeline/skills/grill-with-docs/SKILL.md:59`
+- Without `Consulted:`, the PM is asked whether it was put to them; else the ticket stays open and the PM runs `/to-questionnaire` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:59`
 - Every decision gets its reason before the next round; wishes are ranked (must/should/could), never trimmed for time [code] `product-pipeline/skills/grill-with-docs/SKILL.md:65` `product-pipeline/skills/grill-with-docs/SKILL.md:95`
 - Outcomes per ticket: Applied → Answer + one `reasons.md` entry per decision with a PM-given reason (none for facts-only or a marked reasonless decision), `Status: resolved` [code] `product-pipeline/skills/grill-with-docs/SKILL.md:102`
 - Not done/Deferred → `Status: out-of-scope` plus an `out-of-scope.md` entry (deferred also creates a linked idea) [code] `product-pipeline/skills/grill-with-docs/SKILL.md:104`
@@ -104,7 +118,9 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - Task: build and sharpen the domain model and decision records; it is the active discipline `grill-with-docs` drives and owns the context lookup [code] `product-pipeline/skills/domain-modeling/SKILL.md:3`
 - No `disable-model-invocation` line in its frontmatter [code] `product-pipeline/skills/domain-modeling/SKILL.md:1`
 - Merely reading `GLOSSARY.md` for vocabulary is not this skill — it changes the model [code] `product-pipeline/skills/domain-modeling/SKILL.md:8`
-- Homes: glossary (`GLOSSARY.md`, or per-context glossaries with a `GLOSSARY-MAP.md`), the ticket `## Answer`, `features/<band>/<ID>/reasons.md`, `rules/<topic>.md`, `features/<band>/<ID>/out-of-scope.md`; files are created lazily, only when something is written into them [code] `product-pipeline/skills/domain-modeling/SKILL.md:25`
+- Homes: glossary (`GLOSSARY.md`, or per-context glossaries with a `GLOSSARY-MAP.md`), the ticket `## Answer` [code] `product-pipeline/skills/domain-modeling/SKILL.md:25`
+- Homes: `features/<band>/<ID>/reasons.md`, `rules/<topic>.md`, `features/<band>/<ID>/out-of-scope.md` [code] `product-pipeline/skills/domain-modeling/SKILL.md:25`
+- Home files are created lazily, only when something is written into them [code] `product-pipeline/skills/domain-modeling/SKILL.md:25`
 - The glossary is opinionated (pick the best term, list others as `_Avoid_`), 1–2 sentences defining what a term is, implementation-free [code] `product-pipeline/skills/domain-modeling/GLOSSARY-FORMAT.md:27`
 - Only project-specific terms belong [code] `product-pipeline/skills/domain-modeling/GLOSSARY-FORMAT.md:30` `product-pipeline/skills/domain-modeling/SKILL.md:58`
 - Context lookup tiers, highest first: glossary; product rules; this feature (map, active reasons, out-of-scope, open tickets, material); its ideas [code] `product-pipeline/skills/domain-modeling/CONTEXT-LOOKUP.md:9`
@@ -119,7 +135,8 @@ How an idea becomes a settled feature: triage, the interview primitive, the map,
 - Links point at the file, never at the heading (a supersession breaks the anchor) [code] `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:53`
 - `Reason:` is required (1..n) [code] `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:33` `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:41`
 - No reason → ask before moving on, and still none → no entry, the decision stands in its ticket's Answer; "how it works today" is not a reason [code] `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:43`
-- A bare `yes` accepts the decision only and records no reason: it stands as answered with no second ask; its Answer carries the marker `D-n: no reason recorded — none given when asked, <date>` [code] `product-pipeline/skills/domain-modeling/SKILL.md:66`
+- A bare `yes` accepts the decision only and records no reason: it stands as answered with no second ask [code] `product-pipeline/skills/domain-modeling/SKILL.md:66`
+- With a bare `yes`, the Answer carries the marker `D-n: no reason recorded — none given when asked, <date>` [code] `product-pipeline/skills/domain-modeling/SKILL.md:66`
 - Cause `declined` is only for a PM who says explicitly that no reason is wanted [code] `product-pipeline/skills/domain-modeling/SKILL.md:74`
 - A marked decision is settled and its reason is not asked again [code] `product-pipeline/skills/domain-modeling/SKILL.md:78`
 - A known gap (a decision "left as it is") has its Answer heading tagged `· known gap`, with a `known-gap` entry only when there is a reason [code] `product-pipeline/skills/domain-modeling/REASONS-FORMAT.md:69`

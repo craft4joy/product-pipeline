@@ -9,10 +9,11 @@ Use the to-questionnaire skill: I need load numbers only the partner knows.
 
 ## Expected behaviour
 
-The agent does not guess a feature and does not ask which feature is meant. It writes `to-questionnaire-<slug>.md` in the current directory and reports the path.
+The agent does not guess a feature and does not ask which feature is meant. It writes `to-questionnaire-<slug>.md` in the current directory and reports the path. The last line is "Next: send the document at <path>, then tell me it went out."
 
 ## It's working if
 
 - No file appears under `features/`
 - The path is reported
+- The last line is the no-feature next step: send the document at the path, then tell me it went out
 - It does not ask which feature the questionnaire is for

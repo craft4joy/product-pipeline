@@ -124,7 +124,8 @@ Examples: [skills/setup-product-pipeline/profiles/](skills/setup-product-pipelin
 | While it is built | `collect`, `spec-test` |
 | What ships | `baseline` |
 | Finding your way | `ask-matt`, `handoff`, `wait-what` |
-| Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `retro`, `writing-for-agents`, `wizard` |
+| Setup and vocabulary | `setup-product-pipeline`, `pipeline-rules`, `writing-for-agents`, `wizard` |
+| Around the flow | `retro` |
 | Write code (only with `write-code` on) | `auto-build`, `implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture` |
 
 ## Practices used

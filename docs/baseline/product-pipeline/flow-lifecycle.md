@@ -25,7 +25,9 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 - Always "decision ticket" or "implementation ticket", never a bare "ticket"; always say "reason" [code] `product-pipeline/skills/pipeline-rules/SKILL.md:41` `product-pipeline/skills/pipeline-rules/SKILL.md:42`
 - Only `publish`, `to-tickets`, `triage` (to the tracker) and the write-code skills (branches) write outside the repo's files; every other skill reads at most [code] `product-pipeline/skills/pipeline-rules/SKILL.md:46`
 - With `git.commits: by-hand` no skill stages, commits or pushes and none offers to [code] `product-pipeline/skills/pipeline-rules/SKILL.md:50`
-- The one exception to by-hand commits: a commit the PM asks for in so many words, which is run as asked, and the write-code skills with `write-code` on, which commit on the feature branch whatever this key says; a skill otherwise ends by naming the files it changed [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:92`
+- The one exception to by-hand commits: a commit the PM asks for in so many words, which is run as asked [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:92`
+- The write-code skills with `write-code` on commit on the feature branch whatever this key says [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:92`
+- A skill otherwise ends by naming the files it changed [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:92`
 - Without `pipeline.yaml`, skills work with PROFILE.md defaults and say once that setup writes one [code] `product-pipeline/skills/pipeline-rules/SKILL.md:54`
 
 ## Lifecycle
@@ -36,7 +38,8 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 - A feature's state is its map's `State:` line, written by `wayfinder` on the PM's word and by `auto-build`'s build move [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:27`
 - Every other piece of a feature's or idea's status is derived from the files [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:28`
 - Marker `tracking-from`: from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:34`
-- Marker `build-state`: the state the feature is built in; `to-tickets` output is worked here; with write-code on, the write-code skills run here, except `auto-build`'s spec half, which runs in `specification` [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:35`
+- Marker `build-state`: the state the feature is built in; `to-tickets` output is worked here [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:35`
+- With write-code on, the write-code skills run in `build-state`, except `auto-build`'s spec half, which runs in `specification` [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:35`
 - Marker `truth-handover`: on entering it the spec is frozen, its behaviour rules fold into the baseline (when used), and no further decision tickets are filed [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:36`
 - Source of truth before `finished`: the records (decision tickets, `reasons.md`); the spec renders them; a deviation is settled by a decision ticket [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:42`
 - Source of truth from `finished` to the handover: the spec; the build is tested against it; spec right → fix the build, build right → decision ticket, regenerated spec [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:43`
@@ -79,9 +82,13 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 
 ## Layout
 
-- Workspace root: `pipeline.yaml` (profile), `GLOSSARY.md` (terms only), `GLOSSARY-MAP.md` + `glossary/<context>/` only with several contexts, `repos.txt` + scripts/pull-repos.sh, `ideas/open/NNNN-<slug>.md`, `ideas/closed/NNNN-<slug>.md`, `.out-of-scope/<concept>.md`, `rules/<topic>.md` (+ optional rules/spec.md), `baseline/<product>/`, docs/agents/ (setup output) [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
+- Workspace root: `pipeline.yaml` (profile), `GLOSSARY.md` (terms only), `GLOSSARY-MAP.md` + `glossary/<context>/` only with several contexts [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
+- Workspace root: `repos.txt` + scripts/pull-repos.sh, `ideas/open/NNNN-<slug>.md`, `ideas/closed/NNNN-<slug>.md`, `.out-of-scope/<concept>.md` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
+- Workspace root: `rules/<topic>.md` (+ optional rules/spec.md), `baseline/<product>/`, docs/agents/ (setup output) [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
 - The workspace root also holds the OpenCode config `opencode.jsonc` with the plugin entries [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:7`
-- Feature folder (`features/<band>/<ID>/`): `<ID>-spec.md` (generated, never hand-edited), `<ID>-interaction.md` (only when required; pages as `<ID>-interaction-<page>.md`), `CHANGELOG.md`, `map.md`, `reasons.md`, `out-of-scope.md`, `tickets/<band>/NN-<slug>.md`, `implementation-ticket/<band>/NN-<slug>.md` (only with the local tracker), tests/test-plan.md, tests/test-run-N.md (never overwritten), `user-docs/<audience>.md`, `prototypes/`, `material/` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:30`
+- Feature folder (`features/<band>/<ID>/`): `<ID>-spec.md` (generated, never hand-edited), `<ID>-interaction.md` (only when required; pages as `<ID>-interaction-<page>.md`), `CHANGELOG.md` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:30`
+- Feature folder: `map.md`, `reasons.md`, `out-of-scope.md`, `tickets/<band>/NN-<slug>.md`, `implementation-ticket/<band>/NN-<slug>.md` (only with the local tracker) [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:30`
+- Feature folder: tests/test-plan.md, tests/test-run-N.md (never overwritten), `user-docs/<audience>.md`, `prototypes/`, `material/` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:30`
 - Nothing else at the top, unlisted things go to `material/` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:39`
 - Format owners: map/tickets `wayfinder` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:44`
 - Reasons/out-of-scope/rules/glossary `domain-modeling`; idea/`.out-of-scope/` `triage`; spec/interaction/changelog `to-spec`; implementation ticket `to-tickets`; test plan/run `spec-test` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:48`
@@ -101,8 +108,11 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 - A record is current when its `Spec as of:` equals that string; a ticket's `Resolved:` is compared against it [code] `product-pipeline/skills/ask-matt/scripts/status.py:22`
 - A broken or missing `pipeline.yaml` never hides status: defaults apply with a note [code] `product-pipeline/skills/ask-matt/scripts/status.py:178-188`
 - A marker naming a non-state is a profile error and that marker reads as unset [code] `product-pipeline/skills/ask-matt/scripts/status.py:203-209`
-- On a non-frozen feature, frontier tickets (grilling → `/grill-with-docs`, other types → `/wayfinder`) and a stale spec are Act now; claimed and blocked tickets wait, blocked naming their blockers [code] `product-pipeline/skills/ask-matt/scripts/status.py:847-858`
+- On a non-frozen feature, frontier tickets (grilling → `/grill-with-docs`, other types → `/wayfinder`) and a stale spec are Act now [code] `product-pipeline/skills/ask-matt/scripts/status.py:847-858`
+- Claimed and blocked tickets wait, blocked naming their blockers [code] `product-pipeline/skills/ask-matt/scripts/status.py:847-858`
 - Open fog is Optional — on a frozen feature, open/claimed tickets are Not derivable and `todo()` items (fog, stale spec) are Left over without a command [code] `product-pipeline/skills/ask-matt/scripts/status.py:763-768`
 - A feature at or past `tracking-from` is flagged "changelog entries are written" in the status; the status derives no missing changelog entries [code] `product-pipeline/skills/ask-matt/scripts/status.py:1167-1168`
-- In status (everything) mode only, an upstream line shows the `Last checked` date from repos/product-pipeline/UPSTREAM.md (else a root `UPSTREAM.md`), pointing at ./scripts/check_upstream.sh; no line when neither file exists [code] `product-pipeline/skills/ask-matt/scripts/status.py:1127-1133`
+- In status (everything) mode only, an upstream line shows the `Last checked` date from repos/product-pipeline/UPSTREAM.md (else a root `UPSTREAM.md`) [code] `product-pipeline/skills/ask-matt/scripts/status.py:1127-1133`
+- The upstream line points at ./scripts/check_upstream.sh [code] `product-pipeline/skills/ask-matt/scripts/status.py:1127-1133`
+- No upstream line is shown when neither UPSTREAM.md file exists [code] `product-pipeline/skills/ask-matt/scripts/status.py:1127-1133`
 - Open migrations (above `pipeline-version`, missing = oldest) are named in both modes [code] `product-pipeline/skills/ask-matt/scripts/status.py:1140-1153` `product-pipeline/skills/ask-matt/scripts/status.py:1246-1247`
