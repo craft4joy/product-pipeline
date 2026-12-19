@@ -6,6 +6,7 @@
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
+        "agents/openai.yaml",
         "scripts/status.py",
         "scripts/test_status.py"
       ]
@@ -30,7 +31,7 @@
     },
     {
       "name": "check",
-      "version": "5",
+      "version": "6",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -43,7 +44,8 @@
       "name": "code-review",
       "version": "6",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
@@ -84,6 +86,7 @@
         "REASONS-FORMAT.md",
         "RULE-FORMAT.md",
         "SKILL.md",
+        "agents/openai.yaml",
         "scripts/promotion_candidates.py",
         "scripts/test_promotion_candidates.py"
       ]
@@ -101,7 +104,8 @@
       "name": "grill-with-docs",
       "version": "5",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
@@ -203,11 +207,20 @@
       ]
     },
     {
+      "name": "setup-pre-commit",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
       "name": "setup-product-pipeline",
       "version": "10",
       "files": [
         "DEPENDENCIES.md",
         "SKILL.md",
+        "agents/openai.yaml",
         "domain.md",
         "env.example",
         "install-deps.sh",
@@ -273,14 +286,16 @@
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
         "SPEC-RULES.md",
-        "SPEC-TEMPLATE.md"
+        "SPEC-TEMPLATE.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "to-tickets",
       "version": "6",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
@@ -289,7 +304,8 @@
       "files": [
         "IDEA-FORMAT.md",
         "OUT-OF-SCOPE.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
@@ -318,7 +334,8 @@
         "MAP-FORMAT.md",
         "SKILL.md",
         "STATE.md",
-        "TICKET-FORMAT.md"
+        "TICKET-FORMAT.md",
+        "agents/openai.yaml"
       ]
     },
     {
