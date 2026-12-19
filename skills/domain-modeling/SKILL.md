@@ -5,132 +5,110 @@ description: Build and sharpen a project's domain model and its decision records
 
 # Domain Modeling
 
-Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
+Actively build and sharpen the project's domain model as you design: challenge terms, invent edge-case scenarios, and write each term into the glossary the moment it is resolved; decisions are written when their decision ticket resolves. Merely reading `GLOSSARY.md` for vocabulary is not this skill; this skill is for changing the model.
 
-## File structure
+No feature id given: infer it and state it, per [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant". The PM is the person you work with.
 
-Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense: one `GLOSSARY.md` at the root of the docs home (`../pipeline-rules/PROFILE.md`, "Docs": `docs/` of the `write-code.repo` checkout with `docs.home: code-repo`, else the workspace root). If a `GLOSSARY-MAP.md` exists at the root, there are several contexts: product parts with their own language (multi-context), or one per code repo with a shared root `GLOSSARY.md` (multi-repo); the map points to where each glossary lives and how the contexts relate. Which glossary a term goes to: [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Where a term goes".
+## What this skill writes
 
-What this skill writes, each in its one home ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)):
+Each in its one home ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the glossary is at the docs home ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"):
 
 | Home | Holds | Format |
 |---|---|---|
-| `GLOSSARY.md`; with a map also `glossary/<context>/GLOSSARY.md` | terms | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
-| `GLOSSARY-MAP.md` | contexts, their glossaries and repos, relationships; a new relationship found while grilling is added here | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
-| `features/<band>/<ID>/tickets/<band>/NN-<slug>.md`, `## Answer` | what was decided, what was rejected; facts with their source | [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) |
-| `features/<band>/<ID>/reasons.md` | every decision with a PM-given reason: title, reason, status | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
+| `GLOSSARY.md`, `GLOSSARY-MAP.md`, `glossary/<context>/GLOSSARY.md` | terms; with a map, several contexts | [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) |
+| decision ticket, `## Answer` | what was decided and rejected; facts with their source | [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md) |
+| `reasons.md` of the feature | every decision with a PM-given reason | [REASONS-FORMAT.md](./REASONS-FORMAT.md) |
 | `rules/<topic>.md` | product rules across features | [RULE-FORMAT.md](./RULE-FORMAT.md) |
-| `features/<band>/<ID>/out-of-scope.md` | every exclusion of the feature | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
+| `out-of-scope.md` of the feature | every exclusion | [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md) |
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. The same holds for `reasons.md`, `out-of-scope.md` and `rules/`.
+Create a file only when there is something to write. Each home holds its own part only; everything else links. The baseline is never written here: a statement in it that a decision contradicts is put to the PM as a question, before anything is written.
 
 ## During the session
 
 ### Start from what is on record
 
-Run the context lookup before a question is put to the user: [CONTEXT-LOOKUP.md](./CONTEXT-LOOKUP.md). It is the single definition of what is read, in which order, and what to do with what is found.
+Run [CONTEXT-LOOKUP.md](./CONTEXT-LOOKUP.md) before the first question of a round is put to the PM (a clash with the glossary is still called out as soon as you see it); it defines what is read, in which order, and what to do with what is found.
 
-- An active entry in `reasons.md` is settled; it is reopened only on the user's word, as a new decision ticket whose decision supersedes it
+- An active entry in `reasons.md` is settled; it is reopened only on the PM's word, as a new decision ticket whose decision supersedes it
 - Every recommended answer names what it rests on: the rule, or the precedent with its reason
-  - That basis is on record; a suggested reason is the agent's own, shown separately and labelled
-  - Neither counts as the PM's reason for the new decision unless the PM gives or adopts it for that decision
+  - A suggested reason is the agent's own, shown separately and labelled
+  - Neither the basis nor the suggested reason counts as the PM's reason unless the PM gives or adopts it for that decision
 
-### Challenge against the glossary
+### Challenge, sharpen, stress-test
 
-When the user uses a term that conflicts with the existing language in `GLOSSARY.md`, call it out immediately. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
-
-### Sharpen fuzzy language
-
-When the user uses vague or overloaded terms, propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User? Those are different things."
-
-### Discuss concrete scenarios
-
-When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
-
-### Cross-reference with the records and the code
-
-When the user states how something works, check whether the records, the baseline and the code agree. If you find a contradiction, surface it: "The baseline says entire Orders are cancelled, but you just said partial cancellation is possible. Which is right?"
+- A term that conflicts with `GLOSSARY.md`: call it out at once. "Your glossary defines 'cancellation' as X, but you seem to mean Y. Which is it?"
+- A vague or overloaded term: propose a precise canonical term. "You're saying 'account': do you mean the Customer or the User?"
+- Relationships under discussion: invent concrete scenarios that probe edge cases and force precision at the boundaries between concepts
+- The PM says how something works: check the records, the baseline and the code. A contradiction is put to the PM as a question and settled before it is recorded: "The baseline says entire Orders are cancelled, but you just said partial cancellation is possible. Which is right?"
 
 ### Update GLOSSARY.md inline
 
-When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
-
-`GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for decisions or rules. It is a glossary and nothing else.
+Update `GLOSSARY.md` the moment a term is resolved, per [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md). It holds terms and nothing else: no implementation detail, no spec, no scratch notes, no decisions or rules.
 
 ### Ask for the reason
 
-Ask for the reason of every decision before the conversation moves on, not only the rare ones. A reason the PM did not give is never recorded.
+Ask for the reason of every decision before the conversation moves on (a round is the set of questions put to the PM at once). A reason the PM did not give is never recorded.
 
-The reply grammar, one owner (this section; `grilling` and `grill-with-docs` link here). Replies to a question of a round:
+The reply grammar has this one owner (`grilling` and `grill-with-docs` link here). Replies to a question of a round:
 
-- `yes` accepts the decision only; no reason is recorded
-  - A bare `yes` stands as answered; no second ask; its Answer carries the no-reason marker
-- `correct` where a `Suggested reason (mine)` line is shown accepts the decision and adopts that suggestion
-  - The adopted suggestion is the PM's reason for that decision, recorded as the PM-agreed reason; no `adopted` mark is written
-- `correct` where no suggestion line is shown means `yes`: the decision only, no reason
-- "yes, because x" or "correct, because x" (any clear accept-plus-reason phrasing; the forms are not a closed list) accepts the decision and records the PM's own wording `x`, only the prefix stripped, not rewritten or polished
-  - With a suggestion shown, the own wording replaces it
-- A question with no suggestion line carries a `Reason?` line (see `grilling`) that asks for the PM's reason; the reply to it follows the bullets above
+- `yes` accepts the decision only; a bare `yes` stands as answered, no second ask; the Answer carries the no-reason marker
+- `correct` with a `Suggested reason (mine)` line shown accepts the decision and adopts that suggestion as the PM's reason; no `adopted` mark is written
+- `correct` with no suggestion line shown means `yes`
+- "yes, because x" or "correct, because x" (any clear accept-plus-reason phrasing) accepts the decision and records the PM's own wording `x`, only the prefix stripped; it replaces a shown suggestion
+- A question with no suggestion line carries a `Reason?` line (see `grilling`); the reply follows the bullets above
+- A suggestion adopted or given for one decision counts for that decision only
 - In a multi-question round:
-  - Tokens may be named per question, e.g. `Q1 correct, Q2 yes`; a named token settles only its own question and overrides the bare reply
-  - Bare `yes` to the round accepts every decision and rejects every suggestion
-  - One bare `correct` to the round accepts every decision and adopts every suggestion shown in it (nine suggestions, one `correct`); a question with no suggestion shown is settled as `yes`
-- A suggestion adopted or given for one decision counts for that decision only, never for another
+  - Tokens may be named per question, `Q1 correct, Q2 yes`; a named token settles only its question and overrides the bare reply
+  - Bare `yes` accepts every decision and rejects every suggestion
+  - One bare `correct` accepts every decision and adopts every suggestion shown; a question with no suggestion is settled as `yes`
 
-- Still none after the ask → no entry
-- The decision stands in its Answer, complete
+Still no reason after the ask:
+
+- No entry; the decision stands in its Answer, complete, with its no-reason marker (format and causes: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts")
 - Its id counts as used and is never reused
-- On resolving, write its no-reason marker; format and causes: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"
-- A marked decision is settled: the context lookup does not re-ask its reason, and check files no finding for it
+- The decision is settled: the context lookup does not re-ask its reason, and the `check` skill files no finding for it
 
-What counts as a PM-given reason, and what never counts: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Entry".
+What counts as a PM-given reason, and what never does: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Entry".
 
 ### Record on resolving a decision ticket
 
-Written when the decision ticket resolves, in one go, in this order:
+Written in one go, in this order:
 
-1. **Answer** in the decision ticket: its shape, headings, facts and no-reason marker are owned by [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"
-2. **One entry per decision with a PM-given reason** in `reasons.md`, per [REASONS-FORMAT.md](./REASONS-FORMAT.md): the next free ids, the decision ticket as `source:`, topics reused before invented; the topic `interaction` for a decision about navigation, an element or a screen state. A PM-given reason here includes an adopted suggestion (`correct`) and own accept-plus-reason wording, given during the decision (grammar above). A decision still without a PM-given reason after the ask gets no entry and no registry line, and carries its no-reason marker in its Answer (step 1)
+1. **Answer** in the decision ticket: shape, headings, facts and no-reason marker per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"
+2. **One entry per decision with a PM-given reason** in `reasons.md` per [REASONS-FORMAT.md](./REASONS-FORMAT.md): next free ids, the decision ticket as `source:`, topics reused before invented. An adopted suggestion and own accept-plus-reason wording both count as PM-given. A decision without one gets no entry and no registry line. Topics: reuse one from `rules/` or another feature's `reasons.md`; invent one only when none fits
 3. **Core**: mark the entry when the three bars of "Core" in that file hold
-4. **Superseding**: a decision that reverses an active one writes the superseded trail per "Superseding" in [REASONS-FORMAT.md](./REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)
-   - On resolving: write the old decision ticket's mapping and this decision ticket's claim, even with no entry
-   - A frozen predecessor is written nowhere (per "Superseding" in [REASONS-FORMAT.md](./REASONS-FORMAT.md))
+4. **Superseding**: a decision that reverses an active one writes the trail per "Superseding" in [REASONS-FORMAT.md](./REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md); the header mapping and claim are written even with no entry; a frozen predecessor is written nowhere
+5. **Read back** what steps 1 to 4 wrote: the Answer has one heading per decision, each decision with a PM-given reason has its entry with the right source and topics, each decision without a PM-given reason has its marker, a known gap carries its tag, and a superseded entry's heading names its successor (when the successor has no entry, the heading is not changed; the header lines carry the trail). A failure: stop and report which decision and what is missing; no report of success
 
-- The reason is written only in `reasons.md`; the rejected options only in the Answer
-- `Status:`, `Resolved:`, the map's Decisions so far line and the move to `tickets/closed/` are written by `wayfinder`, which owns them: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Claim and resolve"; this skill writes none of them
+The reason is written only in `reasons.md`; the rejected options only in the Answer. `Status:`, `Resolved:`, the map's Decisions so far line and the move to `tickets/closed/` belong to `wayfinder`: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Claim and resolve". This skill writes none of them.
 
-### A reason holds beyond the feature → product rule
+A term resolved on the way goes to `GLOSSARY.md` as above; read it back the same way (the term is there, with no implementation detail).
 
-Offer a rule in either case named in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a rule is written". The second case is found by the promotion pass over every feature, frozen and closed included ([PROMOTION-PASS.md](./PROMOTION-PASS.md)); while writing an entry, a grep for its topic is only a quick look. A promoted rule goes to `rules/`.
+### A reason holds beyond the feature: product rule
 
-- The user confirms → write the rule at once, update `rules/README.md`, append the `Rule:` line to every source entry
-- A later decision that follows an existing rule gets `Rule:` too; the rule's `Source:` stays as it is
+Offer a rule in either of the two cases of [RULE-FORMAT.md](./RULE-FORMAT.md), "When a rule is written". The second case is found by the promotion pass over every feature, frozen and closed included ([PROMOTION-PASS.md](./PROMOTION-PASS.md)); a grep for the topic while writing an entry is only a quick look.
+
+- The PM confirms: write the rule at once in `rules/`, update `rules/README.md`, append `Rule:` to every source entry, then read back the rule file, the index line and the `Rule:` lines
+- A later decision that follows an existing rule gets `Rule:` too; the rule's `Source:` stays
 
 ### A decision contradicts a rule
 
-Never silent. Ask before moving on, then follow one of the three outcomes in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a decision contradicts a rule". An exception is recorded with the PM's word even when the PM gave no reason: [RULE-FORMAT.md](./RULE-FORMAT.md), "Exception without a reason".
+Never silent. Ask before moving on, then follow one of the three outcomes in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a decision contradicts a rule". An exception is recorded with the PM's word even without a reason: "Exception without a reason" there.
 
 ### Something is ruled out of the feature
 
-Write the entry to the feature's `out-of-scope.md` per [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md), with its reason and its kind.
+Write the entry to the feature's `out-of-scope.md` per [OUT-OF-SCOPE-FORMAT.md](./OUT-OF-SCOPE-FORMAT.md), with its reason and its kind; read it back.
 
-- Deferred: the idea file is created per [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md), with `Status: needs-triage` in `ideas/open/` and `Related to:` this feature, and linked from the entry
-- Not here: a declined idea; that is `.out-of-scope/` at the repo root, written by `triage`
+- Deferred: the entry links an idea file, written as [../triage/IDEA-FORMAT.md](../triage/IDEA-FORMAT.md) says, related to this feature
+- A declined idea is not this: that is `.out-of-scope/`, written by `triage`
 
-### Update every home a new fact touches
+### Known gaps
 
-A settled decision or fact rarely lands in one file. Before moving on, walk the homes and update each one it touches:
+A decision "left as it is" is a known gap, tagged in its Answer heading: [REASONS-FORMAT.md](./REASONS-FORMAT.md), "Known gaps".
 
-- A term it coins or sharpens → `GLOSSARY.md`
-- What was decided → the decision ticket's Answer
-- Its PM-given reason → `reasons.md`; no PM-given reason → no entry, the Answer is the record, with its no-reason marker
-- An active entry it reverses → that entry's status
-- The superseded trail it creates → the old decision ticket's header mapping and this decision ticket's header claim, even with no entry (formats and frozen handling per "Superseding" in [REASONS-FORMAT.md](./REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md))
-- A rule written from it, or changed or retired by it → the rule's `Source:` and the entry's `Rule:`
-- A rule it follows → the entry's `Rule:` only
-- A rule it deviates from → the entry's `Deviates:`
-- An exclusion it creates → `out-of-scope.md`
-- An exclusion it brings back into scope → removed from `out-of-scope.md`, as that format file says
-- A statement in the baseline it contradicts → surfaced to the user; the baseline is not written here
+## Done when
 
-Each home holds its own part only; everything else links.
+- Every decision resolved in the session is in its Answer, and in `reasons.md` when it has a PM-given reason
+- Every term resolved is in the glossary
+- Every record written was read back
+- Last line, the next step: run the command in [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step" and print its line
