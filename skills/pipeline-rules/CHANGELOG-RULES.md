@@ -63,7 +63,7 @@ Required by the feature's state at the moment the entry is written, never by a d
 | Line | Required when that state is |
 |---|---|
 | `Reversible`, `Reach` | at or past `finished` |
-| `For whoever builds` | at or past `build-state`; the actions the change causes |
+| `For whoever builds` | at or past `build-state` and `write-code` is `off` (a builder outside the pipeline reads it); the actions the change causes. With `write-code` on the builders read the spec and tickets: the line is written only when the decisions' `Consequences:` hold one |
 
 - One line each per entry, merged from the `Consequences:` of the candidates' decisions: the entry's, or the no-reason marker's for a decision with no entry (`../domain-modeling/REASONS-FORMAT.md`)
 - `Reversible: no` if any part is not

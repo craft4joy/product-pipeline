@@ -28,7 +28,7 @@ Then read:
 - `features/<band>/<ID>/reasons.md`: the active decisions and their ids
 - `GLOSSARY.md`: the vocabulary for titles and descriptions
 - `features/<band>/<ID>/tests/test-plan.md`: when it exists. When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
-- Implementation tickets that already exist for the feature (`features/<band>/<ID>/implementation-ticket/<band>/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet, and name the ones a superseded decision has made stale
+- Implementation tickets that already exist for the feature (`features/<band>/<ID>/implementation-ticket/<band>/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet. A re-run names every open ticket whose `Spec rules:` holds a decision no longer active as stale (`status.py` flags the same), and asks per ticket: rewrite, close or keep; never silently leave one built as written
 
 ### 2. Explore the codebase (optional)
 

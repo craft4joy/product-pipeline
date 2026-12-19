@@ -33,6 +33,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - calls the Skill tool with `tdd` to build the implementation ticket;
    - with `docs.kept-current-by: builder`, updates the permanent docs the change makes untrue in the same change ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"), and reports which files, or that none needed it;
+   - writes each behaviour it decided that the spec does not state as one dated line under `## Decisions during the build` in its implementation ticket (local tracker; else in the ticket or merge request description), where `collect` reads it
    - merges the integration branch tip into its own branch before reporting done
 
 5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
