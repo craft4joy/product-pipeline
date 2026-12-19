@@ -1,11 +1,11 @@
 ---
 name: pipeline-rules
-description: Shared rules of the product pipeline - core rules, profile, lifecycle markers, file layout, changelog triggers. Use when another pipeline skill needs them, or when the user asks how the pipeline is set up in this repo.
+description: Shared rules of the product pipeline - core rules, profile, lifecycle markers, file layout, changelog triggers. Use when the user asks how the pipeline is set up in this repo, or when a task needs a rule, profile key, lifecycle marker, file location or changelog trigger the pipeline defines.
 ---
 
 # Pipeline rules
 
-The vocabulary and rules every pipeline skill works by. Read the part you need; do not restate it elsewhere.
+The vocabulary and rules every pipeline skill works by. This skill is a reference to consult: it writes nothing and changes no files. Read the part that answers the question; do not restate it elsewhere. A question that no part answers: say so, do not guess.
 
 - Profile, its keys and how to read it: [PROFILE.md](PROFILE.md)
 - Lifecycle, the three markers, source of truth, state stamp: [LIFECYCLE.md](LIFECYCLE.md)
@@ -20,13 +20,13 @@ Fixed in every profile.
 
 1. Every piece of knowledge has exactly one home; everything else links to it
 2. The spec is generated from the records, never edited by hand
-3. Every decision is recorded with its reason — unless no reason is given after the ask: no entry, the decision stands in its decision ticket's Answer, complete (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry")
+3. Every decision is recorded with its reason; a reason the PM did not give after one ask is never invented ([REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry" says what is then written)
 4. Facts are looked up, decisions are asked
 5. Knowledge is read back: the next question starts from what is already settled
 6. One mechanism for every change: a decision ticket on the feature's map
-7. The spec is the source of truth until the truth handover, the code after it
+7. Which record is the source of truth depends on the phase of the feature: [LIFECYCLE.md](LIFECYCLE.md), "Source of truth"
 8. Each skill does one task
-9. Every decision of a feature with a PM-given reason is listed in its `reasons.md` with its reason; a decision still without one after the ask has no entry and stands in its decision ticket's Answer (see [REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md), "Entry"); what was decided lives in its decision ticket
+9. What was decided lives in its decision ticket; `reasons.md` lists the decisions that have a reason (rule 3)
 
 ## Next step
 
@@ -47,3 +47,5 @@ Git is by-hand unless the profile says otherwise: `git.commits`, `write-code.bra
 ## When the profile is missing
 
 No `pipeline.yaml` at the workspace root: work with the defaults in [PROFILE.md](PROFILE.md) and say once that `/setup-product-pipeline` writes one.
+
+Next step: go back to the skill that called this one; with no caller, answer the user's question and name the files you read.

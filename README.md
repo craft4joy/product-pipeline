@@ -139,6 +139,7 @@ The pipeline applies established practices under its own names. One line each: t
 | Specification by example | Specification by Example | Adzic, [Specification by Example](https://gojko.net/books/specification-by-example/) |
 | Collect build decisions | Living documentation | Adzic, [Specification by Example](https://gojko.net/books/specification-by-example/) |
 | Test from the spec alone | Specification-based (black-box) testing | ISTQB, [Glossary](https://glossary.istqb.org/) |
+| Spec copy follows the file | Docs as code | Write the Docs, [Docs as Code](https://www.writethedocs.org/guide/docs-as-code/) |
 | ReAct | ReAct | Yao et al., [arXiv 2210.03629](https://arxiv.org/abs/2210.03629) |
 | Deterministic over prose | Deterministic enforcement | Anthropic, [Claude Code best practices](https://code.claude.com/docs/en/best-practices) |
 | Skill evals | Evaluation-driven development | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
@@ -166,7 +167,9 @@ The pipeline applies established practices under its own names. One line each: t
 | Mistake-proof interfaces | Poka-yoke / ACI | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
 | Context engineering | Context engineering | Anthropic, [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) |
 | Undo over confirm | Reversibility | NN/g, [Confirmation Dialogs](https://www.nngroup.com/articles/confirmation-dialog/) |
+| Throwaway prototype | Spike solution | Extreme Programming, [Create a Spike Solution](https://www.extremeprogramming.org/rules/spike.html) |
 | Test on every target model | Model-matrix testing | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
+| Reviewer-first body | Pull request template | GitHub, [About issue and pull request templates](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/about-issue-and-pull-request-templates) |
 | Warning-fatigue budget | Warning habituation | Anderson et al., [CHI 2015](https://dl.acm.org/doi/10.1145/2702123.2702322) |
 
 ## The repository
