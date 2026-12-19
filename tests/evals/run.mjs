@@ -17,6 +17,7 @@ const names = index.skills.map((s) => s.name)
 const problems = bareNameProblems(join(here, "..", "..", "skills"), names)
 for (const p of problems) console.error(`static: ${p}`)
 
+// cases/cross-skill plus cases/<skill>/ for every skill folder that has one
 const caseDirs = readdirSync(join(here, "cases"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort()
 let cases = [...caseDirs.flatMap((d) => loadCases(join(here, "cases", d))), ...emptyProfileCases(names)]
 if (opt("skill")) cases = cases.filter((c) => c.skill === opt("skill"))

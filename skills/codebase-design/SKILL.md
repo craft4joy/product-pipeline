@@ -1,11 +1,13 @@
 ---
 name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, decide where a seam goes, or make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary. A scan of a whole codebase for deepening opportunities is `improve-codebase-architecture`, which the user invokes.
 ---
 
 # Codebase Design
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
+
+This skill is a reference to consult, not a session to run: it writes nothing and changes no files. When a skill calls it for the vocabulary, take the terms and go back to that skill. It also serves design talk (a spec grilling, a review) where no code is written; only the code-writing skills that call it need `write-code`.
 
 ## Glossary
 
@@ -26,6 +28,14 @@ Use these terms exactly: don't substitute "component," "service," "API," or "bou
 **Leverage**: what callers get from depth. More capability per unit of interface they learn. One implementation pays back across N call sites and M tests.
 
 **Locality**: what maintainers get from depth. Change, bugs, knowledge, and verification concentrate in one place rather than spreading across callers. Fix once, fixed everywhere.
+
+Terms the guides use without a heading above:
+
+- **Cluster**: shallow modules considered together for one deepening
+- **Candidate**: a cluster put forward for deepening; the user or the calling skill picks it
+- **Port**: the interface at a seam; adapters satisfy it
+- **Stand-in**: a local substitute for a dependency (an in-memory database), written or already present
+- **Entry point**: one callable thing in a module's interface
 
 ## Deep vs shallow
 
@@ -112,3 +122,5 @@ Good interfaces make testing natural:
 
 - **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
 - **Exploring alternative interfaces**, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+
+Next step: go back to the skill that called this one; with no caller, tell the user which guide fits their question, or that the glossary was all they needed.
