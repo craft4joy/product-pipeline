@@ -115,7 +115,7 @@ target-types:
 
 issue-tracker: local
 publish: { spec-issue: off, wiki: off }
-baseline: { use: off, kept-current-by: spec }
+tech-documentation: { use: off, kept-current-by: spec }
 write-code: off
 """
 
@@ -1200,28 +1200,32 @@ def test_docs_keys():
     check("docs: defaults are workspace home and the PM as performer", d.get("docs") == {"home": "workspace", "kept-current-by": "pm"}, d.get("docs"))
     root, f = fresh()
     base = (root / "pipeline.yaml").read_text(encoding="utf-8")
-    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }", "baseline: { use: on, kept-current-by: docs }"))
+    put(root / "pipeline.yaml", base.replace("tech-documentation: { use: off, kept-current-by: spec }", "tech-documentation: { use: on, kept-current-by: docs }"))
     out = run(root, "status")
-    check("docs: baseline.use on with no baseline says so, with the place and the command",
-          bool(lines(out, "baseline.use is on but no baseline exists in baseline/")) and "/baseline create" in out, out)
-    check("docs: the missing baseline is in the json", json.loads(run(root, "status", "--json"))["baseline_missing"] == "baseline/")
-    put(root / "baseline/shop/sources.md", "# Sources\n\nLast checked: 2026-01-01\n")
+    check("docs: tech-documentation.use on with no tech-documentation says so, with the place and the command",
+          bool(lines(out, "tech-documentation.use is on but no tech-documentation exists in tech-documentation/")) and "/documentation create" in out, out)
+    check("docs: the missing tech-documentation is in the json", json.loads(run(root, "status", "--json"))["tech_documentation_missing"] == "tech-documentation/")
+    put(root / "tech-documentation/shop/sources.md", "# Sources\n\nLast checked: 2026-01-01\n")
     out = run(root, "status")
-    check("docs: no missing-baseline line once a baseline exists", "no baseline exists" not in out, out)
-    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }",
-        "docs: { home: code-repo, kept-current-by: builder }\nbaseline: { use: on, kept-current-by: docs }").replace("write-code: off", "write-code:\n  repo: repos/app"))
-    shutil.rmtree(root / "baseline")
+    check("docs: no missing-tech-documentation line once a tech-documentation exists", "no tech-documentation exists" not in out, out)
+    put(root / "pipeline.yaml", base.replace("tech-documentation: { use: off, kept-current-by: spec }",
+        "docs: { home: code-repo, kept-current-by: builder }\ntech-documentation: { use: on, kept-current-by: docs }").replace("write-code: off", "write-code:\n  repo: repos/app"))
+    shutil.rmtree(root / "tech-documentation")
     out = run(root, "status")
-    check("docs: with the code repo as home the baseline is looked for in its docs/",
-          bool(lines(out, "no baseline exists in repos/app/docs/baseline/")), out)
-    put(root / "repos/app/docs/baseline/shop/sources.md", "# Sources\n\nLast checked: 2026-02-02\n")
+    check("docs: with the code repo as home the tech-documentation is looked for in its docs/",
+          bool(lines(out, "no tech-documentation exists in repos/app/docs/tech-documentation/")), out)
+    put(root / "repos/app/docs/tech-documentation/sources.md", "# Sources\n\nLast checked: 2026-02-02\n")
     out = run(root, "status")
-    check("docs: a baseline in the code repo's docs/ is read", "Baseline shop — last checked 2026-02-02" in out and "no baseline exists" not in out, out)
-    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }", "baseline: { use: off, kept-current-by: spec }"))
-    check("docs: baseline.use off says nothing", "no baseline exists" not in run(root, "status"))
-    put(root / "pipeline.yaml", base.replace("baseline: { use: off, kept-current-by: spec }", "baseline: { use: on, kept-current-by: spec }"))
-    check("docs: the fold check still reads the workspace baseline folder",
-          "no baseline exists in baseline/" in run(root, "status"))
+    check("docs: a tech-documentation in the code repo's docs/ is read", "Tech-documentation app — last checked 2026-02-02" in out and "no tech-documentation exists" not in out, out)
+    put(root / "pipeline.yaml", base.replace("tech-documentation: { use: off, kept-current-by: spec }", "tech-documentation: { use: off, kept-current-by: spec }"))
+    check("docs: tech-documentation.use off says nothing", "no tech-documentation exists" not in run(root, "status"))
+    put(root / "pipeline.yaml", base.replace("tech-documentation: { use: off, kept-current-by: spec }", "tech-documentation: { use: on, kept-current-by: spec }"))
+    check("docs: the fold check still reads the workspace tech-documentation folder",
+          "no tech-documentation exists in tech-documentation/" in run(root, "status"))
+    put(root / "pipeline.yaml", base.replace("tech-documentation: { use: off, kept-current-by: spec }", "baseline: { use: on, kept-current-by: spec }"))
+    check("docs: an old baseline key is ignored: no missing line, no fold step",
+          "no tech-documentation exists" not in run(root, "status"), run(root, "status"))
+    check("docs: an old baseline key raises no profile flag", "baseline" not in run(root, "profile"), run(root, "profile"))
 
 
 def test_robust():
@@ -1267,8 +1271,8 @@ def test_small_fixes():
     (d / "pipeline.yaml").unlink()
     out = run(d, "status")
     check("migrations: no pipeline.yaml -> no migrations line", "Migrations open" not in out and json.loads(run(d, "status", "--json"))["migrations"] == [], out)
-    # workspace without UPSTREAM.md and baseline sources.md runs
-    check("product workspace: no UPSTREAM.md, no baseline sources.md -> runs, no such lines", "Upstream" not in out and "Baseline" not in out, out)
+    # workspace without UPSTREAM.md and tech-documentation sources.md runs
+    check("product workspace: no UPSTREAM.md, no tech-documentation sources.md -> runs, no such lines", "Upstream" not in out and "Tech-documentation" not in out, out)
     # F5: an idea picked up in full still in ideas/open/
     root, f = fresh()
     put(root / "ideas/open/0030-taken.md", idea("0030", "Taken", "ready"))
