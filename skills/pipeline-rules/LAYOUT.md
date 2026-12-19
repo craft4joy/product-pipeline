@@ -77,10 +77,11 @@ The one rule for every move between `open/` and `closed/`, of a feature folder, 
   - Implementation ticket (local tracker): `implementation-ticket/open/` for `open`, `claimed`; `implementation-ticket/closed/` for `done`
   - Idea: `ideas/open/` for `needs-triage`, `needs-info`, `ready`; `ideas/closed/` for `selected`, `wontfix`, `already-exists`, `merged`
 - A write that crosses a band moves the file or folder in the same operation as the write. A write inside a band, and a claim, does not move it. Moving back to an earlier state inside the same band does not move it
-- A band folder is created when its first entry arrives and removed when its last entry leaves
+- A band folder is created when its first entry arrives and removed when its last entry leaves; the mover removes the empty ones (`tickets/open/`, `implementation-ticket/open/`, the old feature folder) and any flat leftover, a file directly in `tickets/` or `implementation-ticket/` without a band folder, in the same operation
 - On a move, in the same operation, recompute:
   - every inbound relative link pointing into the moved file or tree, the map's Decisions so far line included
   - every outbound relative link of the moved files, for the new location
   - the correct relative path from linking file to target file, never a textual prefix swap
+- After the move, `python3 ../ask-matt/scripts/status.py links [<ID>]` from the repo root lists what could not be rewritten: links that do not resolve, empty band folders, flat leftovers. The script reads and reports, it never writes; the mover shows the list and fixes what is not frozen
 - Fix-on-next-touch: an entry reported as a band mismatch moves to its derived band, links recomputed, before other work on it
 - A link that points into a frozen feature now in `closed/` uses the `closed/` path; the frozen feature is not edited to repair it, and a link that cannot resolve is dropped from the file that holds it, not mended in the frozen one
