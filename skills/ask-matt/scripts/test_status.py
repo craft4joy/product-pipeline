@@ -1324,11 +1324,35 @@ def test_move_checks():
     check("move: a frozen feature is checked by the frozen rule, not here", "all checks passed" in run(root, "move", "F-7", "released"))
 
 
+def test_collect_before_freeze():
+    root, f = in_build()
+    t = f / "implementation-ticket/open/01-a.md"
+    put(t, "# 01: A\n\nStatus: open\nSpec rules: D-1\n\n## Decisions during the build\n\n<one dated line per behaviour>\n\n- 2026-12-09 rounds up\n\n## Test deviations\n")
+    out = run(root, "move", "F-12", "approval")
+    first = out.splitlines()[1]
+    check("collect: leaving build lists the uncollected build decisions first, with the lines",
+          "uncollected" in first and "01-a: - 2026-12-09 rounds up" in first and "placeholder" not in out and "<one dated" not in out, out)
+    f12 = feat(root)
+    check("collect: --json carries the uncollected lines", f12["uncollected_decisions"] == ["01-a: - 2026-12-09 rounds up"], f12)
+    put(f / "material/collect-log.md", "# Collect log \u2014 F-12\n\n## 2026-12-10\n\nHarvested: 2026-12-10\nSince: all\nTickets: none\n")
+    check("collect: a decision dated before the last harvest is collected", "uncollected" not in run(root, "move", "F-12", "approval"), run(root, "move", "F-12", "approval"))
+    put(t, "# 01: A\n\nStatus: open\nSpec rules: D-1\n\n## Decisions during the build\n\n- 2026-12-11 later\n")
+    check("collect: a decision dated after the last harvest is listed again", "01-a: - 2026-12-11 later" in run(root, "move", "F-12", "approval"))
+
+    root, f = in_build()
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1\n")
+    check("stale: an open ticket naming only active decisions is not flagged", "no longer active" not in json.dumps(feat(root)), feat(root))
+    sub(f / "reasons.md", r"^(## D-1 .*) \u2014 active", "\\1 \u2014 superseded by D-2")
+    f12 = feat(root)
+    check("stale: an open ticket naming a decision no longer active is flagged, names it, points at /to-tickets",
+          has(f12, "act", "01-a (D-1)", "/to-tickets F-12") and f12["implementation_tickets"]["stale"] == {"01-a": ["D-1"]}, f12)
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_collect_before_freeze):
             test()
     finally:
         for root in ROOTS:

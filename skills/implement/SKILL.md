@@ -15,6 +15,8 @@ Run typechecking regularly, single test files regularly, and the full test suite
 
 Once done, commit your work to the current branch.
 
+Write each behaviour you decided that the spec does not state as one dated line under `## Decisions during the build` in the implementation ticket (the lines `collect` reads).
+
 Then call the Skill tool with "code-review" to review the work. Commit any fixes on top.
 
 With the local issue tracker, claim the implementation ticket before any work and close it when done: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Implementation ticket lifecycle".

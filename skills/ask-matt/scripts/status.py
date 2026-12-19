@@ -1044,10 +1044,13 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     # implementation tickets
     issues = banded_files(folder / "implementation-ticket")
     open_issues = []
+    build_lines = []   # (ticket, line) under `## Decisions during the build`, local tracker only
     if profile["issue-tracker"] == "local":
         named = set()
         for path in issues:
             fields = header(read(path))[1]
+            build_lines += [(path.stem, l.strip()) for l in section(read(path), "Decisions during the build").splitlines()
+                            if l.strip() and not l.strip().startswith("<")]
             named |= {d.upper() for d in DECISION_ID.findall(fields.get("spec rules", ""))}
             status = fields.get("status", "open").lower()
             if status not in DONE_WORDS:
@@ -1061,6 +1064,18 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             text = f"{len(open_issues)} of {len(issues)} implementation tickets open: {', '.join(open_issues)}"
             add(leftover, text) if frozen else facts.append(text)
         if issues:
+            # a spec changed after the tickets exist: an open ticket that names a decision no longer active is stale
+            inactive = {r["id"] for r in reasons if not r["active"]}
+            stale = {}
+            for path in issues:
+                if path.name in {p + ".md" for p in open_issues}:
+                    ids = sorted({d.upper() for d in DECISION_ID.findall(header(read(path))[1].get("spec rules", ""))} & inactive)
+                    if ids:
+                        stale[path.stem] = ids
+            out["implementation_tickets"]["stale"] = stale
+            if stale:
+                todo(act, "implementation ticket(s) name a decision that is no longer active: "
+                          + "; ".join(f"{k} ({', '.join(v)})" for k, v in sorted(stale.items())), f"/to-tickets {fid}")
             active = [(r["id"], "known-gap" in r["meta"].lower()) for r in reasons if r["active"]]
             # a known gap is "left as it is": nothing to build, so no implementation ticket has to name it
             bare = [d for d, gap in active if d not in named and not gap]
@@ -1081,6 +1096,9 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     if out["in_build"]:
         harvested = DATE.findall(" ".join(re.findall(r"^Harvested:.*$", read(folder / "material" / "collect-log.md"), re.M)))
         out["last_collect"] = max(harvested) if harvested else None
+        # build decision lines a collect has not read: dated after the harvest point, or undated (D-02, ticket 17)
+        out["uncollected_decisions"] = [f"{t}: {l}" for t, l in build_lines
+                                        if not harvested or not DATE.search(l) or max(DATE.findall(l)) > out["last_collect"]]
         when = f"last collected {out['last_collect']}" if harvested else "never collected"
         add(optional, f"decisions made while building: {when}", f"/collect {fid}")
         if not harvested and out["implementation_tickets"]["total"]:
@@ -1283,9 +1301,12 @@ def move_checks(f, profile, to_state):
     if building and f.get("spec") and not it.get("total"):
         fail("no-implementation-tickets", "no implementation tickets", "the build works from tickets, not the spec file",
              f"/to-tickets {fid}, or move anyway")
-    if handover and f.get("in_build") and not f.get("last_collect"):
-        fail("uncollected", "build decisions never collected", "the spec stays true to what was built",
-             f"/collect {fid}, or move anyway")
+    pending = f.get("uncollected_decisions") or []
+    if (leaving(profile.get("build-state") or "") or handover) and f.get("in_build") and (pending or not f.get("last_collect")):
+        text = (f"{len(pending)} build decision(s) not collected: " + "; ".join(pending)) if pending else "build decisions never collected"
+        # listed first: what the builders decided is what the spec lacks before it freezes
+        failed.insert(0, {"name": "uncollected", "kind": "script", "text": text,
+                          "protects": "the spec stays true to what was built", "proceed": f"/collect {fid}, or move anyway"})
     if handover and it.get("open"):
         fail("implementation-tickets-open", f"{it['open']} implementation ticket(s) still open",
              "nothing can be repaired after the freeze", "finish them, or move anyway")
