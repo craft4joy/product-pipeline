@@ -162,6 +162,7 @@ The pipeline applies established practices under its own names. One line each: t
 | Mistake-proof interfaces | Poka-yoke / ACI | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
 | Context engineering | Context engineering | Anthropic, [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) |
 | Undo over confirm | Reversibility | NN/g, [Confirmation Dialogs](https://www.nngroup.com/articles/confirmation-dialog/) |
+| Throwaway prototype | Spike solution | Extreme Programming, [Create a Spike Solution](https://www.extremeprogramming.org/rules/spike.html) |
 | Test on every target model | Model-matrix testing | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
 | Warning-fatigue budget | Warning habituation | Anderson et al., [CHI 2015](https://dl.acm.org/doi/10.1145/2702123.2702322) |
 
