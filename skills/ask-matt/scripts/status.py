@@ -576,6 +576,7 @@ def read_tickets(folder, times):
             "supersedes_claims": _claims(f.get("supersedes", ""), folder.name),
             "answer_ids": [i.upper() for i in ANSWER_ID.findall(answer)],
             "marker_ids": [i.upper() for i in re.findall(r"^\s*-\s*([A-Za-z]+-\d+):\s*no reason recorded", answer, re.M | re.I)],
+            "record_ids": [i.upper() for i in re.findall(r"^\s*-\s*([A-Za-z]+-\d+):\s*answered from the record", answer, re.M | re.I)],
         })
     return tickets
 
@@ -1100,6 +1101,15 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     if spec and pos >= states.index("finished") and not out["implementation_tickets"]["total"]:
         add(act, "finished spec without implementation tickets", f"/to-tickets {fid}")
 
+    # decisions per feature, and decisions answered from the record (D-05: countable)
+    ids = {i for t in tickets for i in t["answer_ids"] + t["marker_ids"]}
+    from_record = {i for t in tickets for i in t["record_ids"]} & ids
+    out["decisions"] = {"count": len(ids), "from_record": len(from_record)}
+    if ids:
+        facts.append(f"decisions: {len(ids)}, {len(from_record)} answered from the record")
+    out["promotion_pass"] = bool(re.search(r"^.*\bpromotion pass\b", map_text, re.M | re.I))
+    out["validate_record"] = bool(list((folder / "material").glob("validate-*.md"))) if (folder / "material").is_dir() else False
+
     # collect
     if out["in_build"]:
         harvested = DATE.findall(" ".join(re.findall(r"^Harvested:.*$", read(folder / "material" / "collect-log.md"), re.M)))
@@ -1305,7 +1315,7 @@ def docs_facts(root, profile, f, folders):
     return facts
 
 
-def move_checks(f, profile, to_state, docs=None):
+def move_checks(f, profile, to_state, docs=None, root=None):
     """The failed checks of moving feature status `f` to `to_state`: [{name, kind, text, protects, proceed}].
 
     Forward moves only (a move back checks nothing); every jump counts, by the position of the target."""
@@ -1377,6 +1387,19 @@ def move_checks(f, profile, to_state, docs=None):
     if handover and it.get("total") and it.get("open") is None:
         fail("implementation-tickets-unknown", "implementation ticket states are in the tracker, not derivable here",
              "nothing can be repaired after the freeze", "the PM says whether they are done", kind="ask")
+    if handover and f.get("decisions", {}).get("count") and not f.get("promotion_pass"):
+        fail("no-promotion-pass", "the promotion pass did not run",
+             "the same reason in several features stays a feature reason, never a rule",
+             "run the promotion pass (domain-modeling, PROMOTION-PASS.md), or move anyway")
+    # checkable process rules of a workspace that keeps them in rules/ (maintainer workspace)
+    rules = Path(root) / "rules" if root else None
+    if rules and (rules / "pipeline-change.md").exists() and building and f.get("decisions", {}).get("count") \
+            and not f.get("validate_record"):
+        fail("no-validate-record", "no validate record (material/validate-<date>.md)",
+             "rules/pipeline-change.md: five checks before build", "run the validate pass and write its record, or move anyway")
+    if rules and (rules / "release.md").exists() and handover:
+        fail("version-bump", "version bump not confirmed", "rules/release.md: bumps are part of every pipeline change",
+             "the PM says whether `scripts/versions.sh --check` passes", kind="ask")
     return failed
 
 
@@ -1398,7 +1421,7 @@ def move_mode(root, profile, times, folders, wanted, to_state, as_json):
         print(f"'{to_state}' is not a state of the profile ({', '.join(profile['_states'])})", file=sys.stderr)
         return 2
     f = feature_status(match[0], profile, times, root, run_at=datetime.datetime.now(), trail=trail_index(root, times))
-    failed = move_checks(f, profile, to_state, docs_facts(root, profile, f, folders))
+    failed = move_checks(f, profile, to_state, docs_facts(root, profile, f, folders), root)
     if as_json:
         print(json.dumps({"feature": f["id"], "from": f["state"], "to": to_state, "failed": failed}, indent=2, ensure_ascii=False))
     else:

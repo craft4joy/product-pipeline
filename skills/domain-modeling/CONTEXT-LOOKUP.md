@@ -15,7 +15,8 @@ Higher tiers first.
 7. **Topic precedents** — newest active entries with a matching topic from any other feature
 8. **Baseline** — `baseline/`, when the profile uses one: what ships today
 
-- Tiers 6 and 7 together: at most 5 entries per topic
+- Tiers 6 and 7 together: at most 5 entries per topic; tier 6 (core, overlapping targets) comes first and is never cut by tier 7
+- Neighbours are found by more than a topic's spelling: besides the topic match, an entry is offered when it shares a target with this feature, or when its title or reason shares at least two significant words with the question being put (grep the question's key words over `reasons.md` titles and reasons); such entries count toward the cap of their topic, or toward a cap of 5 in all when they have none
 - A superseded or overtaken decision is shown with its status and its successor, never as active, and never offered as the recommended answer
   - Status is read from the entry heading (`superseded by D-x`) and, for a decision whose feature is frozen, from the `Supersedes:` headers of later features' decision tickets (`grep -rn "^Supersedes:" features/*/*/tickets/*/*.md`, claims qualified `F-01 D-02`); the frozen feature itself is not changed (`../wayfinder/STATE.md`, "The frozen rule")
   - A decision claimed by a `Supersedes:` line is superseded by that decision ticket's decision even where its own entry heading still says `active`
