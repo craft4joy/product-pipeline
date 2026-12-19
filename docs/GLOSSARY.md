@@ -57,7 +57,7 @@ _Avoid_: layout version, schema version
 
 **Idea**:
 A wish or problem before any feature exists, one file at `ideas/<band>/<NNNN>-<slug>.md`, from capture through triage to selection. It carries demand, scope and targets.
-_Avoid_: request, wish, enhancement issue
+_Avoid_: request, wish
 
 **Baseline**:
 What the product does today, every fact with its source and an evidence tag. Optional (`baseline.use`); kept current as the profile says: `spec` folds each frozen feature's behaviour in at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names.
@@ -82,13 +82,72 @@ _Avoid_: audit, review
 A question the profile's `gates` set on a feature state. A **Decision ticket** that reaches that state is triaged against it in grilling, and if it fails it goes to the profile's `deferred-outcome`.
 
 **Frontier**:
-Every decision whose prerequisites are already settled, so it can be asked now without guessing at answers not yet heard. For **Decision tickets** these are the ones whose blockers are all settled; grilling asks the whole frontier in one numbered set of questions.
+Every item whose blockers are all settled, so it can be worked now. For **Decision tickets** these can be asked now without guessing at answers not yet heard, and grilling asks the whole frontier in one numbered set of questions; for **Implementation tickets** they are ready to be built, and `implement-spec` and `to-tickets` work them.
 
 **Catch-up**:
 `/wayfinder catch-up <ID>`, which brings a feature's records and spec level with what was built or decided elsewhere. It is used after the spec fell behind, or when adopting a feature specified outside the pipeline.
 
 **Collector**:
 A read-only source of **decision tickets**: review comments on the published spec, decisions made while building, test deviations. `collect` reads them.
+
+**Workspace**:
+The folder the pipeline runs in: it holds `pipeline.yaml`, `features/`, `ideas/`, and `repos/`. Where a skill says "read-only outside the workspace", it means this folder, not the **Code repos**.
+_Avoid_: repo (alone), project folder
+
+**Code repo**:
+A git checkout of the product's code under `repos/`, listed in `repos.txt`. The write-code skills work in the one the profile names as `write-code.repo`; the pipeline otherwise only reads it.
+_Avoid_: repo (alone), codebase folder
+
+**Band**:
+`open` or `closed`, the folder a feature, **decision ticket**, **implementation ticket** or **idea** sits in, derived from its `State:` or `Status:`; the move rules are in `pipeline-rules/LAYOUT.md`, "Band moves".
+_Avoid_: bucket, stage
+
+**Spec issue**:
+The one **issue** in the **Issue tracker** that holds the published copy of a **Spec**; the local tracker has none. `publish` keeps it in step.
+_Avoid_: epic (a Jira issue type that may carry it)
+
+**Wiki page**:
+The second, optional published copy of a **Spec**, one per feature, on the wiki the profile's `publish.wiki` names.
+
+**Outward copy**:
+A **Spec issue** or **Wiki page**: the published copy of a **Spec**. The generated file stays the home; `publish` keeps the copy in step and nothing is edited there by hand.
+
+**Test plan**:
+`features/<band>/<ID>/tests/test-plan.md`, written by `spec-test plan` from the **Spec** alone: a list of **cases**, each naming the rule or decision it covers.
+
+**Case**:
+One entry of a **Test plan**: a check of one expected behaviour of the **Spec**, with an id, the rule or decision it covers and the expectation.
+
+**Test run**:
+`features/<band>/<ID>/tests/test-run-N.md`, written by `spec-test run`: one **Verdict** per due **Case**, checked against the delivered build.
+
+**Verdict**:
+The result of one **Case** in a **Test run**, exactly one of the values in `spec-test/VERDICTS.md`, with its evidence.
+
+**Spec half**:
+The part of `auto-build`'s **Chain** that runs while the feature is still in `specification`: `to-spec`, `check` and `spec-test plan`.
+
+**Build move**:
+The step of `auto-build` that moves a feature from `specification` to the profile's `build-state` marker; it runs only when the **Spec half** leaves nothing open. Wayfinder's state rules own the move (`wayfinder/STATE.md`).
+
+**Chain**:
+`auto-build`'s fixed order of steps from spec to tested build: the **Spec half**, the **Build move**, `to-tickets`, `implement-spec`, `spec-test run`.
+
+**Integration branch**:
+The one git branch in the **Code repo** on which `implement-spec` merges the work of all its **implementer subagents**; with a draft PR it is the PR's branch.
+
+**Context pointer**:
+A reference held in an agent's context that names out-of-context material and the condition for reaching it (`writing-for-agents`). A **Navigation pointer** is one in `CLAUDE.md` or `AGENTS.md` that tells the agent where to find files.
+
+**Navigation pointer**:
+A **Context pointer** that helps an agent find the right files, as `retro` proposes them.
+
+**Module**, **Interface**, **Depth**, **Seam**, **Adapter**, **Leverage**, **Locality**:
+The architecture vocabulary of the write-code skills, defined once in `codebase-design/SKILL.md`, "Glossary"; `improve-codebase-architecture` and `code-review` use these words exactly.
+_Avoid_: component, service, API, boundary
+
+**User-invoked skill**:
+A skill only the PM can start by typing its name; no other skill can call it (`writing-for-agents/SKILL-MECHANICS.md`).
 
 **Known gap**:
 A decision "left as it is", tagged `· known gap` on its Answer heading and rendered by `to-spec` under Known gaps. It needs no implementation ticket.
@@ -117,6 +176,8 @@ Legacy-ignore lines stay and are never findings: `Round:`, `## Rounds`, `Gate: p
 
 ## Flagged ambiguities
 
-- "ticket" alone is never written: say "decision ticket" (planning) or "implementation ticket" (build).
-- Always say "reason".
+- "ticket" alone is never written: say "decision ticket" (planning) or "implementation ticket" (build). The `lint` check finds it (`check/LINT.md`, group `retired`).
+- "repo" alone is never written: say **Workspace** for the pipeline folder or **Code repo** for a code checkout; name the profile key (`write-code.repo`) where a skill needs the checkout.
+- "reason" is the word for why a decision was taken; never "rationale" or "motivation". The record is `reasons.md`.
+- "frontier" has one meaning, the set of items whose blockers are all settled; it applies to decision tickets (grilling) and to implementation tickets (build).
 - "state" names both the feature's lifecycle state and an idea's state **Triage role**; the **Profile** fixes the feature states.

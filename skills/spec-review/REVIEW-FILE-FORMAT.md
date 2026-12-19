@@ -34,7 +34,7 @@
 - `<kind>`: `unanswered`, `objection`, `change`, `rule-conflict`, `re-raise`
 - Quote block: the exact passage, then the heading path; the quote is the anchor
 - `Ask:` one product ask per remark; a comment with several asks becomes several remarks
-- `Record:` what the lookup found, as a link (decision id, rule section, `out-of-scope.md` entry, Known gaps item) or `none`; never the reason restated; a decision id links to `reasons.md` without an anchor (`../domain-modeling/REASONS-FORMAT.md`, "Linking to an entry")
+- `Record:` what the lookup found, as a link (decision id, rule section, `out-of-scope.md` entry, Known gaps item) or `none`; never the reason restated; a decision id links to `reasons.md` without an anchor; a decision with no entry (no-reason marker) links its decision ticket instead, e.g. `[D-24](../tickets/closed/07-….md)` (`../domain-modeling/REASONS-FORMAT.md`, "Linking to an entry")
 - `Reviewer's reason:` required for `objection`, `change` and `re-raise`
 - `Re:` the earlier remark's id, only on a follow-up after `status`
 - `Decision ticket:` the link, added once filed

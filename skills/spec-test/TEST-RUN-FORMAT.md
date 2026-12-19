@@ -41,7 +41,7 @@ Code: billing @ main a1b2c3d (2026-12-10)
 ## Rules
 
 - `Scope:` `full`, or `change <ref>` for a run of the `change` mode
-- `Spec as of:` the timestamp in the spec's header, copied exactly ([../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp"); the plan the run used carries the same string
+- `Spec as of:` the spec's timestamp, copied as [../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp", says; the plan the run used carries the same string
 - `Code:` per code location its branch, commit and commit date
 - Verdicts and evidence: [VERDICTS.md](VERDICTS.md)
 - One row per due case; `not due` cases are counted in the summary and listed by id below the table

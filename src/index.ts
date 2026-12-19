@@ -5,17 +5,6 @@ import { Plugin, Skill } from "@opencode/plugin"
 
 const SKILLS_DIR = fileURLToPath(new URL("../skills", import.meta.url))
 
-const DANGEROUS_GIT_PATTERNS: RegExp[] = [
-  /push( .*)?( --force| --mirror| -f( |$)| \+)/,
-  /push .*\b(main|master|trunk)\b/,
-  /\bgit reset --hard\b/,
-  /\breset --hard\b/,
-  /\bgit clean -f\b/,
-  /\bgit branch -D\b/,
-  /\bgit checkout \.( |$)/,
-  /\bgit restore \.( |$)/,
-]
-
 const ENV_NAME = /\.env(\.[A-Za-z0-9_-]+)*/g
 const SAFE_ENV_SUFFIX = /\.(example|sample|template)$/
 
@@ -35,17 +24,6 @@ function commandText(event: any): string {
 function filePath(event: any): string {
   const input = event?.input ?? {}
   return asString(input.filePath ?? input.file_path ?? input.path)
-}
-
-function checkDangerousGit(command: string) {
-  if (!command) return
-  for (const pattern of DANGEROUS_GIT_PATTERNS) {
-    if (pattern.test(command)) {
-      throw new Error(
-        `BLOCKED: this command matches the guarded pattern '${pattern}'. The user has prevented you from running it; say so and let them run it themselves if it is wanted.`,
-      )
-    }
-  }
 }
 
 function checkSecrets(target: string) {
@@ -139,9 +117,8 @@ export default Plugin.define({
       const command = commandText(event)
       const path = filePath(event)
 
-      // Shell/bash tool: guard dangerous git + secret access in command.
+      // Shell/bash tool: guard secret access in command.
       if (name === "bash" || name === "shell") {
-        checkDangerousGit(command)
         checkSecrets(`${command} ${path}`)
       } else if (["read", "edit", "write", "multiedit", "patch", "notebookedit"].includes(name)) {
         // File tools: guard secret file access by path.

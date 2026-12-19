@@ -57,9 +57,9 @@ Done when: every item from step 2 maps to a case id; every case names the rule o
 
 ## Run
 
-Needs read access to the code of the delivered build. None → say so and stop.
+Needs read access to the code of the delivered build: the `write-code.repo` checkout, at the branch or commit the PM names. None → say so and stop.
 
-1. **Snapshot**: `tests/test-plan.md` (older than the spec → run Plan first), the spec, and per code location its branch and newest commit
+1. **Snapshot**: `tests/test-plan.md` (older than the spec → run Plan first), the spec, and per code repo (`write-code.repo`) its branch and newest commit
 2. **Due cases**: when implementation tickets are readable, a case whose implementation tickets are all unfinished is `not due` and gets no verdict; otherwise every case is due
 3. **Fan out**: one read-only sub-agent per spec area, in parallel, each with a fresh context window: [RUN-BRIEF.md](RUN-BRIEF.md)
 4. **Verdict** per due case, exactly one: [VERDICTS.md](VERDICTS.md); an area that came back with verdicts lacking evidence is dispatched again

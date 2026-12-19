@@ -142,6 +142,6 @@ Visible in the rendered document, in capitals, so that none is published by acci
 
 `<!-- from: D-23, D-24 -->`, on the line below a task heading or a question.
 
-- The decision ids of the behaviour rules and acceptance scenarios the passage rests on
+- The decision ids of the behaviour rules and acceptance scenarios the passage rests on; a decision with no `reasons.md` entry has its id all the same and is traced like any other
 - Read by Update to find the passages a change touches; never shown in the rendered document
 - A copy handed out as raw text: the PM strips the comments first; say so in the report for an external audience
