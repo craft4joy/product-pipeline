@@ -58,7 +58,7 @@
     },
     {
       "name": "collect",
-      "version": "3",
+      "version": "4",
       "files": [
         "COLLECT-LOG-FORMAT.md",
         "SKILL.md"
@@ -83,6 +83,15 @@
         "REASONS-FORMAT.md",
         "RULE-FORMAT.md",
         "SKILL.md"
+      ]
+    },
+    {
+      "name": "git-guardrails-claude-code",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/block-dangerous-git.sh"
       ]
     },
     {
@@ -143,7 +152,9 @@
         "LIFECYCLE.md",
         "PROFILE.md",
         "SKILL-RULES.md",
-        "SKILL.md"
+        "SKILL.md",
+        "scripts/compare_copies.py",
+        "scripts/test_compare_copies.py"
       ]
     },
     {
@@ -174,7 +185,7 @@
     },
     {
       "name": "research",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
