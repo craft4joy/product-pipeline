@@ -259,7 +259,7 @@ Then, only for what the answers need:
 
 Check the written docs: run `python3 ../pipeline-rules/scripts/compare_copies.py docs-agents --root <repo root>`. Done when it prints no difference (an unused file, a missing one, or a file drifted from its template: fix it).
 
-Check the profile: run the status script of the `ask-matt` skill (`../ask-matt/scripts/status.py status --root <repo root>`, with `python3`). Done when it prints no note about the profile.
+Check the profile: run the status script of the `ask-matt` skill (`../ask-matt/scripts/status.py status --root <repo root>`, with `python3`). Then `python3 ../ask-matt/scripts/status.py profile --root <repo root>`: it checks marker order, every key against the Keys table, placeholders, the tracker's remote and keys no step performs. Done when it prints `Profile: all checks passed`; a failed check is fixed or named to the user, never skipped.
 
 ### 5. Done
 

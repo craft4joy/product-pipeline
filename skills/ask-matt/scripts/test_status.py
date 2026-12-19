@@ -1452,11 +1452,43 @@ def test_links_mode():
     run(root, "links", "F-99", code=2)
 
 
+def test_profile_checks():
+    mod = load_module()
+    table = re.search(r"## Keys\n(.*?)\n## ", PROFILE_DOC.read_text(encoding="utf-8"), re.S).group(1)
+    keys = re.findall(r"^\| `([a-z-]+)` \|", table, re.M)
+    check("profile checks: PROFILE_KEYS equal the Keys table", keys == mod.PROFILE_KEYS, keys)
+    root, f = fresh()
+    out = run(root, "profile")
+    check("profile checks: a coherent profile passes", "Profile: all checks passed" in out, out)
+    check("profile checks: status prints no profile note for it", "profile check" not in run(root, "status"))
+    both = PROFILE.replace("downstream: [delivery, approval, released]", "downstream: []").replace("build-state: delivery", "build-state: finished").replace("truth-handover: released", "truth-handover: finished")
+    put(root / "pipeline.yaml", both)
+    out = run(root, "profile")
+    check("profile checks: handover not after build (the old minimal) is marker-order", "marker-order" in out and "protects:" in out, out)
+    check("profile checks: the failure is also a status note", "Note: profile check marker-order" in run(root, "status"))
+    put(root / "pipeline.yaml", PROFILE.replace("tracking-from: review", "tracking-from: released"))
+    check("profile checks: tracking-from after build-state", "marker-order" in run(root, "profile"))
+    put(root / "pipeline.yaml", PROFILE + "\ngrilling: on\npush: allowed\n")
+    out = run(root, "profile")
+    check("profile checks: dropped keys are unknown keys", "'grilling'" in out and "'push'" in out, out)
+    put(root / "pipeline.yaml", PROFILE + "\nissue-tracker: gitlab\npublish: { wiki: on, space: <SPACE_KEY> }\n")
+    out = run(root, "profile")
+    check("profile checks: placeholder and tracker without remote and wiki without publish.md",
+          all(w in out for w in ("placeholders", "<SPACE_KEY>", "tracker-remote", "no-performer")), out)
+    put(root / "pipeline.yaml", PROFILE + "\ndocs: { home: workspace, kept-current-by: builder }\n")
+    check("profile checks: builder with write-code off has no performer", "no-performer" in run(root, "profile"))
+    put(root / "pipeline.yaml", PROFILE + "\ngates:\n  nowhere: a question?\n")
+    check("profile checks: a gate on no state", "gate-state" in run(root, "profile"))
+    for name in ("default", "minimal"):
+        shutil.copy(HERE.parent.parent / "setup-product-pipeline" / "profiles" / f"{name}.yaml", root / "pipeline.yaml")
+        check(f"profile checks: the {name} preset is coherent", "all checks passed" in run(root, "profile"), run(root, "profile"))
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks, test_collect_before_freeze, test_links_mode):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks, test_collect_before_freeze, test_links_mode, test_profile_checks):
             test()
     finally:
         for root in ROOTS:

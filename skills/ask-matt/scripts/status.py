@@ -4,6 +4,7 @@
 Usage:
   status.py F-12                 one feature: where it stands, what is still to do
   status.py status               every feature, the ideas and the backlog
+  status.py profile              profile coherence checks: marker order, keys, placeholders, tracker, performers
   status.py next [F-12]          one line: the next skill and its argument (no id: the one open feature)
   status.py links [F-12]         after a band move: relative links that do not resolve, empty band folders, flat leftovers
   status.py status --target "customer: Acme"
@@ -60,6 +61,10 @@ DEFAULTS = {
     "id-pattern": "F-{n}",
 }
 MARKERS = ["tracking-from", "build-state", "truth-handover"]
+# the Keys table of pipeline-rules/PROFILE.md (a test keeps the two equal)
+PROFILE_KEYS = ["downstream", "tracking-from", "build-state", "truth-handover", "gates", "target-types", "deferred-outcome",
+                "issue-tracker", "publish", "baseline", "docs", "write-code", "git", "user-docs", "feature-word", "id-pattern",
+                "pipeline-version"]
 DONE_WORDS = {"done", "closed"}
 CHECK_KINDS = ("cross-effects", "quality")  # the per-feature kinds of the check skill
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
@@ -213,8 +218,72 @@ def load_profile(root):
                 notes.append(f"{marker} is not set in the profile and its default is not one of the states")
             profile[marker] = None
     profile["_states"] = states
+    profile["_given"] = given
     profile["_notes"] = notes
+    profile["_checks"] = profile_checks(root, profile) if path.is_file() else []
+    notes.extend(f"profile check {c['name']}: {c['text']}; protects: {c['protects']}; to proceed: {c['proceed']}" for c in profile["_checks"])
     return profile
+
+
+# ---------- profile coherence checks (same shape as move_checks; D-02) ----------
+
+def profile_checks(root, profile, bump=False):
+    """The failed coherence checks of pipeline.yaml: [{name, kind, text, protects, proceed}]. Writes nothing."""
+    given, states, failed = profile.get("_given") or {}, profile["_states"], []
+
+    def fail(name, text, protects, proceed):
+        failed.append({"name": name, "kind": "script", "text": text, "protects": protects, "proceed": proceed})
+
+    edit = "edit pipeline.yaml, or /setup-product-pipeline"
+    tf, bs, th = (profile.get(m) for m in MARKERS)
+    if tf and bs and th:
+        pos = states.index
+        if pos(bs) < pos("finished"):
+            fail("build-state", f"build-state '{bs}' is before `finished`", "a spec is built only once it is finished", edit)
+        elif pos(th) <= pos(bs):
+            fail("marker-order", f"truth-handover '{th}' is not after build-state '{bs}': the spec freezes before it is built",
+                 "a build needs a spec that is still open to repair", edit)
+        elif pos(tf) > pos(bs):
+            fail("marker-order", f"tracking-from '{tf}' is after build-state '{bs}'", "the changelog covers the build", edit)
+    for key in given:
+        if key not in PROFILE_KEYS:
+            fail("unknown-key", f"key '{key}' is not in the Keys table of PROFILE.md", "an unknown key is read by no skill", f"remove '{key}' from pipeline.yaml")
+    text = ""
+    try:
+        text = (root / "pipeline.yaml").read_text(encoding="utf-8")
+    except OSError:
+        pass
+    left = sorted({m for line in text.splitlines() for m in re.findall(r"<[^<>\n]+>", _strip_comment(line))})
+    agents = root / "docs" / "agents"
+    for md in sorted(agents.glob("*.md")) if agents.is_dir() else []:
+        left += [f"{md.name}: {m}" for m in sorted(set(re.findall(r"<[A-Z][A-Z0-9_]*>", read(md))))]
+    if left:
+        fail("placeholders", "unresolved placeholder(s): " + ", ".join(left), "a placeholder is no setting", "/setup-product-pipeline fills them")
+    tracker = str(profile.get("issue-tracker"))
+    if tracker in ("github", "gitlab"):
+        r = subprocess.run(["git", "-C", str(root), "remote"], capture_output=True, text=True)
+        if r.returncode or not r.stdout.strip():
+            fail("tracker-remote", f"issue-tracker is '{tracker}' but the repo has no git remote", "tickets cannot reach the tracker", f"add the remote, or set issue-tracker: local")
+    wc, docs, base = profile.get("write-code"), profile.get("docs") or {}, profile.get("baseline") or {}
+    writes = isinstance(wc, dict)
+    if isinstance(docs, dict) and docs.get("kept-current-by") == "builder" and not writes:
+        fail("no-performer", "docs.kept-current-by is builder but write-code is off: no build step runs", "permanent docs get no writer", "set write-code, or docs.kept-current-by: pm")
+    if isinstance(docs, dict) and docs.get("home") == "code-repo" and not (writes and wc.get("repo")):
+        fail("no-performer", "docs.home is code-repo but write-code.repo is not set", "the docs have no home", "set write-code.repo, or docs.home: workspace")
+    if writes and not wc.get("repo"):
+        fail("no-performer", "write-code is a map without repo", "the write-code skills have no checkout to work in", "set write-code.repo")
+    if isinstance(profile.get("publish"), dict) and profile["publish"].get("wiki") == "on" and not (root / "docs/agents/publish.md").is_file():
+        fail("no-performer", "publish.wiki is on but docs/agents/publish.md is missing", "nothing says how to publish", "/setup-product-pipeline")
+    for state in (profile.get("gates") or {}) if isinstance(profile.get("gates"), dict) else []:
+        if state not in states:
+            fail("gate-state", f"gate for '{state}', which is not a state", "a gate on no state is never asked", edit)
+    rc = root / "scripts" / "release-check.py"
+    if bump and rc.is_file():  # slow (git): only the `profile` mode
+        r = subprocess.run([sys.executable, str(rc), "--repo", str(root)], capture_output=True, text=True)
+        for line in r.stdout.splitlines():
+            if line.startswith("problem:") and "bump" in line:
+                fail("version-bump", line[len("problem:"):].strip(), "a changed skill reaches users under its old version", "./scripts/versions.sh")
+    return failed
 
 
 # ---------- file helpers ----------
@@ -1566,6 +1635,13 @@ def main():
         return next_mode(root, profile, times, folders, args.feature)
     if args.what.lower() == "links":
         return links_mode(root, folders, args.feature, args.json)
+    if args.what.lower() == "profile":
+        checks = profile_checks(root, profile, bump=True)
+        n = len(checks)
+        print(f"Profile: {n} check(s) to look at" if n else "Profile: all checks passed")
+        for c in checks:
+            print(f"- {c['name']}: {c['text']}; protects: {c['protects']}; to proceed: {c['proceed']}")
+        return 0
     if args.what.lower() == "move":
         if not (args.feature and args.to_state):
             ap.error("move needs a feature id and a state: status.py move <ID> <state>")
