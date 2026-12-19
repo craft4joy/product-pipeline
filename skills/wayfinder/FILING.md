@@ -1,6 +1,6 @@
 # Filing findings as decision tickets
 
-How a skill that finds something puts it on a feature's map. The single definition; `check`, `spec-review`, `collect`, `spec-test`, `triage` and the write-code skill `code-review` all use this one. The PM's own filing through `wayfinder` is in [SKILL.md](SKILL.md), "File items"; this file adds only what a filing skill does differently from the PM.
+How a skill that finds something puts it on a feature's map. The single definition; `check`, `spec-review`, `collect`, `spec-test`, `triage` and the write-code skill `code-review` all use this one. The PM's own filing through `wayfinder` ([SKILL.md](SKILL.md), "File items") links steps 3 to 5 here; its `Origin:` is `pm`.
 
 ## Origins
 
