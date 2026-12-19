@@ -23,4 +23,4 @@ Then call the Skill tool with "code-review" to review the work. Commit any fixes
 
 With the local issue tracker, claim the implementation ticket before any work and close it when done: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Implementation ticket lifecycle". After the claim and again after the close, open the ticket and confirm its `Status:` and its folder (`open/` or `closed/`) match; if they do not, stop and report.
 
-End with the next-step line ([../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step").
+Your last line is the next step: [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step".
