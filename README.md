@@ -138,6 +138,7 @@ The pipeline applies established practices under its own names. One line each: t
 | Definition of Ready and Done | Definition of Done | Schwaber and Sutherland, [Scrum Guide](https://scrumguides.org/scrum-guide.html) |
 | Specification by example | Specification by Example | Adzic, [Specification by Example](https://gojko.net/books/specification-by-example/) |
 | Collect build decisions | Living documentation | Adzic, [Specification by Example](https://gojko.net/books/specification-by-example/) |
+| Spec copy follows the file | Docs as code | Write the Docs, [Docs as Code](https://www.writethedocs.org/guide/docs-as-code/) |
 | ReAct | ReAct | Yao et al., [arXiv 2210.03629](https://arxiv.org/abs/2210.03629) |
 | Deterministic over prose | Deterministic enforcement | Anthropic, [Claude Code best practices](https://code.claude.com/docs/en/best-practices) |
 | Skill evals | Evaluation-driven development | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
