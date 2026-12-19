@@ -12,8 +12,9 @@
 #
 # At the end, captured values are printed as KEY=VALUE for the agent to parse.
 #
-# `capture` prints its value back to the terminal, where the agent reads it,
-# so capture observations, and leave signing in to the user as a `step`.
+# The captured values are printed at the end, where the agent reads them:
+# capture observations only, never secrets. Leave signing in to the user as a `step`.
+# Needs a terminal: `read` fails at end of input, and `set -e` then exits.
 
 set -euo pipefail
 
