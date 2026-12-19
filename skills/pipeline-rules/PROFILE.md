@@ -1,6 +1,6 @@
 # Profile
 
-`pipeline.yaml` at the repo root. One team's instance of the pipeline. Skills read keys and markers from it; no skill carries a state name, gate question or target type of its own.
+`pipeline.yaml` at the workspace root. One team's instance of the pipeline. Skills read keys and markers from it; no skill carries a state name, gate question or target type of its own.
 
 ## Keys
 
@@ -83,9 +83,9 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 
 - `gates`: state name → a question, one entry per state; no `any` key, a gate for every state is written once per state
 - The gate applies to a decision ticket whose `State:` line holds a state that has a gate
-- Grilling asks it per ticket (`../grill-with-docs/SKILL.md`, "Triage by the gate"); the agent suggests, the PM decides and has the last word
-- A ticket that fails is ruled out of scope, goes to `deferred-outcome`, or is not done
-- Filing never asks a gate; the ticket records no gate result
+- Grilling asks it per decision ticket (`../grill-with-docs/SKILL.md`, "Triage by the gate"); the agent suggests, the PM decides and has the last word
+- A decision ticket that fails is ruled out of scope, goes to `deferred-outcome`, or is not done
+- Filing never asks a gate; the decision ticket records no gate result
 
 ## Target types
 
@@ -98,7 +98,6 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 ```yaml
 write-code:
   branch: feature branch only
-  push: ask                      # ask / never / always
   merge-request: never           # never / ask
   repo: repos/<name>             # the code checkout
   run: { test: "<command>", start: "<command>" }   # test: "none" when the code repo has no automated tests
@@ -108,15 +107,15 @@ write-code:
 - A map: the write-code skills (`implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture`) may run in `build-state`, inside `repo`; they need the `product-pipeline-write-code` plugin installed
 - One named exception to the phase rule: `auto-build` may run its spec half (`to-spec`, `check`, `spec-test plan`) while the feature is in `specification`; `write-code` on and the plugin are still needed, and its build half runs in `build-state`
 - `run.test`: the command that runs the code repo's tests; the build runs it before it reports. `none` means the repo has no automated tests: the build skips the test step and says so. `run.start`: the command that starts the app
-- `repo`: path of the code checkout the write-code skills work in, relative to this folder (e.g. `repos/<name>`, git-ignored) or absolute inside this folder
+- `repo`: path of the code repo (the code checkout) the write-code skills work in, relative to this folder (e.g. `repos/<name>`, git-ignored) or absolute inside this folder
 - `repo` may not point outside the workspace folder: setup refuses such a path, and the scope boundary never carves it out
 
 ## git
 
 - `commits: by-hand` (default): no pipeline skill stages, commits or pushes; a skill ends by naming the files it changed. A commit the PM asks for in so many words is run as asked
 - `commits: allowed`: a skill may commit its own files when it finishes, never push
-- With `write-code` on, the write-code skills commit on the feature branch whatever this key says; `push` and `merge-request` there follow the `write-code` map
-- The hard stop for risky git commands and env files is not here but in the plugin's guards (`hooks/block-dangerous-git.sh`, `hook-templates/protect-secrets.sh`)
+- With `write-code` on, the write-code skills commit on the feature branch whatever this key says; `merge-request` there follows the `write-code` map; every `git push` is blocked by the git guard and no profile key governs it
+- The hard stop for risky git commands and env files is not here but in the hooks setup writes into the workspace `.claude/hooks/` (`block-dangerous-git.sh` from the upstream git guard, `protect-secrets.sh` from the plugin's template)
 
 ## user-docs
 

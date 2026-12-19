@@ -1,6 +1,6 @@
 ---
 name: check
-description: Check a feature's spec or the whole knowledge base and file the findings as decision tickets. Three kinds - cross-effects (hidden effects on other features, rules and the baseline, reversed decisions), quality (gate over the generated spec), lint (contradictions, orphans, overtaken claims and retired terms across the repo). Use after to-spec regenerated a spec, before a feature moves on, or when the user asks whether the records still agree.
+description: Check a feature's spec or the whole knowledge base and file the findings as decision tickets. Three kinds - cross-effects (hidden effects on other features, rules and the baseline, reversed decisions), quality (gate over the generated spec), lint (contradictions, orphans, overtaken claims, retired and ambiguous terms across the repo). Use after to-spec regenerated a spec, before a feature moves on, or when the user asks whether the records still agree.
 argument-hint: '[F-12] [cross-effects | quality | lint]'
 ---
 

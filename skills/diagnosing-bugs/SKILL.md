@@ -8,7 +8,7 @@ argument-hint: "What's broken, failing, or slow?"
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-When exploring the codebase, read `GLOSSARY.md` at the docs home (`../pipeline-rules/PROFILE.md`, "Docs") to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
+When exploring the codebase, read `GLOSSARY.md` at the docs home (`../pipeline-rules/PROFILE.md`, "Docs") to get a clear mental model of the relevant modules, and check the decision records (`reasons.md` entries, `../domain-modeling/REASONS-FORMAT.md`) in the area you're touching, with their status and successor.
 
 ## Redact
 

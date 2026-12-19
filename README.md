@@ -58,7 +58,7 @@ With `write-code` on, `/auto-build <feature-id>` runs a feature from its spec to
 
 Install the plugin first, then set your workspace up once.
 
-Claude Code — a marketplace with two separately installable plugins: `product-pipeline` (planning, with the guards) and the optional `product-pipeline-write-code` (the build skills):
+Claude Code — a marketplace with two separately installable plugins: `product-pipeline` (planning, with the setup skill that writes the guards) and the optional `product-pipeline-write-code` (the build skills):
 
 ```bash
 claude plugin marketplace add craft4joy/product-pipeline
@@ -170,16 +170,15 @@ The pipeline applies established practices under its own names. One line each: t
 
 ```
 .claude-plugin/marketplace.json   Claude Code marketplace, two plugins, shared skills
-package.json  src/index.ts        OpenCode plugin: skill registration + guards
+package.json  src/index.ts        OpenCode plugin: skill registration + secrets guard
 skills/                           the skills, one folder each
 skills/index.json                 skill catalog for HTTP sources
 docs/                             one page per skill for people (template: docs/TEMPLATE.md)
-hooks/                            git guard script used by the Claude Code plugin
 hook-templates/                   hook templates setup writes into the workspace (secrets guard)
 migrations/                       workspace migrations, shipped with the plugin
 ```
 
-The planning plugin wires the git guard from `hooks/`. The secrets guard (direct access to env files; an accident guard, not a security boundary) is a template in `hook-templates/`; its tests run in `npm test` from the case table `tests/hook-cases.json`. The OpenCode plugin registers every shared skill at load time and installs the same two guards. Limiting the AI to the folder it was started in is not a plugin guard: that belongs in the workspace.
+The plugin ships no active hook. Setup writes both guards into the workspace `.claude/` (project scope), where the user can edit them. The git guard is the verbatim upstream skill `git-guardrails-claude-code` in `skills/`; setup invokes this copy and never calls upstream. Every `git push` stays blocked. The secrets guard (direct access to env files; an accident guard, not a security boundary) is a template in `hook-templates/`; its tests run in `npm test` from the case table `tests/hook-cases.json`. The OpenCode plugin registers every shared skill at load time and guards env files; it has no git guard. Limiting the AI to the folder it was started in is not a plugin guard: that belongs in the workspace.
 
 ## Development
 

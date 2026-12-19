@@ -21,7 +21,7 @@ Tickets: 14
 
 ## Header
 
-- `Spec as of:` the timestamp in the spec's header, copied exactly ([../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp"); read by the next run to tell whether a check is due
+- `Spec as of:` the timestamp in the spec's header, copied exactly ([../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp"); read by the next run and by `../ask-matt/scripts/status.py` to tell whether a check is due: change this line and the script together
 - `Tickets:` the numbers of the decision tickets filed, for example `07, 08`; `none` when nothing was filed
 
 ## Finding, per kind
