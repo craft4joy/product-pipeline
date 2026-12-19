@@ -8,7 +8,7 @@ One entry per `to-spec` run, never one per decision ticket.
 
 A decision ticket is due when either holds (this is the one definition of "due"; every other file links here):
 
-1. Its `State:` is at or past `tracking-from`: the state it was **filed in**, not the state of the feature when it is resolved
+1. Its `State:` is at or past `tracking-from` (state order: [LIFECYCLE.md](LIFECYCLE.md), "States"): the state it was **filed in**, not the state of the feature when it is resolved
 2. It has a `Requested by:` line
 
 A **candidate** is a due decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than the `Generated` stamp of the previous spec. The entry lists every candidate: that is all "covered" means in this file.
@@ -31,7 +31,7 @@ A **candidate** is a due decision ticket with `Status: resolved` or `out-of-scop
 - No change to the spec: Export of draft invoices — requested by Lee, 2026-12-09
 - Removed: export of draft invoices — [out-of-scope.md](out-of-scope.md#draft-invoices)
 - Ruled out: yearly plans — [out-of-scope.md](out-of-scope.md#yearly-plans)
-- Terms: "partial month" is now "partial period" — [GLOSSARY.md](../../GLOSSARY.md)
+- Terms: "partial month" is now "partial period" — [GLOSSARY.md](../../../GLOSSARY.md)
 
 Reversible: yes · Reach: invoices of mid-month starters
 For whoever builds: recalculate open invoices
