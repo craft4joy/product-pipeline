@@ -168,6 +168,7 @@ The pipeline applies established practices under its own names. One line each: t
 | Ubiquitous language | Ubiquitous Language | Evans via [Fowler](https://martinfowler.com/bliki/UbiquitousLanguage.html) |
 | Mistake-proof interfaces | Poka-yoke / ACI | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
 | Context engineering | Context engineering | Anthropic, [Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents) |
+| Walk-through script | Do-nothing scripting | Slimmon, [Do-nothing scripting: the key to gradual automation](https://blog.danslimmon.com/2019/07/15/do-nothing-scripting-the-key-to-gradual-automation/) |
 | Undo over confirm | Reversibility | NN/g, [Confirmation Dialogs](https://www.nngroup.com/articles/confirmation-dialog/) |
 | Throwaway prototype | Spike solution | Extreme Programming, [Create a Spike Solution](https://www.extremeprogramming.org/rules/spike.html) |
 | Test on every target model | Model-matrix testing | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |

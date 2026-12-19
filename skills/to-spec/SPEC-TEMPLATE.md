@@ -16,7 +16,7 @@
 Generated {YYYY-MM-DD HH:MM} from the records. Do not edit; a change is a decision ticket.
 <!-- only while decision tickets are open or claimed, as one more header line: -->
 Built from {N} of {M} decisions; {M-N} still open: {numbers and titles}.
-<!-- only on a frozen feature, replacing the line above with these two: -->
+<!-- only on a frozen feature, replacing the first Generated line (the Built from line, when present, stays) with these two: -->
 True as of {frozen date}; the code is the source of truth since.
 Generated {YYYY-MM-DD HH:MM}.
 <!-- only for a light spec, as one more header line: -->
@@ -111,7 +111,7 @@ flowchart LR
 | Section | Source | Rule |
 |---|---|---|
 | Header | map: id, title, `Frozen:`, `Spec weight:` | exactly one of the two headers; the timestamp as "Spec timestamp" below says; the light line only for a light spec; which sections a light spec holds: SPEC-RULES.md, "Spec weight" |
-| Goal | map, Destination | taken over, not reworded into detail; both parts always present |
+| Goal | map, Destination: its Problem and its Proposed solution | taken over, not reworded into detail; both parts always present; the map's Proposed solution is the heading Solution here |
 | Glossary terms used | `GLOSSARY.md` | only terms the spec uses; definition copied, so the spec reads alone |
 | UI wording | texts of the user interface quoted in the Answers | only when a quoted text is in another language than the spec: SPEC-RULES.md, "Language"; left out when none |
 | User stories | Destination, active decisions | numbered; cover every actor and every area of Behaviour rules; each traceable to at least one id; no story without a decision behind it |
@@ -125,11 +125,16 @@ flowchart LR
 | Assumptions | the `### Facts` bullets in the Answers of resolved decision tickets | one bullet each: the fact, then its source as written; a fact corrected by a later `Corrects <NN>:` bullet appears in its newest form only; a fact stated by the PM appears as stated, unchanged; no-reason marker bullets are never rendered here or anywhere in the spec; left out when none |
 | Known gaps | every active `reasons.md` entry with the topic `known-gap`, plus every Answer part tagged `· known gap` (also in an out-of-scope decision ticket with an active decision id); a gap with both appears once | a gap the PM accepted on purpose, so a thin area reads as a call, not as forgotten; a reasonless-by-marker rule not tagged `· known gap` is complete and gets no entry here; left out when none |
 
+Which sections are optional:
+
+- Optional, left out with the heading when the records fill none: UI wording, Flows, Permissions, Prototypes, Dependencies, Assumptions, Known gaps
+- Every other section stays and holds `_(nothing on record yet)_` when the records fill none
+
 ## Spec timestamp
 
 - The header's `{YYYY-MM-DD HH:MM}` is `date '+%Y-%m-%d %H:%M'` at the `to-spec` write moment
 - Never estimated, rounded, or taken at session start
-- Every record with a `Spec as of:` line (check run record, test plan, test run) copies that string exactly, with no clock read of its own
+- Every record with a `Spec as of:` line (check run record, [RUN-RECORD.md](../check/RUN-RECORD.md); test plan and test run, [TEST-RUN-FORMAT.md](../spec-test/TEST-RUN-FORMAT.md)) copies that string exactly, with no clock read of its own; the interaction spec, the changelog heading and the stamp in the header lines of both are such copies
 - "The spec changed since": the two strings differ; never file times, never days
 
 ## What a good rule looks like

@@ -11,7 +11,7 @@ The rules every generated spec follows: the behaviour spec ([SPEC-TEMPLATE.md](S
 - Current state only: what holds now, stated as fact; no history of how it came about, no decision ticket numbers
 - Decision ids are the one trace kept on a rule: a plain tag `(D-23)`, without a link
 - Reasons are not restated; the id leads to them
-- Glossary terms exactly as `GLOSSARY.md` defines them; no synonyms
+- Glossary terms exactly as `GLOSSARY.md` defines them; no synonyms; in copied fact or link wording a bare `ticket` naming a decision ticket becomes `decision ticket`
 - Affirmative sections hold what is built; every "not doing X" is in Out of Scope only
 
 ## Formatting
