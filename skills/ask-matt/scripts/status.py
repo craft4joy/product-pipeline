@@ -5,6 +5,7 @@ Usage:
   status.py F-12                 one feature: where it stands, what is still to do
   status.py status               every feature, the ideas and the backlog
   status.py next [F-12]          one line: the next skill and its argument (no id: the one open feature)
+  status.py links [F-12]         after a band move: relative links that do not resolve, empty band folders, flat leftovers
   status.py status --target "customer: Acme"
 Options:
   --root DIR   repo root (default: current directory)
@@ -1405,6 +1406,96 @@ def move_mode(root, profile, times, folders, wanted, to_state, as_json):
     return 0
 
 
+# ---------- link check at a band move (D-03) ----------
+# Read-only. The mover rewrites links itself (pipeline-rules/LAYOUT.md, "Band moves"); this check runs after the
+# move and reports what is still wrong: relative links that do not resolve, band folders left empty, and
+# files left flat where the layout wants a band folder.
+
+LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+SKIP_DIRS = {".git", "node_modules", "repos", ".claude", ".venv", "__pycache__"}
+
+
+def _md_files(root):
+    for p in sorted(root.rglob("*.md")):
+        if not any(part in SKIP_DIRS for part in p.relative_to(root).parts[:-1]):
+            yield p
+
+
+def broken_links(root, folder=None):
+    """[{file, line, link}] of relative links that do not resolve.
+
+    With `folder`: links inside it, plus links anywhere in the repo that point into it or into its other band."""
+    found = []
+    mine = None
+    if folder:
+        other = folder.parent.parent / ("closed" if folder.parent.name == "open" else "open") / folder.name
+        mine = (folder.resolve(), other.resolve())
+    for path in _md_files(root):
+        fence = False
+        for n, raw in enumerate(read(path).splitlines(), 1):
+            if raw.lstrip().startswith(("```", "~~~")):
+                fence = not fence
+                continue
+            if fence:
+                continue
+            for m in LINK.finditer(INLINE_CODE.sub("", raw)):
+                target = m.group(1).strip("<>")
+                rel = re.sub(r":\d+(-\d+)?$", "", target.split("#")[0])  # path:line pointers
+                if not rel or re.match(r"^([a-z][a-z0-9+.-]*:|/)", target, re.I) or "${" in target:
+                    continue
+                dest = (path.parent / rel).resolve()
+                if dest.exists():
+                    continue
+                if mine and not any(x.is_relative_to(d) for d in mine for x in (path.resolve(), dest)):
+                    continue
+                found.append({"file": str(path.relative_to(root)), "line": n, "link": m.group(1)})
+    return found
+
+
+def band_leftovers(root, folder=None):
+    """Empty band folders, flat files under tickets/ and implementation-ticket/, a feature folder left empty in the other band."""
+    found = []
+    for feature in [folder] if folder else feature_folders(root):
+        for kind in ("tickets", "implementation-ticket"):
+            top = feature / kind
+            if not top.is_dir():
+                continue
+            for band in BANDS:
+                d = top / band
+                if d.is_dir() and not any(d.iterdir()):
+                    found.append({"path": str(d.relative_to(root)), "what": "empty band folder", "fix": "remove it"})
+            for f in sorted(top.glob("*.md")):
+                found.append({"path": str(f.relative_to(root)), "what": "flat leftover", "fix": f"move it into {kind}/<band>/"})
+        other = feature.parent.parent / ("closed" if feature.parent.name == "open" else "open") / feature.name
+        if other.is_dir() and not any(other.rglob("*.md")):
+            found.append({"path": str(other.relative_to(root)), "what": "feature folder left in the other band", "fix": "remove it"})
+    return found
+
+
+def links_mode(root, folders, wanted, as_json):
+    folder = None
+    if wanted:
+        match = [p for p in folders if p.name.lower() == wanted.lower()]
+        if not match:
+            print(f"no feature folder features/<band>/{wanted} under {root}", file=sys.stderr)
+            return 2
+        folder = match[0]
+    links, left = broken_links(root, folder), band_leftovers(root, folder)
+    if as_json:
+        print(json.dumps({"broken_links": links, "leftovers": left}, indent=2, ensure_ascii=False))
+        return 0
+    if not links and not left:
+        print("Link check: all relative links resolve; no empty band folders, no flat leftovers")
+        return 0
+    print(f"Link check: {len(links)} link(s) not resolved, {len(left)} leftover(s)")
+    for l in links:
+        print(f"- {l['file']}:{l['line']}: {l['link']} does not resolve; fix it, or drop it from the file that holds it (never mend a frozen feature)")
+    for l in left:
+        print(f"- {l['path']}: {l['what']}; {l['fix']}")
+    return 0
+
+
 def next_line(fid, f):
     """The one next-step line of a feature: first Act now, else Optional, else Waiting command; else nothing to do."""
     for key in ("act", "optional", "waiting"):
@@ -1450,12 +1541,14 @@ def main():
     folders = feature_folders(root)
     if args.what.lower() == "next":
         return next_mode(root, profile, times, folders, args.feature)
+    if args.what.lower() == "links":
+        return links_mode(root, folders, args.feature, args.json)
     if args.what.lower() == "move":
         if not (args.feature and args.to_state):
             ap.error("move needs a feature id and a state: status.py move <ID> <state>")
         return move_mode(root, profile, times, folders, args.feature, args.to_state, args.json)
     if args.feature or args.to_state:
-        ap.error("a second argument is only for 'next' and 'move'")
+        ap.error("a second argument is only for 'next', 'links' and 'move'")
     result = {"date": today, "notes": profile["_notes"],
               "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
     ideas = read_ideas(root, profile)

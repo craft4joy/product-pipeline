@@ -25,6 +25,7 @@ Derived from the files on every call; nothing is written, nothing is remembered.
    - `status.py F-12`: one feature
    - `status.py next [F-12]`: one line, the next skill and its argument (the line every skill ends with)
    - `status.py move F-12 <state>`: the checks of a state move, one reminder line per failed check with what it protects and how to proceed, and the count; run by [../wayfinder/STATE.md](../wayfinder/STATE.md) before every move
+   - `status.py links [F-12]`: after a band move, the relative links that do not resolve, empty band folders and flat leftovers; read-only; run by [../wayfinder/STATE.md](../wayfinder/STATE.md) at the handover
    - `status.py status`: every feature, the ideas and the backlog; `--target "customer: Acme"` cuts by target
    - `--json` when you need to compute on the result
 2. Relay its blocks as printed: state and flags, Act now, Optional, Waiting, Not derivable from the files. No summarising sentence, no dropped line.
