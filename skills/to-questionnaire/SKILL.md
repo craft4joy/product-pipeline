@@ -1,6 +1,6 @@
 ---
 name: to-questionnaire
-description: Turn a decision you can't fully answer into a questionnaire for someone else to fill in.
+description: Turn a decision you can't fully answer into a questionnaire for someone else to fill in. Use when the user needs facts or a decision that only another person holds, or invokes it by name.
 argument-hint: "What can't you answer alone?"
 disable-model-invocation: true
 ---
@@ -14,7 +14,9 @@ Turn something the user can't answer alone into a **questionnaire**: a Markdown 
 
 2. **What do you need back?** Ask, in one exchange, the specific decisions or facts the user can't resolve alone and needs from this person. Done when you have a concrete list of what the user must walk away able to do or decide.
 
-3. **Write the questionnaire.** Draft questions aimed at the gap from steps 1–2, following the Document structure below. Write it to `to-questionnaire-<slug>.md` in the current directory (slug from the topic) and report the path. Done when the file exists and every item the user named in step 2 is covered by a question.
+3. **Write the questionnaire.** Draft questions aimed at the gap from steps 1–2, following the Document structure below. Write it to `to-questionnaire-<slug>.md` (slug from the topic, lowercase, words joined by `-`) and report the path. A feature is in play: `features/<band>/<ID>/material/`; which feature is meant: [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant". No feature in play: the current directory, never a feature folder ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Rules of the layout"). A file of that name exists: pick a free name, never overwrite. Done when the file exists and every item the user named in step 2 is covered by a question.
+
+4. **Check what you wrote.** Open the saved file and confirm: it exists and is not empty, it follows the template with no `<questionnaire-template>` or `<question-example>` tag and no `<...>` placeholder left, and each item from step 2 has a question. A check failing: repair the file and read it again; on a second failure, halt and tell the user the failed check and the file path. Never say the questionnaire is written before then.
 
 ## Document structure
 
@@ -53,3 +55,7 @@ _Why this matters: it decides whether we provision for burst traffic now or defe
 A closing catch-all: anything we didn't ask that we should know?
 
 </questionnaire-template>
+
+## Next step
+
+Close with the static line allowed by [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step": "Next: send the document at <path> to the recipient; the answers come back as decision tickets, filed by `/grill-with-docs <ID>`."
