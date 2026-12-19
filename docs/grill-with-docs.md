@@ -2,7 +2,7 @@
 
 ## What it does
 
-Interviews you on a feature's open decision tickets, round by round, after reading what the pipeline already knows about the topic (glossary, product rules, earlier decisions, baseline). When you confirm that you share the same understanding, it writes the records: the answers, the reasons, the out-of-scope entries and the map.
+Interviews you on a feature's open decision tickets, round by round, after reading what the pipeline already knows about the topic (glossary, product rules, earlier decisions, tech-documentation). When you confirm that you share the same understanding, it writes the records: the answers, the reasons, the out-of-scope entries and the map.
 
 ## When to use it
 
@@ -22,7 +22,7 @@ It is blocked, already claimed or already closed. The skill names which and why.
 Only you rank, in your own words in a reply; the default is `must`.
 
 **Why did it not ask me a fact?**
-Facts are looked up in the records, the baseline and the code; only decisions are asked.
+Facts are looked up in the records, the tech-documentation and the code; only decisions are asked.
 
 ## It's working if
 

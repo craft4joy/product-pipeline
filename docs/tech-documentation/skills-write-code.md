@@ -91,8 +91,8 @@ The optional build skills: who may run them is a profile rule (see `setup-profil
 - Step 2: the spec source is the feature's generated spec, located by branch name, ticket reference, passed id or path, else the user is asked [code] `product-pipeline/skills/code-review/SKILL.md:30`
 - With no spec the Spec sub-agent is skipped and reports "no spec available" [code] `product-pipeline/skills/code-review/SKILL.md:33` `product-pipeline/skills/code-review/SKILL.md:77`
 - Step 3: Standards sources are the repo's documented coding standards (searched; `CODING_STANDARDS.md`/`CONTRIBUTING.md` must be included when present) [code] `product-pipeline/skills/code-review/SKILL.md:41`
-- Step 3: Standards sources also include a fixed Fowler smell baseline that always applies [code] `product-pipeline/skills/code-review/SKILL.md:41`
-- The repo's documented standard always wins over the baseline [code] `product-pipeline/skills/code-review/SKILL.md:43`
+- Step 3: Standards sources also include a fixed Fowler smell tech-documentation that always applies [code] `product-pipeline/skills/code-review/SKILL.md:41`
+- The repo's documented standard always wins over the tech-documentation [code] `product-pipeline/skills/code-review/SKILL.md:43`
 - Each smell is a heuristic judgement call, never a hard violation; tooling-enforced items are skipped [code] `product-pipeline/skills/code-review/SKILL.md:44`
 - Step 5: the two reports are presented under `## Standards` and `## Spec` without merging or reranking, ending with a one-line summary per axis [code] `product-pipeline/skills/code-review/SKILL.md:81` `product-pipeline/skills/code-review/SKILL.md:83`
 - Step 6: every Spec finding is a deviation, settled by the shared findings policy (`FINDINGS.md` in `pipeline-rules`), the one policy for fix or decision ticket [code] `product-pipeline/skills/code-review/SKILL.md:87`
@@ -125,7 +125,7 @@ The optional build skills: who may run them is a profile rule (see `setup-profil
 - Phase 3 generates 3–5 ranked, falsifiable hypotheses before testing any [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:91` `product-pipeline/skills/diagnosing-bugs/SKILL.md:93`
 - The ranked list is shown to the user but testing proceeds if they are away [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:99`
 - Phase 4 tests one variable at a time against a named prediction (debugger first, targeted logs second, each tagged with a unique prefix for cleanup) [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:103`
-- Performance bugs measure a baseline, then bisect [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:113`
+- Performance bugs measure a tech-documentation, then bisect [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:113`
 - Phase 5 writes a regression test before the fix when a correct seam exists [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:117` `product-pipeline/skills/diagnosing-bugs/SKILL.md:119`
 - A missing seam is itself a finding (the architecture prevents lockdown) [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:121`
 - Phase 6 cleanup before done: repro no longer reproduces, test passes (or seam absence documented), debug logs removed [code] `product-pipeline/skills/diagnosing-bugs/SKILL.md:135`

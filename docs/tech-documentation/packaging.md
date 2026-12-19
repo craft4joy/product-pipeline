@@ -5,7 +5,7 @@ One shared `skills/` tree packaged twice — a Claude Code marketplace and an Op
 ## Marketplace
 
 - The marketplace is `product-pipeline` (version 0.3.6): one marketplace, two plugins — the planning pipeline and the optional write-code skills [code] `product-pipeline/.claude-plugin/marketplace.json:2`
-- Plugin `product-pipeline` ("Planning pipeline: ideas, grilling, specs, review, handover, publication, baseline and setup. No code is written.") is version 0.3.6 [code] `product-pipeline/.claude-plugin/marketplace.json:13`
+- Plugin `product-pipeline` ("Planning pipeline: ideas, grilling, specs, review, handover, publication, documentation and setup. No code is written.") is version 0.3.6 [code] `product-pipeline/.claude-plugin/marketplace.json:13`
 - Plugin `product-pipeline` lists 26 skills, from `ask-matt` to `writing-for-agents` [code] `product-pipeline/.claude-plugin/marketplace.json:13`
 - Only the planning plugin wires hooks, exactly two, both from `${CLAUDE_PLUGIN_ROOT}/hooks/` [code] `product-pipeline/.claude-plugin/marketplace.json:43`
 - The hook `block-dangerous-git.sh` runs on `Bash`; the hook `protect-secrets.sh` runs on `Bash|Read|Edit|Write|MultiEdit|NotebookEdit` [code] `product-pipeline/.claude-plugin/marketplace.json:43`

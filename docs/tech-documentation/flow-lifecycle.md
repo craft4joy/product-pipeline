@@ -40,10 +40,10 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 - Marker `tracking-from`: from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:34`
 - Marker `build-state`: the state the feature is built in; `to-tickets` output is worked here [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:35`
 - With write-code on, the write-code skills run in `build-state`, except `auto-build`'s spec half, which runs in `specification` [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:35`
-- Marker `truth-handover`: on entering it the spec is frozen, its behaviour rules fold into the baseline (when used), and no further decision tickets are filed [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:36`
+- Marker `truth-handover`: on entering it the spec is frozen, its behaviour rules fold into the tech-documentation (when used), and no further decision tickets are filed [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:36`
 - Source of truth before `finished`: the records (decision tickets, `reasons.md`); the spec renders them; a deviation is settled by a decision ticket [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:42`
 - Source of truth from `finished` to the handover: the spec; the build is tested against it; spec right → fix the build, build right → decision ticket, regenerated spec [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:43`
-- Source of truth after the handover: the code; the baseline describes it; a deviation is settled by a new idea linked to the frozen feature [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:44`
+- Source of truth after the handover: the code; the tech-documentation describes it; a deviation is settled by a new idea linked to the frozen feature [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:44`
 - A build never changes behaviour without a decision record [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:46`
 - Every decision ticket records the state the feature was in when it was filed, in the profile's own state names [code] `product-pipeline/skills/pipeline-rules/LIFECYCLE.md:56`
 
@@ -84,7 +84,7 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 
 - Workspace root: `pipeline.yaml` (profile), `GLOSSARY.md` (terms only), `GLOSSARY-MAP.md` + `glossary/<context>/` only with several contexts [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
 - Workspace root: `repos.txt` + scripts/pull-repos.sh, `ideas/open/NNNN-<slug>.md`, `ideas/closed/NNNN-<slug>.md`, `.out-of-scope/<concept>.md` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
-- Workspace root: `rules/<topic>.md` (+ optional rules/spec.md), `baseline/<product>/`, docs/agents/ (setup output) [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
+- Workspace root: `rules/<topic>.md` (+ optional rules/spec.md), `tech-documentation/<product>/`, docs/agents/ (setup output) [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:15-21`
 - The workspace root also holds the OpenCode config `opencode.jsonc` with the plugin entries [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:7`
 - Feature folder (`features/<band>/<ID>/`): `<ID>-spec.md` (generated, never hand-edited), `<ID>-interaction.md` (only when required; pages as `<ID>-interaction-<page>.md`), `CHANGELOG.md` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:30`
 - Feature folder: `map.md`, `reasons.md`, `out-of-scope.md`, `tickets/<band>/NN-<slug>.md`, `implementation-ticket/<band>/NN-<slug>.md` (only with the local tracker) [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:30`
@@ -93,7 +93,7 @@ The fixed shape every profile instantiates: the ten core rules, the lifecycle st
 - Format owners: map/tickets `wayfinder` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:44`
 - Reasons/out-of-scope/rules/glossary `domain-modeling`; idea/`.out-of-scope/` `triage`; spec/interaction/changelog `to-spec`; implementation ticket `to-tickets`; test plan/run `spec-test` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:48`
 - Review file `spec-review`; check record `check` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:55`
-- Collect log `collect`; baseline `baseline`; user docs `user-docs`; filing `wayfinder` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:57`
+- Collect log `collect`; tech-documentation `tech-documentation`; user docs `user-docs`; filing `wayfinder` [code] `product-pipeline/skills/pipeline-rules/LAYOUT.md:57`
 
 ## Status derivation
 

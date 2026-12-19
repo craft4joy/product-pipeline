@@ -1,6 +1,6 @@
 # Product Pipeline plugin
 
-The installable plugin for the Product Pipeline: a planning pipeline that takes a product manager from an idea to a spec that stays true while other people build it, plus the optional write-code skills that build the spec. One shared `skills/` tree is packaged twice — a Claude Code marketplace (`product-pipeline` planning, `product-pipeline-write-code` optional build) and an OpenCode plugin — with two guards (dangerous git, secrets) on the planning plugin; a workspace-scope guard existed in 0.3.4 and 0.3.5 and was removed in 0.3.6. Terms are defined in the workspace `GLOSSARY.md`, never here. This baseline describes the plugin at `main` 0.3.6; its source versions and watched paths are in [sources.md](sources.md), its unknowns in [open-questions.md](open-questions.md).
+The installable plugin for the Product Pipeline: a planning pipeline that takes a product manager from an idea to a spec that stays true while other people build it, plus the optional write-code skills that build the spec. One shared `skills/` tree is packaged twice — a Claude Code marketplace (`product-pipeline` planning, `product-pipeline-write-code` optional build) and an OpenCode plugin — with two guards (dangerous git, secrets) on the planning plugin; a workspace-scope guard existed in 0.3.4 and 0.3.5 and was removed in 0.3.6. Terms are defined in the workspace `GLOSSARY.md`, never here. This tech-documentation describes the plugin at `main` 0.3.6; its source versions and watched paths are in [sources.md](sources.md), its unknowns in [open-questions.md](open-questions.md).
 
 ## Routing table
 
@@ -20,7 +20,7 @@ The installable plugin for the Product Pipeline: a planning pipeline that takes 
 | Cutting a finished spec into implementation tickets; ranks, blockers, publishing | [skills-spec.md](skills-spec.md) › to-tickets |
 | Keeping the outward spec copy (issue/wiki) in step | [skills-spec.md](skills-spec.md) › publish |
 | User documentation per audience: create, patch, status, placeholders, traces | [skills-spec.md](skills-spec.md) › user-docs |
-| This baseline itself: create, update, answer, fold; evidence tags | [skills-spec.md](skills-spec.md) › baseline |
+| This tech-documentation itself: create, update, answer, fold; evidence tags | [skills-spec.md](skills-spec.md) › tech-documentation |
 | Harvesting outside decisions (comments, build decisions) back into tickets | [skills-spec.md](skills-spec.md) › collect |
 | The nine build skills: auto-build, implement, implement-spec, tdd, code-review, pr, diagnosing-bugs, codebase-design, improve-codebase-architecture | [skills-write-code.md](skills-write-code.md) |
 | `pipeline.yaml` keys, defaults and reading rules; setup walk, check and upgrade modes; example profiles | [setup-profile.md](setup-profile.md) |

@@ -13,7 +13,7 @@
 - `deferred-outcome`: where a decision ticket that fails its gate goes, default `new idea` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:16`
 - `issue-tracker`: `local` (default), `github`, `gitlab`, `jira`, `other` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:17`
 - `publish`: `spec-issue` and `wiki` on/off, both off by default, the wiki itself in docs/agents/publish.md [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:18`
-- `baseline`: `use` on/off (default off) + `kept-current-by: spec/team/build` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:19`
+- `tech-documentation`: `use` on/off (default off) + `kept-current-by: spec/team/build` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:19`
 - `write-code`: `off` (default) or a map [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:20`
 - `git.commits`: `by-hand` (default) or `allowed` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:21`
 - `user-docs.audiences`: map of audience → who/needs/roles/tone/language/internal-notes/reasons, defaults `end-user` and `internal` [code] `product-pipeline/skills/pipeline-rules/PROFILE.md:22`
@@ -74,11 +74,12 @@
 
 ## Example profiles
 
-- `default.yaml`: downstream delivery/approval/released, markers review/delivery/released, no gates, local tracker, publish off, baseline off, write-code off, git by-hand [code] `product-pipeline/skills/setup-product-pipeline/profiles/default.yaml:5`
+- `default.yaml`: downstream delivery/approval/released, markers review/delivery/released, no gates, local tracker, publish off [code] `product-pipeline/skills/setup-product-pipeline/profiles/default.yaml:5`
+- `default.yaml`: tech-documentation off, write-code off, git by-hand [code] `product-pipeline/skills/setup-product-pipeline/profiles/default.yaml:5`
 - `minimal.yaml`: one person, no downstream phase [code] `product-pipeline/skills/setup-product-pipeline/profiles/minimal.yaml:4` `product-pipeline/skills/setup-product-pipeline/profiles/minimal.yaml:10`
 - `downstream: []` with all markers at `finished`, no gates, `grilling: one-at-a-time` [code] `product-pipeline/skills/setup-product-pipeline/profiles/minimal.yaml:14`
-- `solo-builder.yaml`: one person who specifies and builds — downstream `[build, released]`, github tracker, spec-issue publishing, baseline on kept by build [code] `product-pipeline/skills/setup-product-pipeline/profiles/solo-builder.yaml:3`
+- `solo-builder.yaml`: one person who specifies and builds — downstream `[build, released]`, github tracker, spec-issue publishing, tech-documentation on kept by build [code] `product-pipeline/skills/setup-product-pipeline/profiles/solo-builder.yaml:3`
 - `solo-builder.yaml`: write-code on (spec-first, feature branch only, push ask, merge-request ask, run test `npm test` / start `npm run dev`) [code] `product-pipeline/skills/setup-product-pipeline/profiles/solo-builder.yaml:3`
 - `tracked-delivery.yaml`: larger team [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:5`
 - `tracked-delivery.yaml`: five downstream states to `closed`, a gate "Must this happen right now?" on `rollout` and `monitoring` [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:11-13`
-- `tracked-delivery.yaml`: customer/product-part/feature target types, baseline on kept by spec [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:11-13`
+- `tracked-delivery.yaml`: customer/product-part/feature target types, tech-documentation on kept by spec [code] `product-pipeline/skills/setup-product-pipeline/profiles/tracked-delivery.yaml:11-13`
