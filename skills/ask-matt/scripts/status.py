@@ -63,7 +63,7 @@ DEFAULTS = {
 MARKERS = ["tracking-from", "build-state", "truth-handover"]
 # the Keys table of pipeline-rules/PROFILE.md (a test keeps the two equal)
 PROFILE_KEYS = ["downstream", "tracking-from", "build-state", "truth-handover", "gates", "target-types", "deferred-outcome",
-                "issue-tracker", "publish", "baseline", "docs", "write-code", "git", "user-docs", "feature-word", "id-pattern",
+                "issue-tracker", "publish", "peer-review", "baseline", "docs", "write-code", "git", "user-docs", "feature-word", "id-pattern",
                 "pipeline-version"]
 DONE_WORDS = {"done", "closed"}
 CHECK_KINDS = ("cross-effects", "quality")  # the per-feature kinds of the check skill
