@@ -77,7 +77,7 @@ A decision "left as it is". `to-spec` renders these under Known gaps. The Answer
   - Cross-feature, old feature not frozen: the new entry's meta is qualified, `supersedes F-01 D-02`; the old heading names the successor qualified, `— superseded by F-03 D-01`
   - Cross-feature, old feature frozen: no heading change there — see "Frozen predecessor" below
 - The old decision ticket's Answer stays as written, byte-for-byte; supersession changes only its header line ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Header lines")
-- No entry on either side changes nothing about the header trail:
+- With or without an entry on either side, the header lines are still written:
   - The old decision ticket's header maps the id on its one `Superseded by:` line
   - The superseding decision ticket's header claims it on its one `Supersedes:` line, even with no entry
 - Frozen predecessor: a decision in a later feature superseding a frozen feature's decision writes nothing in the frozen feature — no `Superseded by:` line, no Answer change, no heading or meta change ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule")

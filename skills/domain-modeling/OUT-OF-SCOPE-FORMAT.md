@@ -21,5 +21,5 @@ ruled out: 2026-12-02 · source: map (Destination) · kind: deferred → ideas/o
   - `not done`: will not happen in this feature and is not planned elsewhere
   - `deferred → <idea>`: goes on as its own idea (the profile's `deferred-outcome`); the idea file is created and linked
 - `Reason:` required
-- Sources: a decision ticket ruled out of scope, a decision ticket that failed its state's gate, a boundary set with the Destination
+- Sources: a decision ticket ruled out of scope, a decision ticket that failed a gate of its state (the profile's `gates`, when it sets any), a boundary set with the Destination
 - An entry that comes back into scope is removed here and becomes a decision ticket; the changelog records it when the changelog rules apply
