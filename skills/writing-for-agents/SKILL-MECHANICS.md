@@ -9,7 +9,7 @@ Two choices, trading the two loads:
 - A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
 - A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
 
-Every description of an adapted or own skill carries "Use when" followed by its trigger branches. In this plugin no skill sets `disable-model-invocation`.
+Every model-invoked description (an adapted or own skill; a user-invoked one is a one-line summary) carries "Use when" followed by its trigger branches. In this plugin no skill sets `disable-model-invocation`.
 
 Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
 
@@ -17,7 +17,7 @@ Shared reference that two user-invoked skills both need can live in neither: wit
 
 ## Argument hint
 
-A skill that takes arguments carries an `argument-hint` in its frontmatter, naming them the way a person types them: optional arguments in square brackets, alternatives separated by `|` - `[F-12] [cross-effects | quality | lint]`. Free text only where the argument itself is prose; a hint phrased as a question is accepted too. A skill that takes no arguments carries no hint.
+A skill that takes arguments carries an `argument-hint` in its frontmatter, naming them the way a person types them: optional arguments in square brackets, alternatives separated by `|`, a required argument outside brackets, a value you supply in `<placeholder>` form - `[<id>] [mode-a | mode-b]`, `[plan | run] <target>`. Wrap the whole hint in quotes so YAML reads it as one string. Free text only where the argument itself is prose; a hint phrased as a question is accepted too. The hints in the other skills of this plugin are working examples. A skill that takes no arguments carries no hint.
 
 ## Splitting by invocation
 
