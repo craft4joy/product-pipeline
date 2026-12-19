@@ -1,6 +1,6 @@
 # State
 
-The `State:` line of the map. States, markers and the handover rule: [../pipeline-rules/LIFECYCLE.md](../pipeline-rules/LIFECYCLE.md). Two writers: `wayfinder`, and `auto-build`'s build move ([../auto-build/SKILL.md](../auto-build/SKILL.md), "The build move"); the steps below are the one rule both follow.
+The `State:` line of the map. States, markers and the handover rule: [../pipeline-rules/LIFECYCLE.md](../pipeline-rules/LIFECYCLE.md). Its writer is `wayfinder`; the steps below are the one rule every writer follows.
 
 ## Rules owned here
 
@@ -14,7 +14,7 @@ Every other skill links to these; none restates them.
 
 ## Change the state
 
-Only on the PM's word: never inferred from the files, never as a side effect of another step. For `auto-build`'s build move the invocation is that word, and it runs only when nothing is open.
+Only on the PM's word: never inferred from the files, never as a side effect of another step.
 
 1. **Validate.**
    - The new state is one of the feature states (`specification`, `review`, `finished`) or one of the profile's `downstream`; an idea state (`idea`, `backlog`, `selected`) is not accepted; otherwise list the valid ones and stop
@@ -31,10 +31,9 @@ Only on the PM's word: never inferred from the files, never as a side effect of 
 5. **Ask, then go on or stop.** The PM is never refused (D-02); a failed check is a reminder with a way to fix it
    - The PM fixes it → run the checks again
    - The PM moves anyway → the override is one dated line under Notes in the feature's `map.md`: `{date}: state-move override: {from} → {to}: {names of the failed checks}`. A move outside a feature (no map) leaves no line
-   - `auto-build`'s build move runs the same checks and stops on a failure: its invocation is not consent to override
    - Between downstream states with decision tickets open: no extra rule; the checks above say what applies
    - Entering `truth-handover`: the conditions below
-6. The PM confirms (for `auto-build`, the invocation, when no check failed) → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the profile's `truth-handover` state moves the feature folder)
+6. The PM confirms → write `State:`. Nothing else changes, except at the handover and except a band move, which is the same operation as the write: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves" (crossing into or out of the profile's `truth-handover` state moves the feature folder)
 
 - Any other move between states is allowed before the handover, forward or back
 - A move back does not reopen resolved decision tickets, and never changes a decision ticket's `State:`
