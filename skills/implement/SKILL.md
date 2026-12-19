@@ -1,7 +1,6 @@
 ---
 name: implement
 description: "Implement a piece of work based on a spec or set of implementation tickets. Use when the user wants one implementation ticket, or a feature's spec, built."
-disable-model-invocation: true
 argument-hint: '[<feature id (F-12) | implementation ticket path or number>]'
 ---
 

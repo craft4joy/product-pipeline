@@ -1,7 +1,6 @@
 ---
 name: implement-spec
 description: "Implement the result of /to-spec and /to-tickets in code on one integration branch, with subagents. Use when the user wants a feature's spec built, with its implementation tickets done."
-disable-model-invocation: true
 argument-hint: '[F-12]'
 ---
 
@@ -40,7 +39,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 6. If this changes the **frontier** of available implementation tickets, kick off more **implementer subagents** to work on the new implementation tickets. This allows for maximum concurrency.
 
-7. Once all implementation tickets are complete, call the Skill tool with the pipeline's `code-review` (`product-pipeline-write-code:code-review`, not the general one) on the integration branch and settle its findings by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md). The facts here: the fix list goes to a single fresh **implementer subagent**; step 8 does not run while a decision ticket it filed stays open; the retry is `code-review` on the integration branch, in full.
+7. Once all implementation tickets are complete, call the Skill tool with the pipeline's `code-review` (`product-pipeline-write-code:code-review`, not the general one) on the integration branch; it settles its own findings ([../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), "Who settles"), and this step only applies the fix list it settled and runs the retry. The facts here: the fix list goes to a single fresh **implementer subagent**; step 8 does not run while a decision ticket it filed stays open; the retry is `code-review` on the integration branch, in full.
 
 8. If a draft PR exists, rewrite its body (keeping the closing references), comment the code review's reports on it and mark it ready for review. Otherwise, resolve each implementation ticket still open the way the issue tracker closes work (the local tracker's are closed in step 5), and report the integration branch to the PM in the reply.
 

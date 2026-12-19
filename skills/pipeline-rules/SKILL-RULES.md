@@ -22,4 +22,4 @@ A skill script takes absolute paths, or states the working directory it expects 
 
 ## Writing the skill itself
 
-Frontmatter rules live in [writing-for-agents](../writing-for-agents/SKILL-MECHANICS.md): every description of an adapted or own skill carries "Use when"; `disable-model-invocation` is added to no pipeline skill; `argument-hint` takes the bracket form or a question.
+Frontmatter rules live in [writing-for-agents](../writing-for-agents/SKILL-MECHANICS.md): every description of an adapted or own skill carries "Use when"; `disable-model-invocation` is allowed on a skill the flow never has to call and on no skill the flow calls; `argument-hint` takes the bracket form or a question.

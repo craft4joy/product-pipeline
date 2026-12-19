@@ -1212,7 +1212,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     if ids:
         facts.append(f"decisions: {len(ids)}, {len(from_record)} answered from the record")
     out["promotion_pass"] = bool(re.search(r"^.*\bpromotion pass\b", map_text, re.M | re.I))
-    out["validate_record"] = bool(list((folder / "material").glob("validate-*.md"))) if (folder / "material").is_dir() else False
 
     # collect
     if out["in_build"]:
@@ -1420,6 +1419,13 @@ def docs_facts(root, profile, f, folders):
 
 
 
+def failer(failed):
+    """A `fail(name, text, protects, proceed, kind="script")` that appends one failed check in the move_checks shape to `failed`."""
+    def fail(name, text, protects, proceed, kind="script"):
+        failed.append({"name": name, "kind": kind, "text": text, "protects": protects, "proceed": proceed})
+    return fail
+
+
 def record_checks(f, profile, root, cur, new):
     """The record checks of a forward move (D-02): the between-runs steps over tickets, plans and run records.
 
@@ -1428,8 +1434,7 @@ def record_checks(f, profile, root, cur, new):
     fid = f["id"]
     failed = []
 
-    def fail(name, text, protects, proceed, kind="script"):
-        failed.append({"name": name, "kind": kind, "text": text, "protects": protects, "proceed": proceed})
+    fail = failer(failed)
 
     pos = lambda marker: states.index(profile[marker]) if profile.get(marker) in states else None
     build, handover = pos("build-state"), pos("truth-handover")
@@ -1487,8 +1492,7 @@ def move_checks(f, profile, to_state, docs=None, root=None):
     handover = reach(profile.get("truth-handover") or "") if profile.get("truth-handover") else False
     failed = []
 
-    def fail(name, text, protects, proceed, kind="script"):
-        failed.append({"name": name, "kind": kind, "text": text, "protects": protects, "proceed": proceed})
+    fail = failer(failed)
 
     t = f.get("tickets") or {"open": 0, "claimed": 0}
     n = t["open"] + t["claimed"]
@@ -1547,10 +1551,6 @@ def move_checks(f, profile, to_state, docs=None, root=None):
              "run the promotion pass (domain-modeling, PROMOTION-PASS.md), or move anyway")
     # checkable process rules of a workspace that keeps them in rules/ (maintainer workspace)
     rules = Path(root) / "rules" if root else None
-    if rules and (rules / "pipeline-change.md").exists() and building and f.get("decisions", {}).get("count") \
-            and not f.get("validate_record"):
-        fail("no-validate-record", "no validate record (material/validate-<date>.md)",
-             "rules/pipeline-change.md: five checks before build", "run the validate pass and write its record, or move anyway")
     if rules and (rules / "release.md").exists() and handover:
         fail("version-bump", "version bump not confirmed", "rules/release.md: bumps are part of every pipeline change",
              "the PM says whether `scripts/versions.sh --check` passes", kind="ask")

@@ -15,7 +15,8 @@
       "name": "auto-build",
       "version": "3",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
@@ -187,7 +188,8 @@
       "name": "publish",
       "version": "5",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
@@ -248,7 +250,8 @@
       "version": "4",
       "files": [
         "REVIEW-FILE-FORMAT.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {

@@ -22,6 +22,9 @@ Identical files are skipped. A different one is shown as a diff and replaced onl
 **Why does it edit `.gitignore`?**
 Code repos are cloned into `repos/`, and secrets sit in a local env file. Neither belongs in the workspace's history. The draft lists the entry with its reason.
 
+**Does it change my auto-mode settings?**
+Not in the project. With `write-code` on, it writes the merge-request permissions into `.claude/settings.json`. It then offers one auto-mode rule for your own `~/.claude/settings.json` and writes it only after your yes, because auto mode reads that rule only from user or managed settings.
+
 **Does it set up Jira or Confluence?**
 Yes, when you pick them. The extra questions and the credential steps are in `skills/setup-product-pipeline/ATLASSIAN-AND-WIKI.md`. You enter tokens yourself; the agent never opens an env file.
 

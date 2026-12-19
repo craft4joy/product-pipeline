@@ -1,7 +1,6 @@
 ---
 name: to-tickets
 description: Break a feature's finished spec into tracer-bullet implementation tickets, each with its blocking edges, spec rules, interaction spec parts and test-plan cases, published to the issue tracker. Use when a feature's spec is finished and ready to be built.
-disable-model-invocation: true
 argument-hint: '[F-12]'
 ---
 

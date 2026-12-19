@@ -72,4 +72,4 @@ Invoked with a path to an existing questionnaire (several in the feature's `mate
 
 ## Next step
 
-Before the send is recorded, close with the static line allowed by [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step": "Next: send the document at <path> to the recipient, then tell me it went out; answers are recorded in it and `/collect <ID> answers` files them as decision tickets." After a recorded send or answer the line is: "Next: `/collect <ID> answers` once the answers are in."
+Before the send is recorded, close with the static line allowed by [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step": "Next: send the document at <path> to the recipient, then tell me it went out; answers are recorded in it and `/collect <ID> answers` files them as decision tickets." With no feature in play (no `<ID>`) it is: "Next: send the document at <path>, then tell me it went out." After a recorded send or answer the line is: "Next: `/collect <ID> answers` once the answers are in."

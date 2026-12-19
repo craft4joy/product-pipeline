@@ -1,6 +1,7 @@
 ---
 name: retro
 description: Conduct a retrospective on a coding session. Use when the user asks what went wrong or slow in a session, what to change so the next run goes better, or says "retro".
+disable-model-invocation: true
 argument-hint: "[session]"
 ---
 
