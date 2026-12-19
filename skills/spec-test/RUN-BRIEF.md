@@ -4,7 +4,7 @@ The prompt for each area sub-agent of `spec-test run`. Fill `<…>`. Never pass 
 
 ## Split
 
-- One sub-agent per spec area (the plan's numbered sections); merge tiny sections; at most 6
+- One sub-agent per spec area (the plan's numbered sections); merge tiny sections; at most 6: every sub-agent reads the spec again and its report must be merged, so more than six costs more than it saves
 - Keep each sub-agent's code scope narrow
 - A large area spanning server and user interface → one sub-agent per side
 
@@ -17,7 +17,7 @@ Goal: one verdict per case for <AREA> of <ID>, judged against the SPEC.
 Spec, the only reference: <abs path>/features/<band>/<ID>/<ID>-spec.md, sections <list>; interaction spec: <abs path of each file for this area, or "none">.
 Cases to judge: <abs path>/features/<band>/<ID>/tests/test-plan.md, ids <T…–T…>.
 Verdicts, evidence and tie-breaks: <abs path of VERDICTS.md>; follow it exactly.
-Code: <paths> on <branch @ commit>. Branches to inspect when the default branch lacks the code: <list>; mark such evidence @branch.
+Code: <paths> on <branch @ commit>. Branches to inspect when the default branch lacks the code: <the PM's branch or commit, and the branches named in the implementation tickets>; mark such evidence @branch.
 Run commands available: <the profile's write-code.run commands, or "none: judge from the code">.
 Developer notes and implementation tickets say where the code is, never what to expect. Note where they contradict the spec.
 

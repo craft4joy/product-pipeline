@@ -62,4 +62,4 @@ Changed against the previous plan: T2.3 new (D-24); T4.1 removed (draft invoices
 - An unclear case stays in its section with `Expected: unclear` and is listed under "Unclear in the spec" with the precise question
 - The "Unclear in the spec" section is always written; with no unclear case it holds the single line `None`
 - A filed unclear case carries `Decision ticket: <link>` under the case
-- `Spec as of:` the spec's timestamp, copied as [../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp", says; a plan whose string differs from the spec's is rewritten before a run
+- `Spec as of:` the spec's timestamp, copied as [../to-spec/SPEC-TEMPLATE.md](../to-spec/SPEC-TEMPLATE.md), "Spec timestamp", says; the plan is current when its string equals the spec's; a plan that is not current is rewritten before a run
