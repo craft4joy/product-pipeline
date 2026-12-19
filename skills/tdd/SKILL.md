@@ -38,3 +38,7 @@ When the shape of that interface is itself in question (how deep the module is, 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- **Check what you wrote.** After each test, run it and confirm it fails for the reason you meant (a failed assertion, not a missing import or a typo; a missing function is fixed with an empty stub first); after each implementation, run it and confirm it passes. A test that passes on its first run, a result that differs, or a test that cannot run stops the loop: report it, do not write on.
+- **"Red-green-refactor" as a trigger.** The user's phrase starts this skill; the loop itself stops at green, and the refactor step is done at review, even when the user also asks for a tidy-up.
+
+Next step: go back to the skill that called this one; with no caller, tell the user which seam is covered next, or that the slices are done.

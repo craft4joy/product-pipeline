@@ -152,6 +152,7 @@ The pipeline applies established practices under its own names. One line each: t
 | Observability and cost | Observability | Anthropic, [Multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) |
 | Least privilege | Least privilege | Saltzer and Schroeder, [Protection of Information](https://www.cs.virginia.edu/~evans/cs551/saltzer/) |
 | Deep modules | Deep modules, seams | Ousterhout, [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php); Feathers, [Working Effectively with Legacy Code](https://www.oreilly.com/library/view/working-effectively-with/0131177052/) |
+| Test first at agreed seams | Test-driven development | Beck, [Test-Driven Development: By Example](https://www.oreilly.com/library/view/test-driven-development/0321146530/) |
 | Decision records | ADR | Nygard, [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) |
 | Retrospectives feed rules | Retrospective | Schwaber and Sutherland, [Scrum Guide](https://scrumguides.org/scrum-guide.html) |
 | Fewer, better questions | Human-in-the-loop for high-risk actions | OpenAI, [Practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) |
