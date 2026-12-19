@@ -2,7 +2,7 @@
 
 Across the whole repo: do the records still agree with each other.
 
-Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/`; `GLOSSARY.md` with its Retired terms (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
+Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/`; `GLOSSARY.md` with its Retired terms (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `baseline/` when the profile uses one. `<band>`: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md); a file named here that does not exist (`GLOSSARY-MAP.md` exists only with several contexts) is skipped. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
 
 ## Groups
 
@@ -33,7 +33,7 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | Claim | Found by |
 |---|---|
 | Rule whose source decisions are all superseded | every id under `Source:` is `superseded by` in its `reasons.md` |
-| `Rule:` line pointing at a retired or missing section | follow the link |
+| `Rule:` line pointing at a retired or missing section | follow the link; retired = the section is marked `(retired {date})` ([../domain-modeling/RULE-FORMAT.md](../domain-modeling/RULE-FORMAT.md)) |
 | Glossary term no longer used | the term appears in no spec, decision ticket, rule or idea |
 | Same term, two meanings, no cross-reference | two context glossaries define a term differently and neither names the other |
 | Map out of step | a context in `GLOSSARY-MAP.md` names a repo missing from `repos.txt`, or a repo in `repos.txt` has no context (multi-repo) |

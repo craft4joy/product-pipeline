@@ -1,6 +1,6 @@
 # Findings
 
-One policy for what a step does with what it finds. `auto-build`, `code-review`, `implement`, `implement-spec` and `spec-test run` link here; none restates it.
+One policy for what a step does with what it finds. `auto-build`, `check`, `code-review`, `implement`, `implement-spec` and `spec-test run` link here; none restates it.
 
 A **finding** is one thing a step reports as not right against the spec: a spec deviation, a failed case, an unclear case, a check's objection.
 
