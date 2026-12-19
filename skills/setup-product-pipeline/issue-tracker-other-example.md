@@ -53,11 +53,3 @@ Only when the tracker's workflow mirrors the feature's lifecycle. The feature's 
 | State in the tracker | State in the profile |
 |---|---|
 | `<tracker state>` | `<profile state>` |
-
-## When a skill says "publish to the issue tracker"
-
-Create an issue as in **Create an issue**.
-
-## When a skill says "fetch the relevant ticket"
-
-Read it as in **Read an issue**.

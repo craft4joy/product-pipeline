@@ -54,7 +54,7 @@ DEFAULTS = {
     "git": {"commits": "by-hand"},
     "user-docs": {"audiences": {
         "end-user": {"language": "en", "internal-notes": "off"},
-        "internal": {"language": "en", "internal-notes": "on", "reasons": "on"},
+        "internal": {"language": "en", "internal-notes": "on"},
     }},
     # in the Keys table of PROFILE.md, not in its default block
     "feature-word": "feature",
