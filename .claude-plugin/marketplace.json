@@ -43,7 +43,7 @@
     },
     {
       "name": "product-pipeline-write-code",
-      "displayName": "Product Pipeline — Write Code",
+      "displayName": "Product Pipeline \u2014 Write Code",
       "source": "./",
       "description": "Optional build skills for the product pipeline: implement a spec or its tickets, TDD, code review, PRs, bug diagnosis and codebase design. Needs the Product Pipeline plugin.",
       "version": "0.3.5",
@@ -59,6 +59,7 @@
         "./skills/implement-spec",
         "./skills/improve-codebase-architecture",
         "./skills/pr",
+        "./skills/setup-pre-commit",
         "./skills/tdd"
       ]
     }
