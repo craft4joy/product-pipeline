@@ -562,7 +562,7 @@ def test_profile():
     check("profile: the default block holds `git: { commits: by-hand }` and the two user-docs audiences",
           doc.get("git") == {"commits": "by-hand"} and mod.DEFAULTS["git"] == {"commits": "by-hand"}
           and list(doc.get("user-docs", {}).get("audiences", {})) == ["end-user", "internal"]
-          and mod.DEFAULTS["user-docs"]["audiences"]["internal"] == {"language": "en", "internal-notes": "on", "reasons": "on"}, doc)
+          and mod.DEFAULTS["user-docs"]["audiences"]["internal"] == {"language": "en", "internal-notes": "on"}, doc)
     root, f = fresh()
     os.remove(root / "pipeline.yaml")
     check("profile: runs without pipeline.yaml on the defaults", "no pipeline.yaml: defaults used" in run(root, "status"))

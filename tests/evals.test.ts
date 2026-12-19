@@ -27,6 +27,12 @@ describe("eval harness", () => {
     for (const c of cases) assert.equal(c.skill, "code-review")
   })
 
+  test("user-docs case files parse", () => {
+    const cases = loadCases(join(root, "tests", "evals", "cases", "user-docs"))
+    assert.ok(cases.length >= 4)
+    for (const c of cases) assert.equal(c.skill, "user-docs")
+  })
+
   test("a case missing a section is rejected", () => {
     assert.throws(() => parseCase("# t\n\n## Prompt\n\nx\n"), /Expected behaviour/)
   })
