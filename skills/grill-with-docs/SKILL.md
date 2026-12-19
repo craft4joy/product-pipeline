@@ -1,7 +1,6 @@
 ---
 name: grill-with-docs
 description: A relentless interview on a feature's decision tickets, context first, which also writes the records (answers, reasons, glossary, rules) once the PM confirms. Use when decision tickets of a feature are open and the PM wants them settled, or says to grill a feature.
-disable-model-invocation: true
 argument-hint: '[F-12] [<decision ticket numbers>]'
 ---
 

@@ -1,7 +1,6 @@
 ---
 name: to-spec
 description: "Regenerate a feature's spec, its interaction spec when the map requires one, and its changelog entry when due, from the records: no interview, just synthesis of what is already decided. Use when the user wants the spec written or refreshed after decisions changed."
-disable-model-invocation: true
 argument-hint: '[F-12]'
 ---
 

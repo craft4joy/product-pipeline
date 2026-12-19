@@ -1,6 +1,7 @@
 ---
 name: spec-review
 description: Peer review of a feature's spec by a second PM - mark passages, get the answer the records already hold, keep only what is still open as decision tickets. Use when a second PM wants to review or comment on a feature's spec, or asks what became of earlier review remarks (`status`).
+disable-model-invocation: true
 argument-hint: '[F-12] [status | section | remark]'
 ---
 
