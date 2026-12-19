@@ -186,27 +186,27 @@ From records to a generated spec, its checks, its tests, its tickets, its outwar
 
 ## tech-documentation
 
-- Task: create and keep the tech-documentation — what the product does today, every fact with its source and an evidence tag [code] `product-pipeline/skills/documentation/SKILL.md:3`
-- Used to document shipped behaviour, repair after code changes, record answers, and fold frozen specs in [code] `product-pipeline/skills/documentation/SKILL.md:3`
-- Argument hint: `[create | update | answer | fold] [<product> | F-12]` [code] `product-pipeline/skills/documentation/SKILL.md:4`
-- No `disable-model-invocation` line in its frontmatter; a need not met (profile off, no code access) says what is missing and stops [code] `product-pipeline/skills/documentation/SKILL.md:1`
-- `DOCUMENTATION-FORMAT.md` is read first every run [code] `product-pipeline/skills/documentation/SKILL.md:12` `product-pipeline/skills/documentation/SKILL.md:25`
-- Sourced or absent — an unsourced statement is not written, unknowns go to `open-questions.md` [code] `product-pipeline/skills/documentation/SKILL.md:13`
-- One home per fact [code] `product-pipeline/skills/documentation/SKILL.md:14`
-- Today only (plans stay in `features/`, terms in `GLOSSARY.md`) [code] `product-pipeline/skills/documentation/SKILL.md:15`
-- Run working files go to a scratch folder outside the repo [code] `product-pipeline/skills/documentation/SKILL.md:16`
-- Create scopes with the PM in one round (product, surfaces, code location, observability, label language), records source commits, researches one background agent per area [code] `product-pipeline/skills/documentation/SKILL.md:39`
-- Create observes a running system when available (no system → every fact is tagged as read in code only, said in `sources.md`), then writes topic files [code] `product-pipeline/skills/documentation/SKILL.md:39`
-- Citation-checks to 0 problems and audits with two independent agents whose findings are verified in code [code] `product-pipeline/skills/documentation/SKILL.md:45`
-- Update is repair on drift only: re-check every fact citing a changed watched file, judge unwatched changes [code] `product-pipeline/skills/documentation/SKILL.md:56`
-- Update verifies spec-tagged facts in touched topic files in code (confirmed → code tag, contradicted → conflict tag) [code] `product-pipeline/skills/documentation/SKILL.md:56`
-- Update re-checks citations, runs one audit agent, and refreshes `sources.md` [code] `product-pipeline/skills/documentation/SKILL.md:56`
-- Answer records a person's answers to open questions (via `to-questionnaire`): code agrees → fact with a person tag (name and date) plus the citation; code silent → the person tag alone [code] `product-pipeline/skills/documentation/SKILL.md:70`
-- Code disagrees → both sides under one `[conflict]`, item stays open [code] `product-pipeline/skills/documentation/SKILL.md:72`
-- Fold (handover, `kept-current-by: spec` only) carries a frozen spec's behaviour rules into their topic-file homes tagged with the spec feature id and a spec link [code] `product-pipeline/skills/documentation/SKILL.md:82`
-- Fold shows the change old→new to the PM before writing [code] `product-pipeline/skills/documentation/SKILL.md:82`
-- Done when every rule is folded or listed as not folded with a reason [code] `product-pipeline/skills/documentation/SKILL.md:92`
-- Evidence tags: `[seen]`/`[api]` (running product/API, code citation), `[code]`, `[person: name, date]`, `[conflict]` (both sides beneath, never resolved by the writer), `[spec: <ID>]` (frozen spec, not yet code-verified, links the spec) [code] `product-pipeline/skills/documentation/DOCUMENTATION-FORMAT.md:57`
+- Task: create and keep the tech-documentation — what the product does today, every fact with its source and an evidence tag [code] `product-pipeline/skills/baseline/SKILL.md:3`
+- Used to document shipped behaviour, repair after code changes, record answers, and fold frozen specs in [code] `product-pipeline/skills/baseline/SKILL.md:3`
+- Argument hint: `[create | update | answer | fold] [<product> | F-12]` [code] `product-pipeline/skills/baseline/SKILL.md:4`
+- No `disable-model-invocation` line in its frontmatter; a need not met (profile off, no code access) says what is missing and stops [code] `product-pipeline/skills/baseline/SKILL.md:1`
+- `DOCUMENTATION-FORMAT.md` is read first every run [code] `product-pipeline/skills/baseline/SKILL.md:12` `product-pipeline/skills/baseline/SKILL.md:25`
+- Sourced or absent — an unsourced statement is not written, unknowns go to `open-questions.md` [code] `product-pipeline/skills/baseline/SKILL.md:13`
+- One home per fact [code] `product-pipeline/skills/baseline/SKILL.md:14`
+- Today only (plans stay in `features/`, terms in `GLOSSARY.md`) [code] `product-pipeline/skills/baseline/SKILL.md:15`
+- Run working files go to a scratch folder outside the repo [code] `product-pipeline/skills/baseline/SKILL.md:16`
+- Create scopes with the PM in one round (product, surfaces, code location, observability, label language), records source commits, researches one background agent per area [code] `product-pipeline/skills/baseline/SKILL.md:39`
+- Create observes a running system when available (no system → every fact is tagged as read in code only, said in `sources.md`), then writes topic files [code] `product-pipeline/skills/baseline/SKILL.md:39`
+- Citation-checks to 0 problems and audits with two independent agents whose findings are verified in code [code] `product-pipeline/skills/baseline/SKILL.md:45`
+- Update is repair on drift only: re-check every fact citing a changed watched file, judge unwatched changes [code] `product-pipeline/skills/baseline/SKILL.md:56`
+- Update verifies spec-tagged facts in touched topic files in code (confirmed → code tag, contradicted → conflict tag) [code] `product-pipeline/skills/baseline/SKILL.md:56`
+- Update re-checks citations, runs one audit agent, and refreshes `sources.md` [code] `product-pipeline/skills/baseline/SKILL.md:56`
+- Answer records a person's answers to open questions (via `to-questionnaire`): code agrees → fact with a person tag (name and date) plus the citation; code silent → the person tag alone [code] `product-pipeline/skills/baseline/SKILL.md:70`
+- Code disagrees → both sides under one `[conflict]`, item stays open [code] `product-pipeline/skills/baseline/SKILL.md:72`
+- Fold (handover, `kept-current-by: spec` only) carries a frozen spec's behaviour rules into their topic-file homes tagged with the spec feature id and a spec link [code] `product-pipeline/skills/baseline/SKILL.md:82`
+- Fold shows the change old→new to the PM before writing [code] `product-pipeline/skills/baseline/SKILL.md:82`
+- Done when every rule is folded or listed as not folded with a reason [code] `product-pipeline/skills/baseline/SKILL.md:92`
+- Evidence tags: `[seen]`/`[api]` (running product/API, code citation), `[code]`, `[person: name, date]`, `[conflict]` (both sides beneath, never resolved by the writer), `[spec: <ID>]` (frozen spec, not yet code-verified, links the spec) [code] `product-pipeline/skills/baseline/DOCUMENTATION-FORMAT.md:57`
 
 ## collect
 
