@@ -51,3 +51,11 @@ describe("eval harness", () => {
     assert.equal(parseVerdict("no json").pass, false)
   })
 })
+
+describe("per-skill eval cases: diagnosing-bugs", () => {
+  test("cases parse and carry the skill name", () => {
+    const cases = loadCases(join(root, "tests", "evals", "cases", "diagnosing-bugs"))
+    assert.ok(cases.length >= 4)
+    for (const c of cases) { assert.equal(c.skill, "diagnosing-bugs"); assert.ok(c.workingIf.length) }
+  })
+})
