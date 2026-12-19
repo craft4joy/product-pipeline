@@ -29,7 +29,6 @@ Every skill that has an upstream counterpart keeps upstream's `agents/openai.yam
 
 | Skill | Upstream path | Kind | Changes |
 |---|---|---|---|
-| core/handoff | skills/productivity/handoff | verbatim |  |
 | core/git-guardrails-claude-code | skills/misc/git-guardrails-claude-code | verbatim |  |
 | write-code/setup-pre-commit | skills/misc/setup-pre-commit | verbatim |  |
 
@@ -42,6 +41,7 @@ Every skill that has an upstream counterpart keeps upstream's `agents/openai.yam
 | core/prototype | skills/engineering/prototype | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal; the capture commit follows `git.commits`, linked to `pipeline-rules/PROFILE.md`, "git" (F-11 ticket 23, D-12) |
 | core/to-questionnaire | skills/productivity/to-questionnaire | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal |
 | core/wait-what | skills/productivity/wait-what | adapted | the glossary is read at the docs home of the profile (`pipeline-rules/PROFILE.md`, "Docs"; F-11 ticket 18, D-12); otherwise byte-equal |
+| core/handoff | skills/productivity/handoff | adapted | "Use when" added to the description; saved into the feature `material/` (or the place `pipeline-rules/LAYOUT.md` names with no feature) instead of the OS temp directory; the state to re-check names files and ticket states, not only branches, PRs and issues; suggested skills by bare name with a reason; date format and no-argument behaviour stated; a read-back check and the next-step line added (F-11 ticket 50, D-12); otherwise upstream's text |
 | core/retro | skills/engineering/retro | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal; `CODING_STANDARDS.md` is created by `retro` at the docs home, starting with pointers to the de-facto standards and the test runner and location |
 | core/writing-for-agents | skills/productivity/writing-for-agents | adapted | added the `## Argument hint` section to `SKILL-MECHANICS.md` (F-08), which also accepts a question form (F-11); added the "Use when" and no-`disable-model-invocation` lines to the invocation section (F-11); otherwise byte-equal |
 | core/wizard | skills/engineering/wizard | adapted | added an `argument-hint` to the frontmatter (F-08); otherwise byte-equal; committing the wizard follows `git.commits`, linked to `pipeline-rules/PROFILE.md`, "git" (F-11 ticket 23, D-12) |
