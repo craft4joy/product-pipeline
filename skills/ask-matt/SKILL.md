@@ -23,7 +23,7 @@ A **flow** is a path through the skills. Most paths run along one **main flow**,
 
 Derived from the files on every call; nothing is written, nothing is remembered.
 
-1. Run `scripts/status.py` (in this skill's folder) with `python3` from the repo root; `--root` defaults to the current directory and is needed only when run from elsewhere:
+1. Run `scripts/status.py` (in this skill's folder) with `python3`, giving the script's absolute path; `--root` defaults to the current directory, which should be the workspace root (pass `--root <absolute path>` otherwise):
    - `status.py F-12`: one feature
    - `status.py next [F-12]`: one line, the next skill and its argument (the line every skill ends with)
    - `status.py move F-12 <state>`: the checks of a state move, one reminder line per failed check with what it protects and how to proceed, and the count; run by [../wayfinder/STATE.md](../wayfinder/STATE.md) before every move
@@ -82,7 +82,7 @@ A starting situation that generates work, then merges onto the main flow.
 - **The spec fell behind what was built, or the feature was specified outside the pipeline** → `/wayfinder catch-up <ID>`: snapshot, decision tickets fed by `/collect --all` and by `/spec-test run`, then steps 3–4. Once per feature; never publishes.
 - **A team's own rules for every spec** → `rules/spec.md` in the product repo, read by `/to-spec` and `/check quality`.
 - **A change after the spec exists** (a request, a review remark, a correction) → `/wayfinder` files decision tickets; then steps 3–4. A decision ticket that fails its state's gate in grilling goes to the profile's `deferred-outcome`.
-- **A question needs a runnable answer** → a decision ticket of type `prototype`, resolved through **`/prototype`**; the prototype is linked from the decision ticket. Throwaway is a constraint on how the code is written, not a promise to destroy it: the answer folds into the real code, and the prototype is kept as a primary source on a throwaway branch out of main, as [../prototype/SKILL.md](../prototype/SKILL.md) rule 6 says.
+- **A question needs a runnable answer** → a decision ticket of type `prototype`, resolved through **`/prototype`**; the prototype is linked from the decision ticket. Throwaway is a constraint on how the code is written, not a promise to destroy it: the answer folds into the real code, and the prototype is kept as a primary source on a throwaway branch out of main, as [../prototype/SKILL.md](../prototype/SKILL.md) rule 6 says (the profile's `git` key decides whether it commits).
 - **A fact is missing** → a decision ticket of type `research`; **`/research`** reads primary sources in the background and leaves a cited file in the feature's `material/`.
 - **Only someone else knows** → **`/to-questionnaire`**; what comes back enters as decision tickets.
 - **An idea names a feature in work** → `/triage` routes it by the target type's `route`: a decision ticket on that map, or, when the feature is frozen, an idea linked to it.
