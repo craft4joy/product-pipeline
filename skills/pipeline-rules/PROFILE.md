@@ -15,6 +15,7 @@
 | `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
 | `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
+| `peer-review` | `on/off`; `on`: a check before `finished` names the decisions no peer review has seen; `off`: no check, no reminder; sub-agent review is not peer review and stays available either way | `on` |
 | `baseline` | `use: on/off`; `kept-current-by: spec / docs`: `spec` folds each frozen feature's behaviour rules into it at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names; `home: code-repo / workspace`, default the value of `docs.home` | off, `spec` |
 | `docs` | permanent knowledge: `home: code-repo / workspace`, `kept-current-by: builder / pm` | `home: workspace`, `kept-current-by: pm` |
 | `write-code` | `off`, or a map (below) | `off` |
@@ -41,6 +42,7 @@ deferred-outcome: new idea
 
 issue-tracker: local
 publish: { spec-issue: off, wiki: off }
+peer-review: on
 baseline: { use: off, kept-current-by: spec }
 docs: { home: workspace, kept-current-by: pm }
 
@@ -55,6 +57,13 @@ user-docs:
 # pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
 
+## Peer review
+
+- `peer-review: on`: a human second reader is part of the team's way. `status.py move` runs the check `no-peer-review` before `finished` and names the decisions settled since the newest `## <date>` heading in `material/review-*.md` (all of them when there is no review file); the fix is `/spec-review <ID>`. The check is a reminder like every other: the PM may move anyway, the override line records it ([../wayfinder/STATE.md](../wayfinder/STATE.md), step 5)
+- `peer-review: off`: no check, no reminder, no nudge in `ask-matt`
+- A sub-agent review is not peer review and does not depend on this key: `check` runs `cross-effects` and `quality` in a fresh read-only sub-agent in every profile, and any skill's result may be given to one the same way ([../check/SKILL.md](../check/SKILL.md), "Fresh reader"). Its findings are decision tickets through the normal path; it never counts as a peer review
+- `publish`, `spec-review` and `collect` serve the profiles that need them and stay when a profile never uses them (D-06); they are untested until a real team profile runs them
+
 ## Docs
 
 Permanent knowledge is what outlives a feature: the product spec or baseline, product rules, the glossary, coding standards, the concept (`LAYOUT.md`, "Permanent and temporary"). `docs` says where it lives and who keeps it current.
@@ -63,6 +72,7 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 - `docs.kept-current-by`, one named performer per value:
   - `builder`: the build step. The builder updates the permanent docs in the same change that alters the behaviour or the standard they describe
   - `pm`: the PM, by `/baseline update` and by editing the docs; nothing else touches them after the handover
+- The build step with `docs.kept-current-by: builder` (`implement`, and each implementer of `implement-spec`, so `auto-build` too): in the same change as the code it updates what the change makes untrue in the docs home (glossary, rules, baseline, coding standards, concept), and says in its report which files it touched or that none needed it. Knowledge found while building (a root cause, a seam that does not exist) goes there too: the fitting file, else `CODING_STANDARDS.md` for a standard, else a note in the report. With `pm` the builder leaves the docs alone and reports what the PM must update. The move to the `truth-handover` state reminds when `docs/` of the code repo has no commit since the spec was generated (`docs-not-kept`), and when `CONCEPT.md` or `README.md` has none since the last release (`concept-readme-stale`; the last release is the latest `Frozen:` of another feature)
 - Where write-code skills and the skills that read the domain (`tdd`, `diagnosing-bugs`, `improve-codebase-architecture`, `code-review`, `retro`, `pr`, `codebase-design`, `wait-what`, `grill-with-docs`) find `GLOSSARY.md` and `CODING_STANDARDS.md`: the docs home. With `docs.home: code-repo` that is `docs/` of the `write-code.repo` checkout; with `workspace` it is the workspace root. `GLOSSARY-MAP.md` at the root, when there is one, names the glossary of each context. A file that is not there is not an error: the skill goes on without it and says so
 - `CODING_STANDARDS.md` has one writer: `retro` creates it the first time a judgement-call rule is added (`../retro/SKILL.md`); until then `code-review` uses the de-facto standards. The file starts with a pointer section to them: `../writing-for-agents/SKILL.md` for skill text, the validate pass for plugin changes, the core rules in `SKILL.md` here. It states the test runner and where tests live
 - `baseline.home` picks the baseline's place on its own and defaults to `docs.home`. With `code-repo` the baseline is `docs/baseline/<product>/` in the `write-code.repo` checkout; with `workspace`, `baseline/<product>/`. Changing the value does not move files; the move is a separate step

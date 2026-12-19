@@ -294,7 +294,7 @@ def fresh():
     put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day"))
     for kind in ("cross-effects", "quality"):
         put(f / "material" / f"check-{kind}-1.md", f"# Check {kind} 1 — F-12\n\nDate: 2026-12-09\nSpec as of: {SPEC_AT}\n\n## Findings\n")
-    put(f / "material" / "review-ines.md", "# Review — Ines\n")
+    put(f / "material" / "review-ines.md", "# Review — Ines\n\n## 2026-12-10\n")
     put(f / "tests" / "test-plan.md", f"# Test plan — F-12\n\nSpec as of: {SPEC_AT}\n\n## 1 Area\n\n### T1.1 A case\n\n- Expected: 15 days\n\n"
                                       "## Unclear in the spec\n\n- T4.1: how is the range written in other languages?\n")
     g = root / "features" / "closed" / "F-7"
@@ -1318,17 +1318,75 @@ def test_move_checks():
     check("move: a settled decision ticket no longer reminds", "open-decisions" not in settled, settled)
     (f / "material" / "review-ines.md").unlink()
     check("move: no peer review is a reminder at finished", "no-peer-review" in run(root, "move", "F-12", "finished"))
+    named = run(root, "move", "F-12", "finished")
+    check("move: the peer-review reminder names the unreviewed decisions", "no-peer-review: decision(s) no peer review has seen: 01 " in named, named)
+    check("peer review: the status nudge is there when the switch is on", "no peer review on record yet" in run(root, "F-12"))
+    put(root / "pipeline.yaml", PROFILE + "peer-review: off\n")
+    check("peer review: switch off, no reminder at the move", "no-peer-review" not in run(root, "move", "F-12", "finished"))
+    check("peer review: switch off, no nudge in status", "peer review" not in run(root, "F-12"))
+    put(root / "pipeline.yaml", PROFILE)
+    put(f / "material" / "review-ines.md", "# Review — Ines\n\n## 2026-12-10\n")
+    check("peer review: decisions settled before the newest review heading are not named", "no-peer-review" not in run(root, "move", "F-12", "finished"))
+    sub(f / "tickets/closed/01-what-counts.md", r"^Resolved:.*$", "Resolved: 2026-12-11 09:00")
+    later = run(root, "move", "F-12", "finished")
+    check("peer review: a decision settled after the newest review heading is named, the older ones are not",
+          "decision(s) no peer review has seen: 01 What counts;" in later, later)
     check("move: the map is not written by the check", "override" not in (f / "map.md").read_text(encoding="utf-8"))
     run(root, "move", "F-99", "finished", code=2)
     run(root, "move", "F-12", "nowhere", code=2)
     check("move: a frozen feature is checked by the frozen rule, not here", "all checks passed" in run(root, "move", "F-7", "released"))
 
 
+def test_docs_move_checks():
+    if not shutil.which("git"):
+        print("SKIP docs move checks: git not found")
+        return
+    root, f = fresh()
+    base = (root / "pipeline.yaml").read_text(encoding="utf-8")
+    put(root / "pipeline.yaml", base.replace("write-code: off", "docs: { home: code-repo, kept-current-by: builder }\nwrite-code:\n  repo: repos/app"))
+    repo = root / "repos" / "app"
+    put(repo / "docs/GLOSSARY.md", "# Glossary\n")
+    put(repo / "README.md", "# App\n")
+    put(repo / "CONCEPT.md", "# Concept\n")
+    env = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t.invalid", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t.invalid",
+               GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_SYSTEM=os.devnull)
+
+    def git(*args, date=None):
+        e = dict(env)
+        if date:
+            e["GIT_COMMITTER_DATE"] = e["GIT_AUTHOR_DATE"] = date
+        subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True, env=e)
+
+    git("init", "-q")
+    git("add", "-A")
+    git("commit", "-qm", "all", date="2026-09-01T10:00:00")
+    out = run(root, "move", "F-12", "released")
+    check("docs move: no docs/ change since the spec is a reminder at the handover", "docs-not-kept" in out, out)
+    check("docs move: README and CONCEPT untouched since the last release are one reminder naming both",
+          len(lines(out, "concept-readme-stale")) == 1 and "README.md" in out and "CONCEPT.md" in out, out)
+    check("docs move: the reminders are script-decided, not asks", "the PM answers" not in out, out)
+    check("docs move: nothing before the handover", "docs-not-kept" not in run(root, "move", "F-12", "approval")
+          and "concept-readme-stale" not in run(root, "move", "F-12", "approval"))
+    put(repo / "docs/GLOSSARY.md", "# Glossary\n\nterm\n")
+    put(repo / "README.md", "# App\n\nnew\n")
+    git("add", "-A")
+    git("commit", "-qm", "docs", date="2026-12-09T12:00:00")
+    out = run(root, "move", "F-12", "released")
+    check("docs move: a docs/ commit after the spec passes the docs check", "docs-not-kept" not in out, out)
+    check("docs move: a README commit after the last release leaves only CONCEPT.md named",
+          "concept-readme-stale" in out and "CONCEPT.md" in out and "README.md" not in lines(out, "concept-readme-stale")[0], out)
+    put(root / "pipeline.yaml", (root / "pipeline.yaml").read_text(encoding="utf-8").replace("kept-current-by: builder", "kept-current-by: pm"))
+    sub(f / "F-12-spec.md", r"^Generated .*$", "Generated 2026-12-20 10:00")
+    check("docs move: with the PM as performer the docs check stays silent", "docs-not-kept" not in run(root, "move", "F-12", "released"))
+    shutil.rmtree(repo / ".git")
+    check("docs move: a code repo without git history is not guessed at", "concept-readme-stale" not in run(root, "move", "F-12", "released"))
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks):
             test()
     finally:
         for root in ROOTS:

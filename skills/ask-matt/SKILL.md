@@ -56,7 +56,7 @@ flowchart LR
 2. **`/wayfinder`** charts the feature's **map**: destination first, then **decision tickets**. It is also where every later change enters, and writes the feature's state on the PM's word; `auto-build`'s build move is the other writer ([STATE.md](../wayfinder/STATE.md)).
 3. **`/grill-with-docs`** works the **frontier**: context first, then a set of questions, each with a recommended answer. Answers land in the decision ticket, reasons in `reasons.md`, terms in `GLOSSARY.md`.
 4. **`/to-spec`** generates the spec from the records, and the changelog entry when the changelog rules ask for one. Run it after decision tickets are resolved; the spec is never edited by hand. With `Interaction spec: required` on the map it writes the interaction spec in the same run; the rules for both are in `../to-spec/SPEC-RULES.md`.
-5. **`/check`** (its kinds: `cross-effects`, `quality`, `lint`) and **`/spec-review`** (a peer's remarks, anchored in the spec) file their findings as decision tickets; back to step 3.
+5. **`/check`** (its kinds: `cross-effects`, `quality`, `lint`; the first two run in a fresh read-only sub-agent) and **`/spec-review`** (a peer's remarks, anchored in the spec; due before `finished` when the profile's `peer-review` is `on`, never reminded when `off`) file their findings as decision tickets; back to step 3.
 6. **`/spec-test plan`** writes the test plan from the spec alone. **`/to-tickets`** cuts the finished spec into implementation tickets with **blocking edges**, each carrying the test-plan cases that cover it.
 7. **Downstream**, others build. **`/collect`** harvests review comments and decisions made while building; **`/spec-test run`** gives a verdict per test, **`/spec-test change`** for one change. Each deviation is settled one way: spec is right → fix the build; build is right → a decision ticket, a regenerated spec.
 8. **`/publish`** keeps the outward copy (spec issue, wiki page) in step after each regeneration, when the profile switches it on.
@@ -96,6 +96,7 @@ The write-code skills (the separate `product-pipeline-write-code` plugin); they 
 - **`/implement`** per implementation ticket, `/clear`ing context between each one; **`/implement-spec`** for the whole spec in one run, as a **task graph** on one **integration branch**.
 - Either way the code is built by driving **`/tdd`** at the boundaries the test-plan cases name, and closes out with **`/code-review`**, a two-axis review (Standards + Spec); a spec deviation is offered as a fix or as a decision ticket with origin `build`.
 - **`/pr`** shapes the description of a change; **`/diagnosing-bugs`** for the bug that resists a first glance; **`/improve-codebase-architecture`** surveys restructuring candidates.
+- **`/setup-pre-commit`** adds commit-time checks (Husky, lint-staged, typecheck, tests) to the code repo.
 
 ## Vocabulary underneath
 
@@ -123,6 +124,7 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 Off the main flow entirely.
 
 - **`/wizard`** is for the steps only a **human** can take: credentials, access, a third-party dashboard. It generates an interactive script that walks them through. Model-invoked; `/setup-product-pipeline` reaches for it.
+- **`/git-guardrails-claude-code`** is the upstream git guard: blocks pushes, hard resets and forced cleans with a hook. Model-invoked; `/setup-product-pipeline` reaches for it.
 - **`/wait-what`** is the corrective for a message that didn't land: the agent re-pitches what it just said in plain language, using the `GLOSSARY.md` vocabulary.
 - **`/handoff`**: a dated file for a colleague or a fresh session; see Phase boundaries.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.

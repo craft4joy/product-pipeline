@@ -7,7 +7,7 @@
 - After `finished`: the profile's `downstream` states, in order
 - Side exits of an idea: `wontfix`, `already-exists`, `merged` (see `triage`)
 - Skills in the states (order and detail: `ask-matt`):
-  - `specification`, `review`: `wayfinder`, `grill-with-docs`, `to-spec`, `check`, `spec-review`
+  - `specification`, `review`: `wayfinder`, `grill-with-docs`, `to-spec`, `check`, `spec-review` (peer review: a check before `finished` when the profile's `peer-review` is `on`, [PROFILE.md](PROFILE.md), "Peer review")
   - `finished`: `spec-test plan`, `to-tickets`, `user-docs create`
   - `downstream`: `collect`, `spec-test run`, `publish`, `user-docs update`
   - At the handover: `wayfinder` freezes, `baseline fold` when the profile says so
