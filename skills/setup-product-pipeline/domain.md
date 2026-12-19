@@ -18,7 +18,7 @@ Single-context repo (most repos):
 ├── rules/
 │   ├── README.md
 │   └── billing.md
-├── baseline/                          ← optional
+├── tech-documentation/                ← optional
 │   └── billing/
 └── features/
     └── open/
@@ -32,7 +32,7 @@ Multi-context (`GLOSSARY-MAP.md` at the root, contexts are product parts):
 /
 ├── GLOSSARY-MAP.md
 ├── rules/                             ← product rules hold across contexts
-├── baseline/
+├── tech-documentation/
 │   ├── invoicing/
 │   └── subscriptions/
 └── glossary/

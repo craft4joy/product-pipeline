@@ -18,7 +18,7 @@ ideas/closed/NNNN-<slug>.md     one file per idea
 .out-of-scope/<concept>.md      declined concepts, with prior requests
 rules/<topic>.md                product rules across features, each with reason and sources
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
-baseline/<product>/             optional: shipped behaviour, every fact with its source; with `baseline.home: code-repo` it is `docs/baseline/<product>/` in the code repo instead
+tech-documentation/<product>/             optional: shipped behaviour, every fact with its source; with `tech-documentation.home: code-repo` it is `docs/tech-documentation/` in the code repo instead
 features/<band>/<ID>/            band from State: open/ before the truth-handover state, closed/ from it on
   <ID>-spec.md                  generated; never edited by hand
   <ID>-interaction.md           generated with the spec, only when the map requires it; several pages: <ID>-interaction-<page>.md
@@ -39,7 +39,7 @@ docs/agents/                    setup output, only the files the profile uses: i
 
 ## Permanent and temporary
 
-- Permanent: what outlives a feature and describes the product as it is. The product spec or baseline, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
+- Permanent: what outlives a feature and describes the product as it is. The product spec or tech-documentation, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
 - Temporary: the feature's own records and renderings. Feature specs, interaction specs, decision tickets and implementation tickets, maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
 - `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline
 
@@ -63,7 +63,7 @@ docs/agents/                    setup output, only the files the profile uses: i
 | review file | `../spec-review/REVIEW-FILE-FORMAT.md` | `spec-review` |
 | check run record | `../check/RUN-RECORD.md` | `check` |
 | collect log | `../collect/COLLECT-LOG-FORMAT.md` | `collect` |
-| baseline files, evidence tags, `sources.md` | `../baseline/BASELINE-FORMAT.md` | `baseline` |
+| tech-documentation files, evidence tags, `sources.md` | `../documentation/DOCUMENTATION-FORMAT.md` | `documentation` |
 | user documentation | `../user-docs/DOC-TEMPLATE.md`, `../user-docs/AUDIENCES.md` | `user-docs` |
 | filing a finding as a decision ticket | `../wayfinder/FILING.md` | `wayfinder` |
 

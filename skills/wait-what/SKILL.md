@@ -8,7 +8,7 @@ Wait, I don't understand where you've got to here. Re-pitch that: give me a litt
 - "That" is your last message. The user wants it again, simpler, with the context they miss.
 - Answer in chat. Write no file.
 - Work already in flight (an unattended run, a background agent) goes on. Re-pitch only; do not stop it.
-- Use the terms of `GLOSSARY.md` for every domain idea in the message. For the rules and reasons behind them, name the file they are in (`rules.md`, `reasons.md`, the baseline); link it, do not copy it.
+- Use the terms of `GLOSSARY.md` for every domain idea in the message. For the rules and reasons behind them, name the file they are in (`rules.md`, `reasons.md`, the tech-documentation); link it, do not copy it.
 - A file that is not there is not an error: go on without it and say so in one line.
 
 ## Next step

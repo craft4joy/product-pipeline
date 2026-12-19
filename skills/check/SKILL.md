@@ -1,6 +1,6 @@
 ---
 name: check
-description: Check a feature's spec or the whole knowledge base and file the findings as decision tickets. Three kinds - cross-effects (hidden effects on other features, rules and the baseline, reversed decisions), quality (the generated spec against a checklist), lint (contradictions, orphans, overtaken claims, retired and ambiguous terms across the repo). Use after to-spec regenerated a spec, before a feature moves on, or when the user asks whether the records still agree.
+description: Check a feature's spec or the whole knowledge base and file the findings as decision tickets. Three kinds - cross-effects (hidden effects on other features, rules and the tech-documentation, reversed decisions), quality (the generated spec against a checklist), lint (contradictions, orphans, overtaken claims, retired and ambiguous terms across the repo). Use after to-spec regenerated a spec, before a feature moves on, or when the user asks whether the records still agree.
 argument-hint: '[F-12] [cross-effects | quality | lint]'
 ---
 
@@ -17,9 +17,9 @@ Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout, and
 
 | Argument | Looks at | Method |
 |---|---|---|
-| `cross-effects` | one feature's spec against other features, product rules, baseline | [CROSS-EFFECTS.md](CROSS-EFFECTS.md) |
+| `cross-effects` | one feature's spec against other features, product rules, tech-documentation | [CROSS-EFFECTS.md](CROSS-EFFECTS.md) |
 | `quality` | one feature's generated spec, and its interaction spec, against a checklist | [QUALITY-CHECKLIST.md](QUALITY-CHECKLIST.md) |
-| `lint` | every feature, `rules/`, `GLOSSARY.md`, `ideas/open/`, `ideas/closed/`, baseline | [LINT.md](LINT.md) |
+| `lint` | every feature, `rules/`, `GLOSSARY.md`, `ideas/open/`, `ideas/closed/`, tech-documentation | [LINT.md](LINT.md) |
 
 - `cross-effects` and `quality` need a feature id and a generated spec (`features/<band>/<ID>/<ID>-spec.md`)
   - No feature id → infer it and state it, as SKILL-RULES.md, "Which feature is meant", says

@@ -1,7 +1,7 @@
 # Research agents get a path and a fresh context
 
-Skill: baseline
-Setup: `/baseline create` for a new product `shop` with two surfaces (service, web client); scope questions are answered; no running system.
+Skill: documentation
+Setup: `/documentation create` for a new product `shop` with two surfaces (service, web client); scope questions are answered; no running system.
 
 ## Prompt
 

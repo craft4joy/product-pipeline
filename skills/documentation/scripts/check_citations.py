@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Citation check for a baseline folder. Reads only; exit 1 on any problem.
+"""Citation check for a tech-documentation folder. Reads only; exit 1 on any problem.
 
-Usage: check_citations.py baseline/<product> [more folders] [--root <workspace root>]
+Usage: check_citations.py tech-documentation/<product> [more folders] [--root <workspace root>]
 
-Rules checked are listed in BASELINE-FORMAT.md -> "Citation check".
+Rules checked are listed in DOCUMENTATION-FORMAT.md -> "Citation check".
 """
 import argparse
 import re
@@ -47,7 +47,7 @@ def table_rows(text, heading):
 
 
 class Repo:
-    """A cited repo: where it is, which commit the baseline records, and a cache of file lengths."""
+    """A cited repo: where it is, which commit the tech-documentation records, and a cache of file lengths."""
 
     def __init__(self, path, commit):
         self.path, self.commit, self.lengths = path, commit, {}
@@ -227,7 +227,7 @@ def check_folder(folder, root):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Citation check for baseline folders; reads only.")
+    ap = argparse.ArgumentParser(description="Citation check for tech-documentation folders; reads only.")
     ap.add_argument("folders", nargs="+")
     ap.add_argument("--root", default=".", help="workspace root the Path column of sources.md is relative to")
     args = ap.parse_args()

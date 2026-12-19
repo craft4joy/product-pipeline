@@ -3,7 +3,7 @@
 # Written by /setup-product-pipeline; the list lives in repos.txt, not here.
 # repos/ is git-ignored and read-only for the pipeline: no skill writes there,
 # except the write-code skills inside write-code.repo when the profile turns them on.
-# Clones are full (no --depth): a baseline records a commit and its citations are read at that commit.
+# Clones are full (no --depth): a tech-documentation records a commit and its citations are read at that commit.
 #
 # Usage: ./scripts/pull-repos.sh [name ...]   (no names: all repos)
 set -euo pipefail

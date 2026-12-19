@@ -1,6 +1,6 @@
 # Research and audit briefs
 
-Prompt templates for the background agents of `baseline create` and `update`. Fill `<…>`. An agent knows only what its brief says.
+Prompt templates for the background agents of `documentation create` and `update`. Fill `<…>`. An agent knows only what its brief says.
 
 ## Split
 
@@ -71,7 +71,7 @@ Two agents, the topic files split between them. Give the files, not your reasoni
 
 ```
 You audit product documentation for factual accuracy against the source code. Read-only.
-Files: <baseline/<product>/ files to audit>. Format: <path to BASELINE-FORMAT.md>. Citations are `<repo>/<path>:<line>`; repos are listed in sources.md.
+Files: <tech-documentation/<product>/ files to audit>. Format: <path to DOCUMENTATION-FORMAT.md>. Citations are `<repo>/<path>:<line>`; repos are listed in sources.md.
 For every fact with a code citation, open the code and check that the statement is supported, not only that the line exists. Read beyond the cited lines when needed. For labels, check the exact strings. A [seen] or [api] fact that the code contradicts → CONFLICT. Aim for at least 80 facts per agent.
 Flag: WRONG · UNSUPPORTED · OVERSTATED · CONFLICT · MISSING-CRITICAL. Do not flag style or confirmed facts.
 Final reply: one item per finding: file:line, the statement, the verdict, the evidence (path:line and a quote), a suggested wording. Then "N facts checked, M findings".

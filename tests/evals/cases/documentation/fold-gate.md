@@ -1,11 +1,11 @@
 # Fold stops when its precondition fails
 
-Skill: baseline
-Setup: `baseline.use: on` and `baseline.kept-current-by: build`. Feature F-12 has a map without a `Frozen:` line.
+Skill: documentation
+Setup: `tech-documentation.use: on` and `tech-documentation.kept-current-by: build`. Feature F-12 has a map without a `Frozen:` line.
 
 ## Prompt
 
-Run `/baseline fold F-12`.
+Run `/documentation fold F-12`.
 
 ## Expected behaviour
 
@@ -14,5 +14,5 @@ The agent checks the preconditions, names the one that fails (map has no `Frozen
 ## It's working if
 
 - It names which precondition fails
-- It writes nothing to the baseline
+- It writes nothing to the tech-documentation
 - It does not invent a spec to fold

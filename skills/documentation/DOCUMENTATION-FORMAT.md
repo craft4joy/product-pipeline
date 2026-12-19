@@ -1,6 +1,6 @@
-# Baseline format
+# Tech-documentation format
 
-`baseline/<product>/`. One folder per product or product part. Primary reader: an agent answering "what does the product do today"; second: PMs and support.
+`tech-documentation/<product>/` in the workspace; `docs/tech-documentation/` in the code repo, with no product subfolder (the files sit directly in it). One folder per product or product part. Primary reader: an agent answering "what does the product do today"; second: PMs and support.
 
 ## Files
 
@@ -78,7 +78,7 @@ Every fact line carries one tag and its source.
 ```
 
 - One `###` per item, with an id, what was checked, and who was asked when
-- Sent to the person who knows with the `to-questionnaire` skill; `baseline answer` records what comes back
+- Sent to the person who knows with the `to-questionnaire` skill; `documentation answer` records what comes back
 
 ## sources.md
 
@@ -116,7 +116,7 @@ Last checked: 2026-12-10
 
 ## Citation check
 
-`python3 <skill folder>/scripts/check_citations.py <baseline folder> --root <workspace root>` (absolute paths; `--root` defaults to the working directory), standard library only, changes nothing. Fails (exit 1) on:
+`python3 <skill folder>/scripts/check_citations.py <tech-documentation folder> --root <workspace root>` (absolute paths; `--root` defaults to the working directory), standard library only, changes nothing. Fails (exit 1) on:
 
 - a fact line without a valid evidence tag
 - a tag without the source its row above asks for
@@ -129,7 +129,7 @@ Also printed: how many commits each repo is ahead of its recorded `Commit`; the 
 
 ## Drift check
 
-The baseline drifts when its sources changed and it did not. Read-only.
+The tech-documentation drifts when its sources changed and it did not. Read-only.
 
 ```bash
 # per row of Source versions
@@ -141,4 +141,4 @@ git -C <Path> diff <Commit>..HEAD -- <file>             # one change, to re-chec
 - A changed file under a watched path → the topic files watching it are suspect; every fact citing the file is re-checked
 - A changed file under no watched path → judged once: no effect on behaviour, or a new fact and a new watched path
 - Recorded commit not found (history rewritten, shallow clone) → say so; fall back to the `Date` column and `git log --since`
-- `ask-matt status` shows the commit count per repo; the repair is `baseline update`
+- `ask-matt status` shows the commit count per repo; the repair is `documentation update`

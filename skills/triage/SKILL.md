@@ -100,8 +100,8 @@ Show counts and a one-line summary per idea. Let the PM pick.
 In this order. Each check reports where it looked.
 
 1. **Gather context.** Read the whole idea file, and the issue with its comments when `Tracker:` is set. Parse prior triage notes so resolved questions are not asked again. Run the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`) on the topics the idea touches.
-2. **Verify the claim.** Is the stated problem real? Check it against the baseline (when the profile uses one), the specs of existing features and the Demand rows. Report: confirmed (with source), contradicted (with source), or insufficient detail (a strong `needs-info` signal).
-3. **Already exists?** Search the baseline and the specs of features at `finished` or later, frozen ones included, by concept and not by the idea's wording. Found → `already-exists`.
+2. **Verify the claim.** Is the stated problem real? Check it against the tech-documentation (when the profile uses one), the specs of existing features and the Demand rows. Report: confirmed (with source), contradicted (with source), or insufficient detail (a strong `needs-info` signal).
+3. **Already exists?** Search the tech-documentation and the specs of features at `finished` or later, frozen ones included, by concept and not by the idea's wording. Found → `already-exists`.
 4. **Duplicate?** Compare by meaning with every other idea, whatever its state. Found → the other idea is the original. Original `wontfix`: this idea is not merged into it; continue at step 5. Original `selected`: `merged`, and name the feature picking up the original. Otherwise `merged`.
 5. **Prior rejection?** Read `.out-of-scope/*.md` and surface any concept that resembles this idea, with the earlier reason ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md): confirm / reconsider / disagree).
 6. **Scope and targets.** See [Scope and targets](#scope-and-targets).
@@ -109,7 +109,7 @@ In this order. Each check reports where it looked.
 8. **Apply the outcome**, with the PM's reason and the date in the idea's Triage notes:
    - `ready`: only when polished ([Polish](#polish)) and scoped.
    - `needs-info`: write triage notes (template below).
-   - `already-exists`: point to where it lives (spec section or baseline fact). Do **not** write to `.out-of-scope/`.
+   - `already-exists`: point to where it lives (spec section or tech-documentation fact). Do **not** write to `.out-of-scope/`.
    - `merged`: set `Duplicate of:`; copy its Demand rows to the original, as [IDEA-FORMAT.md](IDEA-FORMAT.md), "Rules" says.
    - `wontfix`, enhancement: write to `.out-of-scope/` and link it from the Triage notes ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
    - `wontfix`, bug: the reason goes in the Triage notes only.

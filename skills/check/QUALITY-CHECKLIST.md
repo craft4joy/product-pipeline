@@ -6,10 +6,10 @@ The checklist for the generated spec, `features/<band>/<ID>/<ID>-spec.md`, and f
 
 - Read the spec end to end before writing a finding
 - Section names are those of `../to-spec/SPEC-TEMPLATE.md` and `../to-spec/INTERACTION-TEMPLATE.md`
-- Besides the spec, read only what a category names: the map's header lines, `reasons.md`, resolved decision tickets' Answers (category C's marker lookup), `GLOSSARY.md`, `rules/`, `out-of-scope.md`, the baseline, earlier `material/check-quality-*.md`
+- Besides the spec, read only what a category names: the map's header lines, `reasons.md`, resolved decision tickets' Answers (category C's marker lookup), `GLOSSARY.md`, `rules/`, `out-of-scope.md`, the tech-documentation, earlier `material/check-quality-*.md`
 - Work through every category; grade each gap found
 - Every finding quotes the passage that triggered it
-- A claim about how the product behaves today is looked up (baseline, code when available); not verified → say so in the finding
+- A claim about how the product behaves today is looked up (tech-documentation, code when available); not verified → say so in the finding
 - A complete spec gets a clean report: a finding maps to a real gap, never to a checklist row for its own sake
 
 ## Grades
@@ -92,7 +92,7 @@ Read `rules/README.md` and the rule files whose topic the spec covers; from `rea
 | Check | Grade |
 |---|---|
 | The spec agrees with every rule on a topic it covers; a recorded `Deviates:` is no finding | WARNING |
-| With a baseline in use: every claim about today's behaviour agrees with it | WARNING |
+| With a tech-documentation in use: every claim about today's behaviour agrees with it | WARNING |
 
 ## H — Known gaps and assumptions
 

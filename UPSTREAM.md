@@ -69,7 +69,7 @@ Every skill that has an upstream counterpart keeps upstream's `agents/openai.yam
 
 ## Own skills, no upstream counterpart
 
-`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `baseline`, `auto-build`
+`pipeline-rules`, `check`, `spec-review`, `collect`, `spec-test`, `publish`, `user-docs`, `documentation`, `auto-build`
 
 ## Looked at upstream, not taken
 

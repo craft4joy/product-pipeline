@@ -39,7 +39,7 @@ Read first, in full: the generated spec, `map.md`, `reasons.md` (active entries)
    - `rules/README.md`, then each rule file whose topic the spec touches
    - A spec item changes what a rule states for other features → finding
    - Plain conformance to a rule is the `quality` kind's job
-4. **Baseline**, when the profile uses one
+4. **Tech-documentation**, when the profile uses one
    - Shipped behaviour the spec changes without saying so → finding
 5. **Code**, when repos are available; never required
    - Only to settle a coupling question the records leave open
@@ -57,4 +57,4 @@ Read first, in full: the generated spec, `map.md`, `reasons.md` (active entries)
 
 - Every feature from step 1 was read in its own files
 - Every topic of this feature's active decisions went through the reversal check
-- Every finding names the other side precisely: feature id and decision id, rule section, or baseline fact
+- Every finding names the other side precisely: feature id and decision id, rule section, or tech-documentation fact

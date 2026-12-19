@@ -35,7 +35,7 @@ The cost of getting this wrong is one-way. Clear a context whose decisions are *
 
 That list is the whole clause. What `/handoff` buys is **portability**: a file that travels, kept in the feature's `material/`. If nothing is travelling, you don't need it.
 
-**4. Can the task be done AFK?** Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a **subagent** and leave this session untouched. A decision ticket with driver AFK is the standard case: a `research` decision ticket reads its primary sources and reports, and you aren't needed while it does. The kinds of `/check` and the research areas of `/baseline create` run the same way.
+**4. Can the task be done AFK?** Is it scoped tightly enough to run with you away from the keyboard, no steering? Then send it to a **subagent** and leave this session untouched. A decision ticket with driver AFK is the standard case: a `research` decision ticket reads its primary sources and reports, and you aren't needed while it does. The kinds of `/check` and the research areas of `/documentation create` run the same way.
 
 **5. Otherwise, `/compact`.** Relevant context, same harness, same directory, and you need to stay in the loop: this is where the tree lands. Pass it an instruction (`/compact we go on with the open decision tickets on proration`) so the summary keeps what the next phase needs.
 
