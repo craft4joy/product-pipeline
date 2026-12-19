@@ -294,7 +294,7 @@ def fresh():
     put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day"))
     for kind in ("cross-effects", "quality"):
         put(f / "material" / f"check-{kind}-1.md", f"# Check {kind} 1 — F-12\n\nDate: 2026-12-09\nSpec as of: {SPEC_AT}\n\n## Findings\n")
-    put(f / "material" / "review-ines.md", "# Review — Ines\n")
+    put(f / "material" / "review-ines.md", "# Review — Ines\n\n## 2026-12-10\n")
     put(f / "tests" / "test-plan.md", f"# Test plan — F-12\n\nSpec as of: {SPEC_AT}\n\n## 1 Area\n\n### T1.1 A case\n\n- Expected: 15 days\n\n"
                                       "## Unclear in the spec\n\n- T4.1: how is the range written in other languages?\n")
     g = root / "features" / "closed" / "F-7"
@@ -1318,6 +1318,19 @@ def test_move_checks():
     check("move: a settled decision ticket no longer reminds", "open-decisions" not in settled, settled)
     (f / "material" / "review-ines.md").unlink()
     check("move: no peer review is a reminder at finished", "no-peer-review" in run(root, "move", "F-12", "finished"))
+    named = run(root, "move", "F-12", "finished")
+    check("move: the peer-review reminder names the unreviewed decisions", "no-peer-review: decision(s) no peer review has seen: 01 " in named, named)
+    check("peer review: the status nudge is there when the switch is on", "no peer review on record yet" in run(root, "F-12"))
+    put(root / "pipeline.yaml", PROFILE + "peer-review: off\n")
+    check("peer review: switch off, no reminder at the move", "no-peer-review" not in run(root, "move", "F-12", "finished"))
+    check("peer review: switch off, no nudge in status", "peer review" not in run(root, "F-12"))
+    put(root / "pipeline.yaml", PROFILE)
+    put(f / "material" / "review-ines.md", "# Review — Ines\n\n## 2026-12-10\n")
+    check("peer review: decisions settled before the newest review heading are not named", "no-peer-review" not in run(root, "move", "F-12", "finished"))
+    sub(f / "tickets/closed/01-what-counts.md", r"^Resolved:.*$", "Resolved: 2026-12-11 09:00")
+    later = run(root, "move", "F-12", "finished")
+    check("peer review: a decision settled after the newest review heading is named, the older ones are not",
+          "decision(s) no peer review has seen: 01 What counts;" in later, later)
     check("move: the map is not written by the check", "override" not in (f / "map.md").read_text(encoding="utf-8"))
     run(root, "move", "F-99", "finished", code=2)
     run(root, "move", "F-12", "nowhere", code=2)

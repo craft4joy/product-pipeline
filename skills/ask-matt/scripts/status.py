@@ -45,6 +45,7 @@ DEFAULTS = {
     "deferred-outcome": "new idea",
     "issue-tracker": "local",
     "publish": {"spec-issue": "off", "wiki": "off"},
+    "peer-review": "on",
     "baseline": {"use": "off", "kept-current-by": "spec"},
     "docs": {"home": "workspace", "kept-current-by": "pm"},
     "write-code": "off",
@@ -965,8 +966,14 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         if due and not stale and not stamp_ahead:
             add(act if pos >= states.index("review") else optional,
                 f"spec ({spec['label']}) has no check on this version: {', '.join(due)}", f"/check {fid}")
-        out["peer_review"] = bool(list((folder / "material").glob("review-*.md")))
-        if state == "review" and not out["peer_review"]:
+        reviews = list((folder / "material").glob("review-*.md"))
+        out["peer_review"] = bool(reviews)
+        out["peer_review_on"] = str(profile.get("peer-review", "on")).strip().lower() != "off"
+        # decisions settled after the newest review heading (all of them when no review exists); review-born tickets are the reviewer's own
+        seen = max((d for p in reviews for d in re.findall(r"^##\s+(\d{4}-\d{2}-\d{2})", read(p), re.M)), default="")
+        out["unreviewed"] = [f"{t['number']} {t['title']}" for t in resolved
+                             if t["origin"] != "review" and (not seen or (t["resolved_at"] and t["resolved_at"].date().isoformat() > seen))]
+        if out["peer_review_on"] and state == "review" and not out["peer_review"]:
             add(optional, "no peer review on record yet", f"/spec-review {fid}")
 
     # tests
@@ -1317,9 +1324,9 @@ def move_checks(f, profile, to_state, docs=None):
     if reach("review") and f.get("spec") and f.get("checks_due"):
         fail("no-check", f"no check on this spec version: {', '.join(f['checks_due'])}",
              "hidden cross-effects and quality gaps reach the build", f"/check {fid}, or move anyway")
-    if finishing and f.get("spec") and not f.get("peer_review"):
-        fail("no-peer-review", "no peer review on record", "a second reader finds what the author cannot",
-             f"/spec-review {fid}, or move anyway")
+    if finishing and f.get("spec") and f.get("peer_review_on") and f.get("unreviewed"):
+        fail("no-peer-review", f"decision(s) no peer review has seen: {', '.join(f['unreviewed'])}",
+             "a second reader finds what the author cannot", f"/spec-review {fid}, or move anyway")
     if finishing and f.get("spec") and not f.get("test_plan"):
         fail("no-test-plan", "no test plan", "the acceptance cases are written before the build",
              f"/spec-test plan {fid}, or move anyway")
