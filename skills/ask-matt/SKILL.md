@@ -25,6 +25,7 @@ Derived from the files on every call; nothing is written, nothing is remembered.
    - `status.py F-12`: one feature
    - `status.py next [F-12]`: one line, the next skill and its argument (the line every skill ends with)
    - `status.py move F-12 <state>`: the checks of a state move, one reminder line per failed check with what it protects and how to proceed, and the count; run by [../wayfinder/STATE.md](../wayfinder/STATE.md) before every move
+   - `status.py profile`: the coherence checks of `pipeline.yaml` (marker order and a working build, keys against the Keys table, placeholders, tracker without a remote, a key no step performs, version bump through `scripts/release-check.py` when the repo has it); the same failures show as `Note:` lines in `status`
    - `status.py status`: every feature, the ideas and the backlog; `--target "customer: Acme"` cuts by target
    - `--json` when you need to compute on the result
 2. Relay its blocks as printed: state and flags, Act now, Optional, Waiting, Not derivable from the files. No summarising sentence, no dropped line.
