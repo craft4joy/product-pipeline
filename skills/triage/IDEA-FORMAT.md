@@ -51,7 +51,10 @@ Related to:
 | `Status:` | `needs-triage`, `needs-info`, `ready`, `selected`, `wontfix`, `already-exists`, `merged` |
 | `Category:` | `enhancement` or `bug` |
 | `Scope:` | `general` or `specific` |
-| `Targets:` | `type: value` pairs from the profile's target types; required when `Scope: specific` |
+| `Targets:` | `type: value` pairs from the profile's target types; required when `Scope: specific`; a profile without target types has only `Scope: general` ideas |
+| `Reporter:` | who raised it; with an issue tracker, the issue author |
+| `Reported:` | the date it was raised, `YYYY-MM-DD` |
+| `Tracker:` | the issue URL or id when the idea arrived through a tracker; empty otherwise |
 | `Duplicate of:` | the idea this one was merged into |
 | `Picked up by:` | feature id and `(full)` or `(part)`; an idea can be picked up by several features |
 | `Related to:` | a feature this idea came out of or concerns without being picked up by it: deferred from it, or a wish for a frozen feature |

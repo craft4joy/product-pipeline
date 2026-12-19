@@ -1,8 +1,8 @@
 ---
 name: triage
-description: Run the idea backlog - capture, triage, scope, polish, rank and select ideas through a state machine of triage roles.
+description: Run the idea backlog - capture, triage, scope, polish, rank and select ideas through a state machine of triage roles. Use when the user has a new idea to note, wants to work on idea 0012, asks what needs attention in the backlog, or wants to pick ideas for a feature.
 disable-model-invocation: true
-argument-hint: "An idea, an idea number, or what to do next"
+argument-hint: "[<idea text> | <idea number> | <what to do>]"
 ---
 
 # Triage
@@ -11,7 +11,7 @@ Move ideas through a small state machine of triage roles, from first wording to 
 
 - An idea is a file in `ideas/open/` or `ideas/closed/`: [IDEA-FORMAT.md](IDEA-FORMAT.md)
 - Declined concepts live in `.out-of-scope/`: [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)
-- Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.md`, `LAYOUT.md`
+- Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `../pipeline-rules/LIFECYCLE.md`, `../pipeline-rules/LAYOUT.md`
 
 ## Roles
 
@@ -45,19 +45,16 @@ stateDiagram-v2
     ready --> wontfix
 ```
 
-- The PM can override at any time; flag a transition that looks unusual and ask before proceeding
+- The PM can override any transition at any time: [Quick state override](#quick-state-override)
 - `wontfix` needs a durable reason; "no time now" is a deferral and the idea stays in the backlog
-
-**Bands**
-
-- `Status:` derives the band — `open/` for `needs-triage`, `needs-info`, `ready`; `closed/` for `selected`, `wontfix`, `already-exists`, `merged`
-- A write that crosses the band moves the file in the same operation; the move and its link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- `Status:` derives the band; a write that crosses it moves the file in the same operation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- The exit from `needs-info` (how a reporter's reply reaches the workspace) is owned by idea 0059; this skill only points there
 
 ## With an issue tracker
 
 Applies when the profile's `issue-tracker` is not `local`. The idea file stays the home.
 
-- Ideas arrive as issues; commands are in `docs/agents/issue-tracker.md`, label strings in `docs/agents/triage-labels.md`. One of them missing: tell the user to run `/setup-product-pipeline` and stop
+- Ideas arrive as issues; commands are in `docs/agents/issue-tracker.md`, label strings in `docs/agents/triage-labels.md` (setup writes it only for a tracker other than `local`). One of them missing: tell the user to run `/setup-product-pipeline` and stop
 - **Import**: every open issue that no idea file names in its `Tracker:` line becomes an idea file with `Status: needs-triage` in `ideas/open/`: body verbatim as Original, author as `Reporter:`, issue date as `Reported:`, the issue in `Tracker:`. Comment on the issue with the idea number
 - **Write back**: every state change goes to the issue as the mapped label plus a comment giving the outcome and its reason; close the issue on `wontfix`, `already-exists` and `merged`
 - Every comment posted to the issue tracker **must** start with this disclaimer:
@@ -68,7 +65,7 @@ Applies when the profile's `issue-tracker` is not `local`. The idea file stays t
 
 ## Invocation
 
-The PM invokes `/triage` and describes what they want in natural language. Interpret the request and act. Examples:
+The PM invokes `/triage` and describes what they want in natural language. Interpret the request and act. With no request, [show what needs attention](#show-what-needs-attention). Examples:
 
 - "Show me what needs attention"
 - "Let's look at 0012"
@@ -105,7 +102,7 @@ In this order. Each check reports where it looked.
 1. **Gather context.** Read the whole idea file, and the issue with its comments when `Tracker:` is set. Parse prior triage notes so resolved questions are not asked again. Run the context lookup (`../domain-modeling/CONTEXT-LOOKUP.md`) on the topics the idea touches.
 2. **Verify the claim.** Is the stated problem real? Check it against the baseline (when the profile uses one), the specs of existing features and the Demand rows. Report: confirmed (with source), contradicted (with source), or insufficient detail (a strong `needs-info` signal).
 3. **Already exists?** Search the baseline and the specs of features at `finished` or later, frozen ones included, by concept and not by the idea's wording. Found → `already-exists`.
-4. **Duplicate?** Compare by meaning with every other idea, whatever its state. Found → `merged`. An original that is `wontfix` continues at step 5; one that is `selected`: also name the feature picking it up.
+4. **Duplicate?** Compare by meaning with every other idea, whatever its state. Found → the other idea is the original. Original `wontfix`: this idea is not merged into it; continue at step 5. Original `selected`: `merged`, and name the feature picking up the original. Otherwise `merged`.
 5. **Prior rejection?** Read `.out-of-scope/*.md` and surface any concept that resembles this idea, with the earlier reason ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md): confirm / reconsider / disagree).
 6. **Scope and targets.** See [Scope and targets](#scope-and-targets).
 7. **Recommend.** Give category, state, scope and route with your reasoning and what steps 2 to 5 found. Wait for the PM's decision.
@@ -121,23 +118,11 @@ In this order. Each check reports where it looked.
 
 ## Scope and targets
 
-- `general`: the whole product. `specific`: named targets, as `type: value` pairs
-- Target types and their `route` come from the profile; a profile without target types has only general ideas
-- Read the route of the idea's target type; never assume one
-
-```mermaid
-flowchart TD
-    I["Idea"] --> Q{"Scope"}
-    Q -->|general| GEN["backlog, ranked overall"]
-    Q -->|specific| TT{"route of the target type"}
-    TT -->|tagged-backlog| TB["backlog, tagged with its target"]
-    TT -->|existing-feature| U{"map has Frozen:?"}
-    U -->|no| U1["decision ticket on that feature's map"]
-    U -->|yes| U2["stays an idea, linked to the frozen feature"]
-    TB --> W{"same need from further targets?"}
-    W -->|yes| RE["re-scope to general"]
-    RE --> GEN
-```
+- `general`: the whole product, ranked overall in the backlog. `specific`: named targets, as `type: value` pairs
+- Target types and their `route` come from the profile (`target-types`; empty means none). With none, every idea is `general` and no idea gets `Scope: specific`
+- Read the route of the idea's target type; never assume one:
+  - `tagged-backlog`: the idea goes to the backlog, tagged with its target; the same need from further targets means [re-scope](#scope-and-targets) to `general`
+  - `existing-feature`: the feature's map has no `Frozen:` line → a decision ticket on that map; it has one → the idea stays an idea, linked to the frozen feature
 
 - **Decision ticket on the map**: file it per [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `idea`, the Context linking the idea; then [link](#link-an-idea-to-a-feature) the idea to the feature
 - **Frozen feature**: the idea keeps its target pair, gets `Related to: <ID>`, and goes through polish and ranking like any other
@@ -163,9 +148,9 @@ flowchart TD
 
 Selecting hands the idea to `wayfinder`, which creates the feature.
 
-1. Confirm the idea is `ready`; with several ideas for one feature, collect them all first.
+1. Confirm the idea is `ready`; one that is not: stop and tell the PM which. With several ideas for one feature, collect them all first.
 2. Set `Status: selected` on each idea; it crosses `open/` → `closed/`, so move each file to `ideas/closed/` in the same operation, links recomputed.
-3. Read [../wayfinder/SKILL.md](../wayfinder/SKILL.md) and follow its "Chart the map" flow with the idea files as the starting point (it is user-invoked, so it cannot be called), or leave it to the PM: `/wayfinder <idea numbers>`. That flow creates the feature and sets `Picked up by:` on each idea.
+3. `wayfinder` is user-invoked, so the Skill tool cannot call it. Open [../wayfinder/SKILL.md](../wayfinder/SKILL.md) and carry out its "Chart the map" steps yourself with the idea files as the starting point; run unattended, stop instead and tell the PM to run `/wayfinder <idea numbers>`. That flow creates the feature and sets `Picked up by:` on each idea.
 4. Tell the PM that the first grill round may hold many questions with suggested reasons, and that one bare `correct` adopts every suggestion in the round (reply grammar: [../domain-modeling/SKILL.md](../domain-modeling/SKILL.md), "Ask for the reason").
 
 ## Link an idea to a feature
@@ -178,7 +163,7 @@ Selecting hands the idea to `wayfinder`, which creates the feature.
 
 ## Quick state override
 
-If the PM says "move 0012 to ready", trust them and apply the role directly. Confirm what you are about to do (state change, comment, close), then act. Skip grilling. Two things are still asked for: the missing parts of a `ready` idea, and the durable reason of a `wontfix`. A crossing override (e.g. a closed idea back to `ready`) moves the file to the derived band in the same operation, links recomputed.
+If the PM says "move 0012 to ready", trust them and apply the role directly, even when the transition looks unusual. Say what you are about to do (state change, comment, close), then act. Skip grilling. Two things are still asked for: the missing parts of a `ready` idea, and the durable reason of a `wontfix`. A crossing override (e.g. a closed idea back to `ready`) moves the file to the derived band in the same operation, links recomputed.
 
 ## Needs-info template
 
@@ -202,3 +187,20 @@ Capture everything resolved during grilling under "established so far" so the wo
 ## Resuming a previous session
 
 If prior triage notes exist on the idea, read them, check whether the reporter has answered any outstanding questions, and present an updated picture before continuing. Don't re-ask resolved questions.
+
+## Check what you wrote
+
+After every write, open each idea file you wrote or moved and confirm: `Status:` and `Category:` hold the outcome, the file sits in the band that `Status:` derives, and, for a move, `python3 ../ask-matt/scripts/status.py links` lists nothing for it. With an issue tracker, also confirm the comment was posted. A check fails: fix it once and check again; if it still fails, stop and report which check failed and the file. Do not claim the outcome is applied.
+
+## Next step
+
+End with one line, the next step ([../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"). It depends on the outcome, so name it from this table:
+
+| Outcome | Line |
+|---|---|
+| captured, or `needs-triage` kept | Next: triage idea <NNNN>. |
+| `ready` | Next: rank the backlog, or select ideas for a feature. |
+| `selected` | Next: chart the map with `/wayfinder` for the selected ideas. |
+| `needs-info` | Next: wait for the reporter's answer, then triage the idea again. |
+| only shown (attention view, backlog ranking) | Next: pick an idea to triage or select. |
+| closed (`wontfix`, `already-exists`, `merged`) | Next: show what needs attention. |
