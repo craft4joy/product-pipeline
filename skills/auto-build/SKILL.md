@@ -90,11 +90,11 @@ What a step finds is settled once, in [../pipeline-rules/FINDINGS.md](../pipelin
 
 ## A profile ask
 
-Before the run opens a merge request, `write-code.merge-request` in the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "write-code") decides what it does. The run never pushes: every `git push` is blocked by the git guard.
+Before the run opens a merge request, `write-code.merge-request` in the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "git") decides what it does. Commits and branch follow the same section. The run never pushes: every `git push` is blocked by the git guard.
 
 | Key | The run |
 |---|---|
-| `merge-request` | `ask`: stops before opening it and asks, opens it only on a yes; `never`: opens no merge request |
+| `merge-request` | `ask`: stops before opening it and asks, opens it only on a yes; `never`: opens no merge request; `allow`: opens it |
 
 - Read the value from `pipeline.yaml` › `write-code`; never assume it.
 - An ask is a question for the PM, so it stops the run: no merge request is opened before the answer.

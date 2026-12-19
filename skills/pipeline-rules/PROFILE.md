@@ -15,6 +15,7 @@
 | `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
 | `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
+| `peer-review` | `on/off`; `on`: a check before `finished` names the decisions no peer review has seen; `off`: no check, no reminder; sub-agent review is not peer review and stays available either way | `on` |
 | `baseline` | `use: on/off`; `kept-current-by: spec / docs`: `spec` folds each frozen feature's behaviour rules into it at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names; `home: code-repo / workspace`, default the value of `docs.home` | off, `spec` |
 | `docs` | permanent knowledge: `home: code-repo / workspace`, `kept-current-by: builder / pm` | `home: workspace`, `kept-current-by: pm` |
 | `write-code` | `off`, or a map (below) | `off` |
@@ -41,6 +42,7 @@ deferred-outcome: new idea
 
 issue-tracker: local
 publish: { spec-issue: off, wiki: off }
+peer-review: on
 baseline: { use: off, kept-current-by: spec }
 docs: { home: workspace, kept-current-by: pm }
 
@@ -54,6 +56,13 @@ user-docs:
 
 # pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
+
+## Peer review
+
+- `peer-review: on`: a human second reader is part of the team's way. `status.py move` runs the check `no-peer-review` before `finished` and names the decisions settled since the newest `## <date>` heading in `material/review-*.md` (all of them when there is no review file); the fix is `/spec-review <ID>`. The check is a reminder like every other: the PM may move anyway, the override line records it ([../wayfinder/STATE.md](../wayfinder/STATE.md), step 5)
+- `peer-review: off`: no check, no reminder, no nudge in `ask-matt`
+- A sub-agent review is not peer review and does not depend on this key: `check` runs `cross-effects` and `quality` in a fresh read-only sub-agent in every profile, and any skill's result may be given to one the same way ([../check/SKILL.md](../check/SKILL.md), "Fresh reader"). Its findings are decision tickets through the normal path; it never counts as a peer review
+- `publish`, `spec-review` and `collect` serve the profiles that need them and stay when a profile never uses them (D-06); they are untested until a real team profile runs them
 
 ## Docs
 
@@ -90,12 +99,12 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 ```yaml
 write-code:
   branch: feature branch only
-  merge-request: never           # never / ask
+  merge-request: never           # never / ask / allow
   repo: repos/<name>             # the code checkout
   run: { test: "<command>", start: "<command>" }   # test: "none" when the code repo has no automated tests
 ```
 
-- `off`: no pipeline skill writes code or commits
+- `off`: no pipeline skill writes code or commits (`git`, below, for the commit and merge-request rules)
 - A map: the write-code skills (`implement`, `implement-spec`, `tdd`, `code-review`, `pr`, `diagnosing-bugs`, `codebase-design`, `improve-codebase-architecture`) may run in `build-state`, inside `repo`; they need the `product-pipeline-write-code` plugin installed
 - One named exception to the phase rule: `auto-build` may run its spec half (`to-spec`, `check`, `spec-test plan`) while the feature is in `specification`; `write-code` on and the plugin are still needed, and its build half runs in `build-state`
 - `run.test`: the command that runs the code repo's tests; the build runs it before it reports. `none` means the repo has no automated tests: the build skips the test step and says so. `run.start`: the command that starts the app
@@ -104,9 +113,14 @@ write-code:
 
 ## git
 
-- `commits: by-hand` (default): no pipeline skill stages, commits or pushes; a skill ends by naming the files it changed. A commit the PM asks for in so many words is run as asked
-- `commits: allowed`: a skill may commit its own files when it finishes, never push
-- With `write-code` on, the write-code skills commit on the feature branch whatever this key says; `merge-request` there follows the `write-code` map; every `git push` is blocked by the git guard and no profile key governs it
+The one statement of git behaviour for every skill that commits or opens a merge request: `implement`, `implement-spec`, `prototype`, `wizard`, `diagnosing-bugs`, `auto-build`. Each links here and does not restate it.
+
+- `git.commits: by-hand` (default): a skill stages and commits nothing; it ends by naming the files it changed. A commit the PM asks for in so many words is run as asked
+- `git.commits: allowed`: a skill may commit its own files when it finishes
+- With `write-code` on, the write-code skills (`implement`, `implement-spec`, `diagnosing-bugs`, `tdd`) commit their work whatever `git.commits` says, because building is their job; `write-code.branch: feature branch only` fixes where: on a feature branch (an integration branch with `implement-spec`), never on the default branch. A skill on the default branch makes a feature branch first
+- `prototype` and `wizard` follow `git.commits` alone: a prototype goes to a throwaway branch and a wizard stays an uncommitted script unless the value is `allowed` or the PM asks
+- Merge request (`gh pr create`, `glab mr create`): `write-code.merge-request` decides, `never` denies, `ask` asks the PM first, `allow` opens it. Every skill that would open one, `implement-spec`'s draft PR and `auto-build`'s merge request included, checks it first; a manual `/pr` is the PM's own act and follows the same permissions. Setup writes the value into the workspace's Claude permissions (`deny`, `ask`, `allow` on the merge-request commands) and into the auto-mode rules, so the command meets the rule without a skill having to remember it
+- Every `git push` is blocked by the git guard and no profile key governs it: the PM pushes by hand, also before a draft PR
 - The hard stop for risky git commands and env files is not here but in the hooks setup writes into the workspace `.claude/hooks/` (`block-dangerous-git.sh` from the upstream git guard, `protect-secrets.sh` from the plugin's template)
 
 ## user-docs

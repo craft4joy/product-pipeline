@@ -137,4 +137,4 @@ Required before declaring done:
 - [ ] All `[DEBUG-...]` instrumentation removed (`grep` the prefix)
 - [ ] Throwaway prototypes deleted (or moved to a clearly-marked debug location)
 - [ ] Knowledge the diagnosis produced (the root cause, a missing seam) is written where `docs.kept-current-by: builder` puts it: the fitting file in the docs home, else `CODING_STANDARDS.md` ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"); otherwise it is named in the report for the PM
-- [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns
+- [ ] The hypothesis that turned out correct is stated in the commit / PR message, so the next debugger learns (committing and opening a merge request follow [../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "git")

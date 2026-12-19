@@ -42,7 +42,7 @@ Only these write outside the workspace's files: `publish`, `to-tickets` and `tri
 
 ## Git
 
-With the profile's `git.commits: by-hand` (the default) no skill stages, commits or pushes, and none offers to; it ends by naming the files it changed. Details: [PROFILE.md](PROFILE.md), "git".
+Git is by-hand unless the profile says otherwise: `git.commits`, `write-code.branch` and `write-code.merge-request` bind every skill that commits or opens a merge request, and `git push` is always blocked. The one statement: [PROFILE.md](PROFILE.md), "git".
 
 ## When the profile is missing
 

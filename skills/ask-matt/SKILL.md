@@ -25,6 +25,8 @@ Derived from the files on every call; nothing is written, nothing is remembered.
    - `status.py F-12`: one feature
    - `status.py next [F-12]`: one line, the next skill and its argument (the line every skill ends with)
    - `status.py move F-12 <state>`: the checks of a state move, one reminder line per failed check with what it protects and how to proceed, and the count; run by [../wayfinder/STATE.md](../wayfinder/STATE.md) before every move
+   - `status.py links [F-12]`: after a band move, the relative links that do not resolve, empty band folders and flat leftovers; read-only; run by [../wayfinder/STATE.md](../wayfinder/STATE.md) at the handover
+   - `status.py profile`: the coherence checks of `pipeline.yaml` (marker order and a working build, keys against the Keys table, placeholders, tracker without a remote, a key no step performs, version bump through `scripts/release-check.py` when the repo has it); the same failures show as `Note:` lines in `status`
    - `status.py status`: every feature, the ideas and the backlog; `--target "customer: Acme"` cuts by target
    - `--json` when you need to compute on the result
 2. Relay its blocks as printed: state and flags, Act now, Optional, Waiting, Not derivable from the files. No summarising sentence, no dropped line.
@@ -56,7 +58,7 @@ flowchart LR
 2. **`/wayfinder`** charts the feature's **map**: destination first, then **decision tickets**. It is also where every later change enters, and writes the feature's state on the PM's word; `auto-build`'s build move is the other writer ([STATE.md](../wayfinder/STATE.md)).
 3. **`/grill-with-docs`** works the **frontier**: context first, then a set of questions, each with a recommended answer. Answers land in the decision ticket, reasons in `reasons.md`, terms in `GLOSSARY.md`.
 4. **`/to-spec`** generates the spec from the records, and the changelog entry when the changelog rules ask for one. Run it after decision tickets are resolved; the spec is never edited by hand. With `Interaction spec: required` on the map it writes the interaction spec in the same run; the rules for both are in `../to-spec/SPEC-RULES.md`.
-5. **`/check`** (its kinds: `cross-effects`, `quality`, `lint`) and **`/spec-review`** (a peer's remarks, anchored in the spec) file their findings as decision tickets; back to step 3.
+5. **`/check`** (its kinds: `cross-effects`, `quality`, `lint`; the first two run in a fresh read-only sub-agent) and **`/spec-review`** (a peer's remarks, anchored in the spec; due before `finished` when the profile's `peer-review` is `on`, never reminded when `off`) file their findings as decision tickets; back to step 3.
 6. **`/spec-test plan`** writes the test plan from the spec alone. **`/to-tickets`** cuts the finished spec into implementation tickets with **blocking edges**, each carrying the test-plan cases that cover it.
 7. **Downstream**, others build. **`/collect`** harvests review comments and decisions made while building; **`/spec-test run`** gives a verdict per test, **`/spec-test change`** for one change. Each deviation is settled one way: spec is right → fix the build; build is right → a decision ticket, a regenerated spec.
 8. **`/publish`** keeps the outward copy (spec issue, wiki page) in step after each regeneration, when the profile switches it on.

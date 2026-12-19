@@ -7,7 +7,7 @@
 - After `finished`: the profile's `downstream` states, in order
 - Side exits of an idea: `wontfix`, `already-exists`, `merged` (see `triage`)
 - Skills in the states (order and detail: `ask-matt`):
-  - `specification`, `review`: `wayfinder`, `grill-with-docs`, `to-spec`, `check`, `spec-review`
+  - `specification`, `review`: `wayfinder`, `grill-with-docs`, `to-spec`, `check`, `spec-review` (peer review: a check before `finished` when the profile's `peer-review` is `on`, [PROFILE.md](PROFILE.md), "Peer review")
   - `finished`: `spec-test plan`, `to-tickets`, `user-docs create`
   - `downstream`: `collect`, `spec-test run`, `publish`, `user-docs update`
   - At the handover: `wayfinder` freezes, `baseline fold` when the profile says so
@@ -34,7 +34,7 @@ stateDiagram-v2
 
 | Marker | Effect |
 |---|---|
-| `tracking-from` | from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run |
+| `tracking-from` | from this state on, a decision ticket filed in it is due for the changelog entry of the next `to-spec` run ([CHANGELOG-RULES.md](CHANGELOG-RULES.md) defines "due") |
 | `build-state` | the state in which the feature is built; `to-tickets` output is worked here; with `write-code` on, the write-code skills run here; one named exception: `auto-build`'s spec half ([PROFILE.md](PROFILE.md), "write-code") |
 | `truth-handover` | on entering it: spec frozen, its behaviour rules fold into the baseline when the fold condition below holds, no further decision tickets |
 

@@ -82,10 +82,13 @@
         "CONTEXT-LOOKUP.md",
         "GLOSSARY-FORMAT.md",
         "OUT-OF-SCOPE-FORMAT.md",
+        "PROMOTION-PASS.md",
         "REASONS-FORMAT.md",
         "RULE-FORMAT.md",
         "SKILL.md",
-        "agents/openai.yaml"
+        "agents/openai.yaml",
+        "scripts/promotion_candidates.py",
+        "scripts/test_promotion_candidates.py"
       ]
     },
     {
@@ -172,7 +175,7 @@
     },
     {
       "name": "prototype",
-      "version": "2",
+      "version": "3",
       "files": [
         "LOGIC.md",
         "SKILL.md",
@@ -337,7 +340,7 @@
     },
     {
       "name": "wizard",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "template.sh",

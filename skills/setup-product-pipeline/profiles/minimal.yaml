@@ -1,15 +1,15 @@
 # Smallest useful profile. For: one person who specifies and builds by hand, no downstream phase.
 # Outside accounts needed: none (local tracker, no wiki).
 # A preset, not a complete file: setup adds the settings it omits (user-docs, pipeline-version).
-# The spec is frozen the moment it is finished; whoever builds works from it as it is.
-# `downstream: []` means no state after `finished`: `build-state` and `truth-handover` name `finished`,
-# so building and the handover both happen in `finished`.
+# Whoever builds works from the finished spec as it is.
+# One state after `finished`: the build happens in `finished` (the spec is still open to repair),
+# the handover freezes the spec on entering `released`.
 
-downstream: []
+downstream: [released]
 
 tracking-from: finished      # no changelog while drafting or reviewing
 build-state: finished
-truth-handover: finished
+truth-handover: released
 
 gates: {}
 

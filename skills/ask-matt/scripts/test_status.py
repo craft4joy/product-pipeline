@@ -6,6 +6,7 @@
 import datetime
 import importlib.util
 import json
+import time
 import os
 import re
 import shutil
@@ -294,7 +295,7 @@ def fresh():
     put(f / "F-12-spec.md", spec_text("F-12", "Partial periods charged per day"))
     for kind in ("cross-effects", "quality"):
         put(f / "material" / f"check-{kind}-1.md", f"# Check {kind} 1 — F-12\n\nDate: 2026-12-09\nSpec as of: {SPEC_AT}\n\n## Findings\n")
-    put(f / "material" / "review-ines.md", "# Review — Ines\n")
+    put(f / "material" / "review-ines.md", "# Review — Ines\n\n## 2026-12-10\n")
     put(f / "tests" / "test-plan.md", f"# Test plan — F-12\n\nSpec as of: {SPEC_AT}\n\n## 1 Area\n\n### T1.1 A case\n\n- Expected: 15 days\n\n"
                                       "## Unclear in the spec\n\n- T4.1: how is the range written in other languages?\n")
     g = root / "features" / "closed" / "F-7"
@@ -1318,9 +1319,37 @@ def test_move_checks():
     check("move: a settled decision ticket no longer reminds", "open-decisions" not in settled, settled)
     (f / "material" / "review-ines.md").unlink()
     check("move: no peer review is a reminder at finished", "no-peer-review" in run(root, "move", "F-12", "finished"))
+    named = run(root, "move", "F-12", "finished")
+    check("move: the peer-review reminder names the unreviewed decisions", "no-peer-review: decision(s) no peer review has seen: 01 " in named, named)
+    check("peer review: the status nudge is there when the switch is on", "no peer review on record yet" in run(root, "F-12"))
+    put(root / "pipeline.yaml", PROFILE + "peer-review: off\n")
+    check("peer review: switch off, no reminder at the move", "no-peer-review" not in run(root, "move", "F-12", "finished"))
+    check("peer review: switch off, no nudge in status", "peer review" not in run(root, "F-12"))
+    put(root / "pipeline.yaml", PROFILE)
+    put(f / "material" / "review-ines.md", "# Review — Ines\n\n## 2026-12-10\n")
+    check("peer review: decisions settled before the newest review heading are not named", "no-peer-review" not in run(root, "move", "F-12", "finished"))
+    sub(f / "tickets/closed/01-what-counts.md", r"^Resolved:.*$", "Resolved: 2026-12-11 09:00")
+    later = run(root, "move", "F-12", "finished")
+    check("peer review: a decision settled after the newest review heading is named, the older ones are not",
+          "decision(s) no peer review has seen: 01 What counts;" in later, later)
     check("move: the map is not written by the check", "override" not in (f / "map.md").read_text(encoding="utf-8"))
     run(root, "move", "F-99", "finished", code=2)
     run(root, "move", "F-12", "nowhere", code=2)
+    rel = run(root, "move", "F-12", "released")
+    check("move: no promotion pass is a reminder at the handover", "no-promotion-pass" in rel, rel)
+    with open(f / "map.md", "a", encoding="utf-8") as fh:
+        fh.write("\n- 2026-12-19: promotion pass: 0 candidates\n")
+    check("move: a promotion pass line on the map satisfies the check", "no-promotion-pass" not in run(root, "move", "F-12", "released"))
+    check("move: no rules/ in the workspace, no process-rule checks", "version-bump" not in rel and "no-validate-record" not in rel, rel)
+    put(root / "rules" / "release.md", "# Release\n")
+    put(root / "rules" / "pipeline-change.md", "# Change\n")
+    rel2 = run(root, "move", "F-12", "released")
+    check("move: a workspace with release.md asks about the version bump", "version-bump" in rel2 and "the PM answers" in rel2, rel2)
+    check("move: a workspace with pipeline-change.md wants a validate record before build", "no-validate-record" in rel2, rel2)
+    (f / "material" / "validate-2026-12-19.md").write_text("ok\n", encoding="utf-8")
+    check("move: a validate record satisfies it", "no-validate-record" not in run(root, "move", "F-12", "released"))
+    st = run(root, "F-12")
+    check("status: decisions are counted per feature", "decisions: " in st and "answered from the record" in st, st)
     check("move: a frozen feature is checked by the frozen rule, not here", "all checks passed" in run(root, "move", "F-7", "released"))
 
 
@@ -1369,11 +1398,137 @@ def test_docs_move_checks():
     check("docs move: a code repo without git history is not guessed at", "concept-readme-stale" not in run(root, "move", "F-12", "released"))
 
 
+def test_collect_before_freeze():
+    root, f = in_build()
+    t = f / "implementation-ticket/open/01-a.md"
+    put(t, "# 01: A\n\nStatus: open\nSpec rules: D-1\n\n## Decisions during the build\n\n<one dated line per behaviour>\n\n- 2026-12-09 rounds up\n\n## Test deviations\n")
+    out = run(root, "move", "F-12", "approval")
+    first = out.splitlines()[1]
+    check("collect: leaving build lists the uncollected build decisions first, with the lines",
+          "uncollected" in first and "01-a: - 2026-12-09 rounds up" in first and "placeholder" not in out and "<one dated" not in out, out)
+    f12 = feat(root)
+    check("collect: --json carries the uncollected lines", f12["uncollected_decisions"] == ["01-a: - 2026-12-09 rounds up"], f12)
+    put(f / "material/collect-log.md", "# Collect log \u2014 F-12\n\n## 2026-12-10\n\nHarvested: 2026-12-10\nSince: all\nTickets: none\n")
+    check("collect: a decision dated before the last harvest is collected", "uncollected" not in run(root, "move", "F-12", "approval"), run(root, "move", "F-12", "approval"))
+    put(t, "# 01: A\n\nStatus: open\nSpec rules: D-1\n\n## Decisions during the build\n\n- 2026-12-11 later\n")
+    check("collect: a decision dated after the last harvest is listed again", "01-a: - 2026-12-11 later" in run(root, "move", "F-12", "approval"))
+
+    root, f = in_build()
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nStatus: open\nSpec rules: D-1\n")
+    check("stale: an open ticket naming only active decisions is not flagged", "no longer active" not in json.dumps(feat(root)), feat(root))
+    sub(f / "reasons.md", r"^(## D-1 .*) \u2014 active", "\\1 \u2014 superseded by D-2")
+    f12 = feat(root)
+    check("stale: an open ticket naming a decision no longer active is flagged, names it, points at /to-tickets",
+          has(f12, "act", "01-a (D-1)", "/to-tickets F-12") and f12["implementation_tickets"]["stale"] == {"01-a": ["D-1"]}, f12)
+
+
+def test_links_mode():
+    root, f = fresh()
+    for rec in ("map.md",):  # the base fixture's own dangling links are not under test
+        sub(f / rec, r"\(\.\./\.\./\.\./ideas/closed/0001-per-day\.md\)", "(../../../ideas/open/0004-pause.md)")
+        sub(f / rec, r"\]\(out-of-scope\.md\)", "](reasons.md)")
+    clean = run(root, "links")
+    check("links: a clean repo reports nothing to fix", "all relative links resolve" in clean, clean)
+    put(f / "material" / "note.md", "See [ticket](../tickets/open/07-invoice-wording.md) and [moved](../tickets/open/99-gone.md#x), "
+        "`[code](../nope.md)`, [web](https://example.com), [anchor](#a), [line](../map.md:3).\n\n```\n[fenced](../nope.md)\n```\n")
+    out = run(root, "links", "F-12")
+    check("links: one unresolved relative link is reported with file, line and link",
+          "material/note.md:1: ../tickets/open/99-gone.md#x" in out and "1 link(s) not resolved" in out, out)
+    check("links: urls, anchors, code spans, fenced code and path:line pointers are not links to check",
+          "nope.md" not in out and "example.com" not in out and "map.md" not in out, out)
+    g = root / "features" / "closed" / "F-7"
+    put(root / "features" / "open" / "F-12" / "tickets" / "closed" / "x.md", "[frozen](../../../../open/F-7/F-7-spec.md)\n")
+    check("links: an inbound link to a feature that moved to closed/ is found",
+          "F-7/F-7-spec.md" in run(root, "links", "F-7"), run(root, "links", "F-7"))
+    (f / "implementation-ticket" / "open").mkdir(parents=True)
+    put(f / "implementation-ticket" / "01-flat.md", "# flat\n")
+    out = run(root, "links", "F-12")
+    check("links: an empty band folder and a flat leftover are reported",
+          "empty band folder" in out and "flat leftover" in out, out)
+    (g.parent.parent / "open" / "F-7").mkdir(parents=True)
+    check("links: a feature folder left empty in the other band is reported", "feature folder left in the other band" in run(root, "links", "F-7"))
+    data = json.loads(run(root, "links", "F-12", "--json"))
+    check("links: json lists broken_links and leftovers", data["broken_links"] and data["leftovers"], data)
+    check("links: the check writes nothing", (f / "implementation-ticket" / "open").exists())
+    run(root, "links", "F-99", code=2)
+
+
+def test_profile_checks():
+    mod = load_module()
+    table = re.search(r"## Keys\n(.*?)\n## ", PROFILE_DOC.read_text(encoding="utf-8"), re.S).group(1)
+    keys = re.findall(r"^\| `([a-z-]+)` \|", table, re.M)
+    check("profile checks: PROFILE_KEYS equal the Keys table", keys == mod.PROFILE_KEYS, keys)
+    root, f = fresh()
+    out = run(root, "profile")
+    check("profile checks: a coherent profile passes", "Profile: all checks passed" in out, out)
+    check("profile checks: status prints no profile note for it", "profile check" not in run(root, "status"))
+    both = PROFILE.replace("downstream: [delivery, approval, released]", "downstream: []").replace("build-state: delivery", "build-state: finished").replace("truth-handover: released", "truth-handover: finished")
+    put(root / "pipeline.yaml", both)
+    out = run(root, "profile")
+    check("profile checks: handover not after build (the old minimal) is marker-order", "marker-order" in out and "protects:" in out, out)
+    check("profile checks: the failure is also a status note", "Note: profile check marker-order" in run(root, "status"))
+    put(root / "pipeline.yaml", PROFILE.replace("tracking-from: review", "tracking-from: released"))
+    check("profile checks: tracking-from after build-state", "marker-order" in run(root, "profile"))
+    put(root / "pipeline.yaml", PROFILE + "\ngrilling: on\npush: allowed\n")
+    out = run(root, "profile")
+    check("profile checks: dropped keys are unknown keys", "'grilling'" in out and "'push'" in out, out)
+    put(root / "pipeline.yaml", PROFILE + "\nissue-tracker: gitlab\npublish: { wiki: on, space: <SPACE_KEY> }\n")
+    out = run(root, "profile")
+    check("profile checks: placeholder and tracker without remote and wiki without publish.md",
+          all(w in out for w in ("placeholders", "<SPACE_KEY>", "tracker-remote", "no-performer")), out)
+    put(root / "pipeline.yaml", PROFILE + "\ndocs: { home: workspace, kept-current-by: builder }\n")
+    check("profile checks: builder with write-code off has no performer", "no-performer" in run(root, "profile"))
+    put(root / "pipeline.yaml", PROFILE + "\ngates:\n  nowhere: a question?\n")
+    check("profile checks: a gate on no state", "gate-state" in run(root, "profile"))
+    for name in ("default", "minimal"):
+        shutil.copy(HERE.parent.parent / "setup-product-pipeline" / "profiles" / f"{name}.yaml", root / "pipeline.yaml")
+        check(f"profile checks: the {name} preset is coherent", "all checks passed" in run(root, "profile"), run(root, "profile"))
+
+
+def test_record_checks():
+    root, f = in_build()
+    sub(f / "map.md", r"^State: delivery", "State: review")
+    mv = lambda to: run(root, "move", "F-12", to)
+    # unticked boxes in a done ticket, closed/ with Status: open, stale claim
+    put(f / "implementation-ticket/closed/02-b.md", "# 02: B\n\nStatus: done\nSpec rules: D-3\n\n## Acceptance criteria\n\n- [x] a\n- [ ] b\n- [ ] c\n")
+    put(f / "implementation-ticket/closed/03-c.md", "# 03: C\n\nStatus: open\nSpec rules: D-4\n")
+    out = mv("released")
+    check("record: unticked boxes in a done ticket are one reminder with the count", len(lines(out, "unticked-boxes")) == 1 and "2 acceptance box" in out, out)
+    check("record: a closed/ ticket with Status: open is a reminder", "closed-ticket-open" in mv("delivery") and "03-c" in out, out)
+    check("record: unticked boxes are only a handover check", "unticked-boxes" not in mv("delivery"))
+    old = time.time() - 30 * 86400
+    os.utime(f / "implementation-ticket/open/01-a.md", (old, old))
+    sub(f / "implementation-ticket/open/01-a.md", r"^Status: open", "Status: claimed")
+    os.utime(f / "implementation-ticket/open/01-a.md", (old, old))
+    check("record: a claim untouched for over 7 days is stale", "stale-claimed" in mv("delivery") and "01-a" in mv("delivery"), mv("delivery"))
+    # test plan older than the spec
+    sub(f / "tests/test-plan.md", r"Spec as of: .*", "Spec as of: 2020-01-01 00:00")
+    check("record: a stale test plan reminds at finished", "stale-test-plan" in mv("finished"), mv("finished"))
+    # Tickets: list against the folder
+    put(f / "material/check-lint-1.md", "# Check lint 1 — F-12\n\nDate: 2026-12-09\nSpec as of: x\nTickets: 07, 99\n")
+    check("record: a Tickets: number with no file is drift, a present one is not", "99" in "".join(lines(mv("finished"), "tickets-list-drift")) and "lists 07" not in mv("finished"), mv("finished"))
+    # entering build: blocked by a missing ticket, all blocked
+    root, f = in_build()
+    sub(f / "map.md", r"^State: delivery", "State: finished")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: 05\nStatus: open\nSpec rules: D-1\n")
+    out = run(root, "move", "F-12", "delivery")
+    check("record: entering build with a ticket blocked by a missing one reminds", "blocked-tickets" in out and "no-startable-ticket" in out, out)
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1\n")
+    out = run(root, "move", "F-12", "delivery")
+    check("record: a startable ticket passes both", "blocked-tickets" not in out and "no-startable-ticket" not in out, out)
+    # five checks only in a workspace with rules/pipeline-change.md
+    check("record: no five-checks reminder without rules/pipeline-change.md", "five-checks" not in out, out)
+    put(root / "rules/pipeline-change.md", "# Pipeline change\n")
+    check("record: five-checks reminds when the validate record is short", "five-checks" in run(root, "move", "F-12", "delivery"))
+    put(f / "material/validate-2026-12-14.md", "# Validate\n\n" + "".join(f"- Check {i} ok\n" for i in range(5)))
+    check("record: five lines pass", "five-checks" not in run(root, "move", "F-12", "delivery"))
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_docs_move_checks, test_collect_before_freeze, test_links_mode, test_profile_checks, test_record_checks):
             test()
     finally:
         for root in ROOTS:

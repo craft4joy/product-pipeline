@@ -108,6 +108,8 @@ Two kinds of content: decisions and facts.
   - The marker is not a product fact: it gets no `reasons.md` entry and no registry line, and it is never rendered in the spec
   - The id is the decision's own, with or without an entry: it is what the changelog line, the review row, the trace comment and the spec tag name
   - Optional second half, only when needed: `· topics: interaction` when the Answer describes navigation, an element or a screen state (the topic an entry would carry); and an indented `Consequences:` sub-bullet with the fields of an entry's `Consequences:` (`Reversible`, `Reach`, `For whoever builds`; `../domain-modeling/REASONS-FORMAT.md`)
+- Answered from the record: a decision the PM did not have to decide because the record already held the answer carries `- D-{n}: answered from the record — {source: reasons entry, rule or baseline}`; status.py counts these and the decisions per feature
+- Exception without a reason: `- D-{n}: deviates from rules/<file>.md#<section> — PM: "{word}", {date}` ([../domain-modeling/RULE-FORMAT.md](../domain-modeling/RULE-FORMAT.md), "Exception without a reason")
 - A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
 - A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`
 
@@ -138,6 +140,6 @@ The one rule for an implementation ticket of the local tracker (`features/<band>
 - `Status:` is `open`, `claimed` or `done`
 - **Mover**: the build session that sets the `Status:` moves the file in the same operation: `/implement-spec` for the tickets of its run, `/implement` for its one ticket. Subagents never write the status
 - Claim: set `Status: claimed` and save before any work, after re-reading the file; a ticket already `claimed` is left alone, so two sessions cannot take one. A claim does not move the file: `open` and `claimed` share `implementation-ticket/open/`
-- Close: when the work is merged and its checks pass, set `Status: done` and move the file to `implementation-ticket/closed/`; band rules and link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- Close: when the work is merged and its checks pass, tick every acceptance box that holds (`- [x]`; one that does not hold stays unticked and the ticket stays open), set `Status: done` and move the file to `implementation-ticket/closed/`; band rules and link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
 - Fix-on-next-touch (D-11): a ticket reported as a band mismatch is moved to its derived band, links recomputed, by the next session that touches it, before other work
 - Whoever builds writes `## Decisions during the build`, `spec-test` writes `## Test deviations`; neither changes `Status:`

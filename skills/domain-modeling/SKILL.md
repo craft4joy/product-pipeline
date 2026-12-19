@@ -101,14 +101,14 @@ Written when the decision ticket resolves, in one go, in this order:
 
 ### A reason holds beyond the feature → product rule
 
-Offer a rule in either case named in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a rule is written". While writing an entry, grep for its topic in other features to spot the second case.
+Offer a rule in either case named in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a rule is written". The second case is found by the promotion pass over every feature, frozen and closed included ([PROMOTION-PASS.md](./PROMOTION-PASS.md)); while writing an entry, a grep for its topic is only a quick look. A promoted rule goes to `rules/`.
 
 - The user confirms → write the rule at once, update `rules/README.md`, append the `Rule:` line to every source entry
 - A later decision that follows an existing rule gets `Rule:` too; the rule's `Source:` stays as it is
 
 ### A decision contradicts a rule
 
-Never silent. Ask before moving on, then follow one of the three outcomes in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a decision contradicts a rule".
+Never silent. Ask before moving on, then follow one of the three outcomes in [RULE-FORMAT.md](./RULE-FORMAT.md), "When a decision contradicts a rule". An exception is recorded with the PM's word even when the PM gave no reason: [RULE-FORMAT.md](./RULE-FORMAT.md), "Exception without a reason".
 
 ### Something is ruled out of the feature
 
