@@ -80,12 +80,13 @@ OpenCode — add the package to `opencode.jsonc`:
 
 Or install it with the CLI: `opencode plugin add github:craft4joy/product-pipeline`. From a local checkout, install its dependencies once (`cd /path/to/product-pipeline && npm install`), then point at the folder (`"plugins": ["/absolute/path/to/product-pipeline"]`).
 
-Then run `/setup-product-pipeline` once (with the plugin prefix where your client uses one) in the product repository the pipeline should work on. It walks every setting with you, one question at a time, each with a recommended answer, and writes `pipeline.yaml` (your profile) and `docs/agents/` once you confirm. Re-run it to change a setting.
+Then run `/setup-product-pipeline` once (with the plugin prefix where your client uses one) in the product repository the pipeline should work on. It asks 12 questions, one at a time, each with a one-line reason and a recommended answer ("accept all" takes the starting profile's values), and writes `pipeline.yaml` (your profile) and `docs/agents/` once you confirm. Re-run it to change a setting.
 
 Setup also does what the answers need, and nothing more:
 
 - Code repos named → `repos.txt` + `scripts/pull-repos.sh`, clones them into `repos/`
 - Jira or Confluence → the Atlassian MCP server in `.mcp.json`
+- `repos/` → a `.gitignore` entry, announced in the draft
 - Several repos → one glossary per repo, tied together by `GLOSSARY-MAP.md`
 - Missing tools → `scripts/install-deps.sh` (see `DEPENDENCIES.md`)
 
