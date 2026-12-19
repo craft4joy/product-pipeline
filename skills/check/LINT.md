@@ -38,6 +38,21 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | Same term, two meanings, no cross-reference | two context glossaries define a term differently and neither names the other |
 | Map out of step | a context in `GLOSSARY-MAP.md` names a repo missing from `repos.txt`, or a repo in `repos.txt` has no context (multi-repo) |
 
+### format
+
+| Record | Finding when |
+|---|---|
+| `reasons.md` heading | an `## D-{n}` heading lacks the status (`— active`, `— superseded by D-x`, `— superseded by F-ID D-x`), or the status is anything else; the optional `· core` follows the status |
+| `reasons.md` topic `rounds` | a `topics:` list names `rounds` (the round entity is retired; use the topic of the thing decided) |
+| Rule with no source link back | a `rules/<topic>.md` section's `Source:` names a decision whose entry has no `Rule:` line pointing at that section |
+| Entry `Rule:` with no rule | an entry's `Rule:` link names a rules file or section that does not exist (a decision that only follows the rule is no `Source:`, so a section not listing it is no finding) |
+| Rule section without bookkeeping | a section lacks `Reason:`, `Source:` or `Since:`; or a rule change (old to new) kept the old `Source:` and added no new id, or left `Since:` unchanged |
+| `out-of-scope.md` kind | a `kind:` is anything but `not done` or `deferred → <idea>`; the `<idea>` must be a link target that exists (see the orphan group) |
+
+- Formats: `../domain-modeling/REASONS-FORMAT.md`, `../domain-modeling/RULE-FORMAT.md`, `../domain-modeling/OUT-OF-SCOPE-FORMAT.md`
+- Frozen features' records are read; a hit there goes to the list reported to the PM, marked frozen, unless the PM repairs it or states an exception per hit
+- Repair: a decision ticket of `Type: task` per feature (heading status, topic, kind) or per rule file (bookkeeping); `core` marks and `targets:` are optional and are not findings
+
 ### copies
 
 | Copy | Found by |
@@ -66,7 +81,7 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | About one feature | a decision ticket there |
 | Contradiction between two features' decisions | a decision ticket on the feature with the newer entry, linking the other |
 | Decision against a rule | a decision ticket on the decision's feature |
-| Repo-wide: rule against baseline, overtaken rule, unused term, retired term, idea without feature, idea related to a missing feature | the list reported to the PM |
+| Repo-wide: format hits in a frozen feature, rule against baseline, overtaken rule, unused term, retired term, idea without feature, idea related to a missing feature | the list reported to the PM |
 | About a frozen feature | the list reported to the PM, marked frozen |
 
 - A repair with nothing to decide (a dead link, a missing map line) is a decision ticket of `Type: task`
