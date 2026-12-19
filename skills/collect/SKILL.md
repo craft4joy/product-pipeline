@@ -10,7 +10,7 @@ While a feature is reviewed and built, decisions move into comments, implementat
 
 Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
 
-- Read-only outside the repo: never a comment, label, state or edit in the issue tracker or on a merge request
+- Read-only outside the workspace and the code repos: never a comment, label, state or edit in the issue tracker or on a merge request
 - Writes: decision tickets, `material/collect-log.md` ([COLLECT-LOG-FORMAT.md](COLLECT-LOG-FORMAT.md))
 - Run by the PM, or by another skill once the PM agreed in the session
 
@@ -93,4 +93,4 @@ Append the run to `material/collect-log.md`, every item with its class and its d
 
 - Every source item since the harvest point is in the log with exactly one class
 - Every contradicts and new detail item links to a decision ticket whose Context points at its source
-- Nothing outside the repo changed
+- Nothing outside the workspace changed

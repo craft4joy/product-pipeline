@@ -22,7 +22,6 @@ docs: { home: code-repo, kept-current-by: builder }
 
 write-code:
   branch: feature branch only
-  push: ask
   merge-request: ask
   repo: repos/<name>         # the code checkout, one of repos.txt
   run: { test: "npm test", start: "npm run dev" }

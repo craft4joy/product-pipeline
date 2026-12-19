@@ -1,6 +1,6 @@
 ---
 name: auto-build
-description: "Run a feature's whole chain from spec to tested build - to-spec, check and the test plan, the move to build, tickets, implementation and the spec test - reporting one line per step."
+description: "Run a feature's whole chain from spec to tested build - to-spec, check and the test plan, the move to build, implementation tickets, implementation and the spec test - reporting one line per step."
 disable-model-invocation: true
 argument-hint: '[F-12]'
 ---
@@ -90,16 +90,15 @@ What a step finds is settled once, in [../pipeline-rules/FINDINGS.md](../pipelin
 
 ## A profile ask
 
-Before the run pushes or opens a merge request, `write-code.push` and `write-code.merge-request` in the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "write-code") decide what it does:
+Before the run opens a merge request, `write-code.merge-request` in the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "write-code") decides what it does. The run never pushes: every `git push` is blocked by the git guard.
 
 | Key | The run |
 |---|---|
-| `push` | `ask`: stops before pushing and asks the PM, pushes only on a yes; `always`: pushes without asking; `never`: does not push |
 | `merge-request` | `ask`: stops before opening it and asks, opens it only on a yes; `never`: opens no merge request |
 
-- Read both values from `pipeline.yaml` › `write-code`; never assume one.
-- An ask is a question for the PM, so it stops the run: nothing is pushed and no merge request is opened before the answer.
-- A yes pushes or opens it; a no leaves it undone.
+- Read the value from `pipeline.yaml` › `write-code`; never assume it.
+- An ask is a question for the PM, so it stops the run: no merge request is opened before the answer.
+- A yes opens it; a no leaves it undone.
 
 ## Starting again after a stop
 
@@ -108,13 +107,13 @@ flowchart TD
     A["Run"] -->|"decision tickets filed"| B["Stop: the decision tickets by number and title"]
     B --> C["PM resolves or rules them out of scope"]
     C -->|"New invocation: /auto-build F-12"| D{"Resolved: newer than the spec's Generated?"}
-    D -->|"a resolved ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
-    D -->|"only out-of-scope tickets"| F["Resume at the step that stopped, on the existing spec"]
+    D -->|"a resolved decision ticket, or both kinds"| E["Restart at to-spec; every later step runs again in order"]
+    D -->|"only out-of-scope decision tickets"| F["Resume at the step that stopped, on the existing spec"]
     F --> G["After the last step: one final to-spec"]
     E --> A
-    A -->|"push: ask or merge-request: ask"| H["Stop and ask the PM"]
-    H -->|Yes| I["Push or open the merge request"]
-    H -->|No| J["Nothing pushed, no merge request"]
+    A -->|"merge-request: ask"| H["Stop and ask the PM"]
+    H -->|Yes| I["Open the merge request"]
+    H -->|No| J["No merge request"]
 ```
 
 - The run never starts itself: no background process watches the feature.
