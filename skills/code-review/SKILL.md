@@ -23,12 +23,12 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 ### 2. Identify the spec source
 
-The spec is the feature's generated spec, `features/<band>/<ID>/<ID>-spec.md`. Find the feature, in this order:
+The spec is the feature's generated spec, `features/<band>/<ID>/<ID>-spec.md` (`<band>` is `open` or `closed`: look in both). Find the feature, in this order:
 
 1. A feature id the user passed as an argument.
 2. The branch name, when it carries a feature id.
 3. The implementation ticket named in the commit messages: a file under `features/<band>/<ID>/implementation-ticket/<band>/`.
-4. If nothing is found, ask the user which feature this is. If they say there isn't one, skip the **Spec** sub-agent and say "no spec available" in the final report.
+4. Nothing found: the session may settle it (the feature just discussed, the only open feature), as the rule linked below says. Still nothing: ask the user which feature this is. If they say there isn't one, skip the **Spec** sub-agent and say "no spec available" in the final report.
 
 A feature found without an argument is stated in the first line of the output, as [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant", says.
 
@@ -83,7 +83,7 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ### 6. Settle each spec deviation
 
-Every finding under `## Spec` is a deviation between the spec and the code. Settle each one by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): fix list, or a decision ticket filed through [../wayfinder/FILING.md](../wayfinder/FILING.md) with `Origin: build`. This skill settles its own findings, standalone or called by `implement` or `implement-spec`; the caller only applies the fix list and runs the retry. This skill never edits code. A decision ticket's question is the deviation; its context points at the diff hunk and the spec line.
+Every finding under `## Spec` is a deviation between the spec and the code. Settle each one by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): fix list, or a decision ticket filed through [../wayfinder/FILING.md](../wayfinder/FILING.md) with `Origin: build`. This skill settles its own findings, standalone or called by `implement` or `implement-spec`; the caller only applies the fix list and runs the retry. This skill never edits code: it prints the fix list in its output, under `## Spec`, for whoever builds, and it runs no retry (no fix pass happens here; a caller runs it). Standards findings are reported only; they are not settled by `FINDINGS.md`. A decision ticket's question is the deviation; its context points at the diff hunk and the spec line.
 
 No Spec findings, or no spec: file nothing and say so.
 
@@ -91,7 +91,7 @@ Check what you wrote: read each filed decision ticket back; it exists, has `Orig
 
 ### 7. Next step
 
-Last line of the output: the line printed by `python3 ../ask-matt/scripts/status.py next <ID>`, unchanged ([../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"). No feature found: print nothing for this step.
+Last line of the output: the line printed by `python3 <skill folder>/../ask-matt/scripts/status.py next <ID> --root <workspace root>` (absolute paths), unchanged ([../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"). No feature found: print nothing for this step.
 
 ## Why two axes
 
