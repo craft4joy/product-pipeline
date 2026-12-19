@@ -82,7 +82,7 @@ Permanent knowledge is what outlives a feature: the product spec or baseline, pr
 
 ## Gates
 
-- `gates`: state name → a question, one entry per state; no `any` key, a gate for every state is written once per state
+- `gates`: state name → a question, one entry per state. A state with no entry has no gate. There is no catch-all key: a question that applies to several states is written once under each state
 - The gate applies to a decision ticket whose `State:` line holds a state that has a gate
 - Grilling asks it per decision ticket (`../grill-with-docs/SKILL.md`, "Triage by the gate"); the agent suggests, the PM decides and has the last word
 - A decision ticket that fails is ruled out of scope, goes to `deferred-outcome`, or is not done
