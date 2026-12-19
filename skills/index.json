@@ -80,9 +80,12 @@
         "CONTEXT-LOOKUP.md",
         "GLOSSARY-FORMAT.md",
         "OUT-OF-SCOPE-FORMAT.md",
+        "PROMOTION-PASS.md",
         "REASONS-FORMAT.md",
         "RULE-FORMAT.md",
-        "SKILL.md"
+        "SKILL.md",
+        "scripts/promotion_candidates.py",
+        "scripts/test_promotion_candidates.py"
       ]
     },
     {

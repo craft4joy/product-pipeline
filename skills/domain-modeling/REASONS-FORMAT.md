@@ -43,7 +43,7 @@ source: tickets/closed/03-downgrade.md · 2026-12-02 · topics: billing
   - Still none → no entry; the decision stands in its decision ticket's Answer, complete, and its id counts as used and is never reused
   - The marker for such a decision (id, cause, date) lives under `### Facts` in its owning Answer ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"); a marked id gets no entry here and no registry line — no line of any kind in this file
 - `Rule:` optional — the product rule written from this reason, changed by this decision, or followed by it
-- `Deviates:` optional — `rules/<file>.md#<section> — Reason: …` when the decision is a deliberate exception
+- `Deviates:` optional — `rules/<file>.md#<section> — Reason: …` when the decision is a deliberate exception; with no PM-given reason the exception is a Facts bullet in the Answer instead ([RULE-FORMAT.md](./RULE-FORMAT.md), "Exception without a reason")
 - `Consequences:` optional — downstream effects that are not obvious; also the home of what a changelog entry needs: `Reversible: yes/no`, `Reach: …`, `For whoever builds: …`; when each is required: `../pipeline-rules/CHANGELOG-RULES.md`; a decision with no entry keeps them in its no-reason marker (`../wayfinder/TICKET-FORMAT.md`, "Facts")
 
 Not here: rejected options, and facts. They are in the decision ticket's Answer.
