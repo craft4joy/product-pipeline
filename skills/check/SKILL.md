@@ -36,10 +36,21 @@ Then:
 - Both due → run `cross-effects`, then `quality`
 - None due, or no feature id → ask which kind
 
+## Fresh reader
+
+`cross-effects` and `quality` run in a fresh read-only sub-agent, not in the session that wrote the spec: the author's context hides what the spec leaves unsaid.
+
+- Start one sub-agent per run through the Agent tool, a different model than the session where one is available. Pass it the feature id, the kind's method file and the file paths; no summary of the author's reasoning
+- It reads only and writes nothing: it returns its findings, each naming the passage, entry or file it rests on
+- This session writes the run record and files the decision tickets from what it returns (steps 3 to 5 below)
+- No sub-agent tool in this session → run the method here and say in the report that no fresh reader was used
+- `lint` is repo-wide and mechanical: it runs here
+- This is not peer review: the profile's `peer-review` key concerns a human reader ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Peer review"). The same fresh read-only sub-agent is available on request for any other result, in every profile; its findings go through this skill's filing
+
 ## Steps
 
 1. Read the profile; for `cross-effects` and `quality` also the feature's `map.md`. `lint` is repo-wide: it reads what [LINT.md](LINT.md) names, every feature included
-2. Run the kind's method to its completion criterion
+2. Run the kind's method to its completion criterion (`cross-effects` and `quality`: in the fresh reader above)
 3. Write the run record: [RUN-RECORD.md](RUN-RECORD.md)
 4. File the findings: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `check`
 5. Add each decision ticket's link to its finding in the run record

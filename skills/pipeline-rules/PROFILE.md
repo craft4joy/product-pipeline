@@ -15,6 +15,7 @@
 | `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
 | `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
+| `peer-review` | `on/off`; `on`: a check before `finished` names the decisions no peer review has seen; `off`: no check, no reminder; sub-agent review is not peer review and stays available either way | `on` |
 | `baseline` | `use: on/off`; `kept-current-by: spec / docs`: `spec` folds each frozen feature's behaviour rules into it at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names; `home: code-repo / workspace`, default the value of `docs.home` | off, `spec` |
 | `docs` | permanent knowledge: `home: code-repo / workspace`, `kept-current-by: builder / pm` | `home: workspace`, `kept-current-by: pm` |
 | `write-code` | `off`, or a map (below) | `off` |
@@ -41,6 +42,7 @@ deferred-outcome: new idea
 
 issue-tracker: local
 publish: { spec-issue: off, wiki: off }
+peer-review: on
 baseline: { use: off, kept-current-by: spec }
 docs: { home: workspace, kept-current-by: pm }
 
@@ -54,6 +56,13 @@ user-docs:
 
 # pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
+
+## Peer review
+
+- `peer-review: on`: a human second reader is part of the team's way. `status.py move` runs the check `no-peer-review` before `finished` and names the decisions settled since the newest `## <date>` heading in `material/review-*.md` (all of them when there is no review file); the fix is `/spec-review <ID>`. The check is a reminder like every other: the PM may move anyway, the override line records it ([../wayfinder/STATE.md](../wayfinder/STATE.md), step 5)
+- `peer-review: off`: no check, no reminder, no nudge in `ask-matt`
+- A sub-agent review is not peer review and does not depend on this key: `check` runs `cross-effects` and `quality` in a fresh read-only sub-agent in every profile, and any skill's result may be given to one the same way ([../check/SKILL.md](../check/SKILL.md), "Fresh reader"). Its findings are decision tickets through the normal path; it never counts as a peer review
+- `publish`, `spec-review` and `collect` serve the profiles that need them and stay when a profile never uses them (D-06); they are untested until a real team profile runs them
 
 ## Docs
 
