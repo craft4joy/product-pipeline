@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Citation check for a baseline folder. Reads only; exit 1 on any problem.
 
-Usage: check_citations.py baseline/<product> [more folders] [--root <repo root>]
+Usage: check_citations.py baseline/<product> [more folders] [--root <workspace root>]
 
 Rules checked are listed in BASELINE-FORMAT.md -> "Citation check".
 """
@@ -229,7 +229,7 @@ def check_folder(folder, root):
 def main():
     ap = argparse.ArgumentParser(description="Citation check for baseline folders; reads only.")
     ap.add_argument("folders", nargs="+")
-    ap.add_argument("--root", default=".", help="repo root the Path column of sources.md is relative to")
+    ap.add_argument("--root", default=".", help="workspace root the Path column of sources.md is relative to")
     args = ap.parse_args()
     root = Path(args.root).resolve()
     total = 0

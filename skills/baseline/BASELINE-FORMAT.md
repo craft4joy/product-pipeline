@@ -108,7 +108,7 @@ Last checked: 2026-12-10
 - Writes made and undone: one test subscription
 ```
 
-- `Path`: where the repo is found, relative to the repo root holding `baseline/`
+- `Path`: where the repo is found, relative to the workspace root (where `pipeline.yaml` is)
 - `Commit`: the commit every citation of that repo is read at; the repo needs that commit reachable (a full clone, not `--depth 1`)
 - Names only scripts a consumer has: the plugin's own scripts, not tooling of the maintainer workspace
 - `Last checked:` and the Source versions table are read by `ask-matt`'s status
@@ -116,7 +116,7 @@ Last checked: 2026-12-10
 
 ## Citation check
 
-`scripts/check_citations.py baseline/<product> [--root <repo root>]`, standard library only, changes nothing. Fails (exit 1) on:
+`python3 <skill folder>/scripts/check_citations.py <baseline folder> --root <workspace root>` (absolute paths; `--root` defaults to the working directory), standard library only, changes nothing. Fails (exit 1) on:
 
 - a fact line without a valid evidence tag
 - a tag without the source its row above asks for
