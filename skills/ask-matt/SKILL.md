@@ -97,6 +97,7 @@ The write-code skills (the separate `product-pipeline-write-code` plugin); they 
 - **`/implement`** per implementation ticket, `/clear`ing context between each one; **`/implement-spec`** for the whole spec in one run, as a **task graph** on one **integration branch**.
 - Either way the code is built by driving **`/tdd`** at the boundaries the test-plan cases name, and closes out with **`/code-review`**, a two-axis review (Standards + Spec); a spec deviation is offered as a fix or as a decision ticket with origin `build`.
 - **`/pr`** shapes the description of a change; **`/diagnosing-bugs`** for the bug that resists a first glance; **`/improve-codebase-architecture`** surveys restructuring candidates.
+- **`/setup-pre-commit`** adds commit-time checks (Husky, lint-staged, typecheck, tests) to the code repo.
 
 ## Vocabulary underneath
 
@@ -124,6 +125,7 @@ Read [PHASE-BOUNDARIES.md](PHASE-BOUNDARIES.md) for the ordered tree: the five q
 Off the main flow entirely.
 
 - **`/wizard`** is for the steps only a **human** can take: credentials, access, a third-party dashboard. It generates an interactive script that walks them through. Model-invoked; `/setup-product-pipeline` reaches for it.
+- **`/git-guardrails-claude-code`** is the upstream git guard: blocks pushes, hard resets and forced cleans with a hook. Model-invoked; `/setup-product-pipeline` reaches for it.
 - **`/wait-what`** is the corrective for a message that didn't land: the agent re-pitches what it just said in plain language, using the `GLOSSARY.md` vocabulary.
 - **`/handoff`**: a dated file for a colleague or a fresh session; see Phase boundaries.
 - **`/writing-for-agents`** is the reference for writing documents agents consume: skills, AGENTS.md, pointed-at docs.
