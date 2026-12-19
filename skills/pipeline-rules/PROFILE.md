@@ -20,7 +20,7 @@
 | `docs` | permanent knowledge: `home: code-repo / workspace`, `kept-current-by: builder / pm` | `home: workspace`, `kept-current-by: pm` |
 | `write-code` | `off`, or a map (below) | `off` |
 | `git` | `commits: by-hand / allowed` | `by-hand` |
-| `user-docs` | `audiences`: map of audience → `who`, `needs`, `roles`, `tone`, `language`, `internal-notes`, `reasons` | `end-user`, `internal` |
+| `user-docs` | `audiences`: map of audience → `language`, `internal-notes`, `roles` | `end-user`, `internal` |
 | `feature-word` | what a unit of work is called in this team | `feature` |
 | `id-pattern` | how feature ids look | `F-{n}` |
 | `pipeline-version` | plugin version (`product-pipeline`) the workspace was last migrated to; a workspace without it reads as oldest. Setup writes it on a fresh setup; `/setup-product-pipeline upgrade` rewrites it. A migration in the plugin's `migrations/` folder is open while its version is above this one | installed plugin version (written by setup) |
@@ -52,7 +52,7 @@ git: { commits: by-hand }
 user-docs:
   audiences:
     end-user: { language: en, internal-notes: off }
-    internal: { language: en, internal-notes: on, reasons: on }
+    internal: { language: en, internal-notes: on }
 
 # pipeline-version: "<x.y.z>"   # written by setup: installed plugin version
 ```
@@ -128,8 +128,8 @@ The one statement of git behaviour for every skill that commits or opens a merge
 - `audiences`: one document per audience and feature, written by `user-docs`
 - `language`: the language of that audience's document
 - `internal-notes: on`: an internal audience; its document holds known gaps, workarounds and what to tell a customer
-- `reasons: on`: a rule may carry its reason; only together with `internal-notes: on`
-- `who`, `needs`, `roles`, `tone` and the built-in values of `end-user` and `internal`: `../user-docs/AUDIENCES.md`
+- `roles`: the roles of the spec's Permissions table the readers act in; default every role
+- The built-in values of `end-user` and `internal`: `../user-docs/AUDIENCES.md`
 
 ## Limits
 
