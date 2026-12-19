@@ -18,7 +18,7 @@ When the user asks to **install all dependencies**: run `./scripts/install-deps.
 | `.mcp.json` has `atlassian` | mcp-atlassian | `command -v mcp-atlassian` | `uv tool install --with pydocket==0.27.1 --with atlassian-python-api==4.0.7 --with fakeredis==2.34.1 mcp-atlassian==0.23.1` |
 
 - On Linux the script uses apt-get, dnf, pacman, zypper or apk (Homebrew where present); package names are the same as the brew names
-- The hooks use jq, or python3 when jq is missing; with neither they pass (fail open) and say so
+- The secrets hook uses jq, or python3 when jq is missing; with neither it passes (fails open) and says so. The git guard (upstream) needs jq; without it blocks nothing
 - Skill scripts use the Python standard library only; no virtual environment
 - The atlassian entry in `.mcp.json` falls back to `uvx` when `mcp-atlassian` is not installed; installing it saves an idle launcher process
 
@@ -28,7 +28,7 @@ When the user asks to **install all dependencies**: run `./scripts/install-deps.
 - Template: `.env.example`; your copy: the local env file named in `scripts/start.sh`, git-ignored
 - Load them and start: `source ./scripts/start.sh claude` (CLI) or `source ./scripts/start.sh code` (VS Code)
 - MCP servers read secrets as `${VAR}` from the environment Claude Code was started in; `start.sh` warns about every empty one
-- The secrets guard (a hook template of the pipeline plugin, `hook-templates/protect-secrets.sh`; an accident guard, not a security boundary) keeps every agent away from env files; only you edit them
+- The secrets guard (a hook setup writes into `.claude/hooks/protect-secrets.sh` from the plugin's template; an accident guard, not a security boundary) keeps every agent away from env files; only you edit them
 
 ## Code repos
 

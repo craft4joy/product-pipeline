@@ -59,6 +59,7 @@ flowchart LR
 5. **Write the changelog entry**, when due, as [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md) says: when, which candidates, the entry, the lines. One entry per run.
    - Read the `Generated` stamp of the previous spec before step 4 overwrites it; no previous spec → no stamp to compare with
    - Compare the previous text of the spec and the interaction spec with the new text
+   - A decision with no `reasons.md` entry is a candidate like any other: its line links the decision ticket, and its `Consequences:` are read from its no-reason marker
    - Create `CHANGELOG.md` lazily, with the heading `# Changelog — <ID>`
    - Something the rules require is not on record → ask the PM for exactly what is missing, the one question this skill asks
 

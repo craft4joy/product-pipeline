@@ -38,11 +38,23 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 | Same term, two meanings, no cross-reference | two context glossaries define a term differently and neither names the other |
 | Map out of step | a context in `GLOSSARY-MAP.md` names a repo missing from `repos.txt`, or a repo in `repos.txt` has no context (multi-repo) |
 
+### copies
+
+| Copy | Found by |
+|---|---|
+| Rule body restated in a skill | `python3 ../pipeline-rules/scripts/compare_copies.py restated`: the same rule sentence in the files of two skills; the one owner keeps the body, the other links to it |
+| `ask-matt` out of step with the skills | `python3 ../pipeline-rules/scripts/compare_copies.py ask-matt`, run when a skill is added, renamed or removed (upstream rule: re-sync `ask-matt` when a skill changes) |
+| `status.py` defaults against `PROFILE.md` | `python3 ../pipeline-rules/scripts/compare_copies.py profile-defaults` |
+| Generated `docs/agents/` against its templates | `python3 ../pipeline-rules/scripts/compare_copies.py docs-agents --root <repo root>` |
+
+- Each line the script prints is one finding; a restatement in a repo-wide lint goes to the list reported to the PM
+
 ### retired
 
 | Retired | Found by |
 |---|---|
 | Retired term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or baseline matches a row of Retired terms in `GLOSSARY.md` |
+| Ambiguous term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or baseline uses a term that `GLOSSARY.md` lists under Flagged ambiguities in its banned sense: "ticket" alone (not a path, a file name or a skill name), or "repo" alone where "workspace" or "code repo" is meant |
 
 - Not a finding: frozen features' records; the legacy-ignore lines listed in Retired terms (`Round:`, `## Rounds`, `Gate: passed`, `Catch-up:`); changelog entries already written
 - Repair: reword the line; a repair with nothing to decide is a decision ticket of `Type: task`

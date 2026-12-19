@@ -2,7 +2,7 @@
 
 ```
 CLAUDE.md                       rules for every session; setup adds its `## Agent skills` block
-.claude/                        optional workspace defaults and settings; installed plugins supply the skills and guards
+.claude/                        workspace settings and the hooks setup writes (`hooks/`: git guard, secrets guard); installed plugins supply the skills only
 repos/                          optional: code checkouts, git-ignored
 opencode.jsonc                  OpenCode config: plugin entries
 pipeline.yaml                   the profile
@@ -34,20 +34,20 @@ features/<band>/<ID>/            band from State: open/ before the truth-handove
   prototypes/
   material/                     briefs, research findings, questionnaires, handoffs, review files, check run records, collect log, catch-up snapshots
 docs/                           with `docs.home: code-repo`: in the `write-code.repo` checkout, not here; see "Permanent and temporary"
-docs/agents/                    setup output: issue-tracker.md, triage-labels.md, domain.md, publish.md
+docs/agents/                    setup output, only the files the profile uses: issue-tracker.md, domain.md always; triage-labels.md with an issue tracker other than local; publish.md with `publish.wiki: on`
 ```
 
 ## Permanent and temporary
 
 - Permanent: what outlives a feature and describes the product as it is. The product spec or baseline, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
-- Temporary: the feature's own records and renderings. Feature specs, interaction specs, tickets (decision and implementation), maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
+- Temporary: the feature's own records and renderings. Feature specs, interaction specs, decision tickets and implementation tickets, maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
 - `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline
 
 ## Rules of the layout
 
 - Nothing else at the top of a feature folder; anything unlisted goes to `material/`
 - Links inside these files are relative
-- No feature in play: nothing is written into a feature folder. `research` saves where the repo keeps such notes; a handoff goes to the temporary directory of the OS
+- No feature in play: nothing is written into a feature folder. `research` saves where the workspace keeps such notes; a handoff goes to the temporary directory of the OS
 - Formats and their owners:
 
 | File | Format | Owner skill |

@@ -106,6 +106,8 @@ Two kinds of content: decisions and facts.
   - Cause `declined` — only when the PM explicitly declined to give a reason
   - Cause `none given when asked` — silence, or another answer after the ask; a bare `yes` counts here, never as `declined`; a taken-over decision still without a reason at resolving counts here too — the PM was asked for its original reason in that session
   - The marker is not a product fact: it gets no `reasons.md` entry and no registry line, and it is never rendered in the spec
+  - The id is the decision's own, with or without an entry: it is what the changelog line, the review row, the trace comment and the spec tag name
+  - Optional second half, only when needed: `· topics: interaction` when the Answer describes navigation, an element or a screen state (the topic an entry would carry); and an indented `Consequences:` sub-bullet with the fields of an entry's `Consequences:` (`Reversible`, `Reach`, `For whoever builds`; `../domain-modeling/REASONS-FORMAT.md`)
 - A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
 - A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`
 
