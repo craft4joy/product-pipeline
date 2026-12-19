@@ -141,6 +141,7 @@ The pipeline applies established practices under its own names. One line each: t
 | ReAct | ReAct | Yao et al., [arXiv 2210.03629](https://arxiv.org/abs/2210.03629) |
 | Deterministic over prose | Deterministic enforcement | Anthropic, [Claude Code best practices](https://code.claude.com/docs/en/best-practices) |
 | Skill evals | Evaluation-driven development | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
+| Tracer-bullet slices | Tracer bullets | Hunt and Thomas, [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) |
 | One owner per rule | DRY | Hunt and Thomas, [The Pragmatic Programmer](https://pragprog.com/titles/tpp20/the-pragmatic-programmer-20th-anniversary-edition/) |
 | Infer, then state | Sensible defaults | OpenAI, [Practices for Governing Agentic AI Systems](https://cdn.openai.com/papers/practices-for-governing-agentic-ai-systems.pdf) |
 | Short skills | Progressive disclosure | Anthropic, [Skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) |
