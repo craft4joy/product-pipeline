@@ -22,7 +22,7 @@ Work top to bottom at the boundary. The first **yes** wins.
 
 **2. Is the context irrelevant to what comes next?** Is everything in this session (the exploration, the dead ends) disposable? If so, **`/clear`**. It is the cheapest move on the board: it takes no time and hands back the whole window. `/clear` also isn't terminal: the old session stays resumable.
 
-In this pipeline the answer is yes more often than elsewhere: a resolved decision ticket carries its answer, `reasons.md` carries the reason, the map carries the gist. Between two rounds, between one feature and the next, after `/to-spec` and before `/check`: the files hold what the next phase reads, so clear.
+In this pipeline the answer is yes more often than elsewhere: a resolved decision ticket carries its answer, `reasons.md` carries the reason, the map carries the gist. Between two sets of questions, between one feature and the next, after `/to-spec` and before `/check`: the files hold what the next phase reads, so clear.
 
 The cost of getting this wrong is one-way. Clear a context whose decisions are *not yet on record* and you lose the **reason** behind them, and no amount of reading the spec back gets it returned. Resolve the decision ticket in hand before you clear.
 
@@ -30,7 +30,7 @@ The cost of getting this wrong is one-way. Clear a context whose decisions are *
 
 - swapping to a **new harness**,
 - moving to a **new directory** or repo (a prototype in its own directory, the code repo of the build),
-- sending the work to a **colleague** (a peer taking over a round, a reviewer),
+- sending the work to a **colleague** (a peer taking over the questions, a reviewer),
 - or forking a side task you found **mid-phase** without derailing what you're doing.
 
 That list is the whole clause. What `/handoff` buys is **portability**: a file that travels, kept in the feature's `material/`. If nothing is travelling, you don't need it.
@@ -63,7 +63,7 @@ The pipeline's records are a third kind: written to be read back. A decision tic
 | `/to-spec` → `/check` | `/clear`, or subagents for the check kinds |
 | Spec → peer review by a colleague | `/handoff`, or nothing: the feature folder is the handoff |
 | Feature finished → next feature | `/clear` |
-| Long round, window nearly full, decision tickets left | resolve the one in hand, then `/clear` and reopen from the map |
+| Long set of questions, window nearly full, decision tickets left | resolve the one in hand, then `/clear` and reopen from the map |
 
 ## These are judgement calls
 
