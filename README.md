@@ -98,6 +98,8 @@ The write-code skills ship as a separate plugin and stay unused while the profil
 
 The write-code plugin's version may lag behind the planning plugin's (for example 0.3.3 beside 0.3.6): it is bumped only when its own skills change, so a lower number is not an outdated install.
 
+The write-code plugin runs only next to the planning plugin: some of its skills (`improve-codebase-architecture` calls `grilling` and `domain-modeling`) live there, and they fail with only write-code installed.
+
 ## Your profile
 
 One file in your workspace, `pipeline.yaml`, holds everything that is yours and not the pipeline's. Setup writes it; you can edit it directly later, or re-run `/setup-product-pipeline`:
@@ -149,6 +151,7 @@ The pipeline applies established practices under its own names. One line each: t
 | Evaluator-optimizer | Evaluator-optimizer | Anthropic, [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) |
 | Observability and cost | Observability | Anthropic, [Multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system) |
 | Least privilege | Least privilege | Saltzer and Schroeder, [Protection of Information](https://www.cs.virginia.edu/~evans/cs551/saltzer/) |
+| Deep modules | Deep modules, seams | Ousterhout, [A Philosophy of Software Design](https://web.stanford.edu/~ouster/cgi-bin/book.php); Feathers, [Working Effectively with Legacy Code](https://www.oreilly.com/library/view/working-effectively-with/0131177052/) |
 | Decision records | ADR | Nygard, [Documenting Architecture Decisions](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) |
 | Retrospectives feed rules | Retrospective | Schwaber and Sutherland, [Scrum Guide](https://scrumguides.org/scrum-guide.html) |
 | Fewer, better questions | Human-in-the-loop for high-risk actions | OpenAI, [Practical guide to building agents](https://cdn.openai.com/business-guides-and-resources/a-practical-guide-to-building-agents.pdf) |
