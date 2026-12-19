@@ -318,7 +318,8 @@
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {

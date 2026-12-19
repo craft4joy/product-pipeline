@@ -2,6 +2,7 @@
 name: user-docs
 description: User documentation of a feature, one document per audience, written from the generated spec alone and organised by task. Use when the PM wants the documentation for the people who use or support a feature - to create it, patch it after the spec changed, or mark it ready.
 argument-hint: '[create | update | status] <ID> [audience]'
+disable-model-invocation: true
 ---
 
 # User docs
