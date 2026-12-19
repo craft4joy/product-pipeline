@@ -6,9 +6,9 @@
 
 One entry per `to-spec` run, never one per decision ticket.
 
-A decision ticket is due when either holds:
+A decision ticket is due when either holds (this is the one definition of "due"; every other file links here):
 
-1. Its `State:` is at or past `tracking-from`
+1. Its `State:` is at or past `tracking-from`: the state it was **filed in**, not the state of the feature when it is resolved
 2. It has a `Requested by:` line
 
 A **candidate** is a due decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than the `Generated` stamp of the previous spec. The entry lists every candidate: that is all "covered" means in this file.

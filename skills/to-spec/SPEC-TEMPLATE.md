@@ -14,6 +14,8 @@
 # <ID> <feature title>
 
 Generated {YYYY-MM-DD HH:MM} from the records. Do not edit; a change is a decision ticket.
+<!-- only while decision tickets are open or claimed, as one more header line: -->
+Built from {N} of {M} decisions; {M-N} still open: {numbers and titles}.
 <!-- only on a frozen feature, replacing the line above with these two: -->
 True as of {frozen date}; the code is the source of truth since.
 Generated {YYYY-MM-DD HH:MM}.

@@ -6,6 +6,7 @@
 import datetime
 import importlib.util
 import json
+import time
 import os
 import re
 import shutil
@@ -1324,11 +1325,50 @@ def test_move_checks():
     check("move: a frozen feature is checked by the frozen rule, not here", "all checks passed" in run(root, "move", "F-7", "released"))
 
 
+def test_record_checks():
+    root, f = in_build()
+    sub(f / "map.md", r"^State: delivery", "State: review")
+    mv = lambda to: run(root, "move", "F-12", to)
+    # unticked boxes in a done ticket, closed/ with Status: open, stale claim
+    put(f / "implementation-ticket/closed/02-b.md", "# 02: B\n\nStatus: done\nSpec rules: D-3\n\n## Acceptance criteria\n\n- [x] a\n- [ ] b\n- [ ] c\n")
+    put(f / "implementation-ticket/closed/03-c.md", "# 03: C\n\nStatus: open\nSpec rules: D-4\n")
+    out = mv("released")
+    check("record: unticked boxes in a done ticket are one reminder with the count", len(lines(out, "unticked-boxes")) == 1 and "2 acceptance box" in out, out)
+    check("record: a closed/ ticket with Status: open is a reminder", "closed-ticket-open" in mv("delivery") and "03-c" in out, out)
+    check("record: unticked boxes are only a handover check", "unticked-boxes" not in mv("delivery"))
+    old = time.time() - 30 * 86400
+    os.utime(f / "implementation-ticket/open/01-a.md", (old, old))
+    sub(f / "implementation-ticket/open/01-a.md", r"^Status: open", "Status: claimed")
+    os.utime(f / "implementation-ticket/open/01-a.md", (old, old))
+    check("record: a claim untouched for over 7 days is stale", "stale-claimed" in mv("delivery") and "01-a" in mv("delivery"), mv("delivery"))
+    # test plan older than the spec
+    sub(f / "tests/test-plan.md", r"Spec as of: .*", "Spec as of: 2020-01-01 00:00")
+    check("record: a stale test plan reminds at finished", "stale-test-plan" in mv("finished"), mv("finished"))
+    # Tickets: list against the folder
+    put(f / "material/check-lint-1.md", "# Check lint 1 — F-12\n\nDate: 2026-12-09\nSpec as of: x\nTickets: 07, 99\n")
+    check("record: a Tickets: number with no file is drift, a present one is not", "99" in "".join(lines(mv("finished"), "tickets-list-drift")) and "lists 07" not in mv("finished"), mv("finished"))
+    # entering build: blocked by a missing ticket, all blocked
+    root, f = in_build()
+    sub(f / "map.md", r"^State: delivery", "State: finished")
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: 05\nStatus: open\nSpec rules: D-1\n")
+    out = run(root, "move", "F-12", "delivery")
+    check("record: entering build with a ticket blocked by a missing one reminds", "blocked-tickets" in out and "no-startable-ticket" in out, out)
+    put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1\n")
+    out = run(root, "move", "F-12", "delivery")
+    check("record: a startable ticket passes both", "blocked-tickets" not in out and "no-startable-ticket" not in out, out)
+    # five checks only in a workspace with rules/pipeline-change.md
+    check("record: no five-checks reminder without rules/pipeline-change.md", "five-checks" not in out, out)
+    put(root / "rules/pipeline-change.md", "# Pipeline change\n")
+    check("record: five-checks reminds when the validate record is short", "five-checks" in run(root, "move", "F-12", "delivery"))
+    put(f / "material/validate-2026-12-14.md", "# Validate\n\n" + "".join(f"- Check {i} ok\n" for i in range(5)))
+    check("record: five lines pass", "five-checks" not in run(root, "move", "F-12", "delivery"))
+
+
 def main():
     try:
         for test in (test_base, test_tickets_banded, test_spec_time, test_ahead_stamps, test_trail, test_out_of_scope_no_round_lines, test_no_changelog_check, test_frozen, test_ideas, test_profile,
                      test_json_and_target, test_git, test_header_and_flags, test_interaction, test_catch_up, test_user_docs,
-                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks):
+                     test_upstream_and_migrations, test_banded_mismatches, test_docs_keys, test_robust, test_small_fixes, test_next_mode, test_move_checks, test_record_checks):
             test()
     finally:
         for root in ROOTS:
