@@ -31,7 +31,7 @@ A **candidate** is a due decision ticket with `Status: resolved` or `out-of-scop
 - No change to the spec: Export of draft invoices — requested by Lee, 2026-12-09
 - Removed: export of draft invoices — [out-of-scope.md](out-of-scope.md#draft-invoices)
 - Ruled out: yearly plans — [out-of-scope.md](out-of-scope.md#yearly-plans)
-- Terms: "partial month" is now "partial period" — [GLOSSARY.md](../../GLOSSARY.md)
+- Terms: "partial month" is now "partial period" — [GLOSSARY.md](../../../GLOSSARY.md)
 
 Reversible: yes · Reach: invoices of mid-month starters
 For whoever builds: recalculate open invoices
