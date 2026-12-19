@@ -1,36 +1,36 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow the code repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
-argument-hint: '[<fixed point>] [F-12 | <path>]'
+description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow the code repo's documented coding standards?) and Spec (does the code match what the feature's spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+argument-hint: '[<fixed point>] [F-12]'
 ---
 
 Two-axis review of the changes since a fixed point the user supplies:
 
 - **Standards**: does the code conform to the code repo's documented coding standards?
-- **Spec**: does the code faithfully implement the originating issue / spec?
+- **Spec**: does the code faithfully implement the feature's spec?
 
-Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
-
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-product-pipeline`.
+Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Sub-agents follow [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Sub-agents". Without a `pipeline.yaml`, work with the defaults and say once that `/setup-product-pipeline` writes one.
 
 ## Process
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it; in an unattended run stop and report that it is missing ([../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Unattended runs").
 
 Run every git command in the `write-code.repo` checkout. The diff is `git diff --merge-base <fixed-point>` plus the untracked files (`git ls-files --others --exclude-standard`). List the commits with `git log <fixed-point>..HEAD --oneline`.
 
-Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
+Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff stops the review here, with the failing command and its output reported; the sub-agents never start.
 
 ### 2. Identify the spec source
 
 The spec is the feature's generated spec, `features/<band>/<ID>/<ID>-spec.md`. Find the feature, in this order:
 
-1. The branch name, when it carries a feature id.
-2. The implementation ticket referenced in the commit messages or passed by the user: a file under `features/<band>/<ID>/implementation-ticket/<band>/`, or an issue fetched via the workflow in the tracker doc, whose parent is the feature's spec issue.
-3. A feature id or path the user passed as an argument.
-4. If nothing is found, ask the user which feature this is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+1. A feature id the user passed as an argument.
+2. The branch name, when it carries a feature id.
+3. The implementation ticket named in the commit messages: a file under `features/<band>/<ID>/implementation-ticket/<band>/`.
+4. If nothing is found, ask the user which feature this is. If they say there isn't one, skip the **Spec** sub-agent and say "no spec available" in the final report.
+
+A feature found without an argument is stated in the first line of the output, as [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant", says.
 
 With the feature found, also collect its test-plan cases: the cases the implementation ticket carries, else `features/<band>/<ID>/tests/test-plan.md`.
 
@@ -74,19 +74,24 @@ Issue both sub-agent calls together, in the foreground, and aggregate the report
 - The path of the feature's generated spec, and the test-plan cases from step 2.
 - The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong; (d) test-plan cases the diff would fail. Quote the spec line or the test-plan case for each finding. Under 400 words."
 
-If the spec is missing, skip the Spec sub-agent and note this in the final report.
 
 ### 5. Aggregate
 
-Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
+Present the two reports under `## Standards` and `## Spec` headings, verbatim; only fix formatting. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
 
 ### 6. Settle each spec deviation
 
-Every finding under `## Spec` is a deviation between the spec and the code. Settle each one by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): fix list, or a decision ticket filed through [../wayfinder/FILING.md](../wayfinder/FILING.md) (`Origin: build`). This step settles standalone and when `implement` or `implement-spec` called the review; the caller only applies the fix list and runs the retry. A decision ticket's question is the deviation; its context points at the diff hunk and the spec line.
+Every finding under `## Spec` is a deviation between the spec and the code. Settle each one by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md): fix list, or a decision ticket filed through [../wayfinder/FILING.md](../wayfinder/FILING.md) with `Origin: build`. This skill settles its own findings, standalone or called by `implement` or `implement-spec`; the caller only applies the fix list and runs the retry. This skill never edits code. A decision ticket's question is the deviation; its context points at the diff hunk and the spec line.
 
-Done when every Spec finding is on the fix list or in a decision ticket.
+No Spec findings, or no spec: file nothing and say so.
+
+Check what you wrote: read each filed decision ticket back; it exists, has `Origin: build` and a non-empty question. A ticket that fails the check stops the run: report which one and why.
+
+### 7. Next step
+
+Last line of the output: the line printed by `python3 ../ask-matt/scripts/status.py next <ID>`, unchanged ([../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"). No feature found: print nothing for this step.
 
 ## Why two axes
 
