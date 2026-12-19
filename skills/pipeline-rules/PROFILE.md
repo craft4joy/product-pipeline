@@ -14,7 +14,7 @@
 | `target-types` | map of type → `route`, optional `values` | none |
 | `deferred-outcome` | where a decision ticket goes that fails its gate | `new idea` |
 | `issue-tracker` | `local`, `github`, `gitlab`, `jira`, `other` | `local` |
-| `publish` | `spec-issue: on/off`, `wiki: on/off`; which wiki (Confluence or other) is in `docs/agents/publish.md` | both off |
+| `publish` | `spec-issue: on/off`, `wiki: on/off`; `repo-url`: base URL of the code repo's files, where the spec and its links live (for example `https://github.com/acme/app/blob/main`); which wiki (Confluence or other) is in `docs/agents/publish.md` | both off, no `repo-url` |
 | `peer-review` | `on/off`; `on`: a check before `finished` names the decisions no peer review has seen; `off`: no check, no reminder; sub-agent review is not peer review and stays available either way | `on` |
 | `baseline` | `use: on/off`; `kept-current-by: spec / docs`: `spec` folds each frozen feature's behaviour rules into it at the truth handover, `docs` leaves it to whoever `docs.kept-current-by` names; `home: code-repo / workspace`, default the value of `docs.home` | off, `spec` |
 | `docs` | permanent knowledge: `home: code-repo / workspace`, `kept-current-by: builder / pm` | `home: workspace`, `kept-current-by: pm` |

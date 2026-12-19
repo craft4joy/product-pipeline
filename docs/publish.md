@@ -24,6 +24,8 @@ No. It is overwritten on the next run. Comment on it; `collect` brings the comme
 ## It's working if
 
 - The spec issue or wiki page equals the spec file, apart from the first line pointing home and links rewritten into the repo
+- `publish.repo-url` in the profile gives the base URL of the repo's files; without it the skill stops and asks
+- The map carries a `Last published:` line after each run
 - A new changelog entry shows up as one comment; no new entry, no comment
 - The map carries the `Spec issue:` or `Wiki page:` line after the first run
 

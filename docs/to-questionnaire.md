@@ -19,7 +19,7 @@ In the `material/` folder of the feature in play, as `to-questionnaire-<slug>.md
 Only about the send: who the recipient is and what you need back. The questions in the document aim at the gap between what they know and what you need.
 
 **What happens with the answers?**
-They come back as decision tickets with `Origin: questionnaire`; for open baseline questions, `baseline answer` records them.
+Tell the skill when it went out and when the answers are back: it records `Sent:` and `Answered:` in the file and links the decision ticket. `/collect <ID> answers` reads them and files what is new as decision tickets with `Origin: questionnaire`; for open baseline questions, `baseline answer` records them.
 
 ## It's working if
 
