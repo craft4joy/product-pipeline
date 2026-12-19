@@ -15,6 +15,7 @@ Problems (each line starts with `problem:`):
   bump        a skill changed since BASE without its index.json counter rising (or the plugin
               version not above BASE); a counter that fell
   tested      a skill changed since BASE with no test or eval case touched, and not named by --eval-run
+  upstream    with --upstream DIR: every UPSTREAM.md row against the diff (scripts/upstream-rows.py)
   migration   a migration added or changed since BASE without tests/migration-<version>*.test.ts
 BASE defaults to `main`. Other checks (ticket 11 and 28) call this script and read the
 `problem:` lines or `--json`.
@@ -167,10 +168,17 @@ def main():
     ap.add_argument("--installed", help="package.json of the installed build (default: newest in the Claude plugin cache)")
     ap.add_argument("--eval-run", nargs="*", default=[], help="skills whose evals ran this release")
     ap.add_argument("--stale-days", type=int, default=60)
+    ap.add_argument("--upstream", help="clone of upstream at the synced commit: also run scripts/upstream-rows.py (every UPSTREAM.md row against the diff)")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
     problems, reports, words = check(Path(a.repo), a.base, a.released, installed_version(a.installed),
                                      set(a.eval_run), a.stale_days)
+    if a.upstream:
+        r = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "upstream-rows.py"), "--upstream", a.upstream, "--repo", a.repo],
+                           capture_output=True, text=True)
+        problems += [l[len("problem: "):] for l in r.stdout.splitlines() if l.startswith("problem: ")]
+        if r.returncode == 2:
+            problems.append("upstream-rows: " + (r.stderr.strip() or "cannot run"))
     if a.json:
         print(json.dumps({"problems": problems, "reports": reports, "words": words}, indent=2))
     else:
