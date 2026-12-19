@@ -1,15 +1,14 @@
 ---
 name: spec-test
-description: Test plan from the spec alone, and a verdict per case against the delivered build or against one change - what is built as specified, where the build deviates, what the spec leaves unclear.
-argument-hint: '[plan | run | change <ref>] F-12'
-disable-model-invocation: true
+description: Test plan from the spec alone, and a verdict per case against the delivered build - what is built as specified, where the build deviates, what the spec leaves unclear. Use when the spec is finished and a test plan is due, or when the build is delivered and the PM wants to know whether it matches the spec.
+argument-hint: '[plan | run] F-12'
 ---
 
 # Spec test
 
 Verifies that the build does what the **spec** says, not what the implementation tickets cut from it say.
 
-Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout.
+Read `../pipeline-rules/SKILL.md` for the rules, the profile and the layout, and [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md) for the rules every skill follows (no feature id, sub-agents, unattended runs). A step that needs the PM's pick, run unattended, stops and reports.
 
 ## Reference
 
@@ -29,9 +28,9 @@ Read the feature's `map.md`:
 
 - `/spec-test plan F-12` → [Plan](#plan)
 - `/spec-test run F-12` → [Run](#run)
-- `/spec-test change <ref> F-12` → [Change](#change)
-- `/spec-test F-12` → Plan when `tests/test-plan.md` is missing or older than the spec (its `Spec as of:` differs from the spec's header, [TEST-PLAN-FORMAT.md](TEST-PLAN-FORMAT.md)), else Run
-- No feature id → ask for it
+- `/spec-test F-12` → Plan when `tests/test-plan.md` is missing or not current ([TEST-PLAN-FORMAT.md](TEST-PLAN-FORMAT.md), "Rules"), else Run
+- Any other mode word → say the modes are `plan` and `run`; write nothing
+- No feature id → [SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant"
 
 ## Plan
 
@@ -51,20 +50,21 @@ Read the feature's `map.md`:
 4. **File the unclear cases**: [../wayfinder/FILING.md](../wayfinder/FILING.md), origin `test`
    - One decision ticket per unclear case; its Context links the case in the plan
    - Each case gains `Decision ticket:` with the ticket's link, new or already open
-5. Report: number of cases, what changed against the previous plan, the unclear cases with their decision tickets; then offer `run`
-
-Done when: every item from step 2 maps to a case id; every case names the rule or decision id it covers; every unclear case links its decision ticket; no expectation rests on anything but the spec.
+5. **Check**: read the plan back. Every item from step 2 maps to a case id; every case has `Covers:` and one `Expected:`; every unclear case has a `Decision ticket:` link to a file that exists; `Unclear in the spec` lists exactly the unclear cases. A failure: stop and report which case and what is missing; no report of success
+6. Report: number of cases, what changed against the previous plan, the unclear cases with their decision tickets; then offer `run`
+7. Last line, the next step: [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"
 
 ## Run
 
 Needs read access to the code of the delivered build: the `write-code.repo` checkout, at the branch or commit the PM names. None → say so and stop.
 
-1. **Snapshot**: `tests/test-plan.md` (older than the spec → run Plan first), the spec, and per code repo (`write-code.repo`) its branch and newest commit
-2. **Due cases**: when implementation tickets are readable, a case whose implementation tickets are all unfinished is `not due` and gets no verdict; otherwise every case is due
-3. **Fan out**: one read-only sub-agent per spec area, in parallel, each with a fresh context window: [RUN-BRIEF.md](RUN-BRIEF.md)
+1. **Snapshot**: `tests/test-plan.md` (not current → run Plan first), the spec, and per code repo (`write-code.repo`) its branch and newest commit
+2. **Due cases**: when implementation tickets are readable, a case id listed in the acceptance criteria of an implementation ticket (`../to-tickets/SKILL.md`, local template) is covered by that ticket; a case whose covering tickets are all unfinished (`Status:` not `done`) is `not due` and gets no verdict; otherwise every case is due
+3. **Fan out**: one read-only sub-agent per spec area, in parallel, started through the Agent tool, each with the prompt of [RUN-BRIEF.md](RUN-BRIEF.md) (sub-agent rules: [SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md)); no sub-agent tool → judge the areas here, one after the other, and say so in the report
 4. **Verdict** per due case, exactly one: [VERDICTS.md](VERDICTS.md); an area that came back with verdicts lacking evidence is dispatched again
 5. **Write** `features/<band>/<ID>/tests/test-run-N.md`, next free `N`: [TEST-RUN-FORMAT.md](TEST-RUN-FORMAT.md)
-6. **Settle**, with the PM, by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md); the table adds only what is specific to a test run.
+6. **Check**: read the run file back. One row per due case, each with its evidence (NOT TESTABLE: what was checked); the summary counts equal the rows; every `not due` case is listed. A failure: stop and report which case and what is missing; no report of success
+7. **Settle**, with the PM, by [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md); the table adds only what is specific to a test run.
 
 | Verdict | PM picks | Then |
 |---|---|---|
@@ -78,18 +78,7 @@ Needs read access to the code of the delivered build: the `write-code.repo` chec
 - An implementation ticket in a tracker other than `local` is never written; the list is handed to the PM
 - A feature in catch-up: "the spec is right" stays out of it (`../wayfinder/CATCH-UP.md`)
 - A FAIL on a rule ranked should or could gives the PM a third pick: leave it out, by a decision ticket that rules it out of scope ([../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Requirement ranking"); a must has no such pick
-- The retry: [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), "The retry"; here it is a new `test-run-N` over every case
+- After whoever builds has worked the fix list, a new run is the retry: [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md), "The retry"
+- Last line, the next step: [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step"
 
-Done when: every due case has one verdict with its evidence; every FAIL is on the fix list or links to a decision ticket; every SPEC UNCLEAR links to a decision ticket.
-
-## Change
-
-The same verdicts for one change, built by the pipeline or by anyone else.
-
-1. **Pin the change**: a fixed point (`git diff --merge-base <ref>`), a branch, or a merge or pull request (read through `docs/agents/issue-tracker.md`). Confirm it resolves and is not empty; no access to it → say so and stop
-2. **Touched rules**: map what the change does to the spec's behaviour rules and the plan's cases; no plan → run Plan first
-3. **Verdict** per touched case: [VERDICTS.md](VERDICTS.md); behaviour the change adds that no rule covers → SPEC UNCLEAR, named
-4. **Write** `tests/test-run-N.md` with `Scope: change <ref>`; cases the change does not touch are left out
-5. **Settle** as in Run, step 6
-
-Done when: every behaviour the change adds or alters is mapped to a case or named as uncovered; every touched case has one verdict with its evidence.
+Done when: every due case has one verdict with its evidence; every FAIL is on the fix list, links to a decision ticket, or is listed `undecided`; every SPEC UNCLEAR links to a decision ticket.
