@@ -1,6 +1,6 @@
 # Release
 
-Version bumps, migrations, and where the record of a change lives. The plugin repo ships a maintainer script (`scripts/release-check.py`), a plugin `CHANGELOG.md` and CI (F-11 ticket 72).
+Version bumps, migrations, and where the record of a change lives. The plugin repo ships a maintainer script (`scripts/release-check.py`) and a plugin `CHANGELOG.md`; it has no CI (removed 2026-12-20).
 
 ## Version bumps
 
