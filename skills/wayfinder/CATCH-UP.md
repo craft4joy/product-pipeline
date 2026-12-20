@@ -12,21 +12,25 @@
 ```mermaid
 flowchart TD
     S["1 snapshot or import<br/>→ material/"] --> Q{"map exists?"}
-    Q -->|no: adoption| A["2 folder + map"]
-    Q -->|yes: fell behind| R
+    Q -->|no: adoption (b)| A["2 folder + map"]
+    Q -->|yes: fell behind (a)| T
     A --> T["3 taken-over decision tickets"]
-    A --> C["4 /collect --all"]
-    A --> X["5 /spec-test run:<br/>the build is right"]
-    T --> G["6 /grill-with-docs"]
-    C --> G
-    X --> G
+    T --> C["4 /collect --all"]
+    C --> X{"situation"}
+    X -->|a| V["5 /spec-test run:<br/>the build is right"]
+    X -->|b| G
+    V --> G["6 /grill-with-docs"]
     G --> TS["7 /to-spec"]
-    TS --> P["PM decides: /publish"]
+    TS --> Y{"situation"}
+    Y -->|b| V2["5 /spec-test run, now"]
+    Y -->|a| P
+    V2 --> G2["6 /grill-with-docs on what it filed"]
+    G2 --> P["PM decides: /publish"]
 ```
 
 ## Before the first step
 
-- A `Frozen:` line on the map → refuse: [STATE.md](STATE.md), "A frozen feature"
+- A `Frozen:` line on the map → [STATE.md](STATE.md), "The frozen rule"
 - A catch-up that ran before can run again; it files no duplicate:
   - The `collect` log, the "matches" class and decision ticket deduplication in [FILING.md](FILING.md) stop a second run from filing again
   - A taken-over decision ticket exists only for a decision with no entry and no marker
@@ -50,10 +54,10 @@ Kept as the "before"; read later only for comparison.
 ### 2. Adopt (b only)
 
 - Feature id: the one the PM names, else the next free one in the profile's `id-pattern`
-- Create `features/<band>/<ID>/` in the band the `State:` asked below derives (`open/` before `released`, `closed/` at `released`) ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
+- Create `features/<band>/<ID>/` in the band the `State:` asked below derives (`open/` before the profile's `truth-handover` state, `closed/` from it) ([../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)); the snapshot of step 1 is the first file in its `material/`
 - Write the map ([MAP-FORMAT.md](MAP-FORMAT.md)):
   - `State:` ask which state the feature is in today; never inferred from the document
-  - `Order:`, `Spec weight:`, `Interaction spec:` asked; `Depends on:` as named
+  - `Spec weight:`, `Interaction spec:` asked; `Depends on:` as named
   - Destination: problem and proposed solution drafted from the outside spec; the PM confirms each part
   - Not yet specified: what the outside spec leaves open
 - What the outside spec excludes → entries in `out-of-scope.md` with `source: map (Destination)`; the reason is asked ([SKILL.md](SKILL.md), "Out of scope")
@@ -83,7 +87,7 @@ What is specified without a decision record becomes decision tickets marked `Tak
 
 - (a): tell the PM to run `/spec-test run <ID>`; every FAIL where they pick "the build is right", and every SPEC UNCLEAR, is filed as a decision ticket through [FILING.md](FILING.md)
 - "The spec is right" is not filed: it goes to whoever builds, as `spec-test` says
-- (b): there is no generated spec yet; this step comes after step 7, and what it files is filed as above
+- (b): there is no generated spec yet; this step comes after step 7, and what it files is filed as above; the PM then runs `/grill-with-docs <ID>` once more on it
 - No code access → skipped; say so in the report: the spec then follows what was written down, never what was built
 
 ### 6. Grill

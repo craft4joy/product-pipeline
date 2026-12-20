@@ -1,15 +1,15 @@
 # Quality checklist
 
-The gate over the generated spec, `features/<band>/<ID>/<ID>-spec.md`, and over the feature's interaction spec files when it has them.
+The checklist for the generated spec, `features/<band>/<ID>/<ID>-spec.md`, and for the feature's interaction spec files when it has them (`<band>`: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md)). It holds the checks and their grades; the rules a spec follows are owned by `../to-spec/` and are linked, not repeated.
 
 ## Method
 
 - Read the spec end to end before writing a finding
 - Section names are those of `../to-spec/SPEC-TEMPLATE.md` and `../to-spec/INTERACTION-TEMPLATE.md`
-- Besides the spec, read only what a category names: the map's header lines, `reasons.md`, resolved decision tickets' Answers (category C's marker lookup), `GLOSSARY.md`, `rules/`, `out-of-scope.md`, the baseline, earlier `material/check-quality-*.md`
+- Besides the spec, read only what a category names: the map's header lines, `reasons.md`, resolved decision tickets' Answers (category C's marker lookup), `GLOSSARY.md`, `rules/`, `out-of-scope.md`, the tech-documentation, earlier `material/check-quality-*.md`
 - Work through every category; grade each gap found
 - Every finding quotes the passage that triggered it
-- A claim about how the product behaves today is looked up (baseline, code when available); not verified → say so in the finding
+- A claim about how the product behaves today is looked up (tech-documentation, code when available); not verified → say so in the finding
 - A complete spec gets a clean report: a finding maps to a real gap, never to a checklist row for its own sake
 
 ## Grades
@@ -51,8 +51,8 @@ Read `reasons.md`, and the no-reason markers in the resolved Answers (marker per
 | Every behaviour rule traces to an active decision id | BLOCKER |
 | No rule rests on a superseded decision | BLOCKER |
 | Every active decision of the feature shows up in the spec or the interaction spec | WARNING |
-| A rule whose decision carries a no-reason marker in its Answer: the marker is consulted before any missing-reason finding; a marked id files no finding under any row here and is not re-filed | — |
-| A rule whose decision stands in an Answer without a `reasons.md` entry and without a marker: the reason was not recovered; no finding under the first row | INFO, once |
+| A rule whose decision carries a no-reason marker: no finding under any row here | — |
+| A rule whose decision has neither a `reasons.md` entry nor a marker: no finding under the first row; the reason was not recovered | INFO, once |
 
 ## D — Terms
 
@@ -92,7 +92,7 @@ Read `rules/README.md` and the rule files whose topic the spec covers; from `rea
 | Check | Grade |
 |---|---|
 | The spec agrees with every rule on a topic it covers; a recorded `Deviates:` is no finding | WARNING |
-| With a baseline in use: every claim about today's behaviour agrees with it | WARNING |
+| With a tech-documentation in use: every claim about today's behaviour agrees with it | WARNING |
 
 ## H — Known gaps and assumptions
 
@@ -119,27 +119,21 @@ Read the map's `Interaction spec:` and `Spec weight:` lines, the interaction spe
 
 ## J — Spec rules
 
-Read `../to-spec/SPEC-RULES.md`, and `rules/spec.md` when the repo has it; the map's `Spec weight:` and `Order:` lines.
+Read `../to-spec/SPEC-RULES.md` (the one owner of the rules: records, formatting, ranking, functional boundary, dependencies, language, spec weight), and `rules/spec.md` when the repo has it; the map's `Spec weight:` line.
 
 | Check | Grade |
 |---|---|
-| Nothing past the functional boundary: no data model, code path or technical design | WARNING |
-| Every rank label comes from a `Rank:` line in an Answer, and is the same wherever its decision is rendered | WARNING |
-| No must rule depends on a rule ranked should or could | BLOCKER |
-| A spec whose every rule is a must, in a feature with more than a handful of rules: has the PM ranked at all? | INFO |
-| One language throughout; a text in another language stands in the UI wording table only | WARNING |
-| A dependency on a feature with no fixed delivery order states both cases | WARNING |
-| A light spec: the feature is built first and touches none of the always-full cases | BLOCKER |
-| The spec follows every team rule in `rules/spec.md`; a recorded `Deviates:` is no finding | WARNING |
+| The spec follows every rule of `SPEC-RULES.md` and every team rule in `rules/spec.md`; a recorded `Deviates:` is no finding | WARNING |
+| A must rule depends on a rule ranked should or could, or a light spec on a feature that is not built first or touches an always-full case (`SPEC-RULES.md`, "Requirement ranking", "Spec weight") | BLOCKER |
+| Every rule is a must, in a feature with more than a handful of rules: has the PM ranked at all? | INFO |
 
 ## After the run
 
-- Each finding becomes a decision ticket; in grilling the PM either decides it (the spec changes on the next generation) or accepts it as is
-- An accepted finding becomes a known gap, with or without a reason, and appears in the spec's Known gaps section on the next generation; that outcome is recorded in grilling, never here
+- Each finding, INFO included, files a decision ticket ([../wayfinder/FILING.md](../wayfinder/FILING.md); INFO findings that ask one question share one decision ticket). Deciding it, or accepting it as a known gap, is grilling's job and is recorded there, never here
 - A Known gaps item is no finding in a later run, unless the spec around it changed
-- An Assumption stated by the PM is never a finding for want of verification; it stands as stated
-- The same holds for a marked rule's reason: a no-reason marker is consulted first and a marked id is never filed or re-filed
-- A rule whose reason was not recovered (no entry, no marker): named once, then only when the rule changed
+- A PM-stated Assumption is never a finding for want of verification
+- A marked rule's reason (no-reason marker) is consulted first; a marked id is never filed or re-filed
+- A rule whose reason was not recovered (no entry, no marker) is named once as INFO, then only when the rule changed
 
 ## Completion criterion
 

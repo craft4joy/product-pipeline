@@ -1,4 +1,7 @@
 # One person who specifies and builds with the write-code skills.
+# For: a solo builder; needs the product-pipeline-write-code plugin and a code repo, no tracker account (local tracker, no wiki).
+# A preset, not a complete file: setup adds the settings it omits (user-docs, pipeline-version).
+# Example values below (repo path, test and start commands) are asked again, never copied into a real profile.
 
 downstream: [build, released]
 
@@ -10,18 +13,17 @@ gates: {}
 
 target-types: {}
 
-grilling: frontier
 deferred-outcome: new idea
 
-issue-tracker: github
-publish: { spec-issue: on, wiki: off }
-baseline: { use: on, kept-current-by: build }
+issue-tracker: local
+publish: { spec-issue: off, wiki: off }
+tech-documentation: { use: on, kept-current-by: docs }
+docs: { home: code-repo, kept-current-by: builder }
 
 write-code:
-  default-order: spec-first
   branch: feature branch only
-  push: ask
   merge-request: ask
+  repo: repos/<name>         # the code checkout, one of repos.txt
   run: { test: "npm test", start: "npm run dev" }
 
 git: { commits: by-hand }

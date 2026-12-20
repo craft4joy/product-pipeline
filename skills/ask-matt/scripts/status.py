@@ -4,6 +4,9 @@
 Usage:
   status.py F-12                 one feature: where it stands, what is still to do
   status.py status               every feature, the ideas and the backlog
+  status.py profile              profile coherence checks: marker order, keys, placeholders, tracker, performers
+  status.py next [F-12]          one line: the next skill and its argument (no id: the one open feature)
+  status.py links [F-12]         after a band move: relative links that do not resolve, empty band folders, flat leftovers
   status.py status --target "customer: Acme"
 Options:
   --root DIR   repo root (default: current directory)
@@ -15,7 +18,7 @@ wayfinder/TICKET-FORMAT.md, triage/IDEA-FORMAT.md, to-spec/SPEC-TEMPLATE.md (hea
 to-spec/INTERACTION-TEMPLATE.md (header lines), domain-modeling/REASONS-FORMAT.md (headings, topics),
 wayfinder/CATCH-UP.md, check/RUN-RECORD.md, spec-test/TEST-PLAN-FORMAT.md, spec-test/TEST-RUN-FORMAT.md,
 collect/COLLECT-LOG-FORMAT.md, to-tickets/SKILL.md, user-docs/DOC-TEMPLATE.md (header lines, placeholders),
-user-docs/AUDIENCES.md, baseline/BASELINE-FORMAT.md (sources.md), UPSTREAM.md.
+user-docs/AUDIENCES.md, documentation/DOCUMENTATION-FORMAT.md (sources.md), UPSTREAM.md.
 
 Time: the spec's timestamp is its own `Generated YYYY-MM-DD HH:MM` line (file time only without one).
 A record is current when its `Spec as of:` equals that string; an interaction spec file when its own
@@ -33,7 +36,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-FIXED_STATES = ["idea", "backlog", "selected", "specification", "review", "finished"]
+# path patterns the local tracker template writes into docs/agents/*.md; they are not placeholders
+PATH_PATTERNS = {"<ID>", "<NN>", "<NNNN>"}
+FIXED_STATES = ["specification", "review", "finished"]  # feature states; idea states are not feature states
 DEFAULTS = {
     "downstream": ["delivery", "approval", "released"],
     "tracking-from": "review",
@@ -41,35 +46,46 @@ DEFAULTS = {
     "truth-handover": "released",
     "gates": {},
     "target-types": {},
-    "grilling": "frontier",
     "deferred-outcome": "new idea",
     "issue-tracker": "local",
     "publish": {"spec-issue": "off", "wiki": "off"},
-    "baseline": {"use": "off", "kept-current-by": "spec"},
+    "peer-review": "on",
+    "tech-documentation": {"use": "off", "kept-current-by": "spec"},
+    "docs": {"home": "workspace", "kept-current-by": "pm"},
     "write-code": "off",
     "git": {"commits": "by-hand"},
     "user-docs": {"audiences": {
         "end-user": {"language": "en", "internal-notes": "off"},
-        "internal": {"language": "en", "internal-notes": "on", "reasons": "on"},
+        "internal": {"language": "en", "internal-notes": "on"},
     }},
     # in the Keys table of PROFILE.md, not in its default block
     "feature-word": "feature",
     "id-pattern": "F-{n}",
 }
 MARKERS = ["tracking-from", "build-state", "truth-handover"]
+# the Keys table of pipeline-rules/PROFILE.md (a test keeps the two equal)
+IGNORED_KEYS = {"baseline"}  # the key before the rename to tech-documentation: ignored, no migration, no flag (F-11 D-21)
+PROFILE_KEYS = ["downstream", "tracking-from", "build-state", "truth-handover", "gates", "target-types", "deferred-outcome",
+                "issue-tracker", "publish", "peer-review", "tech-documentation", "docs", "write-code", "git", "user-docs", "feature-word", "id-pattern",
+                "pipeline-version"]
 DONE_WORDS = {"done", "closed"}
+STALE_CLAIM_DAYS = 7  # a claim not touched for this long is stale (record checks, D-02)
+UNTICKED = re.compile(r"^\s*[-*]\s+\[ \]", re.M)
+TICKETS_LINE = re.compile(r"^Tickets:\s*(.*)$", re.M)
 CHECK_KINDS = ("cross-effects", "quality")  # the per-feature kinds of the check skill
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 SETTLED = ("resolved", "out-of-scope")  # both change the spec: an exclusion lands in its Out of Scope
 IDEA_EXITS = ("wontfix", "already-exists", "merged")
 BANDS = ("open", "closed")
-# The band is the projection of the recorded status (F-03 D-04); a status outside a map derives no band.
+# The band is the projection of the recorded status; a status outside a map derives no band.
 IDEA_BAND = {"needs-triage": "open", "needs-info": "open", "ready": "open",
              "selected": "closed", "wontfix": "closed", "already-exists": "closed", "merged": "closed"}
 TICKET_BAND = {"open": "open", "claimed": "open", "resolved": "closed", "out-of-scope": "closed"}
 ISSUE_BAND = {"open": "open", "claimed": "open", "done": "closed"}
 GENERATED = re.compile(r"^Generated\s+(\d{4}-\d{2}-\d{2})(?:[ T]+(\d{1,2}:\d{2}))?", re.M)
 TRUE_AS_OF = re.compile(r"^True as of\s+(\d{4}-\d{2}-\d{2})", re.M)
+# a section's "nothing here" placeholder ("None", "n/a", "-", "(none)") is no item
+NO_ITEM = re.compile(r"^[\s(*_`-]*(none|nothing|n/?a|no[ -]one|-+)?[\s).*_`-]*$", re.I)
 DECISION_ID = re.compile(r"\b[A-Za-z]+-\d+\b")
 REASON_HEAD = re.compile(r"^## ([A-Za-z]+-\d+)\s+(.*?)\s+[—–-]+\s+((?:active|superseded)[^\n]*)\n?([^\n]*)", re.M)
 REASON_ID = re.compile(r"^## ([A-Za-z]+-\d+)\b", re.M)
@@ -208,8 +224,66 @@ def load_profile(root):
                 notes.append(f"{marker} is not set in the profile and its default is not one of the states")
             profile[marker] = None
     profile["_states"] = states
+    profile["_given"] = given
     profile["_notes"] = notes
+    profile["_checks"] = profile_checks(root, profile) if path.is_file() else []
+    notes.extend(f"profile check {c['name']}: {c['text']}; protects: {c['protects']}; to proceed: {c['proceed']}" for c in profile["_checks"])
     return profile
+
+
+# ---------- profile coherence checks (same shape as move_checks; D-02) ----------
+
+def profile_checks(root, profile):
+    """The failed coherence checks of pipeline.yaml: [{name, kind, text, protects, proceed}]. Writes nothing."""
+    given, states, failed = profile.get("_given") or {}, profile["_states"], []
+
+    def fail(name, text, protects, proceed):
+        failed.append({"name": name, "kind": "script", "text": text, "protects": protects, "proceed": proceed})
+
+    edit = "edit pipeline.yaml, or /setup-product-pipeline"
+    tf, bs, th = (profile.get(m) for m in MARKERS)
+    if tf and bs and th:
+        pos = states.index
+        if pos(bs) < pos("finished"):
+            fail("build-state", f"build-state '{bs}' is before `finished`", "a spec is built only once it is finished", edit)
+        elif pos(th) <= pos(bs):
+            fail("marker-order", f"truth-handover '{th}' is not after build-state '{bs}': the spec freezes before it is built",
+                 "a build needs a spec that is still open to repair", edit)
+        elif pos(tf) > pos(bs):
+            fail("marker-order", f"tracking-from '{tf}' is after build-state '{bs}'", "the changelog covers the build", edit)
+    for key in given:
+        if key not in PROFILE_KEYS and key not in IGNORED_KEYS:
+            fail("unknown-key", f"key '{key}' is not in the Keys table of PROFILE.md", "an unknown key is read by no skill", f"remove '{key}' from pipeline.yaml")
+    text = ""
+    try:
+        text = (root / "pipeline.yaml").read_text(encoding="utf-8")
+    except OSError:
+        pass
+    left = sorted({m for line in text.splitlines() for m in re.findall(r"<[^<>\n]+>", _strip_comment(line))})
+    agents = root / "docs" / "agents"
+    for md in sorted(agents.glob("*.md")) if agents.is_dir() else []:
+        left += [f"{md.name}: {m}" for m in sorted(set(re.findall(r"<[A-Z][A-Z0-9_]*>", read(md)))) if m not in PATH_PATTERNS]
+    if left:
+        fail("placeholders", "unresolved placeholder(s): " + ", ".join(left), "a placeholder is no setting", "/setup-product-pipeline fills them")
+    tracker = str(profile.get("issue-tracker"))
+    if tracker in ("github", "gitlab"):
+        r = subprocess.run(["git", "-C", str(root), "remote"], capture_output=True, text=True)
+        if r.returncode or not r.stdout.strip():
+            fail("tracker-remote", f"issue-tracker is '{tracker}' but the repo has no git remote", "tickets cannot reach the tracker", f"add the remote, or set issue-tracker: local")
+    wc, docs, base = profile.get("write-code"), profile.get("docs") or {}, profile.get("tech-documentation") or {}
+    writes = isinstance(wc, dict)
+    if isinstance(docs, dict) and docs.get("kept-current-by") == "builder" and not writes:
+        fail("no-performer", "docs.kept-current-by is builder but write-code is off: no build step runs", "permanent docs get no writer", "set write-code, or docs.kept-current-by: pm")
+    if isinstance(docs, dict) and docs.get("home") == "code-repo" and not (writes and wc.get("repo")):
+        fail("no-performer", "docs.home is code-repo but write-code.repo is not set", "the docs have no home", "set write-code.repo, or docs.home: workspace")
+    if writes and not wc.get("repo"):
+        fail("no-performer", "write-code is a map without repo", "the write-code skills have no checkout to work in", "set write-code.repo")
+    if isinstance(profile.get("publish"), dict) and profile["publish"].get("wiki") == "on" and not (root / "docs/agents/publish.md").is_file():
+        fail("no-performer", "publish.wiki is on but docs/agents/publish.md is missing", "nothing says how to publish", "/setup-product-pipeline")
+    for state in (profile.get("gates") or {}) if isinstance(profile.get("gates"), dict) else []:
+        if state not in states:
+            fail("gate-state", f"gate for '{state}', which is not a state", "a gate on no state is never asked", edit)
+    return failed
 
 
 # ---------- file helpers ----------
@@ -322,14 +396,14 @@ def has_target(value, wanted):
 
 
 def banded_files(collection):
-    """`*.md` exactly one band below a collection, by filename across bands; flat files invisible (D-13)."""
+    """`*.md` exactly one band below a collection, by filename across bands; flat files invisible."""
     return sorted((p for band in BANDS for p in (collection / band).glob("*.md") if p.is_file()),
                   key=lambda p: p.name)
 
 
-def feature_band(state, states):
-    """The band a feature's `State:` derives: closed at `released`, open before it; None for an unknown state."""
-    return ("closed" if state == "released" else "open") if state in states else None
+def feature_band(state, states, handover):
+    """The band a feature's `State:` derives: closed at the profile's truth-handover state, open before it; None for an unknown state."""
+    return ("closed" if state == handover else "open") if state in states else None
 
 
 # ---------- spec header, ideas ----------
@@ -364,7 +438,10 @@ def squash(value):
 
 
 def changed_after_spec(ticket, spec, times):
-    """'yes', 'no', or 'same-day' (spec dated to the day only: the files cannot tell)."""
+    """'yes', 'no', or 'same-day' (spec dated to the day only: the files cannot tell).
+
+    The rule "resolved newer than the spec" is owned by wayfinder/STATE.md, "Rules owned here"; this is its one implementation.
+    """
     done = ticket.get("resolved_at")
     if done:
         # the decision ticket's own Resolved: line beats any file or commit time
@@ -447,6 +524,13 @@ def ideas_status(ideas, wanted, today):
                    "command": "/triage", "file": i["file"], "number": i["number"], "status": i["status"],
                    "band": i["band"], "expected_band": i["expected_band"]}
                   for i in ideas if i.get("expected_band") and i.get("band") != i["expected_band"]]
+    # picked up in full by a feature: the idea is selected and filed under closed/ (part keeps it open)
+    mismatches += [{"text": f"band mismatch: idea {i['title'] or i['number']} is picked up in full ({i['picked_up_by']}) "
+                            f"but sits in ideas/{i['band']}/ with Status: {i['status']}; it derives ideas/closed/",
+                    "command": "/triage", "file": i["file"], "number": i["number"], "status": i["status"],
+                    "band": i["band"], "expected_band": "closed"}
+                   for i in ideas if i.get("band") == "open" and re.search(r"\(full\)", i.get("picked_up_by", ""), re.I)
+                   and i.get("expected_band") == "open"]
     return {"counts": counts, "needs_triage": [i for i in ideas if i["status"] == "needs-triage"],
             "backlog": backlog, "needs_info_overdue": overdue, "band_mismatches": mismatches}
 
@@ -561,6 +645,7 @@ def read_tickets(folder, times):
             "supersedes_claims": _claims(f.get("supersedes", ""), folder.name),
             "answer_ids": [i.upper() for i in ANSWER_ID.findall(answer)],
             "marker_ids": [i.upper() for i in re.findall(r"^\s*-\s*([A-Za-z]+-\d+):\s*no reason recorded", answer, re.M | re.I)],
+            "record_ids": [i.upper() for i in re.findall(r"^\s*-\s*([A-Za-z]+-\d+):\s*answered from the record", answer, re.M | re.I)],
         })
     return tickets
 
@@ -609,8 +694,8 @@ def trail_index(root, times):
     """Every superseded pair in the workspace, from structured claims only (headers, entry meta/headings).
 
     Prose, comments and map lines are never parsed: a pair recorded only there is legacy and stays
-    silent (D-15). A `Supersedes:` header claim is ticket-level, so it corroborates the pair whose
-    successor id that decision ticket holds; a claim matching no pair is checked on its own (D-14).
+    silent. A `Supersedes:` header claim is ticket-level, so it corroborates the pair whose
+    successor id that decision ticket holds; a claim matching no pair is checked on its own.
     """
     feats = {}
     for folder in feature_folders(root):
@@ -689,7 +774,7 @@ def trail_index(root, times):
 
 
 def _report_trail(trail, this_fid, act, add):
-    """Act now items for the superseded trail (D-10, D-14), added directly even on a frozen feature.
+    """Act now items for the superseded trail, added directly even on a frozen feature.
 
     A cross-feature pair is reported once, in the feature owning the missing side (its report_feature; a
     claim-only pair's missing mapping lives on the old side), with that feature's command. An unresolved
@@ -738,7 +823,7 @@ def bullets(text):
     """The content lines of a section: its bullets, or its plain lines when it has none; comments dropped."""
     lines = [l.strip() for l in re.sub(r"<!--.*?-->", "", text, flags=re.S).splitlines() if l.strip()]
     items = [re.sub(r"^[-*]\s+", "", l) for l in lines if re.match(r"[-*]\s+", l)]
-    return items or [l for l in lines if not l.startswith("#")]
+    return [i for i in (items or [l for l in lines if not l.startswith("#")]) if not NO_ITEM.match(i)]
 
 
 def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=None):
@@ -749,7 +834,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     title, head = header(map_text)
     state = head.get("state", "").lower()
     out = {"id": fid, "title": re.sub(rf"^{re.escape(fid)}\s*", "", title), "state": state or None,
-           "frozen": head.get("frozen") or None, "order": head.get("order") or "spec-first",
+           "frozen": head.get("frozen") or None,
            "targets": head.get("targets", ""), "spec_issue": head.get("spec issue") or None,
            "wiki_page": head.get("wiki page") or None,
            "spec_weight": "light" if head.get("spec weight", "").lower().startswith("light") else "full",
@@ -792,7 +877,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     out["in_build"] = at_or_past("build-state")
 
     # Band mismatches (D-11, D-22): reported, never moved here; add() directly, also when frozen.
-    feature_expected = feature_band(state, states)
+    feature_expected = feature_band(state, states, profile.get("truth-handover"))
     if feature_expected and folder.parent.name in BANDS and folder.parent.name != feature_expected:
         add(act, f"band mismatch: feature {fid} sits in features/{folder.parent.name}/ but State: {state} "
                  f"derives features/{feature_expected}/", f"/wayfinder {fid}")
@@ -809,6 +894,16 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     out["tickets"] = {"open": len(open_), "claimed": len(claimed), "blocked": len(blocked),
                       "resolved": len(resolved), "out_of_scope": sum(t["status"] == "out-of-scope" for t in tickets),
                       "frontier": [f"{t['number']} {t['title']} ({t['type']})" for t in frontier]}
+    out["tickets"]["stale_claimed"] = [t["number"] for t in claimed if t["changed"] and run_at.timestamp() - t["changed"] > STALE_CLAIM_DAYS * 86400]
+    # a check run's `Tickets:` list against the ticket folder (check/RUN-RECORD.md): a number with no file is drift
+    on_disk = {t["number"].zfill(2) for t in tickets}
+    drift = []
+    for rec in sorted((folder / "material").glob("check-*.md")):
+        listed = TICKETS_LINE.search(read(rec))
+        for n in re.findall(r"\d+", listed.group(1) if listed else ""):
+            if n.zfill(2) not in on_disk:
+                drift.append(f"{rec.stem} lists {n.zfill(2)}")
+    out["check_ticket_drift"] = drift
     label = lambda ts: ", ".join(f"{t['number']} {t['title']}" for t in ts)
     # The claiming/resolving session's skill cannot be derived from the files; /wayfinder owns map and tickets.
     for t in tickets:
@@ -831,12 +926,14 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             add(act, "frozen without a spec file; the last run renders it with the frozen header", f"/to-spec {fid}")
         elif not spec["true_as_of"]:
             add(act, f"spec lacks the frozen header (`True as of {out['frozen']}; …`) although the map says Frozen", f"/to-spec {fid}")
-        base = profile["baseline"]
+        # fold condition: pipeline-rules/LIFECYCLE.md, "Source of truth", at the handover (the one home)
+        base = profile["tech-documentation"]
         if base.get("use") == "on" and base.get("kept-current-by") == "spec":
             tag = f"[spec: {fid}"
-            folded = any(tag in read(p) for p in (root / "baseline").rglob("*.md")) if (root / "baseline").is_dir() else False
+            bdir = tech_documentation_dir(root, profile)
+            folded = any(tag in read(p) for p in bdir.rglob("*.md")) if bdir.is_dir() else False
             if not folded:
-                add(act, "spec facts are not folded into the baseline yet", f"/baseline fold {fid}")
+                add(act, "spec facts are not folded into the tech-documentation yet", f"/documentation fold {fid}")
     else:
         # what can be worked now
         if not tickets and pos <= states.index("specification"):
@@ -871,7 +968,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         elif not frozen and in_spec:
             add(optional, "no spec yet; a draft can be generated from what is settled so far", f"/to-spec {fid}")
     else:
-        # a stamp ahead of this run reads unknown, never current or unchanged (D-09), each ahead stamp named
+        # a stamp ahead of this run reads unknown, never current or unchanged, each ahead stamp named
         spec_ahead, ahead_tickets = _ahead_lists(spec, in_spec, run_at)
         stamp_ahead = spec_ahead or bool(ahead_tickets)
         _report_ahead_stamps(add, unknown, spec, spec_ahead, ahead_tickets, in_spec, run_at)
@@ -884,6 +981,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         tell = lambda ts: ", ".join(f"{t['number']} ({t['status']}, changed {when(t)})" for t in ts)
         if newer:
             stale = True
+            out["spec_behind"] = len(newer)
             todo(act, f"spec ({spec['label']}) does not hold {len(newer)} decision ticket(s) settled since: {tell(newer)}", f"/to-spec {fid}")
         elif same_day:
             add(unknown, f"spec is dated to the day only ({spec['stamp']}) and {len(same_day)} decision ticket(s) changed that day after "
@@ -900,7 +998,7 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     light = out["spec_weight"] == "light"
     wants, pages, odd = interaction_line(head.get("interaction spec", ""))
     reasons, reason_ids = read_reasons(folder)
-    # superseded trail (D-10, D-14, D-15): the caller supplies the workspace trail index
+    # superseded trail: the caller supplies the workspace trail index
     _report_trail(trail, fid.upper(), act, add)
     grilled = [r["id"] for r in reasons if r["active"] and "interaction" in r["topics"]]
     required = wants and not light  # a light spec has no interaction spec, whatever the line says
@@ -908,9 +1006,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     present = sorted(q.name for q in folder.glob("*-interaction*.md") if q.name.startswith(f"{fid}-interaction"))
     out["interaction_spec"] = {"line": "required" if wants else "none", "pages": pages, "required": required,
                                "expected": expected, "present": present, "grilled": bool(grilled)}
-    if light and out["order"].strip().lower() != "build-first":
-        facts.append("`Spec weight: light` on the map without `Order: build-first`: a light spec is allowed only "
-                     "for a feature that is built first; /to-spec writes a full one and says so")
     if odd:
         add(unknown, f"what `Interaction spec: {odd}` on the map means: neither `required` nor `none`; read as none")
     if required and not grilled:
@@ -948,10 +1043,18 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             out["checks"][kind] = as_of
             if not current(as_of):
                 due.append(f"{kind} ({'never run' if not records else 'last on the spec of ' + as_of if as_of else 'last record names no spec'})")
+        out["checks_due"] = [d.split(" (")[0] for d in due]
         if due and not stale and not stamp_ahead:
             add(act if pos >= states.index("review") else optional,
                 f"spec ({spec['label']}) has no check on this version: {', '.join(due)}", f"/check {fid}")
-        if state == "review" and not list((folder / "material").glob("review-*.md")):
+        reviews = list((folder / "material").glob("review-*.md"))
+        out["peer_review"] = bool(reviews)
+        out["peer_review_on"] = str(profile.get("peer-review", "on")).strip().lower() != "off"
+        # decisions settled after the newest review heading (all of them when no review exists); review-born tickets are the reviewer's own
+        seen = max((d for p in reviews for d in re.findall(r"^##\s+(\d{4}-\d{2}-\d{2})", read(p), re.M)), default="")
+        out["unreviewed"] = [f"{t['number']} {t['title']}" for t in resolved
+                             if t["origin"] != "review" and (not seen or (t["resolved_at"] and t["resolved_at"].date().isoformat() > seen))]
+        if out["peer_review_on"] and state == "review" and not out["peer_review"]:
             add(optional, "no peer review on record yet", f"/spec-review {fid}")
 
     # tests
@@ -966,7 +1069,8 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
         unclear = bullets(section(plan_text, "Unclear in the spec"))
         if not unclear:
             unclear = [m.group(1).strip() for m in re.finditer(r"^### (.+)\n(?:(?!^#).*\n)*?- Expected:\s*unclear", plan_text, re.M | re.I)]
-        out["test_plan"] = {"spec_as_of": plan_as_of, "current": current(plan_as_of), "unclear": unclear}
+        out["test_plan"] = {"spec_as_of": plan_as_of, "current": current(plan_as_of), "unclear": unclear,
+                            "stale": bool(spec) and not current_or_ahead(plan_as_of)}
         if spec and not current_or_ahead(plan_as_of):
             was = f"written on the spec of {plan_as_of}" if plan_as_of else "names no spec (`Spec as of:`)"
             todo(act, f"test plan is not current: {was}; the spec is {spec['label']}", f"/spec-test plan {fid}")
@@ -980,16 +1084,11 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             todo(act, "no test run" if frozen else f"at or past the build state ({profile['build-state']}) without a test run", f"/spec-test run {fid}")
         elif not frozen:
             run_head = header(read(runs[-1]))[1]
-            ran_spec, ran_plan = squash(run_head.get("spec as of", "")), squash(run_head.get("plan as of", ""))
-            out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None, "plan_as_of": ran_plan or None}
+            ran_spec = squash(run_head.get("spec as of", ""))
+            out["last_test_run"] = {"file": f"tests/{runs[-1].name}", "spec_as_of": ran_spec or None}
             if ran_spec:
                 if not current_or_ahead(ran_spec):
                     add(optional, f"newest test run ({runs[-1].stem}) ran on the spec of {ran_spec}; the spec is {spec['label']}", f"/spec-test run {fid}")
-            elif ran_plan:
-                if ran_plan != (plan_as_of or ""):
-                    add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the plan is of {plan_as_of or '?'}", f"/spec-test run {fid}")
-                elif not current_or_ahead(plan_as_of):
-                    add(optional, f"newest test run ({runs[-1].stem}) ran on the plan of {ran_plan}; the spec is {spec['label']}", f"/spec-test run {fid}")
             else:
                 add(unknown, f"which spec the newest test run ({runs[-1].stem}) ran on: it has no `Spec as of:` line")
 
@@ -1033,23 +1132,59 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
 
     # implementation tickets
     issues = banded_files(folder / "implementation-ticket")
+    open_issues = []
+    build_lines = []   # (ticket, line) under `## Decisions during the build`, local tracker only
     if profile["issue-tracker"] == "local":
-        open_issues, named = [], set()
+        named = set()
+        detail = {"claimed": [], "stale_claimed": [], "closed_open": [], "unticked": {}, "blocked_missing": [], "startable": 0}
+        number_of = lambda p: re.match(r"\d+", p.name).group(0).zfill(2) if re.match(r"\d+", p.name) else p.stem
+        status_of = {number_of(p): header(read(p))[1].get("status", "open").lower() for p in issues}
+        done_numbers = {n for n, st in status_of.items() if st in DONE_WORDS}
         for path in issues:
-            fields = header(read(path))[1]
+            text = read(path)
+            fields = header(text)[1]
+            build_lines += [(path.stem, l.strip()) for l in section(text, "Decisions during the build").splitlines()
+                            if l.strip() and not l.strip().startswith("<")]
             named |= {d.upper() for d in DECISION_ID.findall(fields.get("spec rules", ""))}
             status = fields.get("status", "open").lower()
             if status not in DONE_WORDS:
                 open_issues.append(path.stem)
-            # /implement-spec is the build session that writes claim/done (and the move) for the feature.
+            # the facts the move checks read (record checks, D-02): claims, closed-but-open, unticked boxes, blockers
+            if status == "claimed":
+                detail["claimed"].append(path.stem)
+                if (path_time := times.of(path)) and run_at.timestamp() - path_time > STALE_CLAIM_DAYS * 86400:
+                    detail["stale_claimed"].append(path.stem)
+            if status == "open" and path.parent.name == "closed":
+                detail["closed_open"].append(path.stem)
+            boxes = len(UNTICKED.findall(section(text, "Acceptance criteria")))
+            if status in DONE_WORDS and boxes:
+                detail["unticked"][path.stem] = boxes
+            if status not in DONE_WORDS:
+                blockers = [b.zfill(2) for b in re.findall(r"\d+", fields.get("blocked by", ""))]
+                detail["blocked_missing"] += [f"{path.stem} (blocked by {b})" for b in blockers if b not in status_of]
+                if all(b in done_numbers for b in blockers) and status == "open":
+                    detail["startable"] += 1
+            # The build session that sets the status moves the file: wayfinder/TICKET-FORMAT.md, "Implementation ticket lifecycle".
             if ISSUE_BAND.get(status) and ISSUE_BAND[status] != path.parent.name:
                 add(act, f"band mismatch: implementation ticket {path.stem} sits in implementation-ticket/{path.parent.name}/ "
                          f"but Status: {status} derives implementation-ticket/{ISSUE_BAND[status]}/", f"/implement-spec {fid}")
-        out["implementation_tickets"] = {"total": len(issues), "open": len(open_issues)}
+        out["implementation_tickets"] = {"total": len(issues), "open": len(open_issues), **detail}
         if open_issues:
             text = f"{len(open_issues)} of {len(issues)} implementation tickets open: {', '.join(open_issues)}"
             add(leftover, text) if frozen else facts.append(text)
         if issues:
+            # a spec changed after the tickets exist: an open ticket that names a decision no longer active is stale
+            inactive = {r["id"] for r in reasons if not r["active"]}
+            stale = {}
+            for path in issues:
+                if path.name in {p + ".md" for p in open_issues}:
+                    ids = sorted({d.upper() for d in DECISION_ID.findall(header(read(path))[1].get("spec rules", ""))} & inactive)
+                    if ids:
+                        stale[path.stem] = ids
+            out["implementation_tickets"]["stale"] = stale
+            if stale:
+                todo(act, "implementation ticket(s) name a decision that is no longer active: "
+                          + "; ".join(f"{k} ({', '.join(v)})" for k, v in sorted(stale.items())), f"/to-tickets {fid}")
             active = [(r["id"], "known-gap" in r["meta"].lower()) for r in reasons if r["active"]]
             # a known gap is "left as it is": nothing to build, so no implementation ticket has to name it
             bare = [d for d, gap in active if d not in named and not gap]
@@ -1066,10 +1201,21 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
     if spec and pos >= states.index("finished") and not out["implementation_tickets"]["total"]:
         add(act, "finished spec without implementation tickets", f"/to-tickets {fid}")
 
+    # decisions per feature, and decisions answered from the record (D-05: countable)
+    ids = {i for t in tickets for i in t["answer_ids"] + t["marker_ids"]}
+    from_record = {i for t in tickets for i in t["record_ids"]} & ids
+    out["decisions"] = {"count": len(ids), "from_record": len(from_record)}
+    if ids:
+        facts.append(f"decisions: {len(ids)}, {len(from_record)} answered from the record")
+    out["promotion_pass"] = bool(re.search(r"^.*\bpromotion pass\b", map_text, re.M | re.I))
+
     # collect
     if out["in_build"]:
         harvested = DATE.findall(" ".join(re.findall(r"^Harvested:.*$", read(folder / "material" / "collect-log.md"), re.M)))
         out["last_collect"] = max(harvested) if harvested else None
+        # build decision lines a collect has not read: dated after the harvest point, or undated (D-02, ticket 17)
+        out["uncollected_decisions"] = [f"{t}: {l}" for t, l in build_lines
+                                        if not harvested or not DATE.search(l) or max(DATE.findall(l)) > out["last_collect"]]
         when = f"last collected {out['last_collect']}" if harvested else "never collected"
         add(optional, f"decisions made while building: {when}", f"/collect {fid}")
         if not harvested and out["implementation_tickets"]["total"]:
@@ -1077,28 +1223,61 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
 
     # publish
     pub = profile["publish"]
-    if spec and (pub.get("spec-issue") == "on" or pub.get("wiki") == "on"):
-        if pub.get("spec-issue") == "on" and not out["spec_issue"]:
+    if spec and pub.get("spec-issue") == "on":
+        if not out["spec_issue"]:
             add(act, "spec issue not created yet", f"/publish {fid}")
-        else:
+        else:  # a copy exists (the map names the spec issue); a wiki-only copy leaves no trace here, so no line
             add(unknown, "whether the published copy matches the spec file; publish shows old → new before writing", f"/publish {fid}")
 
     # handover
     if profile.get("truth-handover") and state == profile["truth-handover"]:
         add(act, f"state is the truth handover ({state}) but the map has no Frozen: line", f"/wayfinder {fid}")
-    if not act and pos >= 0:
+    unfinished = out["tickets"]["open"] + out["tickets"]["claimed"] + len(open_issues)
+    if not act and pos >= 0 and not unfinished:
         nxt = states[pos + 1] if pos + 1 < len(states) else None
         if nxt:
             add(optional, f"nothing open; moving on to '{nxt}' is your call", f"/wayfinder {fid}")
     return out
 
 
-# ---------- baseline, upstream ----------
+# ---------- tech-documentation, upstream ----------
 
-def baseline_status(root):
+def tech_documentation_home(root, profile):
+    """Where the tech-documentation lives: `tech-documentation.home` (default: `docs.home`). Returns (folder, flat):
+    `code-repo` = docs/tech-documentation/ in the write-code repo, no product subfolder (flat); the workspace has tech-documentation/<product>/."""
+    base, docs, wc = profile.get("tech-documentation"), profile.get("docs"), profile.get("write-code")
+    home = (base.get("home") if isinstance(base, dict) else None) or (docs.get("home") if isinstance(docs, dict) else None)
+    repo = wc.get("repo") if isinstance(wc, dict) else None
+    if home == "code-repo" and repo:
+        return root / str(repo) / "docs" / "tech-documentation", True
+    return root / "tech-documentation", False
+
+
+def tech_documentation_dir(root, profile):
+    return tech_documentation_home(root, profile)[0]
+
+
+def tech_documentation_sources(root, profile):
+    """The `sources.md` files: [(product, path)]. The code-repo home has one product, named after the repo folder."""
+    folder, flat = tech_documentation_home(root, profile)
+    if flat:
+        return [(folder.parent.parent.name, folder / "sources.md")] if (folder / "sources.md").is_file() else []
+    return [(p.parent.name, p) for p in sorted(folder.glob("*/sources.md"))]
+
+
+def tech_documentation_missing(root, profile):
+    """The place named in a status line when `tech-documentation.use` is on and no sources.md exists there, else None."""
+    base = profile.get("tech-documentation")
+    if not isinstance(base, dict) or base.get("use") != "on":
+        return None
+    if tech_documentation_sources(root, profile):
+        return None
+    return tech_documentation_dir(root, profile).relative_to(root).as_posix() + "/"
+
+
+def tech_documentation_status(root, profile):
     notes = []
-    for src in sorted((root / "baseline").glob("*/sources.md")):
-        product = src.parent.name
+    for product, src in tech_documentation_sources(root, profile):
         text = read(src)
         checked = re.search(r"^Last checked:\s*(\S+)", text, re.M)
         rows = [r for r in table(section(text, "Source versions")) if r.get("commit")]
@@ -1120,7 +1299,7 @@ def baseline_status(root):
         questions = len(re.findall(r"^### ", read(src.parent / "open-questions.md"), re.M))
         notes.append({"product": product, "last_checked": checked.group(1) if checked else None,
                       "sources": parts, "drift": drift, "open_questions": questions,
-                      "command": f"/baseline update {product}" if drift else None})
+                      "command": f"/documentation update {product}" if drift else None})
     return notes
 
 
@@ -1143,6 +1322,8 @@ def migrations_status(root, profile):
     The migrations folder ships with this plugin, beside skills/ (parents[3] from skills/ask-matt/scripts/)."""
     mig_dir = Path(__file__).resolve().parents[3] / "migrations"
     if not mig_dir.is_dir():
+        return []
+    if not (root / "pipeline.yaml").is_file():  # no profile: no workspace to upgrade
         return []
     workspace_version = _ver_tuple(profile.get("pipeline-version") or "0.0.0")
     open_migrations = []
@@ -1169,7 +1350,7 @@ def print_feature(f):
     if f.get("in_build"):
         flags.append("at or past the build state")
     print(f"{f['id']} {f.get('title', '')} — state: {f.get('state') or 'not set'}" + (f" ({'; '.join(flags)})" if flags else ""))
-    meta = [f"order: {f.get('order')}"]
+    meta = []
     if f.get("targets"):
         meta.append(f"targets: {f['targets']}")
     if f.get("spec"):
@@ -1195,9 +1376,333 @@ def print_feature(f):
     print()
 
 
+# ---------- checks at a state move (D-02) ----------
+# One named check per between-runs step. A check is decided from the files (the script decides, the PM is not
+# asked) or it is "ask" (not derivable: the PM answers). The reminder is one line: what failed; what it protects;
+# how to go on. Never a refusal: the PM may move anyway, the caller records the override (wayfinder/STATE.md).
+
+def _stamp_ts(text):
+    """Epoch seconds of a `YYYY-MM-DD[ HH:MM]` stamp, None when it does not parse."""
+    for fmt in ("%Y-%m-%d %H:%M", "%Y-%m-%d"):
+        try:
+            return datetime.datetime.strptime((text or "").strip(), fmt).timestamp()
+        except ValueError:
+            pass
+    return None
+
+
+def _last_commit(repo, *paths):
+    """Epoch seconds of the last commit touching `paths` in `repo`, None when there is none or git cannot say."""
+    try:
+        r = subprocess.run(["git", "-C", str(repo), "log", "-1", "--format=%ct", "--", *paths],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else None
+
+
+def docs_facts(root, profile, f, folders):
+    """What the code repo's history says about permanent knowledge, for the handover checks: {} when it cannot say.
+
+    `docs_untouched`: `docs.kept-current-by: builder` with the docs in the code repo, and no commit under `docs/` since the spec was generated.
+    `stale_concept`: the files of CONCEPT.md and README.md that no commit touched since the last release (the latest `Frozen:` of another feature)."""
+    wc, docs = profile.get("write-code"), profile.get("docs")
+    repo = wc.get("repo") if isinstance(wc, dict) else None
+    where = root / str(repo) if repo else None
+    if not where or not (where / ".git").exists():
+        return {}
+    facts = {}
+    spec_ts = _stamp_ts(f.get("spec"))
+    if isinstance(docs, dict) and docs.get("home") == "code-repo" and docs.get("kept-current-by") == "builder" and spec_ts:
+        last = _last_commit(where, "docs")
+        facts["docs_untouched"] = last is None or last < spec_ts
+    frozen = [_stamp_ts(header(read(p / "map.md"))[1].get("frozen")) for p in folders if p.name.lower() != f["id"].lower()]
+    released = max([t for t in frozen if t], default=None)
+    if released:
+        stale = [n for n in ("CONCEPT.md", "README.md") if (where / n).is_file()
+                 and (_last_commit(where, n) or released) < released]
+        facts["stale_concept"] = stale
+    return facts
+
+
+
+def failer(failed):
+    """A `fail(name, text, protects, proceed, kind="script")` that appends one failed check in the move_checks shape to `failed`."""
+    def fail(name, text, protects, proceed, kind="script"):
+        failed.append({"name": name, "kind": kind, "text": text, "protects": protects, "proceed": proceed})
+    return fail
+
+
+def record_checks(f, profile, root, cur, new):
+    """The record checks of a forward move (D-02): the between-runs steps over tickets, plans and run records.
+
+    `cur` and `new` are state positions; returns failed checks in the move_checks shape."""
+    states = profile["_states"]
+    fid = f["id"]
+    failed = []
+
+    fail = failer(failed)
+
+    pos = lambda marker: states.index(profile[marker]) if profile.get(marker) in states else None
+    build, handover = pos("build-state"), pos("truth-handover")
+    entering_build = build is not None and cur < build <= new
+    in_or_past_build = build is not None and new >= build
+    freezing = handover is not None and new >= handover
+    it = f.get("implementation_tickets") or {}
+    t = f.get("tickets") or {}
+    stale = list(t.get("stale_claimed") or []) + list(it.get("stale_claimed") or [])
+    if stale:
+        fail("stale-claimed", f"claimed for over {STALE_CLAIM_DAYS} days with no change: {', '.join(stale)}",
+             "a claim nobody works blocks the ticket for everyone else", "release or finish the claim, or move anyway")
+    if f.get("check_ticket_drift"):
+        fail("tickets-list-drift", f"a check run's `Tickets:` list names a decision ticket that is not in the folder: {'; '.join(f['check_ticket_drift'])}",
+             "the run record is how a later check finds what it filed", f"/check lint {fid}, or move anyway")
+    plan = f.get("test_plan")
+    if new >= states.index("finished") and plan and plan.get("stale"):
+        fail("stale-test-plan", "the test plan is older than the spec",
+             "the acceptance cases must match the spec that is built", f"/spec-test plan {fid}, or move anyway")
+    if entering_build and it.get("blocked_missing"):
+        fail("blocked-tickets", f"implementation ticket(s) blocked by a ticket that does not exist: {', '.join(it['blocked_missing'])}",
+             "a ticket waiting on nothing never becomes startable", "fix the `Blocked by:` line, or move anyway")
+    if entering_build and it.get("total") and it.get("open") and not it.get("startable") and not it.get("claimed"):
+        fail("no-startable-ticket", "every open implementation ticket is blocked and none is claimed",
+             "the build cannot start", f"/to-tickets {fid} to cut the blockers, or move anyway")
+    if in_or_past_build and it.get("closed_open"):
+        fail("closed-ticket-open", f"implementation ticket(s) in closed/ with `Status: open`: {', '.join(it['closed_open'])}",
+             "the folder and the status must say the same", f"/implement-spec {fid} to set the status or move the file, or move anyway")
+    if freezing and it.get("unticked"):
+        n = sum(it["unticked"].values())
+        fail("unticked-boxes", f"{n} acceptance box(es) unticked in done implementation ticket(s): {', '.join(it['unticked'])}",
+             "a ticked box is the record that the criterion was met", "tick what holds, reopen what does not, or move anyway")
+    return failed
+
+
+def move_checks(f, profile, to_state, docs=None, root=None):
+    """The failed checks of moving feature status `f` to `to_state`: [{name, kind, text, protects, proceed}].
+
+    Forward moves only (a move back checks nothing); every jump counts, by the position of the target."""
+    states = profile["_states"]
+    if f.get("frozen") or f.get("state") not in states or to_state not in states:
+        return []
+    cur, new = states.index(f["state"]), states.index(to_state)
+    if new <= cur:
+        return []
+    fid = f["id"]
+    reach = lambda name: name in states and new >= states.index(name)
+    leaving = lambda name: name in states and cur <= states.index(name) < new
+    finishing = reach("finished")
+    building = reach(profile.get("build-state") or "") if profile.get("build-state") else False
+    handover = reach(profile.get("truth-handover") or "") if profile.get("truth-handover") else False
+    failed = []
+
+    fail = failer(failed)
+
+    t = f.get("tickets") or {"open": 0, "claimed": 0}
+    n = t["open"] + t["claimed"]
+    if finishing and n:
+        fail("open-decisions", f"{n} decision ticket(s) still open or claimed",
+             "`finished` means the spec is finished", f"/wayfinder {fid} to settle them, or move anyway")
+    if finishing and f.get("spec_behind"):
+        fail("spec-behind", f"the spec does not hold {f['spec_behind']} decision ticket(s) settled since",
+             "builders read the spec, not the tickets", f"/to-spec {fid}, or move anyway")
+    if finishing and not f.get("spec"):
+        fail("no-spec", "there is no spec file", "the spec is what gets built and frozen", f"/to-spec {fid}, or move anyway")
+    fog = f.get("not_yet_specified") or []
+    if (leaving("specification") or finishing) and fog:
+        fail("fog", f"{len(fog)} item(s) under Not yet specified on the map",
+             "unspecified items are decided by the builder, unseen", f"/wayfinder {fid}, or move anyway")
+    if reach("review") and f.get("spec") and f.get("checks_due"):
+        fail("no-check", f"no check on this spec version: {', '.join(f['checks_due'])}",
+             "hidden cross-effects and quality gaps reach the build", f"/check {fid}, or move anyway")
+    if finishing and f.get("spec") and f.get("peer_review_on") and f.get("unreviewed"):
+        fail("no-peer-review", f"decision(s) no peer review has seen: {', '.join(f['unreviewed'])}",
+             "a second reader finds what the author cannot", f"/spec-review {fid}, or move anyway")
+    if finishing and f.get("spec") and not f.get("test_plan"):
+        fail("no-test-plan", "no test plan", "the acceptance cases are written before the build",
+             f"/spec-test plan {fid}, or move anyway")
+    it = f.get("implementation_tickets") or {}
+    if building and f.get("spec") and not it.get("total"):
+        fail("no-implementation-tickets", "no implementation tickets", "the build works from tickets, not the spec file",
+             f"/to-tickets {fid}, or move anyway")
+    pending = f.get("uncollected_decisions") or []
+    if (leaving(profile.get("build-state") or "") or handover) and f.get("in_build") and (pending or not f.get("last_collect")):
+        text = (f"{len(pending)} build decision(s) not collected: " + "; ".join(pending)) if pending else "build decisions never collected"
+        # listed first: what the builders decided is what the spec lacks before it freezes
+        failed.insert(0, {"name": "uncollected", "kind": "script", "text": text,
+                          "protects": "the spec stays true to what was built", "proceed": f"/collect {fid}, or move anyway"})
+    if handover and it.get("open"):
+        fail("implementation-tickets-open", f"{it['open']} implementation ticket(s) still open",
+             "nothing can be repaired after the freeze", "finish them, or move anyway")
+    if handover and f.get("spec") and not f.get("last_test_run") and not f.get("test_runs"):
+        fail("no-test-run", "no test run", "the code is the truth after the freeze; the run shows it matches",
+             f"/spec-test run {fid}, or move anyway")
+    docs = docs or {}
+    if handover and docs.get("docs_untouched"):
+        fail("docs-not-kept", "no commit under docs/ of the code repo since the spec was generated",
+             "permanent knowledge is kept current by the builder in the same change as the code",
+             "update docs/ (glossary, rules, tech-documentation, coding standards) in the code repo, or move anyway")
+    if handover and docs.get("stale_concept"):
+        fail("concept-readme-stale", f"{' and '.join(docs['stale_concept'])} untouched since the last release",
+             "the concept and the README describe the product to newcomers",
+             "update them in the code repo if this release changed what they say, or move anyway")
+    if handover and it.get("total") and it.get("open") is None:
+        fail("implementation-tickets-unknown", "implementation ticket states are in the tracker, not derivable here",
+             "nothing can be repaired after the freeze", "the PM says whether they are done", kind="ask")
+    if handover and f.get("decisions", {}).get("count") and not f.get("promotion_pass"):
+        fail("no-promotion-pass", "the promotion pass did not run",
+             "the same reason in several features stays a feature reason, never a rule",
+             "run the promotion pass (domain-modeling, PROMOTION-PASS.md), or move anyway")
+    return failed + record_checks(f, profile, root, cur, new)
+
+
+def move_lines(fid, from_state, to_state, failed):
+    """The reminder lines of a move: the count, then one line per failed check (no line when all passed)."""
+    if not failed:
+        return [f"Move {fid} {from_state} → {to_state}: all checks passed"]
+    asked = sum(c["kind"] == "ask" for c in failed)
+    head = f"Move {fid} {from_state} → {to_state}: {len(failed)} check(s) to look at" + (f" ({asked} the PM answers)" if asked else "")
+    return [head] + [f"- {c['name']}: {c['text']}; protects: {c['protects']}; to proceed: {c['proceed']}" for c in failed]
+
+
+def move_mode(root, profile, times, folders, wanted, to_state, as_json):
+    match = [p for p in folders if p.name.lower() == wanted.lower()]
+    if not match:
+        print(f"no feature folder features/<band>/{wanted} under {root}", file=sys.stderr)
+        return 2
+    if to_state not in profile["_states"]:
+        print(f"'{to_state}' is not a state of the profile ({', '.join(profile['_states'])})", file=sys.stderr)
+        return 2
+    f = feature_status(match[0], profile, times, root, run_at=datetime.datetime.now(), trail=trail_index(root, times))
+    failed = move_checks(f, profile, to_state, docs_facts(root, profile, f, folders), root)
+    if as_json:
+        print(json.dumps({"feature": f["id"], "from": f["state"], "to": to_state, "failed": failed}, indent=2, ensure_ascii=False))
+    else:
+        print("\n".join(move_lines(f["id"], f["state"], to_state, failed)))
+    return 0
+
+
+# ---------- link check at a band move (D-03) ----------
+# Read-only. The mover rewrites links itself (pipeline-rules/LAYOUT.md, "Band moves"); this check runs after the
+# move and reports what is still wrong: relative links that do not resolve, band folders left empty, and
+# files left flat where the layout wants a band folder.
+
+LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+INLINE_CODE = re.compile(r"`[^`\n]*`")
+SKIP_DIRS = {".git", "node_modules", "repos", ".claude", ".venv", "__pycache__"}
+
+
+def _md_files(root):
+    for p in sorted(root.rglob("*.md")):
+        if not any(part in SKIP_DIRS for part in p.relative_to(root).parts[:-1]):
+            yield p
+
+
+def broken_links(root, folder=None):
+    """[{file, line, link}] of relative links that do not resolve.
+
+    With `folder`: links inside it, plus links anywhere in the repo that point into it or into its other band."""
+    found = []
+    mine = None
+    if folder:
+        other = folder.parent.parent / ("closed" if folder.parent.name == "open" else "open") / folder.name
+        mine = (folder.resolve(), other.resolve())
+    for path in _md_files(root):
+        fence = False
+        for n, raw in enumerate(read(path).splitlines(), 1):
+            if raw.lstrip().startswith(("```", "~~~")):
+                fence = not fence
+                continue
+            if fence:
+                continue
+            for m in LINK.finditer(INLINE_CODE.sub("", raw)):
+                target = m.group(1).strip("<>")
+                rel = re.sub(r":\d+(-\d+)?$", "", target.split("#")[0])  # path:line pointers
+                if not rel or re.match(r"^([a-z][a-z0-9+.-]*:|/)", target, re.I) or "${" in target:
+                    continue
+                dest = (path.parent / rel).resolve()
+                if dest.exists():
+                    continue
+                if mine and not any(x.is_relative_to(d) for d in mine for x in (path.resolve(), dest)):
+                    continue
+                found.append({"file": str(path.relative_to(root)), "line": n, "link": m.group(1)})
+    return found
+
+
+def band_leftovers(root, folder=None):
+    """Empty band folders, flat files under tickets/ and implementation-ticket/, a feature folder left empty in the other band."""
+    found = []
+    for feature in [folder] if folder else feature_folders(root):
+        for kind in ("tickets", "implementation-ticket"):
+            top = feature / kind
+            if not top.is_dir():
+                continue
+            for band in BANDS:
+                d = top / band
+                if d.is_dir() and not any(d.iterdir()):
+                    found.append({"path": str(d.relative_to(root)), "what": "empty band folder", "fix": "remove it"})
+            for f in sorted(top.glob("*.md")):
+                found.append({"path": str(f.relative_to(root)), "what": "flat leftover", "fix": f"move it into {kind}/<band>/"})
+        other = feature.parent.parent / ("closed" if feature.parent.name == "open" else "open") / feature.name
+        if other.is_dir() and not any(other.rglob("*.md")):
+            found.append({"path": str(other.relative_to(root)), "what": "feature folder left in the other band", "fix": "remove it"})
+    return found
+
+
+def links_mode(root, folders, wanted, as_json):
+    folder = None
+    if wanted:
+        match = [p for p in folders if p.name.lower() == wanted.lower()]
+        if not match:
+            print(f"no feature folder features/<band>/{wanted} under {root}", file=sys.stderr)
+            return 2
+        folder = match[0]
+    links, left = broken_links(root, folder), band_leftovers(root, folder)
+    if as_json:
+        print(json.dumps({"broken_links": links, "leftovers": left}, indent=2, ensure_ascii=False))
+        return 0
+    if not links and not left:
+        print("Link check: all relative links resolve; no empty band folders, no flat leftovers")
+        return 0
+    print(f"Link check: {len(links)} link(s) not resolved, {len(left)} leftover(s)")
+    for l in links:
+        print(f"- {l['file']}:{l['line']}: {l['link']} does not resolve; fix it, or drop it from the file that holds it (never mend a frozen feature)")
+    for l in left:
+        print(f"- {l['path']}: {l['what']}; {l['fix']}")
+    return 0
+
+
+def next_line(fid, f):
+    """The one next-step line of a feature: first Act now, else Optional, else Waiting command; else nothing to do."""
+    for key in ("act", "optional", "waiting"):
+        for item in f.get(key, []):
+            if item.get("command"):
+                return f"Next: {item['command']}"
+    return f"Next: nothing to do for {fid}"
+
+
+def next_mode(root, profile, times, folders, wanted):
+    """Print exactly one line; deterministic from the records, local files only. Returns the exit code."""
+    if wanted:
+        match = [p for p in folders if p.name.lower() == wanted.lower()]
+        if not match:
+            print(f"no feature folder features/<band>/{wanted} under {root}", file=sys.stderr)
+            return 2
+    else:
+        match = [p for p in folders if p.parent.name == "open" and not header(read(p / "map.md"))[1].get("frozen")]
+        if len(match) != 1:
+            names = ", ".join(p.name for p in match)
+            print("Next: /ask-matt <feature id>" + (f" (open features: {names})" if names else " (no open feature)"))
+            return 0
+    f = feature_status(match[0], profile, times, root, run_at=datetime.datetime.now(), trail=trail_index(root, times))
+    print(next_line(match[0].name, f))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Derived status of the product pipeline; reads files, writes nothing.")
     ap.add_argument("what", nargs="?", default="status", help="a feature id, or 'status' for everything")
+    ap.add_argument("feature", nargs="?", default="", help="with 'next': the feature id (default: the one open feature); with 'move': the feature id")
+    ap.add_argument("to_state", nargs="?", default="", help="with 'move': the state the feature is to move to")
     ap.add_argument("--root", default=".")
     ap.add_argument("--target", default="")
     ap.add_argument("--json", action="store_true")
@@ -1209,8 +1714,25 @@ def main():
     run_at = datetime.datetime.now()
     today = run_at.date().isoformat()
     folders = feature_folders(root)
+    if args.what.lower() == "next":
+        return next_mode(root, profile, times, folders, args.feature)
+    if args.what.lower() == "links":
+        return links_mode(root, folders, args.feature, args.json)
+    if args.what.lower() == "profile":
+        checks = profile_checks(root, profile)
+        n = len(checks)
+        print(f"Profile: {n} check(s) to look at" if n else "Profile: all checks passed")
+        for c in checks:
+            print(f"- {c['name']}: {c['text']}; protects: {c['protects']}; to proceed: {c['proceed']}")
+        return 0
+    if args.what.lower() == "move":
+        if not (args.feature and args.to_state):
+            ap.error("move needs a feature id and a state: status.py move <ID> <state>")
+        return move_mode(root, profile, times, folders, args.feature, args.to_state, args.json)
+    if args.feature or args.to_state:
+        ap.error("a second argument is only for 'next', 'links' and 'move'")
     result = {"date": today, "notes": profile["_notes"],
-              "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "baseline", "write-code")}}
+              "profile": {k: profile[k] for k in ("downstream", *MARKERS, "issue-tracker", "publish", "tech-documentation", "write-code")}}
     ideas = read_ideas(root, profile)
 
     result["migrations"] = migrations_status(root, profile)
@@ -1225,7 +1747,8 @@ def main():
         feats = [feature_status(p, profile, times, root, ideas, run_at=run_at, trail=trail) for p in folders]
         result["features"] = [f for f in feats if has_target(f.get("targets", ""), args.target)]
         result["ideas"] = ideas_status(ideas, args.target, today)
-        result["baseline"] = baseline_status(root)
+        result["tech_documentation"] = tech_documentation_status(root, profile)
+        result["tech_documentation_missing"] = tech_documentation_missing(root, profile)
         result["upstream"] = upstream_status(root)
         if args.target:
             result["target"] = args.target
@@ -1269,10 +1792,12 @@ def main():
                 via = f" (+ {', '.join(i['from_features'])})" if i["from_features"] else ""
                 print(f"  {n}. {i['title']} — demand {i['demand']}, {i['reporters']} reporter(s){via}, newest {i['newest'] or '?'}{extra}{part}")
         print()
-        for b in result["baseline"]:
-            line = (f"Baseline {b['product']} — last checked {b['last_checked'] or '?'}; {b['open_questions']} open question(s); "
+        for b in result["tech_documentation"]:
+            line = (f"Tech-documentation {b['product']} — last checked {b['last_checked'] or '?'}; {b['open_questions']} open question(s); "
                     + "; ".join(b["sources"] or ["no source versions recorded"]))
             print(line + (f" → {b['command']}" if b["command"] else ""))
+        if result.get("tech_documentation_missing"):
+            print(f"Tech-documentation: tech-documentation.use is on but no tech-documentation exists in {result['tech_documentation_missing']} → /documentation create")
         up = result["upstream"]
         if up:
             print(f"Upstream last checked on {up['last_checked'] or '?'} → ./scripts/check_upstream.sh")

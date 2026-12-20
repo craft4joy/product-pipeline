@@ -58,11 +58,3 @@ Only when the tracker's workflow mirrors the feature's lifecycle. The feature's 
 | State in Jira | State in the profile |
 |---|---|
 | `<Jira status>` | `<profile state>` |
-
-## When a skill says "publish to the issue tracker"
-
-Create a Jira issue as in **Create an issue**.
-
-## When a skill says "fetch the relevant ticket"
-
-Read it as in **Read an issue**; the user passes the key (`<KEY>-123`).

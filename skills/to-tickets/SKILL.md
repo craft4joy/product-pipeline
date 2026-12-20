@@ -1,7 +1,6 @@
 ---
 name: to-tickets
-description: Break a feature's finished spec into a set of tracer-bullet implementation tickets, each declaring its blocking edges, the spec rules and interaction spec parts it delivers and the test-plan cases that cover it, published to the profile's issue tracker.
-disable-model-invocation: true
+description: Break a feature's finished spec into tracer-bullet implementation tickets, each with its blocking edges, spec rules, interaction spec parts and test-plan cases, published to the issue tracker. Use when a feature's spec is finished and ready to be built.
 argument-hint: '[F-12]'
 ---
 
@@ -9,26 +8,28 @@ argument-hint: '[F-12]'
 
 Break a feature's finished spec into a set of **implementation tickets**: tracer-bullet vertical slices, each declaring the implementation tickets that **block** it.
 
-Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.md`, `LAYOUT.md`.
+Profile keys, lifecycle and layout: `../pipeline-rules/PROFILE.md`, `LIFECYCLE.md`, `LAYOUT.md`. Terms (implementation ticket, frontier, band): [../../docs/GLOSSARY.md](../../docs/GLOSSARY.md).
+
+`<band>` in a path is `open` or `closed`: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves". A feature's band follows its `State:`; an implementation ticket's band follows its `Status:`.
 
 ## Process
 
 ### 1. Gather context
 
-The PM passes a feature id. Read `features/<band>/<ID>/map.md` first:
+The PM passes a feature id; none given → infer it and state it ([../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant"). Read `features/<band>/<ID>/map.md` first ([../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md)):
 
-- `State:` before `finished` → say which state it is in and that the spec is not final; stop
-- `Frozen:` present → the code is the source of truth; stop and offer a linked idea, as [../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature" says
-- Decision tickets open or claimed → list them by name and ask before cutting: what they decide is not in the spec yet
+- `State:` before `finished` (`specification`, `review`) → say which state it is in and that the spec is not final; stop. `finished` and every later state (the profile's `downstream` states) go on
+- `Frozen:` present → the one frozen question, [../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"
+- Decision tickets with `Status:` `open` or `claimed` ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)) → list them by name and ask before cutting: what they decide is not in the spec yet
 
 Then read:
 
 - `features/<band>/<ID>/<ID>-spec.md`: the generated spec, the only input for what to build
 - `features/<band>/<ID>/<ID>-interaction*.md`: the interaction spec, when the feature has one: how a user meets those rules, screen by screen (`../to-spec/INTERACTION-TEMPLATE.md`)
-- `features/<band>/<ID>/reasons.md`: the active decisions and their ids
+- `features/<band>/<ID>/reasons.md`: the active decisions and their ids; an entry headed `superseded by` is not active ([../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md))
 - `GLOSSARY.md`: the vocabulary for titles and descriptions
-- `features/<band>/<ID>/tests/test-plan.md`: when it exists. When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
-- Implementation tickets that already exist for the feature (`features/<band>/<ID>/implementation-ticket/<band>/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet, and name the ones a superseded decision has made stale
+- `features/<band>/<ID>/tests/test-plan.md`: when it exists; case ids and format: [../spec-test/TEST-PLAN-FORMAT.md](../spec-test/TEST-PLAN-FORMAT.md). When it does not, suggest `/spec-test plan` first; continue without it on the PM's word
+- Implementation tickets that already exist for the feature (`features/<band>/<ID>/implementation-ticket/<band>/`, or the map's `## Implementation tickets`): cut only for decisions they do not deliver yet. A re-run names every open implementation ticket whose `Spec rules:` holds a decision no longer active as stale (`status.py` flags the same), and asks per ticket: rewrite, close or keep; never silently leave one built as written
 
 ### 2. Explore the codebase (optional)
 
@@ -38,7 +39,7 @@ Look for opportunities to prefactor the code to make the implementation easier. 
 
 ### 3. Draft vertical slices
 
-Break the work into **tracer bullet** implementation tickets.
+Break the work into **tracer bullet** implementation tickets: thin slices that run through every layer, so each one can be shown working.
 
 <vertical-slice-rules>
 
@@ -51,7 +52,7 @@ Break the work into **tracer bullet** implementation tickets.
 
 Ranks ([../to-spec/SPEC-RULES.md](../to-spec/SPEC-RULES.md), "Requirement ranking") shape the cut, so that whoever builds can leave out the lowest ranks without breaking the rest:
 
-- A slice holds rules of one rank where they can be separated; must rules are never bundled with a could
+- A slice holds rules of one rank where they can be separated; where they cannot, it takes the highest rank among them; must rules are never bundled with a could
 - Each implementation ticket carries a `Rank:` line: the highest rank among its rules
 - A must slice is never blocked by a should or could slice
 - The list is presented and numbered by rank: must first, then should, then could
@@ -63,9 +64,9 @@ Give each implementation ticket:
 - The **interaction spec parts** it delivers, when the feature has an interaction spec: file and heading, down to the element or screen state; never their text
 - The **test-plan cases** that cover it, by case id and title; never the case text, which lives in the test plan
 
-Done when every active decision in the spec is delivered by at least one implementation ticket, every element and screen state of the interaction spec is named by at least one, and every test-plan case is carried by at least one. Name what is left over and ask.
+Done when every active decision in the spec is delivered by at least one implementation ticket, every element and screen state of the interaction spec is named by at least one, and, when a test plan exists, every test-plan case is carried by at least one. Name what is left over and ask. With no test plan, the case condition does not apply.
 
-**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own implementation ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in an implementation ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify implementation ticket; green is promised only there. Only found by exploring the code (step 2); without it, leave the sequencing to whoever builds.
+**Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own implementation ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in an implementation ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify implementation ticket; green is promised only there. Found only by exploring the code (step 2); where step 2 was skipped, leave the sequencing to whoever builds.
 
 ### 4. Quiz the user
 
@@ -84,18 +85,20 @@ Ask the user:
 - Are the blocking edges correct: does each implementation ticket only depend on ones that genuinely gate it?
 - Should any be merged or split further?
 
-Iterate until the user approves the breakdown. Granularity is a build question: offer to hand the list to whoever builds before approving.
+Iterate until the user approves the breakdown. Granularity is a build question: offer to hand the list to whoever builds before approving; the PM may decline.
 
 ### 5. Publish the implementation tickets to the configured tracker
 
 Publish the approved implementation tickets. **How** depends on the profile's `issue-tracker`; they are the same either way, only the shape of the blocking edges changes:
 
-- **`local`** → write one file per implementation ticket under `features/<band>/<ID>/implementation-ticket/open/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first), continuing after existing files in either band. Each file's "Blocked by" lists the numbers it depends on. Use the per-file template below: one implementation ticket per file, never a single combined file. Then add the links to the feature's map under `## Implementation tickets`, one line per ticket: number, title, link to its banded path. The map keeps only the links.
-- **A real issue tracker** → follow `docs/agents/issue-tracker.md`; when it is missing, tell the user to run `/setup-product-pipeline` and stop. Publish one issue per implementation ticket in dependency order (blockers first) so each one's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each "Blocked by" to the blocking issues. With `publish.spec-issue: on`, make each one a child of the feature's spec issue (tracker doc's operation); when no spec issue exists yet, say so and offer `/publish` first. Then add the links to the feature's map under `## Implementation tickets`, one line per issue: number, title, link. The map keeps only the links.
+- **`local`** → one file per implementation ticket at `features/<band>/<ID>/implementation-ticket/open/<NN>-<slug>.md` (a new ticket is `Status: open`, so its band is `open`), never a combined file. Number from `01` in dependency order (blockers first), continuing after the highest number in either band folder. "Blocked by" lists the numbers. Template below
+- **A real issue tracker** → follow `docs/agents/issue-tracker.md`; when it is missing, tell the user to run `/setup-product-pipeline` and stop. Publish in dependency order (blockers first) so each blocking edge can reference a real identifier. Use the platform's native blocking relationship where it has one; otherwise set each "Blocked by" to the blocking issues. With `publish.spec-issue: on`, make each one a child of the feature's spec issue (tracker doc's operation); when no spec issue exists yet, say so and offer `/publish` first. Template below
+- Either way, add one line per implementation ticket to the feature's map under `## Implementation tickets` (create the heading when missing): number, title, link ([../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md)). The map keeps only the links
+- Check what you wrote: re-read each file or issue and the map lines. A missing file, a `Blocked by` number with no ticket, or a missing map line stops the run and is reported with the ticket concerned
 
-Work the **frontier**: any implementation ticket whose blockers are all done. For a purely linear chain that means top to bottom. It is worked in the profile's `build-state`.
+Implementation tickets are built in the profile's `build-state`; the **frontier** (the tickets whose blockers are all done) is worked first. A purely linear chain is worked top to bottom.
 
-Do NOT close or modify the spec issue.
+With a spec issue on the tracker, never close or modify it.
 
 <local-ticket-template>
 
@@ -125,9 +128,8 @@ Interaction: F-12-interaction.md › Click-through › Row menu (only with an in
 
 </local-ticket-template>
 
-- `Status:` is `open`, `claimed` or `done`; claim before any work. Claim does not move the file. Setting `done` moves it from `implementation-ticket/open/` to `implementation-ticket/closed/` in the same operation, recomputing every inbound relative link pointing at it and its own outbound relative links for its new location
-- Fix-on-next-touch (D-11): an implementation ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it
-- Acceptance criteria are the test-plan cases first, by id and title; add own criteria only where no case covers a spec rule, and say so in the quiz
+- `Status:`, claim, close and move: [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Implementation ticket lifecycle"
+- Acceptance criteria are the test-plan cases first, by id and title; add own criteria only where no case covers a spec rule, and say so in the quiz (step 4)
 
 <issue-template>
 
@@ -138,6 +140,10 @@ The spec issue's title followed by its reference on the tracker.
 ## What to build
 
 The end-to-end behaviour this implementation ticket makes work, from the user's perspective, not layer-by-layer implementation. Link the spec section.
+
+## Rank
+
+must, should or could: the highest rank among its rules.
 
 ## Spec rules
 
@@ -158,4 +164,8 @@ The end-to-end behaviour this implementation ticket makes work, from the user's 
 
 </issue-template>
 
-In either form, avoid specific file paths or code snippets: they go stale fast. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+In either form, leave out paths of code files and code snippets: they go stale fast. The spec, interaction spec and test-plan references above are not code paths and stay. Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+
+## Next step
+
+The reply ends with the line `status.py next <ID>` prints ([Next step](../pipeline-rules/SKILL.md)); a stop in steps 1 or 5 ends the same way.

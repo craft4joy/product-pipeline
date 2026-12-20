@@ -2,34 +2,37 @@
   "skills": [
     {
       "name": "ask-matt",
-      "version": "6",
+      "version": "10",
       "files": [
         "PHASE-BOUNDARIES.md",
         "SKILL.md",
+        "agents/openai.yaml",
         "scripts/status.py",
         "scripts/test_status.py"
       ]
     },
     {
       "name": "auto-build",
-      "version": "2",
+      "version": "3",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
-      "name": "baseline",
-      "version": "3",
+      "name": "documentation",
+      "version": "6",
       "files": [
-        "BASELINE-FORMAT.md",
+        "DOCUMENTATION-FORMAT.md",
         "RESEARCH-BRIEFS.md",
         "SKILL.md",
-        "scripts/check_citations.py"
+        "scripts/check_citations.py",
+        "scripts/test_check_citations.py"
       ]
     },
     {
       "name": "check",
-      "version": "3",
+      "version": "6",
       "files": [
         "CROSS-EFFECTS.md",
         "LINT.md",
@@ -40,14 +43,15 @@
     },
     {
       "name": "code-review",
-      "version": "4",
+      "version": "6",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "codebase-design",
-      "version": "1",
+      "version": "2",
       "files": [
         "DEEPENING.md",
         "DESIGN-IT-TWICE.md",
@@ -57,7 +61,7 @@
     },
     {
       "name": "collect",
-      "version": "3",
+      "version": "4",
       "files": [
         "COLLECT-LOG-FORMAT.md",
         "SKILL.md"
@@ -65,7 +69,7 @@
     },
     {
       "name": "diagnosing-bugs",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml",
@@ -74,26 +78,40 @@
     },
     {
       "name": "domain-modeling",
-      "version": "3",
+      "version": "5",
       "files": [
         "CONTEXT-LOOKUP.md",
         "GLOSSARY-FORMAT.md",
         "OUT-OF-SCOPE-FORMAT.md",
+        "PROMOTION-PASS.md",
         "REASONS-FORMAT.md",
         "RULE-FORMAT.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/promotion_candidates.py",
+        "scripts/test_promotion_candidates.py"
+      ]
+    },
+    {
+      "name": "git-guardrails-claude-code",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml",
+        "scripts/block-dangerous-git.sh"
       ]
     },
     {
       "name": "grill-with-docs",
-      "version": "3",
+      "version": "5",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "grilling",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -101,7 +119,7 @@
     },
     {
       "name": "handoff",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -109,7 +127,7 @@
     },
     {
       "name": "implement",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -117,7 +135,7 @@
     },
     {
       "name": "implement-spec",
-      "version": "4",
+      "version": "6",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -125,7 +143,7 @@
     },
     {
       "name": "improve-codebase-architecture",
-      "version": "2",
+      "version": "3",
       "files": [
         "HTML-REPORT.md",
         "SKILL.md",
@@ -134,18 +152,22 @@
     },
     {
       "name": "pipeline-rules",
-      "version": "8",
+      "version": "10",
       "files": [
         "CHANGELOG-RULES.md",
+        "FINDINGS.md",
         "LAYOUT.md",
         "LIFECYCLE.md",
         "PROFILE.md",
-        "SKILL.md"
+        "SKILL-RULES.md",
+        "SKILL.md",
+        "scripts/compare_copies.py",
+        "scripts/test_compare_copies.py"
       ]
     },
     {
       "name": "pr",
-      "version": "1",
+      "version": "2",
       "files": [
         "CREDITS.md",
         "SKILL.md",
@@ -154,7 +176,7 @@
     },
     {
       "name": "prototype",
-      "version": "2",
+      "version": "3",
       "files": [
         "LOGIC.md",
         "SKILL.md",
@@ -164,14 +186,15 @@
     },
     {
       "name": "publish",
-      "version": "3",
+      "version": "5",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "research",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -179,7 +202,15 @@
     },
     {
       "name": "retro",
-      "version": "2",
+      "version": "3",
+      "files": [
+        "SKILL.md",
+        "agents/openai.yaml"
+      ]
+    },
+    {
+      "name": "setup-pre-commit",
+      "version": "1",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -187,10 +218,12 @@
     },
     {
       "name": "setup-product-pipeline",
-      "version": "8",
+      "version": "10",
       "files": [
+        "ATLASSIAN-AND-WIKI.md",
         "DEPENDENCIES.md",
         "SKILL.md",
+        "agents/openai.yaml",
         "domain.md",
         "env.example",
         "install-deps.sh",
@@ -214,15 +247,16 @@
     },
     {
       "name": "spec-review",
-      "version": "3",
+      "version": "4",
       "files": [
         "REVIEW-FILE-FORMAT.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "spec-test",
-      "version": "4",
+      "version": "6",
       "files": [
         "RUN-BRIEF.md",
         "SKILL.md",
@@ -233,7 +267,7 @@
     },
     {
       "name": "tdd",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "mocking.md",
@@ -242,19 +276,8 @@
       ]
     },
     {
-      "name": "teach",
-      "version": "1",
-      "files": [
-        "LEARNING-RECORD-FORMAT.md",
-        "MISSION-FORMAT.md",
-        "RESOURCES-FORMAT.md",
-        "SKILL.md",
-        "agents/openai.yaml"
-      ]
-    },
-    {
       "name": "to-questionnaire",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -262,42 +285,46 @@
     },
     {
       "name": "to-spec",
-      "version": "3",
+      "version": "5",
       "files": [
         "INTERACTION-TEMPLATE.md",
         "SKILL.md",
         "SPEC-RULES.md",
-        "SPEC-TEMPLATE.md"
+        "SPEC-TEMPLATE.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "to-tickets",
-      "version": "4",
+      "version": "6",
       "files": [
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "triage",
-      "version": "4",
+      "version": "5",
       "files": [
         "IDEA-FORMAT.md",
         "OUT-OF-SCOPE.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "user-docs",
-      "version": "3",
+      "version": "5",
       "files": [
         "AUDIENCES.md",
         "DOC-TEMPLATE.md",
-        "SKILL.md"
+        "SKILL.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "wait-what",
-      "version": "1",
+      "version": "2",
       "files": [
         "SKILL.md",
         "agents/openai.yaml"
@@ -305,19 +332,20 @@
     },
     {
       "name": "wayfinder",
-      "version": "4",
+      "version": "7",
       "files": [
         "CATCH-UP.md",
         "FILING.md",
         "MAP-FORMAT.md",
         "SKILL.md",
         "STATE.md",
-        "TICKET-FORMAT.md"
+        "TICKET-FORMAT.md",
+        "agents/openai.yaml"
       ]
     },
     {
       "name": "wizard",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL.md",
         "template.sh",
@@ -326,7 +354,7 @@
     },
     {
       "name": "writing-for-agents",
-      "version": "2",
+      "version": "3",
       "files": [
         "SKILL-MECHANICS.md",
         "SKILL.md",

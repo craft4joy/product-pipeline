@@ -99,13 +99,17 @@ Two kinds of content: decisions and facts.
 **Facts**
 
 - One `### Facts` heading per Answer, one bullet per fact
-- Each bullet names its source: a link (research findings, baseline, code), or `stated by <who>, <date>`
+- Each bullet names its source: a link (research findings, tech-documentation, code), or `stated by <who>, <date>`
 - A fact gets no id and no `reasons.md` entry
 - A fact stated by the PM stands as stated, with its source as written; no further verification is added to it
 - No-reason marker: a decision whose reason the PM did not give after the ask carries one marker bullet here, in its owning Answer: `- D-{n}: no reason recorded — {cause}, {YYYY-MM-DD}`, one bullet per such id, written on resolving; found by grepping `no reason recorded`
   - Cause `declined` — only when the PM explicitly declined to give a reason
   - Cause `none given when asked` — silence, or another answer after the ask; a bare `yes` counts here, never as `declined`; a taken-over decision still without a reason at resolving counts here too — the PM was asked for its original reason in that session
   - The marker is not a product fact: it gets no `reasons.md` entry and no registry line, and it is never rendered in the spec
+  - The id is the decision's own, with or without an entry: it is what the changelog line, the review row, the trace comment and the spec tag name
+  - Optional second half, only when needed: `· topics: interaction` when the Answer describes navigation, an element or a screen state (the topic an entry would carry); and an indented `Consequences:` sub-bullet with the fields of an entry's `Consequences:` (`Reversible`, `Reach`, `For whoever builds`; `../domain-modeling/REASONS-FORMAT.md`)
+- Answered from the record: a decision the PM did not have to decide because the record already held the answer carries `- D-{n}: answered from the record — {source: reasons entry, rule or tech-documentation}`; status.py counts these and the decisions per feature
+- Exception without a reason: `- D-{n}: deviates from rules/<file>.md#<section> — PM: "{word}", {date}` ([../domain-modeling/RULE-FORMAT.md](../domain-modeling/RULE-FORMAT.md), "Exception without a reason")
 - A wrong fact is corrected by a new decision ticket (`Type: research` or `task`) whose Facts bullet starts with `Corrects <NN>:`, `<NN>` the decision ticket that held the wrong one; the newest holds
 - A glossary-only decision ticket: one Facts bullet per term set or changed, source `GLOSSARY.md`
 
@@ -114,7 +118,7 @@ Two kinds of content: decisions and facts.
 - An Answer of facts only is complete: no ids, no `reasons.md` entry
 - An Answer is not rewritten later; a reversal is a new decision ticket whose decision supersedes the old one
 - Supersession changes only the header lines — the old decision ticket's `Superseded by:` mapping, the new decision ticket's `Supersedes:` claim — and, where entries exist, the entry meta and heading; the Answer stays byte-for-byte as written
-- A superseded decision in a frozen feature gets no header line here or anywhere in that feature ([STATE.md](STATE.md), "A frozen feature"); the claim stands qualified on the superseding decision ticket
+- A superseded decision in a frozen feature gets no header line here or anywhere in that feature ([STATE.md](STATE.md), "The frozen rule"); the claim stands qualified on the superseding decision ticket
 
 ## Frontier
 
@@ -122,10 +126,21 @@ The frontier is every decision ticket with `Status: open` whose `Blocked by:` ar
 
 ## Claim and resolve
 
-A status write that crosses a band moves the file in the same operation: `open`/`claimed` sit in `tickets/open/`, `resolved`/`out-of-scope` in `tickets/closed/`. On a move, recompute every inbound markdown relative link pointing at the file — the map's Decisions so far line included — and the file's own outbound relative links for its new location. A band folder is created when its first ticket enters it and removed when its last ticket leaves it.
+A status write that crosses a band moves the file in the same operation: `open`/`claimed` sit in `tickets/open/`, `resolved`/`out-of-scope` in `tickets/closed/`. The move and its link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves".
 
 - Claim: set `Status: claimed` and save, before any work; the file does not move — `open` and `claimed` share `tickets/open/`
+- A `claimed` decision ticket is not on the frontier and is left alone. One whose session ended without resolving it, or that the PM started by hand: ask the PM; their word sets it back to `open` (nobody works it) or leaves it `claimed` (the PM's own session works it)
 - Resolve: write the Answer (with a no-reason marker under `### Facts` for each decision still without a PM-given reason after the ask, per "Facts" above), write one `reasons.md` entry per decision with a PM-given reason (none for an Answer of facts only, none for a marked decision), set `Status: resolved` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the line to the map's Decisions so far, and move the file to `tickets/closed/` in the same operation
 - Supersede: in the same resolve, write this decision ticket's `Supersedes:` claim and, on the old decision ticket, its `Superseded by:` mapping; both lines stand even when the new decision has no entry; a frozen old feature's decision ticket is left untouched — its claim here stays qualified
 - Rule out of scope: set `Status: out-of-scope` and `Resolved:` to `date '+%Y-%m-%d %H:%M'` at this write moment, add the entry to the feature's `out-of-scope.md`, and move the file to `tickets/closed/` in the same operation
-- Fix-on-next-touch (D-11): a ticket reported as a band mismatch moves to its derived band, links recomputed, before other work on it
+
+## Implementation ticket lifecycle
+
+The one rule for an implementation ticket of the local tracker (`features/<band>/<ID>/implementation-ticket/<band>/NN-<slug>.md`; its template: [../to-tickets/SKILL.md](../to-tickets/SKILL.md)). `to-tickets`, `implement`, `implement-spec` and `setup-product-pipeline/issue-tracker-local.md` link here; none restates it.
+
+- `Status:` is `open`, `claimed` or `done`
+- **Mover**: the build session that sets the `Status:` moves the file in the same operation: `/implement-spec` for the tickets of its run, `/implement` for its one ticket. Subagents never write the status
+- Claim: set `Status: claimed` and save before any work, after re-reading the file; a ticket already `claimed` is left alone, so two sessions cannot take one. A claim does not move the file: `open` and `claimed` share `implementation-ticket/open/`
+- Close: when the work is merged and its checks pass, tick every acceptance box that holds (`- [x]`; one that does not hold stays unticked and the ticket stays open), set `Status: done` and move the file to `implementation-ticket/closed/`; band rules and link recomputation: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves"
+- Fix-on-next-touch: an implementation ticket reported as a band mismatch is moved to its derived band, links recomputed, by the next session that touches it, before other work
+- Whoever builds writes `## Decisions during the build`, `spec-test` writes `## Test deviations`; neither changes `Status:`

@@ -2,19 +2,15 @@
 
 How the pipeline skills should consume this repo's domain documentation.
 
-## Before exploring, read these
+## Before exploring
 
-- **`GLOSSARY.md`** at the repo root, or
-- **`GLOSSARY-MAP.md`** at the root if it exists: it points at one `GLOSSARY.md` per context (product part, or code repo), the shared root `GLOSSARY.md`, each repo's own glossary, and how the contexts relate. Read every one the topic touches.
-- **`rules/README.md`**: the index of product rules; then the rule files whose topic you are about to work in.
-- **`features/<band>/<ID>/reasons.md`**: the decisions of a feature, each with its reason; active entries only.
-- **`baseline/<product>/index.md`**, when the profile uses a baseline: what ships today.
+Read what the context lookup of the `domain-modeling` skill names, in its order (`CONTEXT-LOOKUP.md` in that skill's folder). It is the one owner of what is read and what to do with it; follow it before you ask the PM a question.
 
-The order, and what to do with what is found, is the context lookup of the `domain-modeling` skill; follow it rather than this list when you are about to ask the PM a question.
-
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs`) creates them lazily when terms, decisions or rules actually get resolved.
+If any file the lookup names doesn't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs`) creates them lazily when terms, decisions or rules actually get resolved.
 
 ## File structure
+
+With `docs.home: code-repo` in `pipeline.yaml`, `GLOSSARY.md`, `rules/` and `tech-documentation/` below sit in `docs/` of the `write-code.repo` checkout, not in the workspace root; with `workspace` they sit at the root as drawn.
 
 Single-context repo (most repos):
 
@@ -24,7 +20,7 @@ Single-context repo (most repos):
 ├── rules/
 │   ├── README.md
 │   └── billing.md
-├── baseline/                          ← optional
+├── tech-documentation/                ← optional
 │   └── billing/
 └── features/
     └── open/
@@ -38,7 +34,7 @@ Multi-context (`GLOSSARY-MAP.md` at the root, contexts are product parts):
 /
 ├── GLOSSARY-MAP.md
 ├── rules/                             ← product rules hold across contexts
-├── baseline/
+├── tech-documentation/
 │   ├── invoicing/
 │   └── subscriptions/
 └── glossary/

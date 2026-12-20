@@ -8,10 +8,10 @@ The rules every generated spec follows: the behaviour spec ([SPEC-TEMPLATE.md](S
 ## Records
 
 - Rendered from the records only; a section the records do not fill gets `_(nothing on record yet)_`, never invented content
-- Current state only: what holds now, stated as fact; no history of how it came about, no round ids, no decision ticket numbers
+- Current state only: what holds now, stated as fact; no history of how it came about, no decision ticket numbers
 - Decision ids are the one trace kept on a rule: a plain tag `(D-23)`, without a link
 - Reasons are not restated; the id leads to them
-- Glossary terms exactly as `GLOSSARY.md` defines them; no synonyms
+- Glossary terms exactly as `GLOSSARY.md` defines them; no synonyms; in copied fact or link wording a bare `ticket` naming a decision ticket becomes `decision ticket`
 - Affirmative sections hold what is built; every "not doing X" is in Out of Scope only
 
 ## Formatting
@@ -88,11 +88,12 @@ How much the spec carries. Home: the map's `Spec weight:` line ([../wayfinder/MA
 | `full` (default) | every section of the template; the interaction spec when the map requires one |
 | `light` | Goal, Glossary terms used, UI wording, Behaviour rules, Permissions, Acceptance scenarios, Out of Scope, Dependencies, Assumptions, Known gaps |
 
-- `light` is allowed only for a feature that is built first (`Order: build-first` on the map): the build shows screens and click paths
+- `light` only on the PM's word, for a feature whose screens and click paths the build shows
 - A light spec has no User stories, no Flows, no Prototypes section, and no interaction spec, whatever the map's `Interaction spec:` line says
 - A light spec says so in its header (SPEC-TEMPLATE.md)
+- A spec generated while decision tickets are open or claimed says so in its header: `Built from N of M decisions` (N settled, M every decision ticket of the feature), the open ones named; no line when none is open. A settled ticket is `resolved` or `out-of-scope`
 - Every other rule of this file holds for a light spec too: ranking, boundary, language, at least one acceptance scenario per behaviour rule
-- Always `full`, also when built first; a feature that changes:
+- Always `full`, whatever the map says; a feature that changes:
   - money charged or paid
   - who can see or do what
   - existing data: moved, converted or deleted

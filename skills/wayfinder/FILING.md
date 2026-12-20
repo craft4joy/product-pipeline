@@ -1,6 +1,6 @@
 # Filing findings as decision tickets
 
-How a skill that finds something puts it on a feature's map. The single definition; `check`, `spec-review`, `collect`, `spec-test`, `triage` and the write-code skill `code-review` all use this one. The PM's own filing through `wayfinder` is in [SKILL.md](SKILL.md), "File items"; this file adds only what a filing skill does differently from the PM.
+How a skill that finds something puts it on a feature's map. The single definition; `check`, `spec-review`, `collect`, `spec-test`, `triage` and the write-code skill `code-review` all use this one. The PM's own filing through `wayfinder` ([SKILL.md](SKILL.md), "File items") links steps 3 to 5 here; its `Origin:` is `pm`.
 
 ## Origins
 
@@ -16,14 +16,14 @@ How a skill that finds something puts it on a feature's map. The single definiti
 
 ## Steps
 
-1. **Frozen?** The map has a `Frozen:` line → file nothing; report the findings in the conversation and offer a new idea linked to the feature ([STATE.md](STATE.md), "A frozen feature")
+1. **Frozen?** The map has a `Frozen:` line → the one frozen question ([STATE.md](STATE.md), "The frozen rule"); without a yes, file nothing and report the findings in the conversation
 2. **Requester.** The PM named who asked → `Requested by: <name> · <date>` on every decision ticket of the request ([TICKET-FORMAT.md](TICKET-FORMAT.md)); nobody named → no line, and no one is asked. A run with no findings files nothing
 3. **State.** `State:` is the map's `State:` of this moment, in the profile's own state names
 4. **Decision tickets.** One per finding, in [TICKET-FORMAT.md](TICKET-FORMAT.md):
-   - Number: next free `NN` across `tickets/open/` and `tickets/closed/`
+   - Number: next free `NN` across `tickets/open/` and `tickets/closed/`, listed again just before the file is created; created without overwriting an existing file
    - `Origin:` from the table
    - `State:` from step 3; `Requested by:` from step 2 when there is one
-   - `Type:` `grilling`; `research` when the finding waits on a fact; `task` when it is a repair with nothing to decide
+   - `Type:` `grilling`; `research` when the finding waits on a fact; `task` when work must happen before the question can be decided; a certain fix is never filed, [../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md) fixes it in the run
    - `Driver:` `HITL`; `AFK` for `research`
    - `Status: open` — created in `tickets/open/`
    - `## Question`: the finding as one question the PM can answer

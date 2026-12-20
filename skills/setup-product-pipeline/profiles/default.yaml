@@ -1,7 +1,7 @@
-# Default profile. Copy to pipeline.yaml at the root of this folder, or let /setup-product-pipeline write it.
+# Default profile. For: a team with a delivery stage after the spec and no outside accounts needed (local tracker, no wiki). Copy to pipeline.yaml at the root of this folder, or let /setup-product-pipeline write it.
 # Keys: ../../pipeline-rules/PROFILE.md
 
-# fixed states, not configurable: idea, backlog, selected, specification, review, finished
+# fixed feature states, not configurable: specification, review, finished
 downstream: [delivery, approval, released]
 
 tracking-from: review        # from here on a resolved decision ticket is due in the changelog
@@ -12,12 +12,12 @@ gates: {}
 
 target-types: {}
 
-grilling: frontier           # or one-at-a-time
 deferred-outcome: new idea
 
 issue-tracker: local         # local / github / gitlab / jira / other
 publish: { spec-issue: off, wiki: off }   # wiki on: Confluence or other, details in docs/agents/publish.md
-baseline: { use: off, kept-current-by: spec }
+tech-documentation: { use: off, kept-current-by: spec }
+docs: { home: workspace, kept-current-by: pm }
 
 write-code: off
 

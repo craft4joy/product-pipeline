@@ -25,6 +25,7 @@ Date: <YYYY-MM-DD>
 ```
 
 - Every step detects its own done-state ("if `x.md` does not exist yet, create it from …"), so running a migration twice changes nothing the second time.
-- Every step is scripted: a script of the same name next to the file, `migrations/<plugin-version>-<slug>.sh`, named in Steps. There are no prose-only migration steps (F-03 D-14; the workspace `rules/release.md` as amended by F-03 is authoritative).
+- Every step is scripted: a script of the same name next to the file, `migrations/<plugin-version>-<slug>.sh`, named in Steps. There are no prose-only migration steps (F-03 D-14; every migration, 0.3.1 included, has its script; the workspace `rules/release.md` as amended by F-03 is authoritative).
+- A removed or renamed profile key or ticket header (`baseline:`, `default-order`, `Order:`) is ignored silently: no migration step writes it away and no `status` note names it (F-11 D-26, D-21). A migration may write a new key, never keep a dead one alive
 - A migration changes where content lives, never what it says: no decision, reason or spec text is rewritten.
 - `skills/pipeline-rules/LAYOUT.md` is changed in the same change that adds a migration.

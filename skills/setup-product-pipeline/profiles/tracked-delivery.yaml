@@ -1,3 +1,7 @@
+# For: a larger team. Outside accounts needed: a Confluence or other wiki account (publish.wiki: on) and
+# the tracker account named below (GitHub with `gh`, GitLab, Jira or other).
+# A preset, not a complete file: setup adds the settings it omits (user-docs, pipeline-version).
+# The target-types, gates and wiki values are examples; they are asked again, never copied into a real profile.
 # Example of a larger team: several PMs, a dev team that builds in stages, a tracker and a wiki,
 # a rollout and a monitoring phase after release. Post-release feedback still changes the spec,
 # because the handover sits at the end.
@@ -17,12 +21,12 @@ target-types:
   product-part: { route: tagged-backlog, values: [billing, scheduling, reporting] }
   feature:      { route: existing-feature }
 
-grilling: frontier
 deferred-outcome: new idea
 
-issue-tracker: other         # described in docs/agents/issue-tracker.md
-publish: { spec-issue: on, wiki: on }
-baseline: { use: on, kept-current-by: spec }
+issue-tracker: github        # example; setup asks which tracker
+publish: { spec-issue: on, wiki: on }   # needs a wiki account
+tech-documentation: { use: on, kept-current-by: spec }
+docs: { home: workspace, kept-current-by: pm }
 
 write-code: off
 

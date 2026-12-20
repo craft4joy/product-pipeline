@@ -17,7 +17,7 @@ Three hand-overs follow from that, and the pipeline is built around them:
 |---|---|---|
 | Review | PM → peer PMs, stakeholders | remarks anchored in the spec, answered from the recorded decisions first; open ones become decision tickets |
 | Build | PM → whoever builds | a finished spec, implementation tickets cut from it, tracked changes with a changelog from then on |
-| Truth | spec → code | the truth handover: the spec is frozen, the code is the source of truth, the baseline describes it |
+| Truth | spec → code | the truth handover: the spec is frozen, the code is the source of truth, the tech-documentation describes it |
 
 ## The promise
 
@@ -27,7 +27,7 @@ Until a feature is built, anyone can answer three questions without asking aroun
 2. **What is the reason it behaves that way?** → `reasons.md` for a decision with a PM-given reason; a decision without one stands in its Answer with its no-reason marker (see Core rules below)
 3. **What changed when?** → the feature's changelog, each change linked to where it was decided
 
-After the feature is built, the code answers the first question, and the baseline describes it.
+After the feature is built, the code answers the first question, and the tech-documentation describes it.
 
 ## Two layers
 
@@ -61,10 +61,12 @@ flowchart LR
 
 ## Primitives
 
+Definitions live in [docs/GLOSSARY.md](docs/GLOSSARY.md); the table says only what rule each primitive carries.
+
 | Primitive | Rule |
 |---|---|
-| Idea | a wish or problem before any feature exists; one file; carries demand, scope and targets |
-| Backlog | the ranked list of ready ideas |
+| Idea | one file; carries demand, scope and targets |
+| Backlog | ranked; holds ready ideas only |
 | Scope and target | an idea or feature is general, or specific to targets; target types (customer, product part, ...) come from the profile |
 | Feature | the unit of work; one folder; files in git |
 | Map | the feature's index: destination, notes, decisions so far, what is not yet specified |
@@ -77,16 +79,16 @@ flowchart LR
 | Lifecycle | fixed states up to `finished`; after it one downstream phase whose states come from the profile |
 | Markers | `tracking-from`, `build-state`, `truth-handover`: three points the profile places on the lifecycle |
 | Truth handover | the spec is the source of truth until here; the code from here on |
-| Implementation ticket | a slice of build work, cut from the finished spec |
+| Implementation ticket | cut from the finished spec |
 | Collector | a read-only source of decision tickets: review comments, decisions made while building, test deviations |
 | Product rule | a reason that holds across features, promoted from decisions |
-| Baseline | optional: what ships today, every fact with its source |
-| Context lookup | what is read before any question is asked: glossary, rules, this feature, its ideas, related features, baseline |
+| Tech-documentation | optional; every fact has its source |
+| Context lookup | what is read before any question is asked: glossary, rules, this feature, its ideas, related features, tech-documentation |
 | Status | derived from the files; never written by hand |
 
 ## Core rules
 
-The ten core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/pipeline-rules/SKILL.md) — and are linked there, not restated here.
+The nine core rules live in one home — [skills/pipeline-rules/SKILL.md](skills/pipeline-rules/SKILL.md) — and are linked there, not restated here.
 
 ## How one change travels
 
@@ -107,7 +109,7 @@ flowchart LR
 |---|---|---|
 | before `finished` | the records; the spec renders them | a decision ticket |
 | `finished` up to the handover | the spec; the build is tested against it | spec is right → fix the build; build is right → decision ticket |
-| after the handover | the code; the baseline describes it | a new idea linked to the frozen feature |
+| after the handover | the code; the tech-documentation describes it | a new idea linked to the frozen feature |
 
 - Reason for the handover: one feature's spec cannot stay true once other features change the same behaviour; only the code can
 
@@ -117,7 +119,7 @@ flowchart LR
 flowchart LR
     G["grilling, feature N"] --> D["reasons.md<br/>reason + topics + targets"]
     D -->|holds generally| R["rules/"]
-    D -->|truth handover| BL["baseline/"]
+    D -->|truth handover| BL["tech-documentation/"]
     R --> LK["context lookup"]
     D --> LK
     BL --> LK
@@ -129,11 +131,16 @@ flowchart LR
 
 - The pipeline is made for the case where others build; it reads code (to check the build against the spec) and does not write it
 - So that the same harness also serves a project where one person specifies and builds (a solo or private project), writing code is a profile choice, `write-code`, off by default; on lets the write-code skills run
-- One skill, `auto-build`, can drive the chain from spec to tested build: its spec half first, then the move to build, tickets, implementation and the spec test
+- One skill, `auto-build`, can drive the chain from spec to tested build: the spec half first, then the moves to finished and build (each with its checks), tickets, implementation and the spec test
 - Its spec half is the one named exception to write-code skills running only in the build state
 - In both modes the spec stays the source of truth until the handover, and a build never changes behaviour without a decision record
+
+## Permanent knowledge
+
+- What outlives a feature (tech-documentation or product spec, product rules, glossary, coding standards, the concept) is permanent; feature specs and tickets are temporary ([LAYOUT.md](skills/pipeline-rules/LAYOUT.md))
+- The profile key `docs` says where permanent knowledge lives (`docs/` of the code repo, or the workspace) and who keeps it current (the builder or the PM)
 
 ## Where the skills come from
 
 - Grilling, the map, triage and most of the other skills come from [mattpocock/skills](https://github.com/mattpocock/skills), copied in verbatim or adapted: [UPSTREAM.md](UPSTREAM.md)
-- The spec that stays true, rounds, reasons, checks, collectors and the baseline come from a product team's own harness
+- The spec that stays true, reasons, checks, collectors and the tech-documentation come from a product team's own harness

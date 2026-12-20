@@ -15,9 +15,8 @@
 
 ## When it is written
 
-- Only when the map says `Interaction spec: required` ([../wayfinder/MAP-FORMAT.md](../wayfinder/MAP-FORMAT.md)) and the spec weight is `full`
+- When SPEC-RULES.md, "Interaction spec" and "Spec weight", say so
 - Otherwise no file and no placeholder; a decision with the topic `interaction` is then rendered in the behaviour spec like any other
-- A file the map no longer calls for is deleted by `to-spec` in the same run
 
 ## One file or several
 
@@ -73,7 +72,7 @@ Behaviour rules: [<ID>-spec.md](<ID>-spec.md). This file shows how a user meets 
 
 | Section | Source | Rule |
 |---|---|---|
-| Header | map: id, title, `Frozen:` | the same header and the same timestamp string as the spec of this run, reused with no second clock read ([SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), "Spec timestamp"); then the line that links the behaviour spec |
+| Header | map: id, title, `Frozen:` | the header of the spec of this run, the frozen one included, with its timestamp string ([SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), "Spec timestamp"); then the line that links the behaviour spec |
 | Navigation | Answers of active decisions with the topic `interaction` | every way in: menu, link, notification, direct address; who is kept out refers to the permission rule by id |
 | Screen states | the same | all four fixed rows, per screen, plus one row per state of its own that an Answer names; a state the records rule out reads `not applicable: <as the Answer says>`; a state no decision covers gets `_(nothing on record yet)_` |
 | Click-through | the same | one heading per element a user can act on, named by its label; one row per action; labels as the glossary and the Answers give them |
@@ -81,7 +80,7 @@ Behaviour rules: [<ID>-spec.md](<ID>-spec.md). This file shows how a user meets 
 | Prototypes | `prototypes/`, as linked under Assets in the resolved decision tickets | only those that show this page; left out when none |
 
 - `realises D-n`: the behaviour rule this line puts in front of the user; read from the Answer where it names one, never guessed
-- The topic is read from the decision's `reasons.md` entry; a decision without an entry has none: a decision with a no-reason marker is rendered in the behaviour spec normally, with no finding; one with no marker is rendered there and named in `to-spec`'s findings
+- The topic is read from the decision's `reasons.md` entry, or from the `topics: interaction` part of its no-reason marker; a decision with neither has no topic and is a behaviour rule: a marked one is rendered in the behaviour spec normally, with no finding; one with no marker is rendered there and named in `to-spec`'s findings
 - Out of scope, dependencies, assumptions and known gaps are in the behaviour spec only
 
 ## What a good line looks like

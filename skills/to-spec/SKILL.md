@@ -1,75 +1,66 @@
 ---
 name: to-spec
-description: "Regenerate a feature's spec, its interaction spec when the map requires one, and its changelog entry when due, from the records: no interview, just synthesis of what is already decided."
-disable-model-invocation: true
+description: "Regenerate a feature's spec, its interaction spec when the map requires one, and its changelog entry when due, from the records: no interview, just synthesis of what is already decided. Use when the user wants the spec written or refreshed after decisions changed."
 argument-hint: '[F-12]'
 ---
 
-This skill takes a feature's records and produces its spec. Do NOT interview the user; just synthesize what is on record. The conversation is not a source: something said but not recorded is not in the spec.
+This skill takes a feature's records and produces its spec. Do NOT interview the user; just synthesize what is on record. The conversation is not a source: something said but not recorded is not in the spec. The one exception: a changelog line the rules require and the records lack (step 6).
 
-Invoked with a feature id: `/to-spec F-12`.
+Invoked with a feature id: `/to-spec F-12`; any text after the id is not a source and is not read as a decision. No id: [../pipeline-rules/SKILL-RULES.md](../pipeline-rules/SKILL-RULES.md), "Which feature is meant". An id with no folder `features/<band>/<ID>/` → name the id, say nothing was written, stop.
 
 ```mermaid
 flowchart LR
-    R["records"] --> S["spec, and interaction spec when required,<br/>regenerated in full"]
-    S --> Q{"due resolved decision tickets newer<br/>than the previous spec, and a change<br/>or a requester to show?"}
+    R["records"] --> F{"frozen?"}
+    F -->|"yes, no yes to the frozen question"| X["stop"]
+    F -->|"no, or yes"| S["spec, and interaction spec when required,<br/>regenerated in full"]
+    S --> Q{"changelog due?"}
     Q -->|yes| C["changelog entry"]
-    Q -->|no| P
-    C --> P{"profile: publish on?"}
-    P -->|yes| N["nudge /publish"]
+    Q -->|no| K
+    C --> K["check quality, findings filed"]
+    K --> N["next step"]
 ```
 
 ## Process
 
 1. **Check the feature.** Read the profile ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md)) and the map.
    - No map → say that `/wayfinder` charts one, and stop
-   - A `Frozen:` line and the frozen header already on the spec and on every interaction spec file the map requires → refuse: the spec is history, the code is the source of truth; a wish is a new idea ([../wayfinder/STATE.md](../wayfinder/STATE.md), "A frozen feature")
-   - A `Frozen:` line and the frozen header missing on the spec or on a required interaction spec file → the one last run: regenerate with the frozen header, write no changelog entry
-   - `Spec weight:` and `Interaction spec:` on the map decide what is written: [SPEC-RULES.md](SPEC-RULES.md), "Spec weight" and "Interaction spec"; `light` where it is not allowed → write `full` and name the cause in one line
+   - `Frozen:` line, frozen header on the spec and on every required interaction spec file → ask the one frozen question ([../wayfinder/STATE.md](../wayfinder/STATE.md), "The frozen rule"); no yes → stop; yes → regenerate and record the override; the changelog follows step 5 as for any run
+   - `Frozen:` line, frozen header missing on the spec or on a required interaction spec file → the one last run: regenerate with the frozen header, write no changelog entry
+   - `Spec weight:` and `Interaction spec:` decide what is written: [SPEC-RULES.md](SPEC-RULES.md), "Spec weight" and "Interaction spec"
 
-2. **Read the records.** Use the project's domain glossary vocabulary throughout the spec, and respect the product rules in the area you're touching.
-   - `map.md`: Destination, header lines
+2. **Keep the previous files.** Read the `Generated` stamp of the previous spec and keep the previous text of the spec and of each interaction spec file. They are compared in step 6, never used as a source. No previous spec → no stamp.
+
+3. **Read the records.** These are the only sources:
+   - `map.md`: Destination and header lines; not Notes
    - `reasons.md`: the active entries; a superseded entry is read only to name what a decision replaced
-   - Decision tickets with `Status: resolved`: in each Answer, the parts whose decision id is active, the parts whose id has no `reasons.md` entry and is superseded by none (superseded determination per "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)), and the `### Facts` bullets; a fact with a later `Corrects <NN>:` bullet is read in its newest form ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Answer"). No-reason marker bullets (per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts") are read only to tell a marked decision from an unmarked one; they are not facts and are never rendered
-   - A decision ticket with `Status: out-of-scope`: only an Answer part whose decision id is active (a known gap, tagged `· known gap`)
+   - Decision tickets with `Status: resolved`: the Answer parts with an active decision id, and the `### Facts` bullets
+     - Which id is active: "Superseding" in [../domain-modeling/REASONS-FORMAT.md](../domain-modeling/REASONS-FORMAT.md) and "Header lines" in [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md)
+     - A fact with a later `Corrects <NN>:` bullet is read in its newest form
+     - A no-reason marker bullet tells a marked decision from an unmarked one; it is never rendered ([../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts")
+   - Decision tickets with `Status: out-of-scope`: only an Answer part with an active decision id (a known gap, tagged `· known gap`)
    - `out-of-scope.md`: every entry
-   - `GLOSSARY.md`, and the rule files of the decisions' topics, found as the context lookup does ([../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md))
-   - `rules/spec.md`, when the repo has it: the team's own spec rules, read on every run (SPEC-RULES.md, "Team rules")
-   - Not read as a source: open or claimed decision tickets, Not yet specified, `material/`, the previous spec
+   - `GLOSSARY.md`, and the rule files of the decisions' topics, found as [../domain-modeling/CONTEXT-LOOKUP.md](../domain-modeling/CONTEXT-LOOKUP.md) finds them; its other tiers are not sources here
+   - `rules/spec.md`, when the repo has it: read on every run (SPEC-RULES.md, "Team rules")
+   - Not sources: open or claimed decision tickets (only counted for the header line), Not yet specified, `material/`, the map's Notes, the previous spec
+   - Then test the weight: a decision that touches the always-`full` list of SPEC-RULES.md, "Spec weight", and a map saying `light` → write `full`, name the cause in one line
 
-3. **Check the records against each other.** Nothing is settled here; each finding is named in the report with the way to settle it.
-   - Two active decisions that contradict each other
-   - An active decision against a rule, without a `Deviates:` line
-   - A term used against the glossary
-   - An Answer part with a decision that has no `reasons.md` entry and no no-reason marker (per [../wayfinder/TICKET-FORMAT.md](../wayfinder/TICKET-FORMAT.md), "Facts"; its reason is missing); it is rendered all the same. A marked decision renders normally, id tag included, with no finding, no Known gaps entry (unless tagged `· known gap`) and no marker text in the spec
-   - A team rule in `rules/spec.md` that asks for content the records do not hold
-   - A decision with the topic `interaction` while the map does not say `Interaction spec: required`, or that line without any such decision
-   - Way to settle: a decision ticket, through `/wayfinder <ID>`
-
-4. **Write the spec** to `features/<band>/<ID>/<ID>-spec.md`, using [SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), by the rules of [SPEC-RULES.md](SPEC-RULES.md) and of the team's `rules/spec.md`. Regenerate the whole file on every run; a section is never patched, by this skill or by hand.
-   - The header's `Generated` stamp is `date '+%Y-%m-%d %H:%M'` at this write moment (SPEC-TEMPLATE.md, "Spec timestamp")
+4. **Write the spec** to `features/<band>/<ID>/<ID>-spec.md`, by [SPEC-TEMPLATE.md](SPEC-TEMPLATE.md), [SPEC-RULES.md](SPEC-RULES.md) and the team's `rules/spec.md`. Regenerate the whole file; a section is never patched.
+   - The `Generated` stamp: SPEC-TEMPLATE.md, "Spec timestamp"
    - Decisions become Behaviour rules; facts appear under Assumptions only
-   - In copied fact or link wording, expand a bare `ticket` naming a decision ticket to `decision ticket`
-   - **Interaction spec**, when the map says `Interaction spec: required` and the weight is `full`: write `features/<band>/<ID>/<ID>-interaction.md`, or one file per page, using [INTERACTION-TEMPLATE.md](INTERACTION-TEMPLATE.md)
-     - From the active decisions with the topic `interaction`; in the same run, regenerated in full, with the same timestamp string as the spec, reused exactly with no second clock read
-     - On the one last run of a frozen feature it gets the same frozen header
-     - An interaction spec file the map no longer calls for is deleted
-   - Keep the previous text of the spec and of the interaction spec for step 5: it is compared, never used as a source
+   - Open or claimed decision tickets → the header line `Built from N of M decisions` (SPEC-RULES.md)
+   - **Interaction spec**, when the map says `Interaction spec: required` and the weight is `full`: one file, or one file per page, `features/<band>/<ID>/<ID>-interaction.md`, by [INTERACTION-TEMPLATE.md](INTERACTION-TEMPLATE.md), in this run
+   - A file the map no longer calls for is deleted
+   - Check what was written: each file exists, its first lines hold the header and the stamp, and no file the map does not call for is left. A failure stops the run and the report names it
 
-5. **Write the changelog entry**, when due. [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md) decides when and defines the entry. One entry per run.
-   - Read the `Generated` stamp of the previous spec before step 4 overwrites it; no previous spec → no stamp to compare with
-   - Candidates: every decision ticket with `Status: resolved` or `out-of-scope` whose `Resolved:` stamp is later than that stamp, all of them when there is no previous spec
-   - Due: its `State:` is at or past `tracking-from`, or it has a `Requested by:` line; not due → left out, and never a candidate again
-   - Previous text of the spec and the interaction spec against the new text: nothing changed and no due candidate has a requester → write no entry
-   - A due candidate with a requester that changed nothing → the line `No change to the spec: <decision ticket name> — requested by <name>, <date>`
-   - Heading: the `Generated` stamp of this run, exactly as in the spec header, plus ` — requested by <names>` (every distinct requester once, comma-separated) when any candidate has a `Requested by:` line
-   - Lines come from the candidates, in the kinds that file lists: each decision of theirs in `reasons.md` (new behaviour; the old one from the entry it supersedes), each `out-of-scope.md` entry they are the source of (`Removed:` when the previous spec held it, else `Ruled out:`), each glossary change that altered the spec's wording
-   - A line from a decision ticket with `Requested by:` ends with `— requested by <name>, <date>`
-   - `Reversible`, `Reach`, `For whoever builds`: which are required is read from the feature's state now; merged per entry from the `Consequences:` lines of the covered decisions, as that file says
-   - Required and not on record, also for a run with no applied decision → ask the PM for exactly what is missing, the one question this skill asks
+5. **Write the changelog entry**, when due: [../pipeline-rules/CHANGELOG-RULES.md](../pipeline-rules/CHANGELOG-RULES.md) says when, which candidates and how. One entry per run, compared against the files kept in step 2.
    - Create `CHANGELOG.md` lazily, with the heading `# Changelog — <ID>`
+   - A line the rules require is not on record → ask the PM for exactly what is missing; this is the one question the skill asks
+   - Check what was written: the entry heading holds the spec's stamp and every candidate has its line. A failure stops the run and the report names it
 
-6. **Present.** Show the spec, the interaction spec, the new changelog entry, and the findings of step 3.
-   - A change is wanted → it is a decision ticket: `/wayfinder <ID>` files it, `/grill-with-docs <ID>` resolves it, then this skill runs again
-   - The profile's `publish` has `spec-issue` or `wiki` on → nudge `/publish <ID>`
-   - Otherwise stop; the file is the result
+6. **Check the result.** Run `check quality <ID>` through the Skill tool, in a fresh read-only sub-agent ([../check/SKILL.md](../check/SKILL.md), "Fresh reader"). It files its findings as decision tickets; the run stops there ([../pipeline-rules/FINDINGS.md](../pipeline-rules/FINDINGS.md)). Decisions with no `reasons.md` entry and no marker are rendered and named in the report.
+
+7. **Present.** Show the spec, the interaction spec, the changelog entry and the filed decision tickets by number and title. Name the weight cause of step 3 here. A change wanted is a decision ticket: `/wayfinder <ID>` files it, `/grill-with-docs <ID>` resolves it.
+
+## Next step
+
+End with the next step: [../pipeline-rules/SKILL.md](../pipeline-rules/SKILL.md), "Next step". A stop ends with it too.
