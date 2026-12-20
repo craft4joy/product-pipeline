@@ -134,7 +134,7 @@ User invokes with a feature id. A decision ticket is **optional**: without one, 
 3. Resolve it as its `Type:` names. **Zoom as needed**: read any related or resolved decision ticket on demand; call the Skill tool for whichever skills the `## Notes` block names (one the Skill tool cannot call, for example a skill outside this plugin: read its SKILL.md and follow it).
 4. Record the resolution:
    - Call the Skill tool with "domain-modeling": it writes the Answer and the `reasons.md` entries
-   - Set `Status: resolved`; add the line under the map's `## Decisions so far` heading; move the ticket to `tickets/closed/` in the same operation, recomputing links to it (the Decisions line included)
+   - Set `Status: resolved`; add the line under the map's `## Decisions so far` heading; move the decision ticket to `tickets/closed/` in the same operation, recomputing links to it (the Decisions line included)
 5. Add newly-surfaced decision tickets (create, then wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified**.
    - If the answer reveals that a decision ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route.
    - If the decision invalidates other parts of the map, update those decision tickets, or rule them out of scope.

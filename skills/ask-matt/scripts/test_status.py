@@ -1344,11 +1344,7 @@ def test_move_checks():
     with open(f / "map.md", "a", encoding="utf-8") as fh:
         fh.write("\n- 2026-12-19: promotion pass: 0 candidates\n")
     check("move: a promotion pass line on the map satisfies the check", "no-promotion-pass" not in run(root, "move", "F-12", "released"))
-    check("move: no rules/ in the workspace, no process-rule checks", "version-bump" not in rel, rel)
-    put(root / "rules" / "release.md", "# Release\n")
-    put(root / "rules" / "pipeline-change.md", "# Change\n")
-    rel2 = run(root, "move", "F-12", "released")
-    check("move: a workspace with release.md asks about the version bump", "version-bump" in rel2 and "the PM answers" in rel2, rel2)
+    check("move: the shipped status.py holds no maintainer check (D-29)", "version-bump" not in rel and "five-checks" not in rel, rel)
     st = run(root, "F-12")
     check("status: decisions are counted per feature", "decisions: " in st and "answered from the record" in st, st)
     check("move: a frozen feature is checked by the frozen rule, not here", "all checks passed" in run(root, "move", "F-7", "released"))
@@ -1517,12 +1513,6 @@ def test_record_checks():
     put(f / "implementation-ticket/open/01-a.md", "# 01: A\n\nBlocked by: none\nStatus: open\nSpec rules: D-1\n")
     out = run(root, "move", "F-12", "delivery")
     check("record: a startable ticket passes both", "blocked-tickets" not in out and "no-startable-ticket" not in out, out)
-    # five checks only in a workspace with rules/pipeline-change.md
-    check("record: no five-checks reminder without rules/pipeline-change.md", "five-checks" not in out, out)
-    put(root / "rules/pipeline-change.md", "# Pipeline change\n")
-    check("record: five-checks reminds when the validate record is short", "five-checks" in run(root, "move", "F-12", "delivery"))
-    put(f / "material/validate-2026-12-14.md", "# Validate\n\n" + "".join(f"- Check {i} ok\n" for i in range(5)))
-    check("record: five lines pass", "five-checks" not in run(root, "move", "F-12", "delivery"))
 
 
 def main():

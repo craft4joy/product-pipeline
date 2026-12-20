@@ -100,7 +100,7 @@ Existing files, one rule: identical to what would be written, skip; different, s
 
 ### Domain docs
 
-[one line: "single-context", "multi-context" or "multi-repo"]. See `docs/agents/domain.md` and `GLOSSARY.md`. [Multi-context and multi-repo only: and `GLOSSARY-MAP.md`.]
+[one line: "single-context", "multi-context" or "multi-repo"]. See `docs/agents/domain.md`; the glossary, rules and tech-documentation are at the docs home (`pipeline.yaml`, `docs.home`). [Multi-context and multi-repo only: and `GLOSSARY-MAP.md`.]
 
 ### Code repos
 

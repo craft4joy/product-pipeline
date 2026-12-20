@@ -10,6 +10,8 @@ If any file the lookup names doesn't exist, **proceed silently**. Don't flag the
 
 ## File structure
 
+With `docs.home: code-repo` in `pipeline.yaml`, `GLOSSARY.md`, `rules/` and `tech-documentation/` below sit in `docs/` of the `write-code.repo` checkout, not in the workspace root; with `workspace` they sit at the root as drawn.
+
 Single-context repo (most repos):
 
 ```

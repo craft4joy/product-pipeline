@@ -6,7 +6,7 @@ CLAUDE.md                       rules for every session; setup adds its `## Agen
 repos/                          optional: code checkouts, git-ignored
 opencode.jsonc                  OpenCode config: plugin entries
 pipeline.yaml                   the profile
-GLOSSARY.md                     terms only
+GLOSSARY.md                     terms only; at the docs home (`PROFILE.md`, "Docs")
 GLOSSARY-MAP.md                 only with several contexts: product parts, or one per code repo
 glossary/<context>/GLOSSARY.md  one per context of the map; for multi-repo <context> is the repo name
 repos.txt                       code repos: name, clone URL, branch; cloned by scripts/pull-repos.sh
@@ -16,7 +16,7 @@ scripts/                        install-deps.sh, pull-repos.sh; start.sh only wi
 ideas/open/NNNN-<slug>.md       one file per idea
 ideas/closed/NNNN-<slug>.md     one file per idea
 .out-of-scope/<concept>.md      declined concepts, with prior requests
-rules/<topic>.md                product rules across features, each with reason and sources
+rules/<topic>.md                product rules across features, each with reason and sources; at the docs home
 rules/spec.md                   optional: the team's own spec rules, see ../to-spec/SPEC-RULES.md
 tech-documentation/<product>/             optional: shipped behaviour, every fact with its source; with `tech-documentation.home: code-repo` it is `docs/tech-documentation/` in the code repo instead
 features/<band>/<ID>/            band from State: open/ before the truth-handover state, closed/ from it on
@@ -41,7 +41,7 @@ docs/agents/                    setup output, only the files the profile uses: i
 
 - Permanent: what outlives a feature and describes the product as it is. The product spec or tech-documentation, the product rules (`rules/`), the glossary, the coding standards, the concept. Its home is `docs.home` of the profile (`PROFILE.md`, "Docs"): `docs/` of the code repo or the workspace; whoever `docs.kept-current-by` names keeps it current
 - Temporary: the feature's own records and renderings. Feature specs, interaction specs, decision tickets and implementation tickets, maps, reasons and out-of-scope lists of a feature, test plans and runs, material. They are the means to a change and go stale on purpose once the feature is frozen
-- `rules/` stays one folder: rules on changing the pipeline are product rules where the product is the pipeline
+- `rules/` stays one folder, at the docs home with the glossary and the tech-documentation (`PROFILE.md`, "Docs", paths at the docs home): rules on changing the pipeline are product rules where the product is the pipeline
 
 ## Rules of the layout
 

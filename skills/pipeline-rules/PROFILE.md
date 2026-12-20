@@ -69,6 +69,7 @@ user-docs:
 Permanent knowledge is what outlives a feature: the product spec or tech-documentation, product rules, the glossary, coding standards, the concept (`LAYOUT.md`, "Permanent and temporary"). `docs` says where it lives and who keeps it current.
 
 - `docs.home: code-repo`: it lives in `docs/` of the `write-code.repo` checkout, next to the code it describes. `workspace`: it lives in the workspace, as `LAYOUT.md` lists it. `code-repo` needs `write-code.repo`; without one the value reads as `workspace`
+- Paths at the docs home: with `code-repo` the glossary is `docs/GLOSSARY.md` (with `GLOSSARY-MAP.md` and `glossary/<context>/` beside it), the product rules are `docs/rules/`, the tech-documentation is `docs/tech-documentation/` and the coding standards `docs/CODING_STANDARDS.md`, all in the `write-code.repo` checkout; with `workspace` they are `GLOSSARY.md`, `rules/`, `tech-documentation/` at the workspace root. Every skill text that names `GLOSSARY.md`, `rules/` or `tech-documentation/` means the path at the docs home; features, ideas and `.out-of-scope/` stay in the workspace
 - `docs.kept-current-by`, one named performer per value:
   - `builder`: the build step. The builder updates the permanent docs in the same change that alters the behaviour or the standard they describe
   - `pm`: the PM, by `/documentation update` and by editing the docs; nothing else touches them after the handover

@@ -2,7 +2,7 @@
 
 Across the whole repo: do the records still agree with each other.
 
-Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/`; `GLOSSARY.md` with its Retired terms (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `tech-documentation/` when the profile uses one. `<band>`: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md); a file named here that does not exist (`GLOSSARY-MAP.md` exists only with several contexts) is skipped. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
+Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/<band>/`; `rules/` and `GLOSSARY.md` at the docs home ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"), the glossary with its Retired terms (and `GLOSSARY-MAP.md` with every glossary it lists); `ideas/open/`, `ideas/closed/`; `tech-documentation/` when the profile uses one. `<band>`: [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md); a file named here that does not exist (`GLOSSARY-MAP.md` exists only with several contexts) is skipped. Formats: `../wayfinder/`, `../domain-modeling/`, `../triage/IDEA-FORMAT.md`.
 
 ## Groups
 
@@ -68,8 +68,8 @@ Read: every `features/*/*/map.md`, `reasons.md`, `out-of-scope.md` and `tickets/
 
 | Retired | Found by |
 |---|---|
-| Retired term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or tech-documentation matches a row of Retired terms in `GLOSSARY.md` |
-| Ambiguous term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or tech-documentation uses a term that `GLOSSARY.md` lists under Flagged ambiguities in its banned sense: "ticket" alone (not a path, a file name or a skill name), or "repo" alone where "workspace" or "code repo" is meant |
+| Retired term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or tech-documentation matches a row of Retired terms in the glossary |
+| Ambiguous term in a current record | a line of a map, decision ticket, `reasons.md`, `out-of-scope.md`, rule, idea or tech-documentation uses a term that the glossary lists under Flagged ambiguities in its banned sense: the sense the glossary bans, as the glossary words it |
 
 - Not a finding: frozen features' records; the legacy-ignore lines listed in Retired terms (`Round:`, `## Rounds`, `Gate: passed`, `Catch-up:`); changelog entries already written
 - Repair: reword the line; a repair with nothing to decide is a decision ticket of `Type: task`

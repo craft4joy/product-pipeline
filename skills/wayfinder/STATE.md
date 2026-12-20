@@ -7,7 +7,7 @@ The `State:` line of the map. States, markers and the handover rule: [../pipelin
 Every other skill links to these; none restates them.
 
 - **Moves of the `State:` line**: this file, the steps below
-- **Band**: a feature's band follows its state; the move and the links it recomputes are in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves". Fix-on-next-touch (D-11) is there too
+- **Band**: a feature's band follows its state; the move and the links it recomputes are in [../pipeline-rules/LAYOUT.md](../pipeline-rules/LAYOUT.md), "Band moves". Fix-on-next-touch is there too
 - **Freeze**: the truth handover below sets `Frozen:`; what a frozen feature means for every skill: "The frozen rule" below
 - **One decision ticket per session**: `wayfinder` working a decision ticket resolves one per session, except `research`. A grilling session through `/grill-with-docs` covers the whole frontier of its scope, as its own scope step says
 - **Resolved newer than the spec**: a decision ticket whose `Resolved:` is later than the `Generated` timestamp of the spec file means the spec is behind its records. The consequence is the caller's: `status.py move` reports it as a check at `finished` and at the handover, `publish` asks, `to-spec` regenerates, `status.py` reports it with `/to-spec <ID>`. None of them restates the comparison

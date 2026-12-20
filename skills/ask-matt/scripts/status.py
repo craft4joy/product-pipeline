@@ -36,6 +36,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+# path patterns the local tracker template writes into docs/agents/*.md; they are not placeholders
+PATH_PATTERNS = {"<ID>", "<NN>", "<NNNN>"}
 FIXED_STATES = ["specification", "review", "finished"]  # feature states; idea states are not feature states
 DEFAULTS = {
     "downstream": ["delivery", "approval", "released"],
@@ -231,7 +233,7 @@ def load_profile(root):
 
 # ---------- profile coherence checks (same shape as move_checks; D-02) ----------
 
-def profile_checks(root, profile, bump=False):
+def profile_checks(root, profile):
     """The failed coherence checks of pipeline.yaml: [{name, kind, text, protects, proceed}]. Writes nothing."""
     given, states, failed = profile.get("_given") or {}, profile["_states"], []
 
@@ -260,7 +262,7 @@ def profile_checks(root, profile, bump=False):
     left = sorted({m for line in text.splitlines() for m in re.findall(r"<[^<>\n]+>", _strip_comment(line))})
     agents = root / "docs" / "agents"
     for md in sorted(agents.glob("*.md")) if agents.is_dir() else []:
-        left += [f"{md.name}: {m}" for m in sorted(set(re.findall(r"<[A-Z][A-Z0-9_]*>", read(md))))]
+        left += [f"{md.name}: {m}" for m in sorted(set(re.findall(r"<[A-Z][A-Z0-9_]*>", read(md)))) if m not in PATH_PATTERNS]
     if left:
         fail("placeholders", "unresolved placeholder(s): " + ", ".join(left), "a placeholder is no setting", "/setup-product-pipeline fills them")
     tracker = str(profile.get("issue-tracker"))
@@ -281,12 +283,6 @@ def profile_checks(root, profile, bump=False):
     for state in (profile.get("gates") or {}) if isinstance(profile.get("gates"), dict) else []:
         if state not in states:
             fail("gate-state", f"gate for '{state}', which is not a state", "a gate on no state is never asked", edit)
-    rc = root / "scripts" / "release-check.py"
-    if bump and rc.is_file():  # slow (git): only the `profile` mode
-        r = subprocess.run([sys.executable, str(rc), "--repo", str(root)], capture_output=True, text=True)
-        for line in r.stdout.splitlines():
-            if line.startswith("problem:") and "bump" in line:
-                fail("version-bump", line[len("problem:"):].strip(), "a changed skill reaches users under its old version", "./scripts/versions.sh")
     return failed
 
 
@@ -908,7 +904,6 @@ def feature_status(folder, profile, times, root, ideas=(), run_at=None, trail=No
             if n.zfill(2) not in on_disk:
                 drift.append(f"{rec.stem} lists {n.zfill(2)}")
     out["check_ticket_drift"] = drift
-    out["validate_lines"] = max((len(re.findall(r"^\s*[-*]\s+\S", read(v), re.M)) for v in (folder / "material").glob("validate-*.md")), default=0)
     label = lambda ts: ", ".join(f"{t['number']} {t['title']}" for t in ts)
     # The claiming/resolving session's skill cannot be derived from the files; /wayfinder owns map and tickets.
     for t in tickets:
@@ -1472,10 +1467,6 @@ def record_checks(f, profile, root, cur, new):
     if entering_build and it.get("total") and it.get("open") and not it.get("startable") and not it.get("claimed"):
         fail("no-startable-ticket", "every open implementation ticket is blocked and none is claimed",
              "the build cannot start", f"/to-tickets {fid} to cut the blockers, or move anyway")
-    if entering_build and root is not None and (Path(root) / "rules" / "pipeline-change.md").is_file() and f.get("validate_lines", 0) < 5:
-        fail("five-checks", f"material/validate-<date>.md holds {f.get('validate_lines', 0)} of 5 check lines",
-             "a pipeline change passes core rules, profile, read-back, neighbour names and main-flow retrace before it is built",
-             "run the five checks and record one line each in material/validate-<date>.md (rules/pipeline-change.md), or move anyway")
     if in_or_past_build and it.get("closed_open"):
         fail("closed-ticket-open", f"implementation ticket(s) in closed/ with `Status: open`: {', '.join(it['closed_open'])}",
              "the folder and the status must say the same", f"/implement-spec {fid} to set the status or move the file, or move anyway")
@@ -1561,11 +1552,6 @@ def move_checks(f, profile, to_state, docs=None, root=None):
         fail("no-promotion-pass", "the promotion pass did not run",
              "the same reason in several features stays a feature reason, never a rule",
              "run the promotion pass (domain-modeling, PROMOTION-PASS.md), or move anyway")
-    # checkable process rules of a workspace that keeps them in rules/ (maintainer workspace)
-    rules = Path(root) / "rules" if root else None
-    if rules and (rules / "release.md").exists() and handover:
-        fail("version-bump", "version bump not confirmed", "rules/release.md: bumps are part of every pipeline change",
-             "the PM says whether `scripts/versions.sh --check` passes", kind="ask")
     return failed + record_checks(f, profile, root, cur, new)
 
 
@@ -1733,7 +1719,7 @@ def main():
     if args.what.lower() == "links":
         return links_mode(root, folders, args.feature, args.json)
     if args.what.lower() == "profile":
-        checks = profile_checks(root, profile, bump=True)
+        checks = profile_checks(root, profile)
         n = len(checks)
         print(f"Profile: {n} check(s) to look at" if n else "Profile: all checks passed")
         for c in checks:

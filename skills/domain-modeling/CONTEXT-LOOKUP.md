@@ -6,15 +6,16 @@ Run before a question is put to the PM, per topic the question touches. The sing
 
 Higher tiers first.
 
-1. **Glossary** — `GLOSSARY.md`; with `GLOSSARY-MAP.md`, the glossary of every context the question touches, the shared one, each touched repo's own glossary, and the relationships between them ([GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Which glossary to read")
-2. **Product rules** — `rules/README.md`, then every rule file whose topic matches
+1. **Glossary** — `GLOSSARY.md` at the docs home ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"); with `GLOSSARY-MAP.md`, the glossary of every context the question touches, the shared one, each touched repo's own glossary, and the relationships between them ([GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md), "Which glossary to read")
+2. **Product rules** — `rules/README.md` at the docs home ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"), then every rule file whose topic matches
 3. **This feature** — `map.md`, `reasons.md` (active entries), `out-of-scope.md`, open decision tickets, `material/`; plus the no-reason markers of resolved Answers (below)
 4. **Its ideas** — the idea files in the map's `Ideas:` line: original wording, demand, targets
 5. **Features it depends on** — active entries with a matching topic in the `reasons.md` of every feature in the map's `Depends on:` line; all of them
 6. **Core, same targets** — `active · core` entries in other features whose targets overlap this feature's
 7. **Topic precedents** — newest active entries with a matching topic from any other feature
-8. **Tech-documentation** — `tech-documentation/`, when the profile uses one: what ships today
+8. **Tech-documentation** — `tech-documentation/` at the docs home ([../pipeline-rules/PROFILE.md](../pipeline-rules/PROFILE.md), "Docs"), when the profile uses one: what ships today
 
+- Tiers 1, 2 and 8 are read at the docs home, never at the workspace root when the docs home is the code repo; a file absent there is skipped silently
 - Tiers 6 and 7 together: at most 5 entries per topic; tier 6 (core, overlapping targets) comes first and is never cut by tier 7
 - Neighbours are found by more than a topic's spelling: besides the topic match, an entry is offered when it shares a target with this feature, or when its title or reason shares at least two significant words with the question being put (grep the question's key words over `reasons.md` titles and reasons); such entries count toward the cap of their topic, or toward a cap of 5 in all when they have none
 - A superseded or overtaken decision is shown with its status and its successor, never as active, and never offered as the recommended answer
