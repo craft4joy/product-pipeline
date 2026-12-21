@@ -1,0 +1,35 @@
+# Spec generation
+
+Code: SPEC
+
+Turns a feature's broad-step result and all its module files into its spec: a change to the docs tree, and a rendered spec devs read without knowing the tree.
+
+### SPEC-1 Generate from the folder alone
+The spec is generated from the feature folder alone (the broad-step result, the capability map, the module files), together with the docs tree documents the modules name and the rules; the chat is not a source.
+Reason: the broad picture got lost when it lived only in the chat.
+Added value: a new session can pick up any feature.
+
+### SPEC-2 Never edited by hand
+The spec is never edited by hand; a change goes into a module file and the spec is generated again.
+Reason: hand edits drift from the decisions they came from, and can bring inconsistencies into the spec.
+Added value: the quality of the spec stays high through the whole feature, even with many changes.
+
+### SPEC-3 Nothing asked twice, nothing guessed
+Spec generation asks nothing the inputs already answer; what is missing becomes an open question in the right module file, not a guess.
+
+### SPEC-4 Stored as a change to the docs tree
+The spec is stored as a change: one item per behaviour, added, modified or removed by behaviour ID, each with the reason and/or added value of its decision; a new behaviour gets the next free ID of its capability, never a retired one, and a new capability gets a new code.
+Reason: at release the change is merged into the docs tree mechanically, without rewriting.
+
+### SPEC-5 Every decision becomes behaviour
+Every decision of every module file becomes a behaviour in the capability its module names; behavioural edge cases are behaviour like any other, technical edge cases are not in the spec.
+
+### SPEC-6 Rendered spec for devs
+The spec is also shown as one complete rendered spec: problem and objective, the chosen direction, the rejected alternatives with why, each changed behaviour inside its capability with the unchanged ones around it named, one list of acceptance criteria, Not Doing, and the open questions with their module.
+Added value: a dev builds from one readable spec without reading the docs tree.
+
+### SPEC-7 A new version each time
+Each time the spec is generated again, its version goes up by one.
+
+### SPEC-8 Checked against the docs tree
+Before the spec is shown, the change is checked against the docs tree, and every problem is fixed first.
