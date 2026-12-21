@@ -1,7 +1,0 @@
-# Code repos this folder reads, one per line: <name> <clone URL> [branch]
-# <name> is the folder under repos/ and the name used in GLOSSARY-MAP.md and as a target value.
-# A slash groups: backend/billing-service → repos/backend/billing-service
-# Clone or update with: ./scripts/pull-repos.sh
-#
-# backend/billing-service   git@github.com:acme/billing-service.git
-# frontend/web-app          https://gitlab.com/acme/web-app.git   main

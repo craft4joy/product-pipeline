@@ -1,5 +1,0 @@
-interface:
-  display_name: "User docs"
-  short_description: "Write user documentation of a feature"
-policy:
-  allow_implicit_invocation: false

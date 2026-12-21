@@ -1,0 +1,43 @@
+---
+name: ask-product-pipeline
+description: Says where a feature stands and what comes next, lists all open features, or names the skill that fits a situation. Reads only the progress files; writes nothing.
+disable-model-invocation: true
+---
+
+# Ask Product Pipeline
+
+You only read; you write no file. Everything the PM reads follows [refer-by-name](../../references/refer-by-name.md).
+
+## Where a feature stands
+
+Read only `progress.md` of the feature (`features/open/<ID>/`), not its other files. Its lines are listed in [the hand-off rules](../../references/hand-off.md). The last relevant line gives the state:
+
+| # | Phase | State | Last line in the progress file | Next step |
+|---|---|---|---|---|
+| 1 | Spec | opened | none, or `intent saved` | the broad step: `/interview-me` then `/idea-refine`, or `/brainstorming`; after `intent saved`: `/idea-refine` |
+| 2 | Spec | broad picture done | `broad step done` | the capability map: `/spec-driven-development` |
+| 3 | Spec | modules in progress | `capability map written`, or a `module "…" done` without "all modules done" | approve the capability map if not done yet, then the next module session: `/spec-driven-development` |
+| 4 | Spec | modules done | `module "…" done, all modules done` | `/spec-generate` |
+| 5 | Spec | spec generated | `spec generated, version <n>` | `/spec-ai-review` |
+| 6 | Spec | open questions | `spec reviewed, …` with more than 0 open questions | answer them in the module files, then `/spec-generate` |
+| 7 | Spec | reviewed | `spec reviewed, …, 0 open questions` | the PM's approval of the spec, then delivery (outside the pipeline in V1); after release: `/close-feature` |
+| 8 | Ship | released | `released` | `/close-feature` finishes the merge, the scan and the move in the same run |
+
+Answer with the feature's ID and name, its phase and state, the next step, and in one sentence why.
+
+## All open features
+
+For each folder under `features/open/`: ID, name, phase, state, next step; one line each, oldest first.
+
+## Which skill fits
+
+When the PM describes a situation instead of naming a feature, name the skill and why:
+
+- A new feature, still vague: `/interview-me`, then `/idea-refine`; or `/brainstorming` for one conversation that ends in a design doc
+- A one-pager or design doc is ready: `/spec-driven-development` for the capability map
+- The next module: `/spec-driven-development`
+- All modules done, or a module file changed: `/spec-generate`
+- A spec without a review: `/spec-ai-review`
+- A message that did not land: `/wait-what`
+- The feature is released: `/close-feature`
+- The product has no docs tree yet: `/onboard-docs`

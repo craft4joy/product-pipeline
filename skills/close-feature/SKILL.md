@@ -1,0 +1,64 @@
+---
+name: close-feature
+description: Closes a released feature: records the release in its progress file, merges its change into the docs tree, runs the knowledge scan for new rules, and moves its folder to features/closed/. Use when the PM says a feature is released.
+disable-model-invocation: true
+---
+
+# Close Feature
+
+## Overview
+
+A feature's spec is the truth while it is delivered; at release the docs tree takes over. This skill does that hand-over for one feature, in one run, in a fixed order. Only the PM starts it.
+
+## Rules
+
+- Follow [the hand-off rules](../../references/hand-off.md) for the progress line, [refer-by-name](../../references/refer-by-name.md) for everything the PM reads, [the rules format](../../references/rules-format.md) and [the glossary rules](../../references/glossary.md) for new rules
+- Do not commit; the PM commits
+
+## Process
+
+Ask which feature, if the PM did not say. Find the product's docs tree (`docs/behaviour/` in its code repo); if there is more than one candidate, ask the PM.
+
+### Step 1: Record the release
+
+Append the release line to the feature's `progress.md`: `<date> released`, as [the hand-off rules](../../references/hand-off.md) list it. If `progress.md` already ends with a `released` line, this is a re-run after a stop: do not append a second one.
+
+### Step 2: Merge the change into the docs tree
+
+Run `node <plugin>/scripts/merge-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). It writes nothing if the change does not fit the tree; then show the PM what it printed, tell the PM the feature is "released, not merged" (the release line is already written), and stop. After the PM has fixed the change, `/close-feature` runs again from this step. Do not edit the tree by hand.
+
+### Step 3: Knowledge scan
+
+Read the reasons and added values of the whole docs tree, not only of this feature, and the rules in `docs/rules/` with `REJECTED.md`.
+
+1. Look for rule candidates: a candidate generalises two or more similar reasons or added values; they need not match word for word.
+2. Leave out every candidate that is already a rule or is in `REJECTED.md` in the same form.
+3. Check each candidate against the existing rules; a contradiction is shown with both rules in words.
+4. Show the PM each candidate in words: its statement, and every behaviour it generalises with that behaviour's statement and reason or added value (never by ID alone).
+5. For each candidate the PM confirms, rewords or rejects:
+   - confirmed or reworded: write it to `docs/rules/` in the rules format, and add a `Follows:` line to each behaviour it generalises
+   - rejected: add a line to `docs/rules/REJECTED.md`
+
+No rule is written without the PM's confirmation. If there is no candidate, say so in one line.
+
+### Step 4: Move the folder
+
+Move the feature folder from `features/open/<ID>/` to `features/closed/<ID>/`, contents unchanged. From now on the docs tree is the truth.
+
+### Step 5: Summarize
+
+Tell the PM in a few lines, by name: which behaviours the tree gained, changed or lost; which rules were added; where the folder is now. Then stop your turn.
+
+## Red Flags
+
+- Editing the docs tree by hand instead of running the merge
+- A rule written before the PM confirmed it
+- A candidate shown by ID alone
+- Changing a file inside the feature folder during the move
+
+## Verification
+
+- [ ] The release line is in `progress.md`
+- [ ] The merge printed "Merged."
+- [ ] Every candidate was confirmed, reworded or rejected by the PM
+- [ ] The folder is in `features/closed/` with unchanged contents
