@@ -19,7 +19,8 @@
         "./skills/spec-generate",
         "./skills/close-feature",
         "./skills/spec-ai-review",
-        "./skills/brainstorming"
+        "./skills/brainstorming",
+        "./skills/wait-what"
       ]
     }
   ]
