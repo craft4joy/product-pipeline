@@ -1,0 +1,82 @@
+---
+name: spec-ai-review
+description: AI review of a generated feature spec, not the review by people. Runs the self-review, then three read-only reviewers in parallel (builder-check, spec-reviewer, test-engineer), sorts their findings into three piles, runs the fix loop once on the module files, and writes a summary. Use when a feature's spec has been generated and has no review summary for this version.
+---
+
+# Spec AI Review
+
+## Overview
+
+Checks a generated spec before devs build from it, the way agent-skills `/ship` fans out to specialist personas and merges their reports. Reviewers only read; one writer applies the fixes, in the module files, never in the spec.
+
+## Rules
+
+- Follow [the self-review](../../references/self-review.md), [the spec rules](../../references/spec-rules.md), [the knowledge rules](../../references/knowledge.md), [the glossary rules](../../references/glossary.md) and [refer-by-name](../../references/refer-by-name.md)
+- At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
+
+## Process
+
+### Step 1: Self-review
+
+Run the self-review on the full spec (`spec.md`) against the module files and the broad-step result. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
+
+### Step 2: Three reviewers in parallel, read-only
+
+Start the three agents at the same time, on the same version of the spec. Give each only its inputs; none gets the module files or this session:
+
+| Agent | Gets |
+|---|---|
+| `builder-check` | `spec.md`, the docs tree |
+| `spec-reviewer` | `spec.md`, the broad-step result, the rules, the product glossary, the docs tree |
+| `test-engineer` | `spec.md`, the docs tree |
+
+Nothing is written while they run. Save each report as it is in `review/<agent>.md` in the feature folder only after all three are back.
+
+### Step 3: Sort the findings into three piles
+
+Join duplicates and resolve contradictions between reviewers. Then put every finding into one pile:
+
+- **Answered already:** the inputs, the rules or the reasons and added values of the tree answer it
+- **Minor:** a builder could settle it without changing what gets built
+- **For the PM:** only the PM can answer it, and the answer changes what gets built
+
+### Step 4: One writer applies the first two piles
+
+- Answered already: a correction in the right module file, with its source in words
+- Minor: settle it, write it into the right module file, and mark it as your call
+- For the PM: an open question in the right module file
+
+Send the PM all "for the PM" questions in one message, most important first.
+
+### Step 5: The fix loop, run once
+
+Run `spec-generate`'s steps again (a new version). Then one scoped re-review: for each finding of Step 3, a verdict, addressed or not addressed, and any new breakage in the difference between the two versions only. Observations outside that scope are recorded, not acted on. In V1 the loop runs exactly once: a finding still not addressed becomes an open question for the PM.
+
+### Step 6: Summary
+
+Write `review/summary.md`, by name throughout:
+
+- every correction, with its source
+- every call the AI made
+- every question for the PM
+- what was dismissed, and why
+- what is still open
+
+### Step 7: Hand off
+
+Append the progress line (`spec reviewed, version <n>`, with or without open questions) and name the next step: answer the open questions in the module files and generate again, or, with no open questions, the PM's approval of the spec. Stop your turn.
+
+## Red Flags
+
+- A reviewer writing a file, or getting the module files
+- A fix written into `spec.md` instead of a module file
+- The fix loop run a second time in V1
+- A finding left in no pile
+
+## Verification
+
+- [ ] Self-review ran before the reviewers
+- [ ] No file changed while the reviewers ran
+- [ ] Every finding is in one pile and ended as a correction, a call, an open question, or dismissed with a reason
+- [ ] The fix loop ran exactly once
+- [ ] `review/summary.md` names every change and call in words

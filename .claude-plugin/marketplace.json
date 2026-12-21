@@ -17,7 +17,8 @@
         "./skills/idea-refine",
         "./skills/spec-driven-development",
         "./skills/spec-generate",
-        "./skills/close-feature"
+        "./skills/close-feature",
+        "./skills/spec-ai-review"
       ]
     }
   ]

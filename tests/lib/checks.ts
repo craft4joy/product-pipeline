@@ -7,11 +7,12 @@ import { parseEntries } from "./glossary.ts"
  * A skill is added here when it is written; the check then holds it to the link.
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
-  "glossary.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature"],
-  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature"],
-  "knowledge.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate"],
-  "spec-rules.md": ["spec-driven-development", "spec-generate"],
+  "glossary.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review"],
+  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review"],
+  "knowledge.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "spec-ai-review"],
+  "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
+  "self-review.md": ["spec-driven-development", "spec-ai-review"],
 }
 
 const OWN_TEXT_DIRS = ["skills", "agents", "references"]

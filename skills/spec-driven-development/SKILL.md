@@ -125,7 +125,9 @@ REFRAMED SUCCESS CRITERIA:
 
 This lets you loop, retry, and problem-solve toward a clear goal rather than guessing what "faster" means.
 
-**Stop after writing the module file (CRITICAL).** Once it is saved:
+**Self-review the module file.** Once it is saved, run [the self-review](../../references/self-review.md) on it and fix what it finds in the module file.
+
+**Stop after writing the module file (CRITICAL).** Once it is saved and self-reviewed:
 
 1. Summarize it and list any Open Questions.
 2. Ask the PM to confirm it or request changes.
