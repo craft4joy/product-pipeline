@@ -1,0 +1,98 @@
+---
+name: spec-generate
+description: Generates a feature's spec from its feature folder: the change to the docs tree (change.md) and the rendered spec (spec.md). Use when every module of a feature's capability map has a module file, or when a module file changed and the spec must be generated again.
+---
+
+# Spec Generate
+
+## Overview
+
+Turns a feature's broad-step result and all its module files into its spec. The spec is stored as a change to the docs tree (`change.md`) and shown as a rendered spec (`spec.md`) that devs and reviewers read without knowing the tree. The spec is generated, never edited by hand.
+
+## When to Use
+
+- Every module of the capability map has a module file
+- A module file changed (a review correction, a new decision during delivery): generate again
+
+**When NOT to use:** a module has no module file yet (use `spec-driven-development`); to change a decision (change the module file instead).
+
+## Rules
+
+- Before writing: follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md)
+- While writing: follow [the spec rules](../../references/spec-rules.md), [the change format](../../references/change-format.md), [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
+- At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
+
+## Process
+
+### Step 1: Read the inputs, only from the folder
+
+- The broad-step result: `one-pager.md` (with `intent.md`) or `design.md`
+- `capability-map.md` and every file in `modules/`
+- The docs tree documents the modules name, and the rules
+
+Do not use the chat as a source. Ask nothing the inputs already answer; if something needed is missing, it becomes an open question in the right module file, not a guess.
+
+### Step 2: Write `change.md`
+
+One item per changed behaviour, under ADDED, MODIFIED or REMOVED (the change format):
+
+- Every decision of every module file becomes behaviour, in the module's capability
+- Each behaviour carries the reason and/or added value of its decision, where the module file has one
+- Behavioural edge cases are behaviour like any other; technical edge cases are not in the spec
+- A new behaviour gets the next free ID of its capability's code (never a retired one); a new capability gets a new code and a `New capability:` line
+
+### Step 3: Write `spec.md`
+
+```markdown
+# Spec: [feature name]
+
+Feature: F-<n> · Version: <n>
+
+## Problem and objective
+[from the broad-step result]
+
+## Direction
+[the chosen direction, short]
+
+## Rejected alternatives
+- [direction] — [why it was rejected]
+
+## Changed behaviours
+### [Capability name]
+[each changed behaviour inside its capability, marked added / modified / removed, with the unchanged behaviours around it named, so the context stays visible]
+
+## Acceptance criteria
+- [one list for the feature, from the module files]
+
+## Not doing
+- [from the broad-step result and the module files]
+
+## Open questions
+- [question] — module: [module name]
+```
+
+The version goes up by one each time the spec is generated again.
+
+### Step 4: Check
+
+Run `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). Fix every problem it prints before going on.
+
+### Step 5: Hand off
+
+Summarize the spec in a few lines, then hand off: append the progress line (`spec generated, version <n>`) and name `spec-ai-review` as the next step. Stop your turn.
+
+## Red Flags
+
+- A sentence in the spec that no module file or broad-step result supports
+- A decision of a module file missing from the spec
+- The rejected alternatives missing from the spec
+- A reason or added value that no input gives
+- Editing `spec.md` or `change.md` by hand instead of the module file
+
+## Verification
+
+- [ ] `check-change.ts` prints no problem
+- [ ] Every decision of every module file is in `change.md` and `spec.md`
+- [ ] The spec holds the direction and the rejected alternatives of the broad-step result
+- [ ] The version went up by one
+- [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended

@@ -15,7 +15,8 @@
       "skills": [
         "./skills/interview-me",
         "./skills/idea-refine",
-        "./skills/spec-driven-development"
+        "./skills/spec-driven-development",
+        "./skills/spec-generate"
       ]
     }
   ]
