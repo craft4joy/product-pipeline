@@ -1,6 +1,6 @@
 # Product Pipeline
 
-The vocabulary of the Product Pipeline: how a **Feature** is planned from its **Broad step** to a **Spec**, and how the **Docs tree** keeps what the product does and why.
+The terms of the Product Pipeline: how a **Feature** is planned from its **Broad step** to a **Spec**, and how the **Docs tree** keeps what the product does and why.
 
 ## Feature
 
@@ -21,7 +21,7 @@ Where a **Feature** stands, read from its **Progress file**, together with its *
 _Avoid_: status, stage
 
 **Phase**:
-The part of the lifecycle a **State** belongs to: Spec or Ship in V1.
+The section of the lifecycle a **State** belongs to: Spec or Ship in V1.
 _Avoid_: stage
 
 ## Broad step
@@ -91,11 +91,11 @@ _Avoid_: spec document, PDF
 ## AI review
 
 **AI review**:
-The review of a **Spec** by AI: a self-review, then three reviewers in parallel, then one fix round; not the human peer review.
+The review of a **Spec** by AI: a self-review, then three reviewers in parallel, then one fix loop; not the review by humans.
 _Avoid_: spec review, peer review, QA
 
 **Builder check**:
-The reviewer that plays a builder who has to plan from the **Spec** without asking its author, and reports only the questions where a wrong guess would matter.
+The reviewer that plays a builder who has to build from the **Spec** without asking its author, and reports only the questions where a wrong guess would matter.
 _Avoid_: dev review
 
 **Finding**:

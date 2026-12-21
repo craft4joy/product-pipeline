@@ -2,18 +2,15 @@
 // Merges the feature's change.md into the docs tree mechanically (spec R10). Writes nothing if the change has problems.
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { type Change, changeProblems, codeOf, parseChange } from "./change.ts"
+import { type Change, changeProblems, codeOf, fileSlug, newCapabilities, parseChange } from "./change.ts"
 import { type Doc, readTree, renderDoc } from "./tree.ts"
-
-function slug(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
-}
 
 export function mergeChange(change: Change, treeDir: string): void {
   const tree = readTree(treeDir)
   const problems = changeProblems(change, tree)
   if (problems.length > 0) throw new Error(`The change was not merged:\n${problems.join("\n")}`)
 
+  const created = newCapabilities(change, tree)
   const touched = new Set<Doc>()
   const docOfId = (id: string) => tree.find((doc) => doc.behaviours.some((b) => b.id === id))!
 
@@ -31,8 +28,8 @@ export function mergeChange(change: Change, treeDir: string): void {
   for (const item of change.added) {
     let doc = tree.find((d) => d.code === codeOf(item.id))
     if (!doc) {
-      const capability = item.newCapability!
-      doc = { file: `${slug(capability)}.md`, capability, code: codeOf(item.id), head: [`# ${capability}`, "", `Code: ${codeOf(item.id)}`], behaviours: [], retired: [] }
+      const capability = created.get(codeOf(item.id))!.name
+      doc = { file: fileSlug(capability), capability, code: codeOf(item.id), head: [`# ${capability}`, "", `Code: ${codeOf(item.id)}`], behaviours: [], retired: [] }
       tree.push(doc)
     }
     doc.behaviours.push({ id: item.id, name: item.name, body: item.body })

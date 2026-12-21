@@ -33,4 +33,61 @@ describe("change to the tree", () => {
       "ADDED REV-1: no capability with code REV in the tree; add a 'New capability: <name>' line",
     ])
   })
+
+  test("an ID that appears twice in the ADDED section is reported", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### SPEC-3 One\nText.\n\n### SPEC-3 Two\nText.\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), ["ADDED SPEC-3: the ID appears more than once in the change"])
+  })
+
+  test("an ID in both ADDED and MODIFIED is reported", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### SPEC-3 One\nText.\n\n## MODIFIED\n\n### SPEC-3 One\nText.\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), [
+      "MODIFIED SPEC-3: the ID appears more than once in the change",
+      "MODIFIED SPEC-3: no behaviour with this ID in the tree",
+    ])
+  })
+
+  test("an ID in both MODIFIED and REMOVED is reported", () => {
+    const change = "# Change: x\n\n## MODIFIED\n\n### SPEC-1 One\nText.\n\n## REMOVED\n\n### SPEC-1 One\nReason: gone.\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), ["REMOVED SPEC-1: the ID appears more than once in the change"])
+  })
+
+  test("a second ADDED item of a new capability needs no New capability line of its own", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\nNew capability: AI review\n\n### REV-2 Two\nText.\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), [])
+  })
+
+  test("a New capability line on a later item counts for the whole code", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\n\n### REV-2 Two\nText.\nNew capability: AI review\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), [])
+  })
+
+  test("a new capability whose document file already exists is reported", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\nNew capability: Feature folders\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), [
+      "ADDED REV-1: the document feature-folders.md of the new capability 'Feature folders' already exists in the tree",
+    ])
+  })
+
+  test("a new capability whose name gives no file name is reported", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\nNew capability: 検証\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), [
+      "ADDED REV-1: the capability name '検証' gives no file name; use a name with letters a-z or digits",
+    ])
+  })
+
+  test("two new capabilities that give the same file name are reported", () => {
+    const change = "# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\nNew capability: AI review\n\n### AIR-1 Two\nText.\nNew capability: AI  review\n"
+
+    assert.deepEqual(changeProblems(parseChange(change), TREE), [
+      "ADDED AIR-1: the document ai-review.md of the new capability 'AI  review' is also used by REV-1",
+    ])
+  })
 })

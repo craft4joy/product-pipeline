@@ -79,10 +79,14 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
     for (const word of entry.avoid) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
 
   const forked = forkedNames(root)
-  return ownTextFiles(root)
-    .filter((file) => !isForked(root, file, forked))
+  const glossaryFile = join(root, "docs", "GLOSSARY.md")
+  return [...ownTextFiles(root).filter((file) => !isForked(root, file, forked)), ...(existsSync(glossaryFile) ? [glossaryFile] : [])]
     .flatMap((file) => {
-      const text = readFileSync(file, "utf8").replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
+      const text = readFileSync(file, "utf8")
+        .split("\n")
+        .filter((line) => !line.startsWith("_Avoid_:")) // the glossary lists the words there
+        .join("\n")
+        .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
       return [...termsByWord.entries()]
         .filter(([word]) => new RegExp(`(?<![A-Za-z])${escape(word)}(?![A-Za-z])`, "i").test(text))
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)

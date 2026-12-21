@@ -21,11 +21,11 @@ Ask which feature, if the PM did not say. Find the product's docs tree (`docs/be
 
 ### Step 1: Record the release
 
-Append the release line to the feature's `progress.md`: `<date> released`, as [the hand-off rules](../../references/hand-off.md) list it.
+Append the release line to the feature's `progress.md`: `<date> released`, as [the hand-off rules](../../references/hand-off.md) list it. If `progress.md` already ends with a `released` line, this is a re-run after a stop: do not append a second one.
 
 ### Step 2: Merge the change into the docs tree
 
-Run `node <plugin>/scripts/merge-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). It writes nothing if the change does not fit the tree; then show the PM what it printed and stop. Do not edit the tree by hand.
+Run `node <plugin>/scripts/merge-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). It writes nothing if the change does not fit the tree; then show the PM what it printed, tell the PM the feature is "released, not merged" (the release line is already written), and stop. After the PM has fixed the change, `/close-feature` runs again from this step. Do not edit the tree by hand.
 
 ### Step 3: Knowledge scan
 

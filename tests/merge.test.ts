@@ -81,4 +81,27 @@ describe("merge a change into the docs tree", () => {
 
     assert.deepEqual(readdirSync(dir).map((name) => readFileSync(join(dir, name), "utf8")), before)
   })
+
+  test("a new capability whose file exists is not merged and the file stays", () => {
+    const dir = sampleTree()
+    const before = readFileSync(join(dir, "feature-folders.md"), "utf8")
+
+    assert.throws(() => mergeChange(parseChange("# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\nNew capability: Feature folders\n"), dir), /feature-folders\.md/)
+
+    assert.equal(readFileSync(join(dir, "feature-folders.md"), "utf8"), before)
+  })
+
+  test("a duplicate ID in one change is not merged", () => {
+    const dir = sampleTree()
+
+    assert.throws(() => mergeChange(parseChange("# Change: x\n\n## ADDED\n\n### SPEC-3 One\nText.\n\n### SPEC-3 Two\nText.\n"), dir), /more than once/)
+  })
+
+  test("two ADDED items of a new capability land in one document, the name on the second item", () => {
+    const dir = sampleTree()
+
+    mergeChange(parseChange("# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\n\n### REV-2 Two\nText.\nNew capability: AI review\n"), dir)
+
+    assert.deepEqual(readTree(dir).find((doc) => doc.code === "REV")?.behaviours.map((b) => b.id), ["REV-1", "REV-2"])
+  })
 })

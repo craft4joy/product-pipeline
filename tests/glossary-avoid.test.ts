@@ -51,4 +51,13 @@ describe("_Avoid_ words in the plugin's own text", () => {
 
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), [])
   })
+
+  test("an _Avoid_ word in a definition of the glossary is reported, the _Avoid_ line itself is not", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": NO_UPSTREAM,
+      "docs/GLOSSARY.md": "## Terms\n\n**Module**:\nOne row of a capability map.\n_Avoid_: part, round\n\n**Review**:\nOne fix round.\n",
+    })
+
+    assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['docs/GLOSSARY.md: "round", use Module'])
+  })
 })

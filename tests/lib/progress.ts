@@ -1,0 +1,15 @@
+/**
+ * The state table of `skills/ask-product-pipeline/SKILL.md` as code, so a test can hold the table to sample progress files.
+ * The skill itself is prose; this is the test's reading of its table.
+ */
+export function stateOf(progress: string): number {
+  const last = progress.split("\n").filter((line) => line.trim() !== "").at(-1) ?? ""
+  const open = last.match(/spec reviewed, version \d+, (\d+) open questions?$/)
+  if (open) return Number(open[1]) > 0 ? 6 : 7
+  if (/released$/.test(last)) return 8
+  if (/spec generated, version \d+$/.test(last)) return 5
+  if (/all modules done$/.test(last)) return 4
+  if (/capability map written$|module ".+" done$/.test(last)) return 3
+  if (/broad step done$/.test(last)) return 2
+  return 1 // no line, or `intent saved`
+}

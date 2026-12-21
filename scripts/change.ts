@@ -41,18 +41,54 @@ export function codeOf(id: string): string {
   return id.slice(0, id.lastIndexOf("-"))
 }
 
+/** The file name of a capability's document, from its name; empty if the name has no letter a-z or digit. */
+export function fileSlug(name: string): string {
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+  return slug === "" ? "" : `${slug}.md`
+}
+
+/** The new capabilities of a change: code to name and first item. The name may stand on any item of the code. */
+export function newCapabilities(change: Change, tree: Doc[]): Map<string, { name: string; first: Item }> {
+  const codes = new Set(tree.map((doc) => doc.code))
+  const result = new Map<string, { name: string; first: Item }>()
+  for (const item of change.added) {
+    const code = codeOf(item.id)
+    if (codes.has(code)) continue
+    const known = result.get(code)
+    if (!known) result.set(code, { name: item.newCapability ?? "", first: item })
+    else if (!known.name && item.newCapability) known.name = item.newCapability
+  }
+  return result
+}
+
 export function changeProblems(change: Change, tree: Doc[]): string[] {
   const ids = new Set(tree.flatMap((doc) => [...doc.behaviours.map((b) => b.id), ...doc.retired]))
   const live = new Set(tree.flatMap((doc) => doc.behaviours.map((b) => b.id)))
-  const codes = new Set(tree.map((doc) => doc.code))
   const problems: string[] = []
-  for (const item of change.added) {
-    if (ids.has(item.id)) problems.push(`ADDED ${item.id}: the ID is already used in the tree`)
-    else if (!codes.has(codeOf(item.id)) && !item.newCapability)
-      problems.push(`ADDED ${item.id}: no capability with code ${codeOf(item.id)} in the tree; add a 'New capability: <name>' line`)
+  const seen = new Set<string>()
+  const sections = [["ADDED", change.added], ["MODIFIED", change.modified], ["REMOVED", change.removed]] as const
+  for (const [kind, items] of sections)
+    for (const item of items) {
+      if (seen.has(item.id)) problems.push(`${kind} ${item.id}: the ID appears more than once in the change`)
+      seen.add(item.id)
+      if (kind === "ADDED") {
+        if (ids.has(item.id)) problems.push(`ADDED ${item.id}: the ID is already used in the tree`)
+      } else if (!live.has(item.id)) problems.push(`${kind} ${item.id}: no behaviour with this ID in the tree`)
+    }
+
+  const treeFiles = new Set(tree.map((doc) => doc.file))
+  const newFiles = new Map<string, string>() // file name to the ID of the first item that names it
+  for (const [code, { name, first }] of newCapabilities(change, tree)) {
+    if (!name) {
+      problems.push(`ADDED ${first.id}: no capability with code ${code} in the tree; add a 'New capability: <name>' line`)
+      continue
+    }
+    const file = fileSlug(name)
+    if (!file) problems.push(`ADDED ${first.id}: the capability name '${name}' gives no file name; use a name with letters a-z or digits`)
+    else if (treeFiles.has(file)) problems.push(`ADDED ${first.id}: the document ${file} of the new capability '${name}' already exists in the tree`)
+    else if (newFiles.has(file)) problems.push(`ADDED ${first.id}: the document ${file} of the new capability '${name}' is also used by ${newFiles.get(file)}`)
+    else newFiles.set(file, first.id)
   }
-  for (const [kind, items] of [["MODIFIED", change.modified], ["REMOVED", change.removed]] as const)
-    for (const item of items) if (!live.has(item.id)) problems.push(`${kind} ${item.id}: no behaviour with this ID in the tree`)
   return problems
 }
 
