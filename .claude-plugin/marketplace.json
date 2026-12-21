@@ -20,7 +20,8 @@
         "./skills/close-feature",
         "./skills/spec-ai-review",
         "./skills/brainstorming",
-        "./skills/wait-what"
+        "./skills/wait-what",
+        "./skills/ask-product-pipeline"
       ]
     }
   ]

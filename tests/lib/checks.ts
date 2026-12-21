@@ -8,8 +8,8 @@ import { parseEntries } from "./glossary.ts"
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
   "glossary.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming"],
-  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
+  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
   "knowledge.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "spec-ai-review", "brainstorming"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
@@ -82,7 +82,7 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
   return ownTextFiles(root)
     .filter((file) => !isForked(root, file, forked))
     .flatMap((file) => {
-      const text = readFileSync(file, "utf8")
+      const text = readFileSync(file, "utf8").replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
       return [...termsByWord.entries()]
         .filter(([word]) => new RegExp(`(?<![A-Za-z])${escape(word)}(?![A-Za-z])`, "i").test(text))
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)

@@ -40,6 +40,12 @@ describe("_Avoid_ words in the plugin's own text", () => {
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), [])
   })
 
+  test("an _Avoid_ word inside inline code, such as a skill name, is not reported", () => {
+    const root = pluginWith({ "UPSTREAM.md": NO_UPSTREAM, "skills/sample/SKILL.md": "Run `/round-up` next.\n" })
+
+    assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), [])
+  })
+
   test("an _Avoid_ word inside a longer word is not reported", () => {
     const root = pluginWith({ "UPSTREAM.md": NO_UPSTREAM, "skills/sample/SKILL.md": "Work around the partner.\n" })
 

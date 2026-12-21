@@ -21,7 +21,7 @@ Ask which feature, if the PM did not say. Find the product's docs tree (`docs/be
 
 ### Step 1: Record the release
 
-Append the release line to the feature's `progress.md`: `<date> released`.
+Append the release line to the feature's `progress.md`: `<date> released`, as [the hand-off rules](../../references/hand-off.md) list it.
 
 ### Step 2: Merge the change into the docs tree
 

@@ -64,7 +64,7 @@ Write `review/summary.md`, by name throughout:
 
 ### Step 7: Hand off
 
-Append the progress line (`spec reviewed, version <n>`, with or without open questions) and name the next step: answer the open questions in the module files and generate again, or, with no open questions, the PM's approval of the spec. Stop your turn.
+Append the progress line (`spec reviewed, version <n>, <k> open questions`) and name the next step: answer the open questions in the module files and generate again, or, with no open questions, the PM's approval of the spec. Stop your turn.
 
 ## Red Flags
 
