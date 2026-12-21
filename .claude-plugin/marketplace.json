@@ -14,7 +14,8 @@
       "version": "0.4.0",
       "skills": [
         "./skills/interview-me",
-        "./skills/idea-refine"
+        "./skills/idea-refine",
+        "./skills/spec-driven-development"
       ]
     }
   ]

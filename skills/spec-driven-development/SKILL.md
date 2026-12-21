@@ -1,0 +1,172 @@
+---
+name: spec-driven-development
+description: Splits a feature into the modules of a capability map after the broad step, then settles each module with the PM in its own session and saves its decisions in a module file. Use when a feature's broad-step result (one-pager or design doc) is in its feature folder and no capability map exists yet, or when the next module of an approved capability map is due.
+---
+
+# Spec-Driven Development
+
+## Overview
+
+Write a structured specification before writing any code. The spec is the shared source of truth between you and the human engineer — it defines what we're building, why, and how we'll know it's done. Code without a spec is guessing.
+
+## When to Use
+
+- A feature's broad-step result is saved and it has no capability map yet: Phase 0
+- The capability map is approved and a module has no module file yet: Phase 1 for the next module in build order
+- A decision changes while the feature is open: Phase 1 again for that module, or a new module
+
+**When NOT to use:** before the broad step (use `interview-me` and `idea-refine`, or `brainstorming`), or to write the spec itself (use `spec-generate`).
+
+## In the Product Pipeline
+
+This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; Plan, Tasks and Implement belong to the devs and are not part of the pipeline.
+
+- **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written. Read them first; do not ask again what they answer.
+- **Before suggesting or asking anything:** follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md).
+- **While writing:** follow [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md).
+- **At the end of each phase:** hand off as [the hand-off rules](../../references/hand-off.md) say.
+
+## The Gated Workflow
+
+In the pipeline this skill has two gated phases. Do not advance to the next phase until the current one is validated.
+
+```
+CAPABILITY MAP ──→ MODULE SESSION (one per module) ──→ spec-generate
+      │                     │
+      ▼                     ▼
+    Human                 Human
+   approves              confirms
+```
+
+### Phase 0: Scope Check
+
+In the pipeline every feature gets a capability map, also a small one: a feature with one capability gets a map with one module, so every later step finds the same files.
+
+**Detection.** Decompose before specifying when a single requirement bundles several independently testable capabilities:
+
+- The requirement names distinct capabilities with their own consumers or data (e.g. identity, billing, notifications, reporting)
+- Acceptance criteria cluster into groups that could ship and be verified separately
+- One capability could be cut or replaced without rewriting the others' requirements
+
+**Propose a capability map before writing any spec.** Small and reviewable — a module table plus a build order, not a project plan:
+
+```markdown
+# Capability Map: [Initiative Name]
+
+| Module id | Responsibility | Depends on |
+|---|---|---|
+| identity | Accounts, sessions, SSO | — |
+| billing | Plans, invoices, payments | identity |
+| notifications | Email and webhook fan-out | identity |
+| reporting | Usage dashboards | billing, notifications |
+
+Build order: identity → billing, notifications → reporting
+```
+
+- **Each module names the capability or capabilities of the docs tree it changes**, or says that it adds a new one. The match is not always 1:1.
+
+- **Stable module ids.** Kebab-case, chosen once, never renamed mid-initiative. Specs, plans, and downstream commands select work by these ids instead of guessing which spec is active.
+- **Dependency direction, no cycles.** Arrows point one way. If two modules each need the other, they are one module.
+- **Interfaces live at the boundary.** The map records that `billing` depends on `identity`; the contract between them belongs in the provider module's spec (see `api-and-interface-design` for designing it).
+
+**The map is gated like every phase.** The human reviews module boundaries, dependency direction, and build order before any module spec is written. Getting the map wrong is expensive; reviewing ten lines is not.
+
+**Then one session per module.** Save the approved map as `capability-map.md` in the feature folder; each module's decisions go into `modules/<module-id>.md` in the same folder. The map, not filename guessing, is the index of what exists. After saving the map, hand off: name the session for the first module and stop.
+
+### Phase 1: Module session
+
+One session per module, in the map's build order. Ask the PM one question at a time, each with your suggested answer, until the module's behaviour is concrete.
+
+**Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
+
+```
+ASSUMPTIONS I'M MAKING:
+1. This is a web application (not native mobile)
+2. Authentication uses session-based cookies (not JWT)
+3. The database is PostgreSQL (based on existing Prisma schema)
+4. We're targeting modern browsers only (no IE11)
+→ Correct me now or I'll proceed with these.
+```
+
+Don't silently fill in ambiguous requirements. The spec's entire purpose is to surface misunderstandings *before* code gets written — assumptions are the most dangerous form of misunderstanding.
+
+**Write the module file**, `modules/<module-id>.md`:
+
+```markdown
+# Module: [module name]
+
+Changes: [the docs-tree capability or capabilities, or "new: <name>"]
+
+## Decisions
+- [What was decided] — Reason: [why, if given] · Added value: [what it brings, if given]
+
+## Acceptance criteria
+- [Specific, testable condition]
+
+## Open questions
+- [What stays unresolved, for the PM]
+```
+
+- **A decision** is the PM's answer, with its reason and/or added value when the PM gave one; never guessed.
+- **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, migration, failure modes, performance) stay out; they belong to the devs' planning.
+- **Behaviour only:** what the product does, in the product glossary's terms; no implementation details.
+
+**Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:
+
+```
+REQUIREMENT: "Make the dashboard faster"
+
+REFRAMED SUCCESS CRITERIA:
+- Dashboard LCP < 2.5s on 4G connection
+- Initial data load completes in < 500ms
+- No layout shift during load (CLS < 0.1)
+→ Are these the right targets?
+```
+
+This lets you loop, retry, and problem-solve toward a clear goal rather than guessing what "faster" means.
+
+**Stop after writing the module file (CRITICAL).** Once it is saved:
+
+1. Summarize it and list any Open Questions.
+2. Ask the PM to confirm it or request changes.
+3. Hand off: name the next module's session, or `spec-generate` after the last module.
+4. **STOP YOUR TURN IMMEDIATELY.** Do NOT start the next module or `spec-generate` in this turn.
+
+## Keeping the Spec Alive
+
+The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version. Every spec is a change against the docs tree; at release it is merged into the tree.
+
+## Common Rationalizations
+
+| Rationalization | Reality |
+|---|---|
+| "The spec will slow us down" | A 15-minute spec prevents hours of rework. Waterfall in 15 minutes beats debugging in 15 hours. |
+| "Requirements will change anyway" | That's why the spec is a living document. An outdated spec is still better than no spec. |
+| "The user knows what they want" | Even clear requests have implicit assumptions. The spec surfaces those assumptions. |
+| "This idea is good, I'll fold it into the current spec" | Mid-build scope growth is how V1 slips. Park it under Out of Scope (Deferred) — captured without expanding the current cycle. |
+| "The spec is generated, I'll just fix this line in it" | The spec is never edited by hand. Change the decision in the module file and generate the spec again. |
+| "It's one big feature; splitting it is overhead" | If acceptance criteria cluster into independently testable groups, a monolithic spec forces every downstream task to reason over the whole contract. A ten-line capability map is the cheap alternative. |
+| "I'll decompose during planning" | Planning slices tasks within a spec. By then the oversized artifact already exists — module boundaries and dependency direction must be decided before the spec is written, not after. |
+
+## Red Flags
+
+- Skipping the spec because "it's obvious what to build"
+- Editing the generated spec by hand instead of the module file
+- Writing a module file and starting the next module or `spec-generate` in the same turn
+- Asking a question the docs tree or the rules already answer
+- A reason or added value the PM did not give
+- One spec whose requirements span several independently testable capabilities
+- Module sessions started before the PM approved the capability map
+
+## Verification
+
+Before handing off, confirm:
+
+- [ ] Phase 0: every module names the docs-tree capability or capabilities it changes, or the new one it adds
+- [ ] Phase 0: the PM approved the capability map before any module session
+- [ ] Phase 1: every decision has the reason and/or added value the PM gave, and none that was guessed
+- [ ] Phase 1: behavioural edge cases are decisions; no technical edge case is in the module file
+- [ ] Phase 1: acceptance criteria are specific and testable
+- [ ] Phase 1: no question was asked that the docs tree, the rules or the earlier files already answer
+- [ ] The progress line is appended, the next step is named, and the turn ended
+- [ ] Every module file traces to a module id in the approved map
