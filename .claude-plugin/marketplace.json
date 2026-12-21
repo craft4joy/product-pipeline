@@ -12,7 +12,10 @@
       "source": "./",
       "description": "Planning pipeline: broad step, spec in modules, AI review of the spec, docs tree and knowledge. No code is written.",
       "version": "0.4.0",
-      "skills": []
+      "skills": [
+        "./skills/interview-me",
+        "./skills/idea-refine"
+      ]
     }
   ]
 }

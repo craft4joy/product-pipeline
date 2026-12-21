@@ -7,10 +7,10 @@ import { parseEntries } from "./glossary.ts"
  * A skill is added here when it is written; the check then holds it to the link.
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
-  "glossary.md": [],
-  "refer-by-name.md": [],
-  "hand-off.md": [],
-  "knowledge.md": [],
+  "glossary.md": ["interview-me", "idea-refine"],
+  "refer-by-name.md": ["interview-me", "idea-refine"],
+  "hand-off.md": ["interview-me", "idea-refine"],
+  "knowledge.md": ["interview-me", "idea-refine"],
   "spec-rules.md": [],
 }
 
