@@ -11,7 +11,8 @@ Skills are copied in, not installed; nothing here depends on the upstream plugin
 - **verbatim**: the folder equals upstream at the synced commit
 - **adapted**: started from upstream's text and changed; every change is listed with its reason and its benefit, so a later upstream change can be ported on purpose
 
-## Skills and agents
+## Skills, agents and references
 
-| Skill or agent | Upstream | Upstream path | Kind | Changes (reason and benefit) |
+| Skill, agent or reference | Upstream | Upstream path | Kind | Changes (reason and benefit) |
 |---|---|---|---|---|
+| `refer-by-name` | mattpocock/skills | `skills/engineering/wayfinder/SKILL.md`, section "Refer by name" | adapted | Applies to a behaviour, decision, rule or part instead of a map or ticket (reason: the pipeline has no maps or tickets; benefit: one rule for everything the PM reads). Adds the last sentence, a short explanation when the name alone is unclear (reason: names of new things are unknown to the PM; benefit: no guessing). Wording confirmed by the PM. |
