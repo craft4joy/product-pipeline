@@ -1,5 +1,0 @@
-interface:
-  display_name: "Publish"
-  short_description: "Keep the outward copy of a feature's spec in step"
-policy:
-  allow_implicit_invocation: false

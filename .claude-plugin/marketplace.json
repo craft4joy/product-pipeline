@@ -1,7 +1,7 @@
 {
   "name": "product-pipeline",
-  "description": "One marketplace, two plugins: the planning pipeline from idea to spec to handover, and the optional write-code skills that build the spec.",
-  "version": "0.3.8",
+  "description": "The Product Pipeline: plan a feature from the broad picture to a spec stored as a change to the docs tree.",
+  "version": "0.4.0",
   "owner": {
     "name": "product-pipeline"
   },
@@ -10,58 +10,9 @@
       "name": "product-pipeline",
       "displayName": "Product Pipeline",
       "source": "./",
-      "description": "Planning pipeline: ideas, grilling, specs, review, handover, publication, documentation and setup. No code is written.",
-      "version": "0.3.8",
-      "skills": [
-        "./skills/ask-matt",
-        "./skills/documentation",
-        "./skills/check",
-        "./skills/collect",
-        "./skills/domain-modeling",
-        "./skills/git-guardrails-claude-code",
-        "./skills/grill-with-docs",
-        "./skills/grilling",
-        "./skills/handoff",
-        "./skills/pipeline-rules",
-        "./skills/prototype",
-        "./skills/publish",
-        "./skills/research",
-        "./skills/retro",
-        "./skills/setup-product-pipeline",
-        "./skills/spec-review",
-        "./skills/spec-test",
-        "./skills/to-questionnaire",
-        "./skills/to-spec",
-        "./skills/to-tickets",
-        "./skills/triage",
-        "./skills/user-docs",
-        "./skills/wait-what",
-        "./skills/wayfinder",
-        "./skills/wizard",
-        "./skills/writing-for-agents"
-      ]
-    },
-    {
-      "name": "product-pipeline-write-code",
-      "displayName": "Product Pipeline \u2014 Write Code",
-      "source": "./",
-      "description": "Optional build skills for the product pipeline: implement a spec or its tickets, TDD, code review, PRs, bug diagnosis and codebase design. Needs the Product Pipeline plugin.",
-      "version": "0.3.8",
-      "dependencies": [
-        "product-pipeline"
-      ],
-      "skills": [
-        "./skills/auto-build",
-        "./skills/code-review",
-        "./skills/codebase-design",
-        "./skills/diagnosing-bugs",
-        "./skills/implement",
-        "./skills/implement-spec",
-        "./skills/improve-codebase-architecture",
-        "./skills/pr",
-        "./skills/setup-pre-commit",
-        "./skills/tdd"
-      ]
+      "description": "Planning pipeline: broad step, spec in modules, AI review of the spec, docs tree and knowledge. No code is written.",
+      "version": "0.4.0",
+      "skills": []
     }
   ]
 }

@@ -1,0 +1,32 @@
+import assert from "node:assert/strict"
+import { readFileSync, readdirSync, statSync } from "node:fs"
+import { join } from "node:path"
+import { describe, test } from "node:test"
+
+const ROOT = join(import.meta.dirname, "..")
+const SKIP = new Set([".git", "node_modules", ".claude", ".vscode"])
+
+function filesUnder(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    if (SKIP.has(name)) return []
+    const path = join(dir, name)
+    return statSync(path).isDirectory() ? filesUnder(path) : [path]
+  })
+}
+
+describe("plugin skeleton", () => {
+  test("the marketplace file lists exactly one plugin, product-pipeline", () => {
+    const marketplace = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), "utf8"))
+
+    assert.deepEqual(marketplace.plugins.map((plugin: { name: string }) => plugin.name), ["product-pipeline"])
+  })
+
+  test("no file names the predecessor", () => {
+    // The name is assembled here so that this file does not contain it either.
+    const predecessor = ["pm", "nexus"].join("-")
+
+    const naming = filesUnder(ROOT).filter((file) => readFileSync(file, "utf8").toLowerCase().includes(predecessor))
+
+    assert.deepEqual(naming, [])
+  })
+})

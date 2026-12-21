@@ -1,30 +1,15 @@
 {
-  "name": "product-pipeline-opencode-plugin",
-  "version": "0.3.8",
+  "name": "product-pipeline",
+  "version": "0.4.0",
+  "private": true,
   "type": "module",
-  "description": "OpenCode plugin for the Product Pipeline: registers the shared planning and write-code skills and guards secret access.",
+  "description": "Claude Code plugin for the Product Pipeline: from the broad picture of a feature to a spec stored as a change to the docs tree.",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/craft4joy/product-pipeline.git"
   },
-  "exports": {
-    ".": "./src/index.ts"
-  },
-  "files": [
-    "src",
-    "skills",
-    "migrations"
-  ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "node --test tests/",
-    "evals": "node tests/evals/run.mjs"
-  },
-  "dependencies": {
-    "@opencode/plugin": "latest"
-  },
-  "devDependencies": {
-    "typescript": "^5.8.0"
+    "test": "node --test tests/"
   }
 }
