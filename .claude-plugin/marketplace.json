@@ -21,7 +21,8 @@
         "./skills/spec-ai-review",
         "./skills/brainstorming",
         "./skills/wait-what",
-        "./skills/ask-product-pipeline"
+        "./skills/ask-product-pipeline",
+        "./skills/onboard-docs"
       ]
     }
   ]

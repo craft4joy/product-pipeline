@@ -21,6 +21,13 @@ describe("plugin skeleton", () => {
     assert.deepEqual(marketplace.plugins.map((plugin: { name: string }) => plugin.name), ["product-pipeline"])
   })
 
+  test("the marketplace lists exactly the skills in skills/", () => {
+    const marketplace = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), "utf8"))
+
+    const listed = marketplace.plugins[0].skills.map((path: string) => path.replace("./skills/", "")).sort()
+    assert.deepEqual(listed, readdirSync(join(ROOT, "skills")).sort())
+  })
+
   test("no file names the predecessor", () => {
     // The name is assembled here so that this file does not contain it either.
     const predecessor = ["pm", "nexus"].join("-")

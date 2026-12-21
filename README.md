@@ -4,6 +4,22 @@ A Claude Code plugin for product managers. It takes one feature from the broad p
 
 Version 0.4.0 is a rebuild on top of [agent-skills](https://github.com/addyosmani/agent-skills), with skills taken over from [superpowers](https://github.com/obra/superpowers) and [mattpocock/skills](https://github.com/mattpocock/skills). The skills arrive one by one; the earlier version stays in the git history.
 
+## Skills
+
+```mermaid
+flowchart LR
+    A["/interview-me → /idea-refine<br/>or /brainstorming"] --> B["/spec-driven-development<br/>capability map, then one session per module"]
+    B --> C[/spec-generate/]
+    C --> D[/spec-ai-review/]
+    D -->|open questions| B
+    D --> E["delivery (outside the pipeline)"]
+    E --> F[/close-feature/]
+```
+
+- `/ask-product-pipeline`: where a feature stands, what comes next, which skill fits
+- `/wait-what`: re-pitch the last message
+- `/onboard-docs`: build the docs tree of an existing product, once
+
 ## Install
 
 ```
