@@ -11,7 +11,9 @@ if (!feature || !tree) {
   process.exit(2)
 }
 const problems = [
-  ...changeProblems(parseChange(readFileSync(join(feature, "change.md"), "utf8")), existsSync(tree) ? readTree(tree) : []),
+  ...(existsSync(join(feature, "change.md"))
+    ? changeProblems(parseChange(readFileSync(join(feature, "change.md"), "utf8")), existsSync(tree) ? readTree(tree) : [])
+    : ["change.md: missing"]),
   ...(existsSync(join(feature, "spec.md"))
     ? missingSpecSections(readFileSync(join(feature, "spec.md"), "utf8")).map((section) => `spec.md: missing section '${section}'`)
     : ["spec.md: missing"]),

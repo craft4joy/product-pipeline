@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { cpSync, mkdtempSync, readFileSync, readdirSync } from "node:fs"
+import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, test } from "node:test"
@@ -103,5 +103,15 @@ describe("merge a change into the docs tree", () => {
     mergeChange(parseChange("# Change: x\n\n## ADDED\n\n### REV-1 One\nText.\n\n### REV-2 Two\nText.\nNew capability: AI review\n"), dir)
 
     assert.deepEqual(readTree(dir).find((doc) => doc.code === "REV")?.behaviours.map((b) => b.id), ["REV-1", "REV-2"])
+  })
+
+  test("a MODIFIED behaviour that lost its rule is not merged, and nothing is written", () => {
+    const dir = sampleTree()
+    const file = join(dir, "spec-generation.md")
+    writeFileSync(file, readFileSync(file, "utf8").replace(/(### SPEC-1 .*\n.*\n)/, "$1Follows: Folder first\n"))
+    const before = readFileSync(file, "utf8")
+
+    assert.throws(() => mergeChange(CHANGE, dir), /MODIFIED SPEC-1: lost 'Follows: Folder first'/)
+    assert.equal(readFileSync(file, "utf8"), before)
   })
 })
