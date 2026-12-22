@@ -20,6 +20,7 @@ This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine
 
 - **Feature folder.** If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the design doc and hand off as the hard gate below says.
 

@@ -14,6 +14,7 @@ The docs tree describes what the product does and why, so planning reads it inst
 
 - Follow [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - Do not commit; the PM commits
 
 ## Process

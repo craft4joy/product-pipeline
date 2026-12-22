@@ -33,6 +33,7 @@ This skill is the second half of way 2 of the broad step, after `interview-me`.
 
 - **Input:** the feature folder's `intent.md`. Read it first; do not ask again what it already answers.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **Outside recon** (other products, patterns, standards; the Analogous Inspiration lens of `frameworks.md`): suggest it when it makes sense, for example for a common or generic problem, and run it only after the PM agrees.
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the one-pager and hand off as in Phase 3.

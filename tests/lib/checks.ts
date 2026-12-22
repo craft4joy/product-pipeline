@@ -15,7 +15,9 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */
-export const NO_REQUIRED_LINKS = new Set<string>([])
+export const NO_REQUIRED_LINKS = new Set<string>([
+  "domain-modeling", // loaded by the steps that argue terms; it holds the habit itself
+])
 
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g

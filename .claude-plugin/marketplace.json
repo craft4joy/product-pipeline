@@ -23,6 +23,7 @@
         "./skills/wait-what",
         "./skills/ask-product-pipeline",
         "./skills/onboard-docs",
+        "./skills/domain-modeling",
         "./skills/setup"
       ]
     }

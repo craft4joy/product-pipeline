@@ -1,0 +1,44 @@
+---
+name: domain-modeling
+description: Sharpen the product glossary while you talk with the PM. Use when a term is argued in the broad step, the capability map, a module session or the onboarding, or when docs/GLOSSARY.md is written or edited.
+---
+
+# Domain Modeling
+
+Actively sharpen the product's terms as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing a term down the moment the PM confirms it. (Merely *reading* the product glossary is not this skill: that's a one-line habit any skill can do. This skill is for when you argue terms with the PM.)
+
+The product glossary is `docs/GLOSSARY.md` in the product's docs home. Create it lazily: only when the first term is confirmed. Without a docs home, say so and name `/setup`.
+
+## During the session
+
+The habit also covers your own text: chat, module files and files in the workspace.
+
+### Challenge against the glossary
+
+When the PM uses a term that conflicts with the product glossary, or a word from a term's `_Avoid_` list, call it out immediately. "The glossary calls that a Module, not a `round`. Do you mean a Module?" Then use the term.
+
+- Once per word per session
+- If the PM means a different thing on purpose, it is a new term: propose it, and do not call the word out again
+
+### Sharpen fuzzy language
+
+When the PM uses a word that could name two terms and the context leaves both readings open, ask for the precise one in one short question. "You're saying 'the docs': do you mean the docs tree or the product glossary?"
+
+- Once per word per session
+- When the context settles it, don't ask; use the precise term in your own text
+
+### Discuss concrete scenarios
+
+When domain relationships are being discussed, stress-test them with specific scenarios. Invent scenarios that probe edge cases and force the user to be precise about the boundaries between concepts.
+
+Test every new term this way before the PM confirms it.
+
+### Cross-reference with the docs tree
+
+When the PM states how something works, check whether the docs tree agrees. If you find a contradiction, surface it in the same reply: "The docs tree says a closed feature stays unchanged, but you just said it can be edited. Which is right?" Compare with the docs tree, not with the code; read the code only after the PM agrees. Only onboarding reads the code without asking.
+
+### Update the glossary inline
+
+When the PM confirms a term, update `docs/GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Before the PM confirms, the glossary stays unchanged. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+
+The product glossary is totally devoid of implementation details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.

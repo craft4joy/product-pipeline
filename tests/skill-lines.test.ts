@@ -17,4 +17,14 @@ describe("lines that several skills share", () => {
 
     assert.deepEqual(skillsWith(line), TOUCH_THE_DOMAIN)
   })
+
+  test("exactly the steps that argue terms with the PM load domain-modeling", () => {
+    const line = "**Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM."
+
+    assert.deepEqual(skillsWith(line), ["brainstorming", "idea-refine", "interview-me", "onboard-docs", "spec-driven-development"])
+  })
+
+  test("domain-modeling has no ADRs", () => {
+    assert.doesNotMatch(skill("domain-modeling"), /\bADRs?\b|docs\/adr/)
+  })
 })
