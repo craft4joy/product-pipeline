@@ -3,6 +3,10 @@
 Part of product-pipeline:subagent-driven-development. Every task in the plan is
 complete or skipped.
 
+Which repos this review covers, from which commit, and the line it leaves in
+`build.md`: "The last review" in [solo build](../../../references/solo-build.md).
+When it covers no repo, go to Finish.
+
 Before building the review package, finish the plan's own closing sections.
 The last task's brief ends at the first plan-level heading after that task
 (`task-brief` names it on stderr when it stops), so nothing from that heading
@@ -15,7 +19,8 @@ handoff) are not steps.
 The final whole-branch review gets a package too: run
 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute path,
 from the working tree you're executing in (MERGE_BASE = the commit the
-branch started from, named after `at` in the repo's `Repo:` line) and include the
+branch started from, named after `at` in the repo's `Repo:` line, or the commit of
+its last `Final review: done` line) and include the
 printed path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. With
 several repos, build one package in each repo's worktree that has commits,
@@ -44,6 +49,8 @@ residual load-bearing findings surface to your human partner when
 finishing-a-development-branch presents the options.
 
 ### Finish
+
+First append the `Final review: done` lines that are due.
 
 Before you delete anything, collect every line of `build.md` containing `Ruling:` —
 preflight rulings, parked findings, breaker adjudications, all of them — into

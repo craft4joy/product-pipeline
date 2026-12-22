@@ -25,6 +25,32 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 - Saving in the feature folder, commits on the feature branch and installing what a repo needs are not effects outside the worktree
 - Each task runs in the worktree of its repo. Commit without asking, only there and on the feature branch. The first and the last test run and the commits happen in every repo; the last review covers all of them
 
+## A task's start
+
+Before a task's first step, append `Task <N>: started — <repo> at <commit>` with the HEAD of its repo, unless it has such a line after its last `skipped` one. That commit is the task's BASE, also after a restart.
+
+## A skipped task
+
+It leaves no half-built work. In the worktree of its repo, with BASE from its `started` line, commit what is there and undo the task's commits:
+
+```bash
+git add -A
+git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished"
+[ "$(git rev-parse HEAD)" = "<BASE>" ] || git revert --no-edit <BASE>..HEAD
+```
+
+- The attempt stays readable in the history. No reset, no stash, no discard
+- A hook refuses the commit because the work is unfinished: commit with `--no-verify`. It refuses because of a secret: that is security-sensitive, stop
+- The revert stops on a commit that changes nothing: `git revert --skip`
+- `git status --porcelain` prints nothing afterwards. Then write the `skipped` line
+- A task without a `started` line was never begun: there is nothing to undo
+
+## The last review
+
+- Once its one fix pass has ended, or it found nothing to fix, append `Final review: done — <repo> at <commit>`, one for each repo of the plan, with the repo's HEAD
+- A repo with such a line is not reviewed again
+- A task of that repo got its `complete` line after it: the review covers only the commits since the commit in the repo's last such line, again with one fix pass, and a new line is written
+
 ## The build file
 
 `build.md` in the feature folder. Append only, and save each line at once. Its formats, next to those the skills name:
@@ -33,6 +59,8 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 - `Way: subagent-driven-development` or `Way: executing-plans`
 - `Repo: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`
 - `First test run: <name> — passed`, or `— failed, the PM goes on`, or `— no tests`; one per repo
+- `Task <N>: started — <repo> at <commit>`
+- `Final review: done — <repo> at <commit>`
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`

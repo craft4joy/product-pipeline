@@ -8,4 +8,5 @@ complete` line are DONE — do not re-dispatch them; resume at the first
 task without one. A task whose last line is a fix round is mid-loop:
 resume the loop at the next `round`. A `Task <N>: skipped` line does not
 finish a task: a skipped task is tried again, and a later `complete` line
-replaces the `skipped` one.
+replaces the `skipped` one. A `Final review: done` line: see "The last review"
+in [solo build](../../../references/solo-build.md).

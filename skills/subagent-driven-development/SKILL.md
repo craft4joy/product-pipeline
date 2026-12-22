@@ -38,7 +38,7 @@ This skill runs after the PM approved the feature's plan. It is one of the two w
 - **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** `plan.md` and `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says. `PLAN_FILE` is the full path of that `plan.md`.
-- **Before you create or change anything:** follow "Start" in [solo build](../../references/solo-build.md), and for the whole run its "During the build".
+- **Before you create or change anything:** follow "Start" in [solo build](../../references/solo-build.md), and the rest of that file for the whole run.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say. product-pipeline:finishing-a-development-branch belongs to this same run and does the hand-off (progress lines, next step): start it without waiting for the PM.
@@ -142,8 +142,9 @@ a ledger file, not only in todos.
   says where to resume.
 - **Several repos:** a task's `**Repo:**` line names its repo. Run this
   skill's scripts and have the task's subagents work in that repo's worktree
-  (its `Repo:` line in `build.md`). BASE is a commit of that repo: note it
-  per repo.
+  (its `Repo:` line in `build.md`).
+- BASE is the commit in the task's `started`
+  line, as "A task's start" in [solo build](../../references/solo-build.md) says.
 - The ledger is your recovery map: the commits it names exist in git even
   when your context no longer remembers creating them. After compaction,
   trust the ledger and `git log` over your own recollection.

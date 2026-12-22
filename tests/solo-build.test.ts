@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 
@@ -82,4 +84,68 @@ test("a new AI per task: the record lies in the feature folder", () => buildSkil
 test("a task that cannot be finished is skipped with those that depend on it, and tried again later", () => {
   assert.match(text("skills/subagent-driven-development/references/handling-reports.md"), /`Task <N>: skipped/)
   assert.match(text("skills/subagent-driven-development/references/resuming.md"), /skipped[^\n]*tried again/)
+})
+
+const section = (heading: string): string => text("references/solo-build.md").split(`\n## ${heading}\n`)[1]?.split("\n## ")[0] ?? ""
+
+test("the last review is saved per repo and not repeated", () => {
+  const review = section("The last review")
+  assert.ok(review.includes("`Final review: done — <repo> at <commit>`"))
+  assert.ok(review.includes("A repo with such a line is not reviewed again"))
+  assert.ok(review.includes("only the commits since"))
+  assert.ok(text("skills/subagent-driven-development/references/final-review.md").includes('"The last review"'))
+})
+
+test("a task's starting commit is saved, so a cut-off task can still be undone", () => {
+  assert.ok(text("references/solo-build.md").includes("`Task <N>: started — <repo> at <commit>`"))
+  assert.ok(text("skills/subagent-driven-development/references/handling-reports.md").includes('"A skipped task"'))
+})
+
+// Runs the commands as the skill's reader would, in a real repo.
+function skipIn(work: (repo: string, git: (...args: string[]) => string) => void) {
+  const repo = mkdtempSync(join(tmpdir(), "skip-"))
+  const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" }).trim()
+  try {
+    git("init", "-q")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "commit.gpgsign", "false")
+    writeFileSync(join(repo, "kept"), "kept\n")
+    git("add", "-A")
+    git("commit", "-qm", "base")
+    const base = git("rev-parse", "HEAD")
+    work(repo, git)
+    const before = git("rev-parse", "HEAD")
+    const commands = section("A skipped task").match(/```bash\n([\s\S]*?)```/)?.[1] ?? "false"
+    execFileSync("bash", ["-euc", commands.replaceAll("<BASE>", base).replaceAll("<N>", "2")], { cwd: repo, stdio: "pipe" })
+    assert.equal(git("status", "--porcelain"), "")
+    assert.equal(git("diff", "--stat", base, "HEAD"), "")
+    return { git: git("log", "--format=%s"), moved: before !== git("rev-parse", "HEAD") }
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+}
+
+test("skipping a task with no commits and no changes does nothing", () => {
+  assert.equal(skipIn(() => {}).moved, false)
+})
+
+test("skipping a task keeps new untracked files readable in the history and removes them", () => {
+  const { git } = skipIn((repo) => {
+    mkdirSync(join(repo, "new"))
+    writeFileSync(join(repo, "new", "file"), "half\n")
+  })
+  assert.ok(git.includes("Task 2: attempt, not finished"))
+})
+
+test("skipping a task undoes its commits and its uncommitted changes", () => {
+  skipIn((repo, git) => {
+    writeFileSync(join(repo, "kept"), "changed\n")
+    git("commit", "-qam", "first step")
+    writeFileSync(join(repo, "added"), "added\n")
+    git("add", "added")
+    git("commit", "-qm", "second step")
+    rmSync(join(repo, "kept"))
+    writeFileSync(join(repo, "untracked"), "half\n")
+  })
 })
