@@ -15,6 +15,9 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
 }
 
+/** Own or adapted skills that need no shared reference; say why next to the name. */
+export const NO_REQUIRED_LINKS = new Set<string>([])
+
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
 
@@ -49,6 +52,14 @@ export function missingReferenceLinks(root: string, required: Record<string, str
       })
       .map((skill) => `skills/${skill}/SKILL.md: must link references/${reference}`),
   )
+}
+
+/** A skill on no list would never be checked for its links. */
+export function unlistedSkills(root: string, required: Record<string, string[]>, exempt = NO_REQUIRED_LINKS): string[] {
+  const known = new Set([...Object.values(required).flat(), ...exempt, ...upstreamNames(root, "verbatim")])
+  return readdirSync(join(root, "skills"))
+    .filter((skill) => !known.has(skill))
+    .map((skill) => `skills/${skill}: on no list of required links; add it to REQUIRED_LINKS or to NO_REQUIRED_LINKS`)
 }
 
 /** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
