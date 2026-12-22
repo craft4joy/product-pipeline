@@ -24,7 +24,16 @@
         "./skills/ask-product-pipeline",
         "./skills/onboard-docs",
         "./skills/domain-modeling",
-        "./skills/setup"
+        "./skills/setup",
+        "./skills/writing-plans",
+        "./skills/subagent-driven-development",
+        "./skills/executing-plans",
+        "./skills/using-git-worktrees",
+        "./skills/finishing-a-development-branch",
+        "./skills/test-driven-development",
+        "./skills/systematic-debugging",
+        "./skills/verification-before-completion",
+        "./skills/requesting-code-review"
       ]
     }
   ]

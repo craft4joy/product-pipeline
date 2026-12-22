@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
-import { brokenReferenceLinks, missingReferenceLinks, REQUIRED_LINKS, unlistedSkills } from "./lib/checks.ts"
+import { brokenReferenceLinks, brokenSkillReferences, missingReferenceLinks, REQUIRED_LINKS, unlistedSkills } from "./lib/checks.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 
@@ -19,6 +19,25 @@ function pluginWith(files: Record<string, string>): string {
 describe("shared references", () => {
   test("every link to references/ in the plugin resolves", () => {
     assert.deepEqual(brokenReferenceLinks(ROOT), [])
+  })
+
+  test("a skill's own references folder counts", () => {
+    const root = pluginWith({ "skills/a/SKILL.md": "Read references/x.md.\n", "skills/a/references/x.md": "x\n" })
+
+    assert.deepEqual(brokenReferenceLinks(root), [])
+  })
+
+  test("every skill named with the plugin's prefix exists, and none points to superpowers", () => {
+    assert.deepEqual(brokenSkillReferences(ROOT), [])
+  })
+
+  test("a missing skill and a superpowers prefix are reported", () => {
+    const root = pluginWith({ "skills/a/SKILL.md": "Use product-pipeline:gone and superpowers:b.\n" })
+
+    assert.deepEqual(brokenSkillReferences(root), [
+      "skills/a/SKILL.md: skill 'gone' does not exist",
+      "skills/a/SKILL.md: superpowers:b must be product-pipeline:b",
+    ])
   })
 
   test("every skill on a reference's list links it", () => {

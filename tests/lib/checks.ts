@@ -19,10 +19,19 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
 /** Own or adapted skills that need no shared reference; say why next to the name. */
 export const NO_REQUIRED_LINKS = new Set<string>([
   "domain-modeling", // loaded by the steps that argue terms; it holds the habit itself
+  // loaded by the build, as upstream
+  "writing-plans",
+  "subagent-driven-development",
+  "executing-plans",
+  "using-git-worktrees",
+  "finishing-a-development-branch",
+  "systematic-debugging",
+  "requesting-code-review",
 ])
 
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
+const SKILL_REFERENCE = /(product-pipeline|superpowers):([a-z0-9-]+)/g
 
 function markdownFilesUnder(dir: string): string[] {
   if (!existsSync(dir)) return []
@@ -37,13 +46,34 @@ function ownTextFiles(root: string): string[] {
   return OWN_TEXT_DIRS.flatMap((dir) => markdownFilesUnder(join(root, dir)))
 }
 
+/** The shared references, and for a file of a skill also that skill's own. */
+function referenceDirs(root: string, file: string): string[] {
+  const [top, name] = relative(root, file).split("/")
+  const shared = join(root, "references")
+  return top === "skills" ? [shared, join(root, "skills", name, "references")] : [shared]
+}
+
 export function brokenReferenceLinks(root: string): string[] {
   return ownTextFiles(root).flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(REFERENCE_LINK)]
       .map((match) => match[1])
-      .filter((name) => !existsSync(join(root, "references", name)))
+      .filter((name) => !referenceDirs(root, file).some((dir) => existsSync(join(dir, name))))
       .map((name) => `${relative(root, file)}: references/${name} does not exist`),
   )
+}
+
+/** A verbatim skill keeps upstream's names. */
+export function brokenSkillReferences(root: string): string[] {
+  const verbatim = upstreamNames(root, "verbatim")
+  return ownTextFiles(root)
+    .filter((file) => !verbatim.has(nameOf(root, file)))
+    .flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(SKILL_REFERENCE)].flatMap(([, prefix, skill]) => {
+        if (prefix === "superpowers") return [`${relative(root, file)}: superpowers:${skill} must be product-pipeline:${skill}`]
+        if (existsSync(join(root, "skills", skill))) return []
+        return [`${relative(root, file)}: skill '${skill}' does not exist`]
+      }),
+    )
 }
 
 export function missingReferenceLinks(root: string, required: Record<string, string[]>): string[] {
@@ -80,10 +110,13 @@ function nameOf(root: string, file: string): string {
   return relative(root, file).split("/")[1].replace(/\.md$/, "")
 }
 
-/** Upstream's text of an adapted file at the synced commit; its lines are not the plugin's own wording. */
+/**
+ * Upstream's text of an adapted file at the synced commit; its lines are not the plugin's own wording.
+ * The plugin prefix replaces upstream's, so a line that differs only in it counts as upstream's.
+ */
 function upstreamLines(root: string, file: string): Set<string> {
   const path = join(root, "tests", "fixtures", "upstream", relative(root, file))
-  return new Set(existsSync(path) ? readFileSync(path, "utf8").split("\n").map((line) => line.trim()) : [])
+  return new Set(existsSync(path) ? readFileSync(path, "utf8").replaceAll("superpowers:", "product-pipeline:").split("\n").map((line) => line.trim()) : [])
 }
 
 function escape(word: string): string {
