@@ -6,7 +6,7 @@ When the skill has finished its work:
 
 1. Append one line to `progress.md` in the feature folder: the date and what was finished, in the words of the list below. Create the file if it does not exist. Never rewrite earlier lines. Write no line for an approval.
 2. Name the next step in words, the same step `ask-product-pipeline` would name. If an approval of the PM is due first, name it.
-3. Stop your turn. Do not start the next skill; the PM starts it in a later turn.
+3. Stop your turn. Do not start the next skill; the PM starts it in a later turn. From one module to the next, the PM's agreement is that start: name the module, not the skill.
 
 Do not commit; the PM commits.
 

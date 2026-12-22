@@ -49,3 +49,17 @@ describe("lines that several skills share", () => {
     assert.deepEqual(SKILLS.filter((name) => /feature ID/.test(frontmatter(skill(name))["argument-hint"] ?? "")).sort(), steps)
   })
 })
+
+describe("spec-driven-development", () => {
+  const text = skill("spec-driven-development")
+
+  test("the PM's agreement starts the next module, but not the spec generation", () => {
+    assert.match(text, /The PM agrees:\*\* the module is confirmed\. Start the next module in this session/)
+    assert.match(text, /do not start `spec-generate`; the PM starts it/)
+  })
+
+  test("a module session opens with assumptions, not with a list of what was read", () => {
+    assert.ok(text.includes("→ Correct me now or I'll proceed with these."))
+    assert.ok(text.includes("do not list what you read"))
+  })
+})
