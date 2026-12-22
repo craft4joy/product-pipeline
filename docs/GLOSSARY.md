@@ -21,7 +21,7 @@ Where a **Feature** stands, read from its **Progress file**, together with its *
 _Avoid_: status, stage
 
 **Phase**:
-The section of the lifecycle a **State** belongs to: Spec or Ship in V1.
+The section of the lifecycle a **State** belongs to: Spec, Build or Ship.
 _Avoid_: stage
 
 ## Broad step
@@ -50,7 +50,7 @@ _Avoid_: research, discovery
 
 **Capability map**:
 The list of a **Feature**'s **Modules**, with their dependencies and order, approved by the PM before the first **Module** session.
-_Avoid_: parts list, plan, breakdown
+_Avoid_: parts list, breakdown
 
 **Module**:
 One row of a **Capability map**, settled in its own session and saved in its own **Module file**; it names the **Capability** or **Capabilities** it changes.
@@ -105,6 +105,12 @@ _Avoid_: issue, comment, remark
 **Correction**:
 A change to a **Module file** made from a **Finding** that the inputs already answer, or that shows an unclear or missing point in the **Spec**, with its source in words.
 _Avoid_: patch
+
+## Solo build
+
+**Plan**:
+The technical file a **Feature** is built from, written from its approved **Spec** and split into tasks; approved by the PM before the build starts.
+_Avoid_: implementation plan, roadmap, task list
 
 ## Docs tree and knowledge
 
