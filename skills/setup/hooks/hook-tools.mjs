@@ -131,12 +131,22 @@ export function shellCommands(line) {
   return commands
 }
 
+/** The end of "$(…)". The body of a here-document inside it is text and may hold any quote or bracket. */
 function closingBracket(line, from) {
   let depth = 1
   let quote = ""
+  const heredocs = []
   for (let i = from; i < line.length; i++) {
     const char = line[i]
-    if (char === "\\") i++
+    const heredoc = quote ? undefined : line.slice(i).match(/^<<(-?)\s*(['"]?)([\w.-]+)\2/)
+    if (heredoc && line[i - 1] !== "<") {
+      heredocs.push({ end: heredoc[3], tabs: heredoc[1] === "-" })
+      i += heredoc[0].length - 1
+    } else if (char === "\n" && !quote && heredocs.length) {
+      let next = i + 1
+      while (heredocs.length) next = afterHeredoc(line, next, heredocs.shift())
+      i = next - 1
+    } else if (char === "\\") i++
     else if (quote) quote = char === quote ? "" : quote
     else if (char === "'" || char === '"') quote = char
     else if (char === "(") depth++
