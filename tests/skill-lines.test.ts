@@ -169,3 +169,20 @@ describe("the other steps know setup", () => {
     assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet[^\n]*`\/setup`/m)
   })
 })
+
+describe("the solo build in the other steps", () => {
+  test("onboarding, the plan step and the build read the code without asking", () => {
+    const domain = readFileSync(join(ROOT, "references", "domain.md"), "utf8")
+    assert.ok(domain.includes("Only onboarding, the plan step and the build read the code without asking"))
+  })
+  test("technical edge cases belong to the planning, in the pipeline or with the devs", () => {
+    assert.ok(skill("spec-driven-development").includes("they belong to the planning, in the pipeline or with the devs"))
+    assert.doesNotMatch(skill("spec-driven-development"), /belong to the devs/)
+  })
+  test("inside the solo build the spec is generated without a progress line", () => {
+    const text = skill("spec-generate")
+    assert.match(text, /## Inside the solo build\n/)
+    assert.ok(text.includes("run only Steps 1 to 4: no progress line, no AI review, no new approval"))
+    assert.ok(text.includes("`not built (build)`"))
+  })
+})

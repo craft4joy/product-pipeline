@@ -9,7 +9,7 @@ In the product's docs home, the code repo that holds `docs/`:
 1. **Always:** the product glossary, `docs/GLOSSARY.md`
 2. **Before you suggest or ask anything:** the docs tree, `docs/behaviour/`, with its reasons and added values, and the rules, `docs/rules/`
 3. **Later:** the tech documentation; it does not exist yet
-4. **The code:** only after the PM agrees. When the docs tree does not answer a question, ask the PM, and suggest looking it up in the code. Only onboarding reads the code without asking, because it builds the docs tree from it
+4. **The code:** only after the PM agrees. When the docs tree does not answer a question, ask the PM, and suggest looking it up in the code. Only onboarding, the plan step and the build read the code without asking; onboarding builds the docs tree from it
 
 If any of these don't exist, **proceed silently**. Don't flag their absence.
 

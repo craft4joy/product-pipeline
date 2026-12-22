@@ -90,6 +90,10 @@ Run `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>` 
 
 Summarize the spec in a few lines, then hand off: append the progress line (`spec generated, version <n>`) and name `spec-ai-review` as the next step. Stop your turn.
 
+## Inside the solo build
+
+When `writing-plans` or `finishing-a-development-branch` needs the spec generated again, run only Steps 1 to 4: no progress line, no AI review, no new approval. The feature keeps the next step it had. A decision marked `not built (build)` stays out of the change and the spec.
+
 ## Red Flags
 
 - A sentence in the spec that no module file or broad-step result supports
