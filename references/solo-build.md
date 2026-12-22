@@ -14,6 +14,8 @@ In this order, before any worktree, branch or commit:
 6. **Auto mode:** when auto mode is visibly off, ask the PM to switch it on, and wait. When you cannot tell, ask, and take the PM's word. The approval and the way still hold afterwards
 7. **Saved question:** `build.md` has a `Stop:` without an `Answer:`. Show the question and wait. After a no, go on without the action and record that as a `Ruling:`
 
+When all checks pass and there is no `build.md`: create it with the `# SDD ledger` line and the `Way:` line. Then create the worktrees with `using-git-worktrees`.
+
 ## During the build
 
 - The spec and the module files stay unchanged until the last review has ended
@@ -30,6 +32,7 @@ In this order, before any worktree, branch or commit:
 - `# SDD ledger — plan: <plan file path>`
 - `Way: subagent-driven-development` or `Way: executing-plans`
 - `Repo: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`
+- `First test run: <name> — passed`, or `— failed, the PM goes on`, or `— no tests`; one per repo
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`

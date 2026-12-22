@@ -27,3 +27,31 @@ test("only a worktree named in the build file is the build's own", () => {
   assert.ok(skill.includes("Only a worktree that a `Repo:` line names is the build's own"))
   assert.doesNotMatch(skill, /already in (a )?linked worktree|Do NOT create another|GIT_DIR|GIT_COMMON|submodule/i)
 })
+
+const worktrees = (): string => text("skills/using-git-worktrees/SKILL.md")
+
+test("a failed creation leaves no branch behind", () => {
+  assert.ok(worktrees().includes('git branch -d "$BRANCH_NAME"'))
+  assert.ok(worktrees().includes("Worktrees already made for other repos stay"))
+})
+
+test("installation, tests and all work happen in the worktree", () => {
+  assert.ok(worktrees().split("## Step 2")[1].includes("in the worktree's path, never in `repos/<name>`"))
+})
+
+test("a restarted build keeps its branch name, free in all repos before the first worktree", () => {
+  assert.ok(worktrees().includes("already has a `Repo:` line, use its branch name"))
+  assert.ok(worktrees().includes("in every repo of the plan before the first worktree"))
+})
+
+test("the start creates the build file before the worktrees", () => {
+  const start = text("references/solo-build.md").split("## During the build")[0]
+  assert.match(start, /no `build\.md`: create it with .*`Way:` line\. Then create the worktrees/)
+})
+
+test("a settled first test run is recorded and not repeated", () => {
+  assert.ok(text("references/solo-build.md").includes("`First test run: <name> — "))
+  const step = worktrees().split("## Step 3")[1]
+  assert.ok(step.includes("`First test run:` line for this repo"))
+  assert.ok(step.includes("Never ask again about failures saved as a `Ruling:`"))
+})

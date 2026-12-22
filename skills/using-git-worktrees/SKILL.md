@@ -59,7 +59,7 @@ printf '\n.worktrees/\n' >> "$(git rev-parse --git-path info/exclude)"
 
 #### Branch Name
 
-`feature/<id without hyphen, lower case>-<short name>`, for example `feature/f15-solo-build`; the same in all repos of the plan. When one of them has the name already, locally or on the remote, append `-2`, then `-3`:
+`feature/<id without hyphen, lower case>-<short name>`, for example `feature/f15-solo-build`; the same in all repos of the plan. When `build.md` already has a `Repo:` line, use its branch name. Else check the name in every repo of the plan before the first worktree is created; when one of them has it already, locally or on the remote, append `-2`, then `-3`:
 
 ```bash
 git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"   # exit 0: taken locally
@@ -79,9 +79,17 @@ cd "$worktree_path"
 
 Add the `Repo:` line to `build.md`, with the worktree's full path.
 
-**Failure:** No worktree, no build: say why and stop. Never work in the repo's normal folder.
+**Failure:** No worktree, no build: say why and stop. Never work in the repo's normal folder. A failed `git worktree add -b` can leave its new branch behind; delete the branch this attempt created:
+
+```bash
+[ "$(git rev-parse -q --verify "refs/heads/$BRANCH_NAME")" = "<START_HEAD>" ] && git branch -d "$BRANCH_NAME"
+```
+
+Worktrees already made for other repos stay, with their `Repo:` lines; the next start uses them.
 
 ## Step 2: Project Setup
+
+Run Steps 2 and 3 and all work in the worktree's path, never in `repos/<name>`.
 
 Auto-detect and run appropriate setup:
 
@@ -104,6 +112,8 @@ A failed installation is shown and asked about like failing tests (Step 3).
 
 ## Step 3: Verify Clean Baseline
 
+**A `First test run:` line for this repo in `build.md`** means it is settled: install what is missing and skip Step 3. Never ask again about failures saved as a `Ruling:`.
+
 Run tests to ensure workspace starts clean:
 
 ```bash
@@ -122,6 +132,8 @@ npm test / cargo test / pytest / go test ./...
 
 **If tests pass:** Report ready.
 
+Once the run is settled, add the repo's `First test run:` line to `build.md`.
+
 ### Report
 
 ```
@@ -139,7 +151,8 @@ Ready to implement <feature-name>
 | Directory not ignored | Add to `info/exclude` |
 | Branch name taken | Append `-2`, `-3` |
 | Uncommitted changes in the normal folder | Leave them, say the build does not contain them |
-| Worktree cannot be created | Say why and stop |
+| Worktree cannot be created | Delete the new branch, say why and stop |
+| `First test run:` line for the repo | Install what is missing, skip Step 3 |
 | Installation fails | Report failure + ask |
 | No tests | Say so, go on |
 | Tests fail during baseline | Report failures + ask |
