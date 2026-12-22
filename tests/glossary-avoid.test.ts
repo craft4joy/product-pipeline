@@ -60,4 +60,20 @@ describe("_Avoid_ words in the plugin's own text", () => {
 
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['docs/GLOSSARY.md: "round", use Module'])
   })
+
+  test("the plural and the possessive of an _Avoid_ word are reported", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": NO_UPSTREAM,
+      "skills/sample/SKILL.md": "Two rounds.\n",
+      "skills/other/SKILL.md": "The round's end; both patches; three policies.\n",
+    })
+    const glossary = `${GLOSSARY_SAMPLE}\n**Correction**:\nA change.\n_Avoid_: patch\n\n**Rule**:\nA generalisation.\n_Avoid_: policy\n`
+
+    assert.deepEqual(avoidWordsUsed(root, glossary).sort(), [
+      'skills/other/SKILL.md: "patch", use Correction',
+      'skills/other/SKILL.md: "policy", use Rule',
+      'skills/other/SKILL.md: "round", use Module',
+      'skills/sample/SKILL.md: "round", use Module',
+    ])
+  })
 })

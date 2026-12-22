@@ -73,6 +73,12 @@ function escape(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
+/** Matches a word on its own, in the singular, the plural or the possessive ("round", "rounds", "round's"). */
+function anyForm(word: string): RegExp {
+  const forms = word.endsWith("y") ? `(?:${escape(word)}|${escape(word.slice(0, -1))}ies)` : `${escape(word)}(?:e?s)?`
+  return new RegExp(`(?<![A-Za-z])${forms}(?:['’]s?)?(?![A-Za-z])`, "i")
+}
+
 export function avoidWordsUsed(root: string, glossary: string): string[] {
   const termsByWord = new Map<string, string[]>()
   for (const entry of parseEntries(glossary).entries)
@@ -88,7 +94,7 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
         .join("\n")
         .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
       return [...termsByWord.entries()]
-        .filter(([word]) => new RegExp(`(?<![A-Za-z])${escape(word)}(?![A-Za-z])`, "i").test(text))
+        .filter(([word]) => anyForm(word).test(text))
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)
     })
 }
