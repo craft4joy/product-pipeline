@@ -221,7 +221,8 @@ child is noticed within minutes, not at the end of the session.
 
 ### 1. Dispatch the implementer
 
-Record BASE (`git rev-parse HEAD`) before dispatching — the review package
+Before dispatching, write the task's `started` line, as "A task's start" in
+[solo build](../../references/solo-build.md) says. Its commit is BASE — the review package
 and fix-round diffs need it.
 
 - **Task brief:** before dispatching an implementer, run this skill's

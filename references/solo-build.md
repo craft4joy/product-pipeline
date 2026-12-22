@@ -29,20 +29,24 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 
 Before a task's first step, append `Task <N>: started — <repo> at <commit>` with the HEAD of its repo, unless it has such a line after its last `skipped` one. That commit is the task's BASE, also after a restart.
 
+- A begun task has a `started` line and no later `complete` or `skipped` line. End it, finished or skipped, before another task starts
+- After a restart: first the begun task, then the tasks never begun, then the skipped ones again. A skipped task comes before those that depend on it
+
 ## A skipped task
 
 It leaves no half-built work. In the worktree of its repo, with BASE from its `started` line, commit what is there and undo the task's commits:
 
 ```bash
-git add -A
-git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || git stash push -u -m "Task <N>, unfinished attempt"
+git add -- <FILES>
+git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || git stash push -m "Task <N>, unfinished attempt"
 [ "$(git rev-parse HEAD)" = "<BASE>" ] || git revert --no-edit <BASE>..HEAD
 ```
 
+- `<FILES>`: by name, each changed or new file of the task that `git status --porcelain -uall` shows as not yet staged. Never `git add -A`: leave alone what the task did not make, such as the empty read-only placeholders of a sandboxed shell
 - The attempt stays readable in the history. No reset, no discard
 - The repo's commit hooks count: never go around them. When one refuses the commit, the stash holds the work instead, and the `skipped` line names it with what was tried: `stash "Task <N>, unfinished attempt"`. Nowhere else does the build stash
 - The revert stops on a commit that changes nothing: `git revert --skip`
-- `git status --porcelain` prints nothing afterwards. Then write the `skipped` line
+- `git status --porcelain` shows nothing of the task afterwards. If it does, name that file too and run the commands again; what still stays gets a `Ruling:` with its name, and no later commit takes it in. Then write the `skipped` line
 - A task without a `started` line was never begun: there is nothing to undo
 
 ## The last review

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -103,7 +103,10 @@ test("a task's starting commit is saved, so a cut-off task can still be undone",
 
 // Runs the commands as the skill's reader would, in a real repo.
 type Git = (...args: string[]) => string
-function skipIn(work: (repo: string, git: Git) => void, after: (git: Git) => void = () => {}) {
+// Placeholders of a sandboxed shell: not the task's, so never named and never touched.
+const PLACEHOLDERS = [".bashrc"]
+// `work` may return the task's BASE; without one it is the repo's first commit.
+function skipIn(work: (repo: string, git: Git) => string | void, after: (git: Git, repo: string) => void = () => {}) {
   const repo = mkdtempSync(join(tmpdir(), "skip-"))
   const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" }).trim()
   try {
@@ -115,14 +118,21 @@ function skipIn(work: (repo: string, git: Git) => void, after: (git: Git) => voi
     writeFileSync(join(repo, "kept"), "kept\n")
     git("add", "-A")
     git("commit", "-qm", "base")
-    const base = git("rev-parse", "HEAD")
-    work(repo, git)
+    const first = git("rev-parse", "HEAD")
+    const base = work(repo, git) || first
     const before = git("rev-parse", "HEAD")
     const commands = section("A skipped task").match(/```bash\n([\s\S]*?)```/)?.[1] ?? "false"
-    execFileSync("bash", ["-euc", commands.replaceAll("<BASE>", base).replaceAll("<N>", "2")], { cwd: repo, stdio: "pipe" })
-    assert.equal(git("status", "--porcelain"), "")
+    const unstaged = execFileSync("git", ["-C", repo, "status", "--porcelain", "-uall", "-z"], { encoding: "utf8" })
+      .split("\0")
+      .filter((entry) => /^.[^ ] /.test(entry))
+      .map((entry) => entry.slice(3))
+      .filter((file) => !PLACEHOLDERS.includes(file))
+    const filled = commands.replaceAll("<BASE>", base).replaceAll("<N>", "2").replaceAll("<FILES>", unstaged.map((file) => `'${file}'`).join(" "))
+    execFileSync("bash", ["-euc", filled], { cwd: repo, stdio: "pipe" })
+    const left = git("status", "--porcelain").split("\n").filter((line) => line && !PLACEHOLDERS.includes(line.slice(3)))
+    assert.deepEqual(left, [])
     assert.equal(git("diff", "--stat", base, "HEAD"), "")
-    after(git)
+    after(git, repo)
     return { git: git("log", "--format=%s"), moved: before !== git("rev-parse", "HEAD") }
   } finally {
     rmSync(repo, { recursive: true, force: true })
@@ -170,4 +180,67 @@ test("skipping a task never goes around the repo's commit hooks: a refused attem
       assert.match(git("log", "--format=%s"), /Revert "first step"/)
     },
   )
+})
+
+const refuseCommits = (repo: string) => {
+  mkdirSync(join(repo, ".git", "hooks"), { recursive: true })
+  writeFileSync(join(repo, ".git", "hooks", "pre-commit"), "#!/bin/sh\nexit 1\n", { mode: 0o755 })
+}
+
+for (const hook of [false, true]) {
+  test(`skipping a task leaves a read-only placeholder alone, ${hook ? "also when a hook refuses the commit" : "and commits the rest"}`, () => {
+    skipIn(
+      (repo, git) => {
+        writeFileSync(join(repo, ".bashrc"), "", { mode: 0o444 })
+        writeFileSync(join(repo, "gone"), "gone\n")
+        git("add", "gone")
+        git("commit", "-qm", "earlier task")
+        const base = git("rev-parse", "HEAD")
+        git("rm", "-q", "gone")
+        git("mv", "kept", "renamed")
+        writeFileSync(join(repo, "new file"), "half\n")
+        if (hook) refuseCommits(repo)
+        return base
+      },
+      (git, repo) => {
+        assert.equal(statSync(join(repo, ".bashrc")).mode & 0o777, 0o444)
+        assert.equal(git("log", "--all", "--format=%H", "--", ".bashrc"), "")
+        assert.equal(git("stash", "list") !== "", hook)
+      },
+    )
+  })
+}
+
+test("after a restart the begun task is ended before a skipped one is tried again, so a finished task stays", () => {
+  const rule = section("A task's start")
+  assert.ok(rule.includes("End it, finished or skipped, before another task starts"))
+  assert.ok(rule.includes("first the begun task, then the tasks never begun, then the skipped ones"))
+  assert.ok(rule.includes("before those that depend on it"))
+  assert.ok(text("skills/subagent-driven-development/references/resuming.md").includes('"A task\'s start"'))
+  // Task 3 was skipped, 4 is complete, 6 was begun when the build was cut off.
+  const commit = (repo: string, git: Git, file: string) => {
+    writeFileSync(join(repo, file), `${file}\n`)
+    git("add", file)
+    git("commit", "-qm", file)
+  }
+  let repo6 = ""
+  skipIn(
+    (repo, git) => {
+      repo6 = repo
+      commit(repo, git, "task4")
+      const base6 = git("rev-parse", "HEAD")
+      writeFileSync(join(repo, "task6"), "half\n")
+      return base6
+    },
+    (git) => {
+      commit(repo6, git, "task3") // only now, after Task 6 was ended
+      assert.equal(git("ls-files"), "kept\ntask3\ntask4")
+    },
+  )
+})
+
+test("the loop takes BASE from the started line", () => {
+  const skill = text("skills/subagent-driven-development/SKILL.md")
+  assert.doesNotMatch(skill, /Record BASE \(`git rev-parse HEAD`\)/)
+  assert.ok(skill.split("### 1. Dispatch the implementer")[1].split("### 2.")[0].includes("`started` line"))
 })
