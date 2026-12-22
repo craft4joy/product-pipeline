@@ -22,7 +22,7 @@ Write a structured specification before writing any code. The spec is the shared
 This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; planning, tasks and implementation belong to the devs.
 
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written. Read them first; do not ask again what they answer.
-- **Before suggesting or asking anything:** follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md).
+- **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **While writing:** follow [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md).
 - **At the end of each phase:** hand off as [the hand-off rules](../../references/hand-off.md) say.
 

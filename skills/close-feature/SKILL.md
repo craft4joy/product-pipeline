@@ -12,7 +12,8 @@ A feature's spec is the truth while it is delivered; at release the docs tree ta
 
 ## Rules
 
-- Follow [the hand-off rules](../../references/hand-off.md) for the progress line, [refer-by-name](../../references/refer-by-name.md) for everything the PM reads, [the rules format](../../references/rules-format.md) and [the glossary rules](../../references/glossary.md) for new rules
+- Follow [the hand-off rules](../../references/hand-off.md) for the progress line, [refer-by-name](../../references/refer-by-name.md) for everything the PM reads and [the rules format](../../references/rules-format.md) for new rules
+- Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - Do not commit; the PM commits
 
 ## Process

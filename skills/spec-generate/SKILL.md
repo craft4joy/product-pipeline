@@ -18,7 +18,7 @@ Turns a feature's broad-step result and all its module files into its spec. The 
 
 ## Rules
 
-- Before writing: follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md)
+- Before writing: Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - While writing: follow [the spec rules](../../references/spec-rules.md), [the change format](../../references/change-format.md), [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
 - At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
 

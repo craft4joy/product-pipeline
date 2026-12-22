@@ -19,7 +19,7 @@ hundred decisions they never mention the way they would have made them.
 This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine`. Nothing is built here: the result is the design doc.
 
 - **Feature folder.** If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
-- **Before the first question:** follow [the knowledge rules](../../references/knowledge.md) (read the rules and the docs tree, not the code) and [the glossary rules](../../references/glossary.md).
+- **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the design doc and hand off as the hard gate below says.
 

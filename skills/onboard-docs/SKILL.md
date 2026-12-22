@@ -12,7 +12,8 @@ The docs tree describes what the product does and why, so planning reads it inst
 
 ## Rules
 
-- Follow [the docs tree format](../../references/docs-tree.md), [the glossary rules](../../references/glossary.md) and [refer-by-name](../../references/refer-by-name.md)
+- Follow [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
+- Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - Do not commit; the PM commits
 
 ## Process
@@ -30,7 +31,7 @@ For each capability, in the order the PM agreed:
 3. Show the PM the document. The PM confirms or corrects it, and may add reasons and added values.
 4. Only a confirmed document goes into `docs/behaviour/` in the product's code repo.
 
-New or ambiguous terms you meet are proposed to the PM for the product glossary, as the glossary rules say.
+New or ambiguous terms you meet are proposed to the PM for the product glossary, as the domain rules say.
 
 ### Step 3: Close
 
