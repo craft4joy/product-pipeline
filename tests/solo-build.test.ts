@@ -81,6 +81,7 @@ const buildSkill = (name: string) => {
   assert.doesNotMatch(skill, /<workspace>\/progress\.md|they are lost/)
 }
 test("a new AI per task: the record lies in the feature folder", () => buildSkill("subagent-driven-development"))
+test("one AI for everything: the record lies in the feature folder", () => buildSkill("executing-plans"))
 test("a task that cannot be finished is skipped with those that depend on it, and tried again later", () => {
   assert.match(text("skills/subagent-driven-development/references/handling-reports.md"), /`Task <N>: skipped/)
   assert.match(text("skills/subagent-driven-development/references/resuming.md"), /skipped[^\n]*tried again/)

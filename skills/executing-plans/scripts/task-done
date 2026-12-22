@@ -29,7 +29,7 @@ git -C "$repo" rev-parse --verify --quiet "${base}^{commit}" >/dev/null || { ech
 # strip Unix exec bits when unpacking marketplace packages (#2040, #2642).
 dir=$("${BASH:-bash}" "$sdd/sdd-workspace" "$plan")
 log="$dir/task-${n}-tests.log"
-ledger="$dir/progress.md"
+ledger="$(CDPATH='' cd -- "$(dirname "$plan")" && pwd)/build.md"
 
 # Render the command the way a person would type it, for the ledger line.
 cmd=""

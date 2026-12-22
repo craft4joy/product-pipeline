@@ -1,6 +1,7 @@
 ---
 name: executing-plans
 description: Use when executing an implementation plan in the current session as the implementer yourself — your human partner chose inline execution, or no subagent tool is available
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Executing Plans
@@ -21,9 +22,9 @@ the final reviewer is the second pair of eyes.
 prove each step with a test you watched fail and then pass, and leave a
 record that survives your own forgetting.
 
-**Never on main:** if you are on `main` or `master`, your first action is
-to create a branch for this plan (see Setup). No commit of this plan lands
-on main unless your human partner explicitly asked for main.
+**Never on main:** every commit of this plan goes on the branch of its
+repo's `Repo:` line in `build.md`, in that worktree (see Setup). No commit
+of this plan lands on main.
 
 **Narration:** between tool calls, narrate at most one short line — the
 ledger and the tool results carry the record.
@@ -46,13 +47,22 @@ that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For
 those, stop and ask.
 
+## In the Product Pipeline
+
+This skill runs after the PM approved the feature's plan. It is one of the two ways to build it.
+
+- **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
+- **Feature:** follow [which feature](../../references/which-feature.md).
+- **Input:** `plan.md` and `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says. `PLAN_FILE` is the full path of that `plan.md`.
+- **Before you create or change anything:** follow "Start" in [solo build](../../references/solo-build.md), and the rest of that file for the whole run.
+- **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
+- **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say. product-pipeline:finishing-a-development-branch belongs to this same run and does the hand-off (progress lines, next step): start it without waiting for the PM.
+
 ## When to Use
 
 - You have a plan from product-pipeline:writing-plans and your human partner
   chose inline execution at the handoff.
-- Your harness has no subagent tool (see the per-platform references in
-  `../using-superpowers/references/`). Never fabricate a dispatch; run
-  the plan here.
 - Tasks are mostly independent — the same precondition as
   product-pipeline:subagent-driven-development.
 
@@ -111,20 +121,18 @@ digraph process {
 
 ## Setup
 
+Only after "Start" has passed, also when the PM starts the build again:
 Ensure the work happens in an isolated workspace: use
 product-pipeline:using-git-worktrees to create one or verify the existing one.
-Never start implementation on a main/master branch without your human
-partner's explicit consent.
+Never start implementation on a main/master branch.
 
-**Branch before your first edit.** Run `git branch --show-current`. If it
-prints `main` or `master`, create a branch for this plan before touching
-any file (a worktree via product-pipeline:using-git-worktrees, or at least
-`git switch -c <plan-file-basename>`), and make every commit there. This
-is not a stop: it needs no permission, so do it and keep going. Commit on
-main only when your human partner has said in so many words to work on
-main. "Execute the plan", "implement it" and "go ahead" are requests to do
-the work, not consent to put it on main. Name the branch in your final
-message.
+**Branch before your first edit.** Run `git branch --show-current` in the
+worktree of the task's repo. It must print the branch of that repo's `Repo:`
+line in `build.md`. If it prints `main`, `master` or anything else, you are
+not on the build's branch: go to the worktree of the `Repo:` line
+(product-pipeline:using-git-worktrees leads back to it), and make every
+commit there. This is not a stop: it needs no permission, so do it and keep
+going. Name the branch in your final message.
 
 Conversation memory does not survive compaction. An inline executor that
 loses its place re-implements tasks whose commits already exist — the same
@@ -132,29 +140,38 @@ failure as a controller re-dispatching them, paid for in your own context.
 Track progress in a ledger file, not only in todos. Harness todos are a
 live view; the ledger is the record.
 
-The workspace and ledger are shared with product-pipeline:subagent-driven-development
-— same directory, same format — so a plan can change executors mid-flight
-and the new one resumes from the same ledger.
+The workspace and `build.md` are shared with product-pipeline:subagent-driven-development
+— same files, same format — so a plan can change executors mid-flight
+and the new one resumes from the same `build.md`.
 
 - Each plan owns a workspace: at skill start, run
   `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` by
   its absolute path, from the working tree you're executing in — it
   prints the plan's git-ignored directory
   (`<repo-root>/.superpowers/sdd/<plan-basename>/`), home to every
-  artifact for THIS plan: ledger, briefs, review packages. Another plan's
+  scratch file for THIS plan: task texts and review packages. Another plan's
   directory is never yours to read or write.
-- Check for this plan's ledger at `<workspace>/progress.md`. If its first
-  line names your plan file, tasks with a `Task <N>: complete` line are
-  DONE — do not redo them; resume at the first task without one. Their
-  commits exist in git even when your context no longer remembers making
-  them: after compaction, trust the ledger and `git log` over your own
-  recollection. A ledger whose first line names a different plan file is
-  another plan's progress: leave it and start your own, fresh.
-- Create the ledger with its identity as the first line:
-  `# SDD ledger — plan: <plan file path>`.
+- This plan's record is `build.md` in the feature folder, not a file in the
+  workspace. Where this skill says `ledger`, it means it. "Start" creates it
+  and using-git-worktrees adds the `Repo:` lines: do not create it again.
+  Append only.
+- If `build.md` holds more than its first line and its `Way:`, `Repo:` and
+  `First test run:` lines, the build has begun. Tasks with a
+  `Task <N>: complete` line are DONE — do not redo them; take the others in
+  the order of "A task's start" in [solo build](../../references/solo-build.md), not simply the first
+  task without one. A `Task <N>: skipped` line does not finish a task: it is
+  tried again, and a later `complete` line replaces the `skipped` one. A
+  `Final review: done` line: see "The last review" there.
+- The commits `build.md` names exist in git even when your context no longer
+  remembers making them: after compaction, trust `build.md` and `git log`
+  over your own recollection.
+- **Several repos:** a task's `**Repo:**` line names its repo. Run this
+  skill's scripts, do the task's steps and commit in that repo's worktree
+  (its `Repo:` line in `build.md`).
+- BASE is the commit in the task's `started` line, as "A task's start" in
+  [solo build](../../references/solo-build.md) says.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
-  if that happens, recover the completed tasks from `git log`. Rulings and
-  deferred minors are not in git: they are lost.
+  if that happens, recover the completed tasks from `git log`.
 
 Read the plan once, note its context and Global Constraints, and create a
 todo per task. If the plan names a Spec, read that too: the spec is the
@@ -191,6 +208,10 @@ in the workspace and read its tail; read a brief, not the whole plan.
   Read the brief for every task, including ones you remember from setup:
   what you remember is a summary, the brief has the exact values,
   signatures, and test cases.
+- Before the task's first step, write its `started` line, as "A task's
+  start" in [solo build](../../references/solo-build.md) says, with the BASE just printed. After a
+  restart in the middle of a task the line is there already: its commit is
+  the BASE, not the newly printed one.
 - Mark the task's todo in_progress.
 
 Every tool call is a turn that re-reads your whole context. Bookkeeping
@@ -217,6 +238,12 @@ read its output, and compare. Three outcomes:
   it as `Task <N>: Ruling: <finding> — <what you decided and why>`, and
   continue. The ruling is carried, not remembered: later tasks that touch
   the same interface read it from the ledger.
+
+A task that still cannot be finished, for example because an access is
+missing, is skipped: undo its work as "A skipped task" in [solo build](../../references/solo-build.md)
+says, then append `Task <N>: skipped — <what was tried, and why it failed> —
+missing: <behaviours of the spec>` to `build.md`, one such line for this task
+and one for each task that depends on it, and go on with the rest.
 
 Commit as the plan's commit steps say. A task that spans several commits
 is fine; BASE is what the review range is cut from, never `HEAD~1`.
@@ -250,6 +277,10 @@ mark the todo complete and take the next task.
 
 ## Final Review
 
+Start when every task is complete or skipped. Which repos this review
+covers, from which commit, and the line it leaves in `build.md`: "The last
+review" in [solo build](../../references/solo-build.md). When it covers no repo, go to Finish.
+
 Before the review package, finish the plan's closing sections. The last
 task's brief ends at the first plan-level heading after it (`task-brief`
 names it), so nothing from there on is in any brief. Read those sections
@@ -258,8 +289,11 @@ failure like a failing step before building the package. Plan-authoring
 notes (self-review, execution handoff) are not steps.
 
 Run `bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`
-by its absolute path, from the working tree you're executing in (MERGE_BASE = the commit the branch started from, e.g.
-`git merge-base main HEAD`) and review from the file it prints.
+by its absolute path, from the working tree you're executing in (MERGE_BASE = the commit the branch started from,
+named after `at` in the repo's `Repo:` line, or the commit of its last
+`Final review: done` line) and review from the file it prints. With several
+repos, build one package in each repo's worktree that has commits, and give
+all of them to the same reviewer.
 
 **With a subagent tool:** dispatch the reviewer on the most capable
 available model — the whole-branch review is a judgment task — using
@@ -314,7 +348,9 @@ in the rulings list. There is no second fix pass.
 
 ## Finish
 
-Before you delete anything, collect every ledger line containing
+First append the `Final review: done` lines that are due.
+
+Before you delete anything, collect every line of `build.md` containing
 `Ruling:` into your final message under "Rulings I made", in the order you
 made them, each with what it costs if wrong, and every `minor (deferred)`
 line under "Deferred minors". Both lists are exhaustive. Your final
@@ -322,7 +358,7 @@ message is the only place the decisions you took on your human partner's
 behalf — and the findings you chose not to act on — reach them.
 
 When the final review is clean and its fixes are committed, delete this
-plan's workspace directory — the git history is the record now. Sibling
+plan's workspace directory in each repo's worktree — `build.md` stays. Sibling
 directories belong to other plans; leave them alone.
 
 Use product-pipeline:finishing-a-development-branch.
@@ -331,7 +367,7 @@ Use product-pipeline:finishing-a-development-branch.
 
 | Excuse | Reality |
 |--------|---------|
-| "They said implement it, and the repo is on main, so main is fine" | The request is to do the work, not where to put it. Branch first; they merge when they're ready. |
+| "They said implement it, and the repo is on main, so main is fine" | The request is to do the work, not where to put it. The build commits only in its worktree, on its branch; they merge when they're ready. |
 | "I remember what Task N says" | You remember a summary. The brief has the exact values. Read it. |
 | "The plan's code is right, skip watching the test fail" | A test you never saw fail proves nothing. It is one step. Run it. |
 | "I'll run the full suite at the end instead of per step" | Per-step runs are how you learn which step broke it. The end-of-task run is the contract, not a substitute. |
