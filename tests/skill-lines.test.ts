@@ -117,3 +117,34 @@ describe("release, spec generation and brainstorming", () => {
     assert.doesNotMatch(skill("brainstorming"), /none: the change as shown is the design/)
   })
 })
+
+describe("setup", () => {
+  const text = skill("setup")
+  const template = (name: string) => readFileSync(join(ROOT, "skills", "setup", "templates", name), "utf8")
+
+  test("only the PM starts it, and it checks Node before it writes anything", () => {
+    assert.equal(frontmatter(text)["disable-model-invocation"], "true")
+    assert.ok(text.indexOf("scripts/check-node.mjs") > 0)
+    assert.ok(text.indexOf("scripts/check-node.mjs") < text.indexOf("workspace-files.mjs write"))
+  })
+
+  test("it writes only after the draft", () => {
+    assert.ok(text.indexOf("### 3. Show the draft") < text.indexOf("### 4. Write"))
+    assert.ok(text.indexOf("### 4. Write") < text.indexOf("workspace-files.mjs write"))
+  })
+
+  test("the template of pipeline.yaml has the three roles and one docs home", () => {
+    const yaml = template("pipeline.yaml")
+
+    for (const role of ["code-writing", "read-only", "external-source"]) assert.ok(yaml.includes(role), role)
+    assert.equal(yaml.match(/docs-home: true/g)?.length, 1)
+  })
+
+  test("the template of the block has its four sections and the default boundaries", () => {
+    const block = template("agent-skills-block.md")
+
+    assert.deepEqual([...block.matchAll(/^### (.+)$/gm)].map((match) => match[1]), ["Repos", "Domain docs", "Commands", "Boundaries"])
+    for (const start of ["- Always: ", "- Ask first: ", "- Never: "]) assert.ok(block.includes(start), start)
+    assert.doesNotMatch(block, /@/) // a pointer to the domain rules, no import
+  })
+})
