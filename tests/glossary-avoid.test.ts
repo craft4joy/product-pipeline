@@ -86,4 +86,10 @@ describe("_Avoid_ words in the plugin's own text", () => {
       'skills/sample/SKILL.md: "round", use Module',
     ])
   })
+
+  test("an _Avoid_ word that names something else in this plugin is not reported", () => {
+    const root = pluginWith({ "UPSTREAM.md": NO_UPSTREAM, "skills/sample/SKILL.md": "The PM's workspace holds the features.\n" })
+
+    assert.deepEqual(avoidWordsUsed(root, "## Terms\n\n**Feature folder**:\nA folder.\n_Avoid_: workspace, ticket folder\n"), [])
+  })
 })

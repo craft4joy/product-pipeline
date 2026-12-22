@@ -8,7 +8,7 @@ import { parseEntries } from "./glossary.ts"
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
   "glossary.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup"],
   "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
   "knowledge.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "spec-ai-review", "brainstorming"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
@@ -87,6 +87,15 @@ function escape(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
+/**
+ * _Avoid_ words that also name something else, for which the glossary has no term on purpose (PM, F-14).
+ * A test cannot tell the two meanings apart, so these are left to the reader.
+ */
+const OTHER_MEANING = new Set([
+  "workspace", // the PM's folder around the feature folders and the repos, not a feature folder
+  "tech documentation", // a later layer next to the docs tree, not the docs tree
+])
+
 /** Matches a word on its own, in the singular, the plural or the possessive ("round", "rounds", "round's"). */
 function anyForm(word: string): RegExp {
   const forms = word.endsWith("y") ? `(?:${escape(word)}|${escape(word.slice(0, -1))}ies)` : `${escape(word)}(?:e?s)?`
@@ -96,7 +105,7 @@ function anyForm(word: string): RegExp {
 export function avoidWordsUsed(root: string, glossary: string): string[] {
   const termsByWord = new Map<string, string[]>()
   for (const entry of parseEntries(glossary).entries)
-    for (const word of entry.avoid) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
+    for (const word of entry.avoid.filter((word) => !OTHER_MEANING.has(word.toLowerCase()))) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
 
   const verbatim = upstreamNames(root, "verbatim")
   const glossaryFile = join(root, "docs", "GLOSSARY.md")

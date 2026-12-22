@@ -22,7 +22,8 @@
         "./skills/brainstorming",
         "./skills/wait-what",
         "./skills/ask-product-pipeline",
-        "./skills/onboard-docs"
+        "./skills/onboard-docs",
+        "./skills/setup"
       ]
     }
   ]
