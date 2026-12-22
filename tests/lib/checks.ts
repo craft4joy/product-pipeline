@@ -7,21 +7,20 @@ import { parseEntries } from "./glossary.ts"
  * A skill is added here when it is written; the check then holds it to the link.
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
-  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs", "writing-plans"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup", "writing-plans"],
-  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans"],
-  "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "writing-plans"],
-  "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans"],
+  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs", "writing-plans", "subagent-driven-development"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup", "writing-plans", "subagent-driven-development"],
+  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development"],
+  "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "writing-plans", "subagent-driven-development"],
+  "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
-  "solo-build.md": ["using-git-worktrees", "writing-plans"],
+  "solo-build.md": ["using-git-worktrees", "writing-plans", "subagent-driven-development"],
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */
 export const NO_REQUIRED_LINKS = new Set<string>([
   "domain-modeling", // loaded by the steps that argue terms; it holds the habit itself
   // loaded by the build, as upstream
-  "subagent-driven-development",
   "executing-plans",
   "finishing-a-development-branch",
   "systematic-debugging",

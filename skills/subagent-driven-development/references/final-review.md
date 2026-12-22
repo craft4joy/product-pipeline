@@ -1,7 +1,7 @@
 # Final Review and Finish
 
 Part of product-pipeline:subagent-driven-development. Every task in the plan is
-complete.
+complete or skipped.
 
 Before building the review package, finish the plan's own closing sections.
 The last task's brief ends at the first plan-level heading after that task
@@ -15,9 +15,11 @@ handoff) are not steps.
 The final whole-branch review gets a package too: run
 `bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` by its absolute path,
 from the working tree you're executing in (MERGE_BASE = the commit the
-branch started from, e.g. `git merge-base main HEAD`) and include the
+branch started from, named after `at` in the repo's `Repo:` line) and include the
 printed path in the final review dispatch, so the final reviewer reads
-one file instead of re-deriving the branch diff with git commands. Dispatch
+one file instead of re-deriving the branch diff with git commands. With
+several repos, build one package in each repo's worktree that has commits,
+and give all of them to the same reviewer. Dispatch
 on the most capable available model (see SKILL.md's Model Selection), using
 product-pipeline:requesting-code-review's
 [code-reviewer.md](../../requesting-code-review/code-reviewer.md). Point it at
@@ -32,6 +34,8 @@ Then run exactly one scoped re-review of the fix wave
 (`bash scripts/review-package PLAN_FILE FIX_BASE HEAD` by its absolute path,
 from the working tree you're executing in, over the fix range,
 [re-review-prompt.md](../re-review-prompt.md)).
+With several repos, the one fix subagent works in each repo's worktree, and
+the one re-review gets a package for each repo it changed.
 Adjudicate any residual findings as in the fix loop's breaker
 (references/fix-loop.md): park with rulings, or rule on the load-bearing
 ones and ledger what you decided. Only the four things that stop a running
@@ -41,7 +45,7 @@ finishing-a-development-branch presents the options.
 
 ### Finish
 
-Before you delete anything, collect every ledger line containing `Ruling:` —
+Before you delete anything, collect every line of `build.md` containing `Ruling:` —
 preflight rulings, parked findings, breaker adjudications, all of them — into
 your final message under "Rulings I made", in the order you made them, each
 with what it costs if wrong, and every `minor (deferred)` line under
@@ -52,8 +56,8 @@ whatever you got wrong. A ruling that dies with the workspace was a decision
 made in secret.
 
 When the final whole-branch review is clean and its fixes are merged,
-delete this plan's workspace (`rm -rf <workspace>`) — the git history is
-the record now. Sibling directories belong to other plans; leave them
+delete this plan's workspace (`rm -rf <workspace>`) in each repo's
+worktree — `build.md` stays. Sibling directories belong to other plans; leave them
 alone.
 
 Use product-pipeline:finishing-a-development-branch.

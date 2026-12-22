@@ -1,6 +1,7 @@
 ---
 name: subagent-driven-development
 description: Use when executing implementation plans with independent tasks in the current session
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Subagent-Driven Development
@@ -29,6 +30,18 @@ operation; a security-sensitive action; a side effect outside this worktree
 that norms say you ask about first (a merge, a push to a shared branch, a
 publish); and a plan so broken that every path forward is a guess. For those,
 stop and ask.
+
+## In the Product Pipeline
+
+This skill runs after the PM approved the feature's plan. It is one of the two ways to build it.
+
+- **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
+- **Feature:** follow [which feature](../../references/which-feature.md).
+- **Input:** `plan.md` and `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says. `PLAN_FILE` is the full path of that `plan.md`.
+- **Before you create or change anything:** follow "Start" in [solo build](../../references/solo-build.md), and for the whole run its "During the build".
+- **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
+- **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say. product-pipeline:finishing-a-development-branch belongs to this same run and does the hand-off (progress lines, next step): start it without waiting for the PM.
 
 ## When to Use
 
@@ -100,10 +113,10 @@ digraph process {
 
 ## Setup
 
+Only after "Start" has passed, also when the PM starts the build again:
 Ensure the work happens in an isolated workspace: use
 product-pipeline:using-git-worktrees to create one or verify the existing one.
-Never start implementation on a main/master branch without your human
-partner's explicit consent.
+Never start implementation on a main/master branch.
 
 Before you dispatch Task 1, read
 [references/branch-guard.md](references/branch-guard.md) and follow it.
@@ -117,19 +130,25 @@ a ledger file, not only in todos.
   `bash scripts/sdd-workspace PLAN_FILE` by its absolute path, from the
   working tree you're executing in — it prints the plan's git-ignored
   directory (under `<repo-root>/.superpowers/sdd/`), home to
-  every artifact for THIS plan: ledger, briefs, reports, review packages.
+  every scratch file for THIS plan: task texts, reports, review packages.
   Another plan's directory is never yours to read or write.
-- Check for this plan's ledger at `<workspace>/progress.md`. If one exists,
-  read [references/resuming.md](references/resuming.md) before anything
-  else: it says whose ledger it is and where to resume.
-- Create the ledger with its identity as the first line:
-  `# SDD ledger — plan: <plan file path>`.
+- This plan's record is `build.md` in the feature folder, not a file in the
+  workspace. Where this skill and its files say `ledger`, they mean it.
+  "Start" creates it and using-git-worktrees adds the `Repo:` lines: do
+  not create it again. Append only.
+- If `build.md` holds more than its first line and its `Way:`, `Repo:` and
+  `First test run:` lines, read
+  [references/resuming.md](references/resuming.md) before anything else: it
+  says where to resume.
+- **Several repos:** a task's `**Repo:**` line names its repo. Run this
+  skill's scripts and have the task's subagents work in that repo's worktree
+  (its `Repo:` line in `build.md`). BASE is a commit of that repo: note it
+  per repo.
 - The ledger is your recovery map: the commits it names exist in git even
   when your context no longer remembers creating them. After compaction,
   trust the ledger and `git log` over your own recollection.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch); if
-  that happens, recover the completed tasks from `git log`. Rulings and
-  deferred minors are not in git: they are lost.
+  that happens, recover the completed tasks from `git log`.
 
 Read the plan once, note its context and Global Constraints, and create a
 todo per task. If the plan names a Spec, read that too: the spec is the
@@ -325,7 +344,7 @@ parked-with-ruling at the cap.
 
 ## Final Review
 
-When every task is complete, read
+When every task is complete or skipped, read
 [references/final-review.md](references/final-review.md) and follow it. It
 covers the whole-branch review, its single fix wave, and how you finish.
 

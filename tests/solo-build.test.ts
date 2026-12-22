@@ -72,3 +72,14 @@ test("a plan the PM keeps is still checked for gaps before the handoff", () => {
   assert.ok(line.includes("run Self-Review and Gaps in the Spec on the plan as it is, then go to Execution Handoff"), line)
   assert.ok(line.includes("If either would change the plan, ask the PM before you change it"), line)
 })
+
+const buildSkill = (name: string) => {
+  const skill = text(`skills/${name}/SKILL.md`)
+  assert.ok(skill.includes("`build.md` in the feature folder"))
+  assert.doesNotMatch(skill, /<workspace>\/progress\.md|they are lost/)
+}
+test("a new AI per task: the record lies in the feature folder", () => buildSkill("subagent-driven-development"))
+test("a task that cannot be finished is skipped with those that depend on it, and tried again later", () => {
+  assert.match(text("skills/subagent-driven-development/references/handling-reports.md"), /`Task <N>: skipped/)
+  assert.match(text("skills/subagent-driven-development/references/resuming.md"), /skipped[^\n]*tried again/)
+})

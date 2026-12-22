@@ -1,12 +1,11 @@
 # Resuming From an Existing Ledger
 
-Part of product-pipeline:subagent-driven-development. This plan's workspace
-already has a ledger at `<workspace>/progress.md`.
+This file belongs to product-pipeline:subagent-driven-development. `build.md`
+in the feature folder already holds lines of this plan's build.
 
-If the ledger's first line names your plan file, tasks with a `Task <N>:
+Tasks with a `Task <N>:
 complete` line are DONE — do not re-dispatch them; resume at the first
 task without one. A task whose last line is a fix round is mid-loop:
-resume the loop at the next round. A ledger whose first line names a
-different plan file — or a stray ledger at the old flat path
-`.superpowers/sdd/progress.md` — is another plan's progress: leave it in
-place and start your own, fresh.
+resume the loop at the next `round`. A `Task <N>: skipped` line does not
+finish a task: a skipped task is tried again, and a later `complete` line
+replaces the `skipped` one.
