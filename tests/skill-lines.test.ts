@@ -9,9 +9,9 @@ const SKILLS = readdirSync(join(ROOT, "skills"))
 const skill = (name: string) => readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8")
 const skillsWith = (line: string) => SKILLS.filter((name) => skill(name).includes(line)).sort()
 
-const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "idea-refine", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate"]
+const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "idea-refine", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate", "writing-plans"]
 
-const WORK_ON_A_FEATURE = ["brainstorming", "close-feature", "idea-refine", "interview-me", "spec-ai-review", "spec-driven-development", "spec-generate"]
+const WORK_ON_A_FEATURE = ["brainstorming", "close-feature", "idea-refine", "interview-me", "spec-ai-review", "spec-driven-development", "spec-generate", "writing-plans"]
 
 describe("lines that several skills share", () => {
   test("exactly the steps that touch the domain carry the domain line", () => {
@@ -161,7 +161,7 @@ describe("the other steps know setup", () => {
   test("exactly the steps that need the docs home stop without it", () => {
     const line = "The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`."
 
-    assert.deepEqual(skillsWith(line), ["close-feature", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate"])
+    assert.deepEqual(skillsWith(line), ["close-feature", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate", "writing-plans"])
   })
 
   test("ask-product-pipeline names setup when there is no pipeline.yaml", () => {

@@ -1,6 +1,7 @@
 ---
 name: writing-plans
-description: Use when you have a spec or requirements for a multi-step task, before touching code
+description: "Use when the PM has approved a feature's spec and wants it built in the pipeline, before touching code"
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Writing Plans
@@ -13,12 +14,30 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Context:** If working in an isolated worktree, it should have been created via the `product-pipeline:using-git-worktrees` skill at execution time.
 
-**Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
-- (User preferences for plan location override this default)
+**Save plans to:** `plan.md` in the feature folder
+
+## In the Product Pipeline
+
+This skill runs after the spec is generated and before the solo build. It writes the feature's one plan.
+
+- **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
+- **Feature:** follow [which feature](../../references/which-feature.md).
+- **Input:** `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says.
+- **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
+- **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say.
+
+Starting this step is the PM's approval of the spec. Before you write anything, check in this order:
+
+1. There is no `spec.md`: say so, name the step that is due, stop
+2. `build.md` in the feature folder holds a `Repo:` line: a build has begun ([solo build](../../references/solo-build.md)). Say so; the plan can be changed only after that build was thrown away. Stop. A `build.md` without a `Repo:` line does not lock the plan
+3. `plan.md` exists: say so, and ask the PM before you change it. When the PM wants no change, go to Execution Handoff with the plan as it is
+
+Read the code of the code repos without asking.
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+One plan per feature, also when it changes several code repos. Each task changes one repo: its `**Repo:**` line names the repo's folder in `repos/`, and its paths are relative to that repo.
 
 ## File Structure
 
@@ -94,6 +113,8 @@ owns the code, in that task's own step style.]
 ````markdown
 ### Task N: [Component Name]
 
+**Repo:** <name>
+
 **Files:**
 - Create: `exact/path/to/file.py`
 - Modify: `exact/path/to/existing.py`
@@ -164,7 +185,7 @@ opposite failure, and the self-review catches both.
 
 After writing the complete plan, look at the spec with fresh eyes and check the plan against it. This is a checklist you run yourself — not a subagent dispatch.
 
-**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? List any gaps.
+**1. Spec coverage:** Skim each section/requirement in the spec. Can you point to a task that implements it? Every behaviour the spec adds, modifies or removes has a task. List any gaps.
 
 **2. Step scan:** Every step must let the implementer write exactly one reasonable thing, and no step may carry more than that: a line that decides nothing is a gap, a function body the signature and tests already determine is a transcript. Fix both.
 
@@ -176,7 +197,19 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
+## Gaps in the Spec
+
+A gap or contradiction you find in the spec, and every question under its "Open questions", is the PM's to answer. Ask the PM about each one before you ask for the approval of the plan. For each answer:
+
+1. Save it in the module file it concerns, as a decision, and take the question it answers out of that file's open questions
+2. Generate the spec again as "Inside the solo build" of `product-pipeline:spec-generate` says
+3. Go on with the plan, and bring the tasks already written in line with the new spec
+
+Technical edge cases, such as moving old data or two things happening at once, are not gaps: settle them in the plan.
+
 ## Execution Handoff
+
+When no gap is left open, append `<date> plan written` to `progress.md` in the feature folder, then send the message below.
 
 After saving and self-reviewing the plan, link it for your human partner
 to read. If they have already explicitly supplied an execution method, ask
@@ -186,7 +219,7 @@ them to review the plan and choose an execution method before implementation.
 
 **When no execution method has already been supplied:**
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Which execution approach would you prefer?**
+**"Plan complete and saved to `features/open/F-<n>/plan.md`. Please review the plan. Which execution approach would you prefer?**
 
 - **Subagent-driven** - A fresh subagent implements each task and a fresh reviewer checks it before the next one starts, then a whole-branch review at the end. Most thorough; costs a fresh context per task and per review.
 - **Native** - I implement every task myself in this session, the way this harness runs work, then one fresh reviewer on the most capable model checks the whole branch. Cheapest and fastest; no independent review until the end. Runs well with a mid-tier session model, since the plan carries the design.
@@ -195,7 +228,16 @@ them to review the plan and choose an execution method before implementation.
 
 **When an execution method has already been supplied:**
 
-**"Plan complete and saved to `docs/superpowers/plans/<filename>.md`. Please review the plan. Does it capture what you want?"**
+**"Plan complete and saved to `features/open/F-<n>/plan.md`. Please review the plan. Does it capture what you want?"**
+
+**The PM's answer:**
+- The PM wants changes: change the plan and ask again. A change to what the spec says goes the way of a gap
+- The PM approves the plan without naming a way: the recommended one counts as chosen; say so
+- The answer is unclear: ask again
+- Before the PM's answer there is no worktree, no branch and no code change
+- A `build.md` that is already there has a `Way:` line: when the chosen way differs, append a new `Way:` line; the last one counts
+
+Once the PM approves the plan and the way is known, load the chosen skill and start the build in this same session. The PM's approval is that start, so this is the exception to "do not start the next skill" in the hand-off rules.
 
 **If Subagent-driven chosen:**
 - **REQUIRED SUB-SKILL:** Use product-pipeline:subagent-driven-development

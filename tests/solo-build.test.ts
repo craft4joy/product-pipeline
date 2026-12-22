@@ -55,3 +55,10 @@ test("a settled first test run is recorded and not repeated", () => {
   assert.ok(step.includes("`First test run:` line for this repo"))
   assert.ok(step.includes("Never ask again about failures saved as a `Ruling:`"))
 })
+
+test("the plan step writes one plan into the feature folder and asks gaps first", () => {
+  const skill = text("skills/writing-plans/SKILL.md")
+  for (const line of ["`plan.md` in the feature folder", "**Repo:**", "`build.md`", "`Repo:` line", "Starting this step is the PM's approval of the spec", "Technical edge cases"]) assert.ok(skill.includes(line), line)
+  assert.doesNotMatch(skill, /docs\/superpowers/)
+  assert.ok(skill.indexOf("## Gaps in the Spec") < skill.indexOf("## Execution Handoff"))
+})
