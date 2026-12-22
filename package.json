@@ -9,6 +9,9 @@
     "type": "git",
     "url": "git+https://github.com/craft4joy/product-pipeline.git"
   },
+  "engines": {
+    "node": ">=24.2"
+  },
   "scripts": {
     "test": "node --test tests/"
   }

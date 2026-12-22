@@ -92,3 +92,11 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)
     })
 }
+
+/** The README's Requirements section is the source; `engines` in package.json must name the same Node version. */
+export function requirementProblems(readme: string, pkg: { engines?: { node?: string } }): string[] {
+  const section = readme.split(/^## /m).find((part) => part.startsWith("Requirements\n")) ?? ""
+  const inReadme = section.match(/Node (\d+(?:\.\d+)*) or later/)?.[1] ?? "nothing"
+  const inPackage = pkg.engines?.node?.replace(/^>=\s*/, "") ?? "nothing"
+  return inReadme === inPackage ? [] : [`Node: README says ${inReadme}, package.json says ${inPackage}`]
+}

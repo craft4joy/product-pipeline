@@ -20,6 +20,11 @@ flowchart LR
 - `/wait-what`: re-pitch the last message
 - `/onboard-docs`: build the docs tree of an existing product, once
 
+## Requirements
+
+- Node 24.2 or later: the change check, the merge at release, the hooks, the visual companion of `/brainstorming`, `npm test`
+- bash: starting and stopping the visual companion; without it, `/brainstorming` works without visuals
+
 ## Install
 
 ```
@@ -33,7 +38,7 @@ flowchart LR
 npm test
 ```
 
-Runs the checks in `tests/` with Node's built-in test runner (Node 22.6 or later runs the TypeScript files directly).
+Runs the checks in `tests/` with Node's built-in test runner.
 
 ## Upstreams
 
