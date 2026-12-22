@@ -19,7 +19,7 @@ Write a structured specification before writing any code. The spec is the shared
 
 ## In the Product Pipeline
 
-This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; Plan, Tasks and Implement belong to the devs and are not part of the pipeline.
+This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; planning, tasks and implementation belong to the devs.
 
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written. Read them first; do not ask again what they answer.
 - **Before suggesting or asking anything:** follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md).
@@ -108,7 +108,7 @@ Changes: [the docs-tree capability or capabilities, or "new: <name>"]
 ```
 
 - **A decision** is the PM's answer, with its reason and/or added value when the PM gave one; never guessed.
-- **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, migration, failure modes, performance) stay out; they belong to the devs' planning.
+- **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, moving old data, failure modes, performance) stay out; they belong to the devs' planning.
 - **Behaviour only:** what the product does, in the product glossary's terms; no implementation details.
 
 **Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:

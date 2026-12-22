@@ -51,22 +51,25 @@ export function missingReferenceLinks(root: string, required: Record<string, str
   )
 }
 
-/** Names in the first column of the tables in UPSTREAM.md: skills and agents copied from an upstream. */
-function forkedNames(root: string): Set<string> {
+/** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
+export function upstreamNames(root: string, kind: "verbatim" | "adapted"): Set<string> {
   const path = join(root, "UPSTREAM.md")
   if (!existsSync(path)) return new Set()
-  const names = readFileSync(path, "utf8")
+  const rows = readFileSync(path, "utf8")
     .split("\n")
-    .filter((line) => line.startsWith("|") && !line.startsWith("|---"))
-    .map((line) => line.split("|")[1].trim().replace(/`/g, ""))
-  return new Set(names)
+    .filter((line) => line.startsWith("|"))
+    .map((line) => line.split("|").map((cell) => cell.trim()))
+  return new Set(rows.filter((cells) => cells[4] === kind).map((cells) => cells[1].replace(/`/g, "")))
 }
 
-function isForked(root: string, file: string, forked: Set<string>): boolean {
-  const [dir, name] = relative(root, file).split("/")
-  if (dir === "skills") return forked.has(name)
-  if (dir === "agents" || dir === "references") return forked.has(name.replace(/\.md$/, ""))
-  return false
+function nameOf(root: string, file: string): string {
+  return relative(root, file).split("/")[1].replace(/\.md$/, "")
+}
+
+/** Upstream's text of an adapted file at the synced commit; its lines are not the plugin's own wording. */
+function upstreamLines(root: string, file: string): Set<string> {
+  const path = join(root, "tests", "fixtures", "upstream", relative(root, file))
+  return new Set(existsSync(path) ? readFileSync(path, "utf8").split("\n").map((line) => line.trim()) : [])
 }
 
 function escape(word: string): string {
@@ -84,12 +87,14 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
   for (const entry of parseEntries(glossary).entries)
     for (const word of entry.avoid) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
 
-  const forked = forkedNames(root)
+  const verbatim = upstreamNames(root, "verbatim")
   const glossaryFile = join(root, "docs", "GLOSSARY.md")
-  return [...ownTextFiles(root).filter((file) => !isForked(root, file, forked)), ...(existsSync(glossaryFile) ? [glossaryFile] : [])]
+  return [...ownTextFiles(root).filter((file) => !verbatim.has(nameOf(root, file))), ...(existsSync(glossaryFile) ? [glossaryFile] : [])]
     .flatMap((file) => {
+      const upstream = upstreamLines(root, file)
       const text = readFileSync(file, "utf8")
         .split("\n")
+        .filter((line) => !upstream.has(line.trim()))
         .filter((line) => !line.startsWith("_Avoid_:")) // the glossary lists the words there
         .join("\n")
         .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose

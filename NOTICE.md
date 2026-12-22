@@ -1,6 +1,6 @@
 # Notice
 
-Product Pipeline contains skills and agents copied from, or adapted from, three upstreams. Which one, from which path, at which commit, and what was changed: [UPSTREAM.md](UPSTREAM.md).
+Product Pipeline contains skills and agents copied from, or adapted from, three upstreams. Which one, from which path, at which commit, and what was changed: [UPSTREAM.md](UPSTREAM.md). The unchanged upstream texts of the adapted ones are in `tests/fixtures/upstream/`.
 
 ## [agent-skills](https://github.com/addyosmani/agent-skills)
 

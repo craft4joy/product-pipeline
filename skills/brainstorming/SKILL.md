@@ -18,7 +18,7 @@ hundred decisions they never mention the way they would have made them.
 
 This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine`. Nothing is built here: the result is the design doc.
 
-- **Feature folder.** If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest number under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
+- **Feature folder.** If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
 - **Before the first question:** follow [the knowledge rules](../../references/knowledge.md) (read the rules and the docs tree, not the code) and [the glossary rules](../../references/glossary.md).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the design doc and hand off as the hard gate below says.
@@ -60,8 +60,8 @@ the questions.
 In an existing project, or when they've given you context (a spec, a plan,
 a handoff, files they pointed at, earlier conversation), dig in before your
 first message. Read what they referred to and the docs tree and rules it
-connects to, and keep reading until you can explain how the relevant
-parts work today and what this change would touch. Do not read the code
+connects to, and keep reading until you can explain how the behaviours
+it touches work today and what would change. Do not read the code
 on your own: when the docs tree does not answer something, ask, and
 suggest looking it up in the code. Never ask what the
 project or their context already answers, or reopen what they've
