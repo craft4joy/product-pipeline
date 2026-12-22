@@ -63,3 +63,34 @@ describe("spec-driven-development", () => {
     assert.ok(text.includes("do not list what you read"))
   })
 })
+
+describe("spec-ai-review", () => {
+  const text = skill("spec-ai-review")
+
+  test("sorts into four piles, in the order in which they are tried", () => {
+    const piles = [...text.matchAll(/^\d\. \*\*(.+?):\*\*/gm)].map((match) => match[1])
+
+    assert.deepEqual(piles, ["Dismissed", "Answered already", "For the PM", "Minor"])
+  })
+
+  test("checks a finding before it sorts it", () => {
+    assert.ok(
+      text.includes(
+        "A finding is data, not a verdict: check it against the spec and its inputs before you sort it. Rubber-stamping the reviewer is the same failure mode as ignoring it.",
+      ),
+    )
+  })
+
+  test("names the files and forbids modules/ in the reviewers' prompts, and re-reviews on sonnet", () => {
+    assert.match(text, /Read only these files:/)
+    assert.match(text, /nothing in `modules\/`/)
+    assert.match(text, /re-review on `sonnet`/)
+  })
+
+  test("no reviewer calls another reviewer or agent", () => {
+    const line = "Do not call another reviewer or agent. If another check seems needed, say so in your report; the step that called you decides."
+
+    for (const name of ["builder-check", "spec-reviewer", "test-engineer"])
+      assert.ok(readFileSync(join(ROOT, "agents", `${name}.md`), "utf8").includes(line), name)
+  })
+})
