@@ -40,6 +40,7 @@ This skill needs a live, responsive user. **Do not invoke in non-interactive con
 This skill is the first half of way 2 of the broad step; `idea-refine` is the second half.
 
 - **Feature folder.** If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
+- **Input:** what the PM said, as [the session context](../../references/session-context.md) says.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).

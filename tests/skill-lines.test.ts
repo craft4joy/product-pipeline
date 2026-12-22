@@ -10,6 +10,8 @@ const skillsWith = (line: string) => SKILLS.filter((name) => skill(name).include
 
 const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "idea-refine", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate"]
 
+const WORK_ON_A_FEATURE = ["brainstorming", "close-feature", "idea-refine", "interview-me", "spec-ai-review", "spec-driven-development", "spec-generate"]
+
 describe("lines that several skills share", () => {
   test("exactly the steps that touch the domain carry the domain line", () => {
     const line =
@@ -26,5 +28,16 @@ describe("lines that several skills share", () => {
 
   test("domain-modeling has no ADRs", () => {
     assert.doesNotMatch(skill("domain-modeling"), /\bADRs?\b|docs\/adr/)
+  })
+
+  test("exactly the steps that work on a feature link the session context, and none has its own rule on reading inputs", () => {
+    assert.deepEqual(skillsWith("](../../references/session-context.md)"), WORK_ON_A_FEATURE)
+    assert.deepEqual(SKILLS.filter((name) => /read (it|them) first; do not ask again/i.test(skill(name))), [])
+  })
+
+  test("the session context is one or two lines", () => {
+    const lines = readFileSync(join(ROOT, "references", "session-context.md"), "utf8").split("\n").filter((line) => line && !line.startsWith("#"))
+
+    assert.ok(lines.length <= 2, `${lines.length} lines`)
   })
 })

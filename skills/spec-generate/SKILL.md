@@ -26,11 +26,13 @@ Turns a feature's broad-step result and all its module files into its spec. The 
 
 ### Step 1: Read the inputs, only from the folder
 
+This step is the one exception to [the session context](../../references/session-context.md): read the inputs from the feature folder again, also when the last module session ran in this session.
+
 - The broad-step result: `one-pager.md` (with `intent.md`) or `design.md`
 - `capability-map.md` and every file in `modules/`
 - The docs tree documents the modules name, and the rules
 
-Do not use the chat as a source. Ask nothing the inputs already answer; if something needed is missing, it becomes an open question in the right module file, not a guess.
+The chat is not a source. When you notice a decision that stands only there, it becomes an open question in the right module file and stays out of the spec. Ask nothing the inputs already answer; if something needed is missing, it becomes an open question too, not a guess.
 
 ### Step 2: Write `change.md`
 

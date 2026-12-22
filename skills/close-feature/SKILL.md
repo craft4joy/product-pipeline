@@ -18,6 +18,8 @@ A feature's spec is the truth while it is delivered; at release the docs tree ta
 
 ## Process
 
+**Input:** the feature's `progress.md` and `change.md`, as [the session context](../../references/session-context.md) says.
+
 Ask which feature, if the PM did not say. Find the product's docs tree (`docs/behaviour/` in its code repo); if there is more than one candidate, ask the PM.
 
 ### Step 1: Record the release

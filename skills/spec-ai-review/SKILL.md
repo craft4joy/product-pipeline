@@ -19,7 +19,9 @@ Checks a generated spec before devs build from it, the way agent-skills `/ship` 
 
 ### Step 1: Self-review
 
-Run the self-review on the full spec (`spec.md`) against the module files and the broad-step result. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
+**Input:** `spec.md`, the module files and the broad-step result, as [the session context](../../references/session-context.md) says.
+
+Run the self-review on the full spec against the module files and the broad-step result. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
 
 ### Step 2: Three reviewers in parallel, read-only
 
