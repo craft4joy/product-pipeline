@@ -5,14 +5,14 @@ Code: NEXT
 Tells the PM where a feature stands and what comes next, and ends every step by naming the next one.
 
 ### NEXT-1 Progress file
-Each step appends one line to the feature's progress file when it finishes, naming what is done in fixed words; earlier lines are never rewritten, and approvals get no line.
+Each step that works on a feature appends one line to the feature's progress file when it finishes, naming what is done in fixed words; earlier lines are never rewritten, and approvals get no line.
 
 ### NEXT-2 State and phase from the progress file
 A feature's state is read from the last relevant line of its progress file alone; each state belongs to a phase (Spec or Ship).
 Added value: the overview stays readable when later phases join the pipeline.
 
 ### NEXT-3 Every step names the next one and stops
-Every step ends by naming the next step in words, including an approval that is due first, then stops; the next step starts only when the PM starts it.
+Every step ends by naming the next step in words, including an approval that is due first, then stops; the next step starts only when the PM starts it. From one module to the next, the PM's agreement is that start, and the step names the module.
 Added value: the PM never wonders what to do now.
 
 ### NEXT-4 Steps do not commit
@@ -35,3 +35,6 @@ Added value: the PM does not have to know all skills.
 
 ### NEXT-9 Approval only in the conversation
 An approval of the PM (of the capability map, of the spec) is given in the conversation and not recorded in a file; where one is due, the next step names it.
+
+### NEXT-10 Setup comes first
+In a workspace that is not set up yet, `ask-product-pipeline` names `setup` as the next step; "which skill fits" lists it for that situation. To know this, it only checks whether `pipeline.yaml` exists; a workspace without it is not set up.

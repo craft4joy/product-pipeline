@@ -15,15 +15,18 @@ Added value: the spec knows where each change goes.
 ### MOD-3 Map approved first
 The PM approves the capability map before the first module session.
 
-### MOD-4 One session per module
-Each module is settled in its own session, in the map's build order; after a module the step stops and the next module starts in a later turn.
+### MOD-4 One module at a time
+Modules are settled one after the other, in the map's build order. After each module, and after the capability map, the step summarises, asks whether the PM agrees and names the module it will start next; the PM's agreement confirms the result and starts that module in the same session. When the PM asks for changes, the step makes them and asks again. The PM can also start the next module in a new session. After the last module, the step names spec generation, which the PM starts.
+Reason: calling the same skill over and over makes no sense.
 
 ### MOD-5 Assumptions first, then one question at a time
-A module session lists its assumptions first, then asks the PM one question at a time, each with a suggested answer, until the module's behaviour is concrete.
+A module session starts with its assumptions, under them "→ Correct me now or I'll proceed with these.", then asks the PM one question at a time, each with a suggested answer, until the module's behaviour is concrete. It does not list what it read, and does not repeat as an assumption what the PM already decided in the broad-step result or the capability map.
+Reason: a list of what was read is overhead.
 
 ### MOD-6 Decisions with their why
 Each answer of the PM is saved in the module file as a decision, with its reason and/or added value when the PM gave one; never guessed.
 Added value: the why survives into the docs tree.
+Follows: The why is kept
 
 ### MOD-7 Acceptance criteria and open questions
 The module file also holds specific, testable acceptance criteria, and what stays unresolved as open questions for the PM.
@@ -38,6 +41,7 @@ Added value: problems are caught right after the session.
 ### MOD-10 Changes go through the module files
 A change while the feature is open (review, delivery) is a new or changed decision in a module file, or a new module; then the spec is generated again.
 Added value: the spec stays consistent with the decisions.
+Follows: One source, never a second one kept by hand
 
 ### MOD-11 No planning in the pipeline
-The pipeline stops at the spec: plan, tasks and implementation belong to the devs.
+The pipeline stops at the spec: the devs' planning, tasks and implementation belong to the devs.

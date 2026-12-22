@@ -28,6 +28,7 @@ Added value: the PM does not reinvent a common solution.
 ### BRD-7 What the result holds
 The one-pager or design doc holds the problem and objective, the chosen direction, each rejected direction with why, and Not Doing.
 Added value: the "why this way" is not lost.
+Follows: The why is kept
 
 ### BRD-8 Short for a small change
 For a small change the broad-step result may be short, but it is always written.
