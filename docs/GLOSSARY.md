@@ -99,11 +99,11 @@ The reviewer that plays a builder who has to build from the **Spec** without ask
 _Avoid_: dev review
 
 **Finding**:
-One point a reviewer reports, sorted into answered already, minor, or for the PM.
+One point a reviewer reports, sorted into answered already, minor, for the PM, or dismissed.
 _Avoid_: issue, comment, remark
 
 **Correction**:
-A change to a **Module file** made from a **Finding** that the inputs already answer, with its source in words.
+A change to a **Module file** made from a **Finding** that the inputs already answer, or that shows an unclear or missing point in the **Spec**, with its source in words.
 _Avoid_: patch
 
 ## Docs tree and knowledge
@@ -149,7 +149,7 @@ _Avoid_: launch, deploy, handover
 ## Glossaries
 
 **Product glossary**:
-The terms of the product a PM manages, in `docs/GLOSSARY.md` of its code repo, read when a step writes product content.
+The terms of the product a PM manages, in `docs/GLOSSARY.md` of its code repo, read by every step that touches the domain.
 _Avoid_: dictionary, vocabulary, domain model
 
 **Plugin glossary**:
