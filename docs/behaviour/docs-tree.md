@@ -21,6 +21,7 @@ Reason: a spec change adds, modifies or removes a behaviour by its ID, mechanica
 ### TREE-5 Reason and added value with the behaviour
 A behaviour may carry its reason and its added value; both are optional and never guessed.
 Added value: the why is not lost when the feature is closed.
+Follows: The why is kept
 
 ### TREE-6 Changed only by onboarding and release
 The docs tree changes only through onboarding and through the merge at release, never by hand.
@@ -28,6 +29,7 @@ The docs tree changes only through onboarding and through the merge at release, 
 ### TREE-7 Onboarding, once
 Onboarding builds the docs tree of an existing product from its code once: the PM confirms the list of capabilities, then each document one at a time; only a confirmed document enters the tree.
 Added value: the PM can start planning on an existing product, and the tree says only what the PM agrees with.
+Follows: Lasting knowledge needs the PM's yes
 
 ### TREE-8 Onboarding never guesses a why
 Onboarding adds a reason or an added value only where a source states it (docs, commit messages) or the PM gives it, and names the source.
@@ -40,10 +42,14 @@ At release the feature's change is merged into the docs tree by behaviour ID: an
 Reason: an AI rewrite at release loses details and goes stale.
 
 ### TREE-11 No merge when the change does not fit
-If the change does not fit the docs tree, nothing is merged; the PM sees the problems and the feature is "released, not merged" until the PM fixes the change and runs the release again.
+If the change does not fit the docs tree, or a modified behaviour lost a followed rule or an exception without the change saying so, nothing is merged; the PM sees the problems and the feature is "released, not merged" until the PM fixes the change and runs the release again. The release stops there: no knowledge scan runs, and the feature folder stays open.
 
 ### TREE-12 A re-run records the release once
 Running the release again after a stop does not record the release a second time.
 
 ### TREE-13 The docs tree is the truth after release
 While a feature is delivered its spec is the truth; after the release the docs tree takes over.
+
+### TREE-14 No release that cannot merge
+Before the release writes anything, it checks that Node is there in the needed version; if not, it names the needed version and stops, and the feature is not recorded as released.
+Reason: on Node 24.0 or 24.1 the merge would do nothing and report no error.

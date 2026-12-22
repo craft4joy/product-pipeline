@@ -9,25 +9,28 @@ The AI review starts with a self-review of the full spec against the module file
 
 ### REV-2 Three reviewers in parallel
 Three reviewers read the same version of the spec at the same time: the builder check (a builder who cannot ask the author, reporting only questions where a wrong guess would matter), a spec reviewer (correctness, readability, architecture, user perspective, knowledge), and a test engineer (testable acceptance criteria, behavioural edge cases).
-Added value: gaps show before handover, read as a dev, a tester and a user would read the spec.
+Added value: gaps show before the devs get the spec, read as a dev, a tester and a user would read the spec.
 
 ### REV-3 Reviewers only read
-The reviewers change nothing and do not get the module files or the session; their reports are saved in the feature folder only after all three are back.
+The reviewers change nothing, call no other reviewer or agent, and get only the files named to them, never the module files or the session; when another check seems needed, they say so in their report. Their reports are saved in the feature folder only after all three are back.
 
-### REV-4 Three piles
-Every finding is put into one pile: answered already (the inputs, the rules or the docs tree answer it), minor (a builder could settle it without changing what gets built), or for the PM (only the PM can answer it, and it changes what gets built); duplicates are joined and contradictions resolved first.
+### REV-4 Four piles
+Every finding is checked against the spec and its inputs, then put into the first pile that fits, in the order dismissed, answered already, for the PM, minor. The piles are: answered already (the inputs, the rules or the docs tree answer it, also when the spec is unclear about it or leaves it out), minor (a builder could settle it without changing what gets built, or fixing it costs more than accepting it), for the PM (only the PM can answer it and it changes what gets built, or the AI is unsure whether it is wrong), or dismissed (it is wrong, or it asks for something out of scope). Duplicates are joined and contradictions resolved first.
+Reason: two of the three reviewers report findings, not only questions, and a finding can be wrong.
 
 ### REV-5 Fixed without the PM where possible
-A finding answered already becomes a correction in the right module file, with its source in words; a minor one is settled, written into the module file and marked as the AI's call.
-Added value: the PM sees only real questions.
+A finding answered already becomes a correction in the right module file, with its source in words. A minor one is settled by the AI, also by accepting it as a trade-off, and is marked in the module file as the AI's call, so the next AI review does not ask about it again, even when a reviewer raises it. An accepted trade-off that changes nothing is not a behaviour. A dismissed one changes nothing, and is not discussed with the reviewer. The PM only reads the AI's calls, and acts only to veto one: the PM says so in the conversation, and the PM's decision replaces the call in the module file.
+Reason: it is faster, and the PM is not forced to answer many small things.
+Added value: the PM sees only real questions, and it is just as safe, because the summary shows every call.
+Follows: The PM is asked only what only the PM can answer
 
 ### REV-6 Questions for the PM in one message
 Every finding for the PM becomes an open question in the right module file, and the PM gets all of them in one message, most important first.
 
 ### REV-7 One fix loop
-After the fixes the spec is generated again and re-reviewed once, only for the earlier findings and new breakage between the two versions; a finding still not addressed becomes an open question for the PM.
+After the fixes the spec is generated again and re-reviewed once, only for the earlier findings that were not dismissed and for new breakage between the two versions; a finding still not addressed becomes an open question for the PM.
 Reason: first see how costly the loop is in real use.
 
 ### REV-8 Summary of the review
-The review ends with a summary, by name: every correction with its source, every call of the AI, every question for the PM, what was dismissed and why, and what is still open.
+The review ends with a summary, by name: every correction with its source, every call of the AI (for an accepted trade-off, with what fixing it would cost and why it was accepted), every question for the PM, every dismissed finding with its reason, and what is still open.
 Added value: the PM can check the AI's calls.
