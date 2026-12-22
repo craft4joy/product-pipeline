@@ -14,6 +14,9 @@ Skills are copied in, not installed; nothing here depends on the upstream plugin
 Applies to every adapted file, so it is not repeated in the table:
 
 - The plugin's own wording uses no word the plugin glossary avoids; only lines equal to upstream keep theirs (reason: the wording is the plugin's own; benefit: one word for one thing). `npm test` compares with the upstream texts in `tests/fixtures/upstream/`; update them together with the synced commit
+- Each step that works on a feature takes a feature ID as its argument and links `which-feature` and `session-context` (reason: the PM names the feature as the PM says it, and a step in the same session has its inputs already; benefit: faster and cheaper, never the wrong feature folder)
+- Each step that touches the domain carries one line on the domain rules, and the steps that argue terms with the PM load `domain-modeling` (reason: it keeps the rules fresh in context; benefit: the glossary is used everywhere)
+- Each step that needs the docs home stops without it and names `/setup`, in upstream's words (mattpocock/skills `to-spec`) (reason: a guessed repo is worse than a stop; benefit: the PM knows what to do)
 
 ## Skills, agents and references
 

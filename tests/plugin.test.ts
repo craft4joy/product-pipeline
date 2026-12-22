@@ -28,6 +28,13 @@ describe("plugin skeleton", () => {
     assert.deepEqual(listed, readdirSync(join(ROOT, "skills")).sort())
   })
 
+  test("package.json and the marketplace file name the same version", () => {
+    const marketplace = JSON.parse(readFileSync(join(ROOT, ".claude-plugin", "marketplace.json"), "utf8"))
+    const { version } = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
+
+    assert.deepEqual([marketplace.version, marketplace.plugins[0].version], [version, version])
+  })
+
   test("no file names the predecessor", () => {
     // The name is assembled here so that this file does not contain it either.
     const predecessor = ["pm", "nexus"].join("-")
