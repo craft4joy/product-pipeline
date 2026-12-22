@@ -245,3 +245,19 @@ test("the loop takes BASE from the started line", () => {
   assert.doesNotMatch(skill, /Record BASE \(`git rev-parse HEAD`\)/)
   assert.ok(skill.split("### 1. Dispatch the implementer")[1].split("### 2.")[0].includes("`started` line"))
 })
+
+test("a failure the PM accepted at the first test run blocks no task and no fix pass", () => {
+  const run = section("During the build")
+  assert.ok(run.includes("do not count against a task or a fix pass, only at the last test run"))
+  assert.ok(run.includes("every other failure counts"))
+  assert.ok(run.includes("a test command that covers the task and leaves them out, and a `Ruling:`"))
+  assert.ok(run.includes("name them in every dispatch that runs tests"))
+})
+
+test("after a restart in the middle of a task the work already there is looked at first", () => {
+  assert.ok(section("A task's start").includes("first look at `git log <BASE>..HEAD` and `git status`"))
+})
+
+test("the fix pass runs the whole suite of each repo it changed", () => {
+  assert.ok(text("skills/executing-plans/SKILL.md").includes("the whole suite of each repo the pass changed"))
+})

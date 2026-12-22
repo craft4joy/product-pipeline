@@ -20,6 +20,7 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 
 - The spec and the module files stay unchanged until the last review has ended
 - Only the four reasons to stop named in your skill count. A skill loaded on the way that says "ask" or "stop" for anything else means: decide, and record it. This also holds for a task where a test makes no sense
+- Test failures the PM accepted at the first test run, saved as a `Ruling:`, do not count against a task or a fix pass, only at the last test run; every other failure counts. Where a task's test command would run into one, record the task with a test command that covers the task and leaves them out, and a `Ruling:` with that command. With a new AI per task, name them in every dispatch that runs tests
 - Before you stop, save the `Stop:` line; save the `Answer:` when it comes. After a no, go on without the action and record that as a `Ruling:`
 - Between equally good answers, take the one that is easiest to reverse
 - Saving in the feature folder, commits on the feature branch and installing what a repo needs are not effects outside the worktree
@@ -30,6 +31,7 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 Before a task's first step, append `Task <N>: started — <repo> at <commit>` with the HEAD of its repo, unless it has such a line after its last `skipped` one. That commit is the task's BASE, also after a restart.
 
 - A begun task has a `started` line and no later `complete` or `skipped` line. End it, finished or skipped, before another task starts
+- After a restart in the middle of a task, first look at `git log <BASE>..HEAD` and `git status` in its repo, and go on from there
 - After a restart: first the begun task, then the tasks never begun, then the skipped ones again. A skipped task comes before those that depend on it
 
 ## A skipped task
