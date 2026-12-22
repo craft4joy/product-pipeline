@@ -22,6 +22,7 @@ Write a structured specification before writing any code. The spec is the shared
 
 This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; planning, tasks and implementation belong to the devs.
 
+- **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).

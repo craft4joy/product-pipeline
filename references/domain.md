@@ -13,6 +13,8 @@ In the product's docs home, the code repo that holds `docs/`:
 
 If any of these don't exist, **proceed silently**. Don't flag their absence.
 
+The docs home is the repo with `docs-home: true` in `pipeline.yaml`. A step that needs it stops when there is none (say that a code-writing repo is needed) or when its folder is missing (say so), and names `/setup`. It never guesses a repo. The broad step goes on without it.
+
 Do not read past feature folders; what they decided is in the docs tree.
 
 ## Use the glossary's vocabulary

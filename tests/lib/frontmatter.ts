@@ -40,5 +40,6 @@ export function frontmatterProblems(root: string): string[] {
   function check(file: string, data: Record<string, string>, expectedName: string): void {
     if (data.name !== expectedName) problems.push(`${file}: name is '${data.name ?? ""}', expected '${expectedName}'`)
     if (!data.description) problems.push(`${file}: description is missing`)
+    if (/^[^"'].*: /.test(data.description ?? "")) problems.push(`${file}: description has a colon; put it in quotes`)
   }
 }

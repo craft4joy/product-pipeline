@@ -1,6 +1,6 @@
 ---
 name: ask-product-pipeline
-description: Says where a feature stands and what comes next, lists all open features, or names the skill that fits a situation. Reads only the progress files; writes nothing.
+description: Says where a feature stands and what comes next, lists all open features, or names the skill that fits a situation. Reads only the progress files and whether the workspace is set up; writes nothing.
 disable-model-invocation: true
 argument-hint: "[feature ID, for example F-14]"
 ---
@@ -8,6 +8,10 @@ argument-hint: "[feature ID, for example F-14]"
 # Ask Product Pipeline
 
 You only read; you write no file. Everything the PM reads follows [refer-by-name](../../references/refer-by-name.md). For a feature ID, follow [which feature](../../references/which-feature.md).
+
+## First: is the workspace set up?
+
+Check only whether the file is there: with no `pipeline.yaml` in the workspace, `/setup` is the next step, whatever the PM asks.
 
 ## Where a feature stands
 
@@ -34,6 +38,7 @@ For each folder under `features/open/`: ID, name, phase, state, next step; one l
 
 When the PM describes a situation instead of naming a feature, name the skill and why:
 
+- The workspace is not set up yet, or a new plugin version is installed: `/setup`
 - A new feature, still vague: `/interview-me`, then `/idea-refine`; or `/brainstorming` for one conversation that ends in a design doc
 - A one-pager or design doc is ready: `/spec-driven-development` for the capability map
 - The next module: `/spec-driven-development`

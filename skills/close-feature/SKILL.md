@@ -1,6 +1,6 @@
 ---
 name: close-feature
-description: Closes a released feature: records the release in its progress file, merges its change into the docs tree, runs the knowledge scan for new rules, and moves its folder to features/closed/. Use when the PM says a feature is released.
+description: "Closes a released feature: records the release in its progress file, merges its change into the docs tree, runs the knowledge scan for new rules, and moves its folder to features/closed/. Use when the PM says a feature is released."
 disable-model-invocation: true
 argument-hint: "[feature ID, for example F-14]"
 ---
@@ -21,7 +21,7 @@ A feature's spec is the truth while it is delivered; at release the docs tree ta
 
 **Input:** the feature's `progress.md` and `change.md`, as [the session context](../../references/session-context.md) says.
 
-Follow [which feature](../../references/which-feature.md). When the PM passed no feature ID, name the feature with its ID and wait for the PM's yes before you record anything. Find the product's docs tree (`docs/behaviour/` in its code repo); if there is more than one candidate, ask the PM.
+Follow [which feature](../../references/which-feature.md). When the PM passed no feature ID, name the feature with its ID and wait for the PM's yes before you record anything. The docs tree is `docs/behaviour/` in the docs home. The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 
 Then run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder), before you write anything. If it names a problem, tell the PM the needed version and stop; if `node` is not there at all, tell the PM that Node 24.2 or later is needed and stop. The feature is not recorded as released.
 

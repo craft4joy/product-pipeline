@@ -14,6 +14,7 @@ Checks a generated spec before devs build from it, the way agent-skills `/ship` 
 
 - Follow [the self-review](../../references/self-review.md), [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md)
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop
 - Follow [which feature](../../references/which-feature.md)
 - At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
 

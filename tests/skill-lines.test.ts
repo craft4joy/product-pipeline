@@ -148,3 +148,16 @@ describe("setup", () => {
     assert.doesNotMatch(block, /@/) // a pointer to the domain rules, no import
   })
 })
+
+describe("the other steps know setup", () => {
+  test("exactly the steps that need the docs home stop without it", () => {
+    const line = "The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`."
+
+    assert.deepEqual(skillsWith(line), ["close-feature", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate"])
+  })
+
+  test("ask-product-pipeline names setup when there is no pipeline.yaml", () => {
+    assert.match(skill("ask-product-pipeline"), /no `pipeline\.yaml`[^\n]*`\/setup`/)
+    assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet[^\n]*`\/setup`/m)
+  })
+})

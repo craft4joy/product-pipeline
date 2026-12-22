@@ -1,6 +1,6 @@
 ---
 name: test-engineer
-description: Test engineer who checks a feature spec for testability: can every acceptance criterion be tested, and are the behavioural edge cases there. Read-only. Used by spec-ai-review.
+description: "Test engineer who checks a feature spec for testability: can every acceptance criterion be tested, and are the behavioural edge cases there. Read-only. Used by spec-ai-review."
 tools: Read, Grep, Glob
 model: haiku
 ---

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Prepares a workspace for the Product Pipeline: its repos with their roles, the instructions for the AI, and three hooks. Run once per workspace, before the first feature.
+description: "Prepares a workspace for the Product Pipeline: its repos with their roles, the instructions for the AI, and three hooks. Run once per workspace, before the first feature."
 disable-model-invocation: true
 ---
 

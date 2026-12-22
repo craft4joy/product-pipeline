@@ -1,6 +1,6 @@
 ---
 name: spec-generate
-description: Generates a feature's spec from its feature folder: the change to the docs tree (change.md) and the rendered spec (spec.md). Use when every module of a feature's capability map has a module file, or when a module file changed and the spec must be generated again.
+description: "Generates a feature's spec from its feature folder: the change to the docs tree (change.md) and the rendered spec (spec.md). Use when every module of a feature's capability map has a module file, or when a module file changed and the spec must be generated again."
 argument-hint: "[feature ID, for example F-14]"
 ---
 
@@ -19,6 +19,7 @@ Turns a feature's broad-step result and all its module files into its spec. The 
 
 ## Rules
 
+- The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop
 - Follow [which feature](../../references/which-feature.md)
 - Before writing: Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - While writing: follow [the spec rules](../../references/spec-rules.md), [the change format](../../references/change-format.md), [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
