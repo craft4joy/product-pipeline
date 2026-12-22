@@ -43,7 +43,7 @@ The chat is not a source. When you notice a decision that stands only there, it 
 
 One item per changed behaviour, under ADDED, MODIFIED or REMOVED (the change format):
 
-- Every decision of every module file becomes behaviour, in the module's capability
+- Every decision of every module file becomes behaviour, in the module's capability, except one marked `not built (build)`
 - Each behaviour carries the reason and/or added value of its decision, where the module file has one
 - A modified behaviour keeps its `Follows:` and `Exception:` lines; when the PM decided to remove one, say so as the change format describes
 - An accepted trade-off that changes nothing is not a behaviour
@@ -97,7 +97,7 @@ When `writing-plans` or `finishing-a-development-branch` needs the spec generate
 ## Red Flags
 
 - A sentence in the spec that no module file or broad-step result supports
-- A decision of a module file missing from the spec
+- A decision of a module file missing from the spec, except one marked `not built (build)`
 - The rejected alternatives missing from the spec
 - A reason or added value that no input gives
 - Editing `spec.md` or `change.md` by hand instead of the module file
@@ -105,7 +105,7 @@ When `writing-plans` or `finishing-a-development-branch` needs the spec generate
 ## Verification
 
 - [ ] `check-change.ts` prints no problem
-- [ ] Every decision of every module file is in `change.md` and `spec.md`
+- [ ] Every decision of every module file is in `change.md` and `spec.md`, except one marked `not built (build)`
 - [ ] The spec holds the direction and the rejected alternatives of the broad-step result
 - [ ] The version went up by one
 - [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended

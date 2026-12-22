@@ -185,4 +185,11 @@ describe("the solo build in the other steps", () => {
     assert.ok(text.includes("run only Steps 1 to 4: no progress line, no AI review, no new approval"))
     assert.ok(text.includes("`not built (build)`"))
   })
+  test("a decision marked as not built is excepted wherever every decision must be in the spec", () => {
+    const except = "except one marked `not built (build)`"
+    const lines = skill("spec-generate").split("\n")
+    for (const start of ["- Every decision of every module file becomes behaviour", "- A decision of a module file missing from the spec", "- [ ] Every decision of every module file is in"]) {
+      assert.ok(lines.find((line) => line.startsWith(start))?.includes(except), start)
+    }
+  })
 })
