@@ -31,7 +31,7 @@ Starting this step is the PM's approval of the spec. Before you write anything, 
 
 1. There is no `spec.md`: say so, name the step that is due, stop
 2. `build.md` in the feature folder holds a `Repo:` line: a build has begun ([solo build](../../references/solo-build.md)). Say so; the plan can be changed only after that build was thrown away. Stop. A `build.md` without a `Repo:` line does not lock the plan
-3. `plan.md` exists: say so, and ask the PM before you change it. When the PM wants no change, go to Execution Handoff with the plan as it is
+3. `plan.md` exists: say so, and ask the PM before you change it. When the PM wants no change, run Self-Review and Gaps in the Spec on the plan as it is, then go to Execution Handoff. If either would change the plan, ask the PM before you change it
 
 Read the code of the code repos without asking.
 

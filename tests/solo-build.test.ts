@@ -66,3 +66,9 @@ test("the plan step writes one plan into the feature folder and asks gaps first"
 test("after a changed choice the start and the plan step count the same Way: line", () => {
   for (const path of ["references/solo-build.md", "skills/writing-plans/SKILL.md"]) assert.ok(text(path).includes("the last `Way:` line counts"), path)
 })
+
+test("a plan the PM keeps is still checked for gaps before the handoff", () => {
+  const line = text("skills/writing-plans/SKILL.md").split("\n").find((part) => part.startsWith("3. `plan.md` exists")) ?? ""
+  assert.ok(line.includes("run Self-Review and Gaps in the Spec on the plan as it is, then go to Execution Handoff"), line)
+  assert.ok(line.includes("If either would change the plan, ask the PM before you change it"), line)
+})
