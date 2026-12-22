@@ -147,6 +147,14 @@ describe("setup", () => {
     for (const start of ["- Always: ", "- Ask first: ", "- Never: "]) assert.ok(block.includes(start), start)
     assert.doesNotMatch(block, /@/) // a pointer to the domain rules, no import
   })
+
+  test("the boundaries ask before a push and do not forbid commits", () => {
+    const block = template("agent-skills-block.md")
+
+    assert.ok(block.includes("- Ask first: every push; every merge request; reading an external source. One yes of the PM after a build covers its push and its merge request"))
+    assert.ok(block.includes("- Never: change a repo in `repos/` whose role is read-only or external-source"))
+    assert.doesNotMatch(block, /never:?[^\n]*(commit|push)/i)
+  })
 })
 
 describe("the other steps know setup", () => {
