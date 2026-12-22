@@ -1,6 +1,7 @@
 ---
 name: idea-refine
 description: Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking. Use when an idea is still vague, when you need to stress-test assumptions before committing to a plan, or when you want to expand options before converging on one. Triggers on "ideate", "refine this idea", or "stress-test my plan".
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Idea Refine
@@ -31,6 +32,7 @@ This skill is primarily an interactive dialogue. Invoke it with an idea, and the
 
 This skill is the second half of way 2 of the broad step, after `interview-me`.
 
+- **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** the feature folder's `intent.md`, as [the session context](../../references/session-context.md) says.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.

@@ -1,6 +1,7 @@
 ---
 name: spec-driven-development
 description: Splits a feature into the modules of a capability map after the broad step, then settles each module with the PM in its own session and saves its decisions in a module file. Use when a feature's broad-step result (one-pager or design doc) is in its feature folder and no capability map exists yet, or when the next module of an approved capability map is due.
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Spec-Driven Development
@@ -21,6 +22,7 @@ Write a structured specification before writing any code. The spec is the shared
 
 This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; planning, tasks and implementation belong to the devs.
 
+- **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.

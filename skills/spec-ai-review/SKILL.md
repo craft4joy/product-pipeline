@@ -1,6 +1,7 @@
 ---
 name: spec-ai-review
 description: AI review of a generated feature spec, not the review by people. Runs the self-review, then three read-only reviewers in parallel (builder-check, spec-reviewer, test-engineer), sorts their findings into three piles, runs the fix loop once on the module files, and writes a summary. Use when a feature's spec has been generated and has no review summary for this version.
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Spec AI Review
@@ -13,6 +14,7 @@ Checks a generated spec before devs build from it, the way agent-skills `/ship` 
 
 - Follow [the self-review](../../references/self-review.md), [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md)
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- Follow [which feature](../../references/which-feature.md)
 - At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
 
 ## Process

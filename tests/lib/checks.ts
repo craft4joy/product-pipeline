@@ -10,6 +10,8 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs"],
   "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup"],
   "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
+  "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming"],
+  "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
 }

@@ -2,6 +2,7 @@
 name: close-feature
 description: Closes a released feature: records the release in its progress file, merges its change into the docs tree, runs the knowledge scan for new rules, and moves its folder to features/closed/. Use when the PM says a feature is released.
 disable-model-invocation: true
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Close Feature
@@ -20,7 +21,7 @@ A feature's spec is the truth while it is delivered; at release the docs tree ta
 
 **Input:** the feature's `progress.md` and `change.md`, as [the session context](../../references/session-context.md) says.
 
-Ask which feature, if the PM did not say. Find the product's docs tree (`docs/behaviour/` in its code repo); if there is more than one candidate, ask the PM.
+Follow [which feature](../../references/which-feature.md). When the PM passed no feature ID, name the feature with its ID and wait for the PM's yes before you record anything. Find the product's docs tree (`docs/behaviour/` in its code repo); if there is more than one candidate, ask the PM.
 
 ### Step 1: Record the release
 

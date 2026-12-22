@@ -2,11 +2,12 @@
 name: ask-product-pipeline
 description: Says where a feature stands and what comes next, lists all open features, or names the skill that fits a situation. Reads only the progress files; writes nothing.
 disable-model-invocation: true
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Ask Product Pipeline
 
-You only read; you write no file. Everything the PM reads follows [refer-by-name](../../references/refer-by-name.md).
+You only read; you write no file. Everything the PM reads follows [refer-by-name](../../references/refer-by-name.md). For a feature ID, follow [which feature](../../references/which-feature.md).
 
 ## Where a feature stands
 

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, test } from "node:test"
+import { frontmatter } from "./lib/frontmatter.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 const SKILLS = readdirSync(join(ROOT, "skills"))
@@ -39,5 +40,12 @@ describe("lines that several skills share", () => {
     const lines = readFileSync(join(ROOT, "references", "session-context.md"), "utf8").split("\n").filter((line) => line && !line.startsWith("#"))
 
     assert.ok(lines.length <= 2, `${lines.length} lines`)
+  })
+
+  test("every step that takes a feature ID links the rules for it and shows it in its command hint", () => {
+    const steps = [...WORK_ON_A_FEATURE, "ask-product-pipeline"].sort()
+
+    assert.deepEqual(skillsWith("](../../references/which-feature.md)"), steps)
+    assert.deepEqual(SKILLS.filter((name) => /feature ID/.test(frontmatter(skill(name))["argument-hint"] ?? "")).sort(), steps)
   })
 })
