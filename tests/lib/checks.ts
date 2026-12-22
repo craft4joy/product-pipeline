@@ -7,13 +7,19 @@ import { parseEntries } from "./glossary.ts"
  * A skill is added here when it is written; the check then holds it to the link.
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
-  "glossary.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs"],
+  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup"],
   "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
-  "knowledge.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "spec-ai-review", "brainstorming"],
+  "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming"],
+  "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
 }
+
+/** Own or adapted skills that need no shared reference; say why next to the name. */
+export const NO_REQUIRED_LINKS = new Set<string>([
+  "domain-modeling", // loaded by the steps that argue terms; it holds the habit itself
+])
 
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
@@ -51,44 +57,80 @@ export function missingReferenceLinks(root: string, required: Record<string, str
   )
 }
 
-/** Names in the first column of the tables in UPSTREAM.md: skills and agents copied from an upstream. */
-function forkedNames(root: string): Set<string> {
-  const path = join(root, "UPSTREAM.md")
-  if (!existsSync(path)) return new Set()
-  const names = readFileSync(path, "utf8")
-    .split("\n")
-    .filter((line) => line.startsWith("|") && !line.startsWith("|---"))
-    .map((line) => line.split("|")[1].trim().replace(/`/g, ""))
-  return new Set(names)
+/** A skill on no list would never be checked for its links. */
+export function unlistedSkills(root: string, required: Record<string, string[]>, exempt = NO_REQUIRED_LINKS): string[] {
+  const known = new Set([...Object.values(required).flat(), ...exempt, ...upstreamNames(root, "verbatim")])
+  return readdirSync(join(root, "skills"))
+    .filter((skill) => !known.has(skill))
+    .map((skill) => `skills/${skill}: on no list of required links; add it to REQUIRED_LINKS or to NO_REQUIRED_LINKS`)
 }
 
-function isForked(root: string, file: string, forked: Set<string>): boolean {
-  const [dir, name] = relative(root, file).split("/")
-  if (dir === "skills") return forked.has(name)
-  if (dir === "agents" || dir === "references") return forked.has(name.replace(/\.md$/, ""))
-  return false
+/** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
+export function upstreamNames(root: string, kind: "verbatim" | "adapted"): Set<string> {
+  const path = join(root, "UPSTREAM.md")
+  if (!existsSync(path)) return new Set()
+  const rows = readFileSync(path, "utf8")
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .map((line) => line.split("|").map((cell) => cell.trim()))
+  return new Set(rows.filter((cells) => cells[4] === kind).map((cells) => cells[1].replace(/`/g, "")))
+}
+
+function nameOf(root: string, file: string): string {
+  return relative(root, file).split("/")[1].replace(/\.md$/, "")
+}
+
+/** Upstream's text of an adapted file at the synced commit; its lines are not the plugin's own wording. */
+function upstreamLines(root: string, file: string): Set<string> {
+  const path = join(root, "tests", "fixtures", "upstream", relative(root, file))
+  return new Set(existsSync(path) ? readFileSync(path, "utf8").split("\n").map((line) => line.trim()) : [])
 }
 
 function escape(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
 }
 
+/**
+ * _Avoid_ words that also name something else, for which the glossary has no term on purpose (PM, F-14).
+ * A test cannot tell the two meanings apart, so these are left to the reader.
+ */
+const OTHER_MEANING = new Set([
+  "workspace", // the PM's folder around the feature folders and the repos, not a feature folder
+  "tech documentation", // a later layer next to the docs tree, not the docs tree
+])
+
+/** Matches a word on its own, in the singular, the plural or the possessive ("round", "rounds", "round's"). */
+function anyForm(word: string): RegExp {
+  const forms = word.endsWith("y") ? `(?:${escape(word)}|${escape(word.slice(0, -1))}ies)` : `${escape(word)}(?:e?s)?`
+  return new RegExp(`(?<![A-Za-z])${forms}(?:['’]s?)?(?![A-Za-z])`, "i")
+}
+
 export function avoidWordsUsed(root: string, glossary: string): string[] {
   const termsByWord = new Map<string, string[]>()
   for (const entry of parseEntries(glossary).entries)
-    for (const word of entry.avoid) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
+    for (const word of entry.avoid.filter((word) => !OTHER_MEANING.has(word.toLowerCase()))) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
 
-  const forked = forkedNames(root)
+  const verbatim = upstreamNames(root, "verbatim")
   const glossaryFile = join(root, "docs", "GLOSSARY.md")
-  return [...ownTextFiles(root).filter((file) => !isForked(root, file, forked)), ...(existsSync(glossaryFile) ? [glossaryFile] : [])]
+  return [...ownTextFiles(root).filter((file) => !verbatim.has(nameOf(root, file))), ...(existsSync(glossaryFile) ? [glossaryFile] : [])]
     .flatMap((file) => {
+      const upstream = upstreamLines(root, file)
       const text = readFileSync(file, "utf8")
         .split("\n")
+        .filter((line) => !upstream.has(line.trim()))
         .filter((line) => !line.startsWith("_Avoid_:")) // the glossary lists the words there
         .join("\n")
         .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
       return [...termsByWord.entries()]
-        .filter(([word]) => new RegExp(`(?<![A-Za-z])${escape(word)}(?![A-Za-z])`, "i").test(text))
+        .filter(([word]) => anyForm(word).test(text))
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)
     })
+}
+
+/** The README's Requirements section is the source; `engines` in package.json must name the same Node version. */
+export function requirementProblems(readme: string, pkg: { engines?: { node?: string } }): string[] {
+  const section = readme.split(/^## /m).find((part) => part.startsWith("Requirements\n")) ?? ""
+  const inReadme = section.match(/Node (\d+(?:\.\d+)*) or later/)?.[1] ?? "nothing"
+  const inPackage = pkg.engines?.node?.replace(/^>=\s*/, "") ?? "nothing"
+  return inReadme === inPackage ? [] : [`Node: README says ${inReadme}, package.json says ${inPackage}`]
 }

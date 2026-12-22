@@ -1,6 +1,7 @@
 ---
 name: spec-driven-development
-description: Splits a feature into the modules of a capability map after the broad step, then settles each module with the PM in its own session and saves its decisions in a module file. Use when a feature's broad-step result (one-pager or design doc) is in its feature folder and no capability map exists yet, or when the next module of an approved capability map is due.
+description: Splits a feature into the modules of a capability map after the broad step, then settles one module after the other with the PM and saves its decisions in a module file. Use when a feature's broad-step result (one-pager or design doc) is in its feature folder and no capability map exists yet, or when the next module of an approved capability map is due.
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Spec-Driven Development
@@ -19,10 +20,13 @@ Write a structured specification before writing any code. The spec is the shared
 
 ## In the Product Pipeline
 
-This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; Plan, Tasks and Implement belong to the devs and are not part of the pipeline.
+This skill runs after the broad step and before `spec-generate`. It runs Phase 0 once per feature and Phase 1 once per module; planning, tasks and implementation belong to the devs.
 
-- **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written. Read them first; do not ask again what they answer.
-- **Before suggesting or asking anything:** follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md).
+- **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
+- **Feature:** follow [which feature](../../references/which-feature.md).
+- **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written, as [the session context](../../references/session-context.md) says.
+- **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **While writing:** follow [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md).
 - **At the end of each phase:** hand off as [the hand-off rules](../../references/hand-off.md) say.
 
@@ -71,11 +75,13 @@ Build order: identity → billing, notifications → reporting
 
 **The map is gated like every phase.** The human reviews module boundaries, dependency direction, and build order before any module spec is written. Getting the map wrong is expensive; reviewing ten lines is not.
 
-**Then one session per module.** Save the approved map as `capability-map.md` in the feature folder; each module's decisions go into `modules/<module-id>.md` in the same folder. The map, not filename guessing, is the index of what exists. After saving the map, hand off: name the session for the first module and stop.
+**Then one module session after the other.** Save the approved map as `capability-map.md` in the feature folder; each module's decisions go into `modules/<module-id>.md` in the same folder. The map, not filename guessing, is the index of what exists. After saving the map, hand off: summarize it, ask whether the PM agrees, and name the first module as what you start then. Stop and wait. The PM's agreement approves the map and starts that module in this session.
 
 ### Phase 1: Module session
 
-One session per module, in the map's build order. Ask the PM one question at a time, each with your suggested answer, until the module's behaviour is concrete.
+One module at a time, in the map's build order. Start with your assumptions and the first question; do not list what you read. Ask the PM one question at a time, each with your suggested answer, until the module's behaviour is concrete.
+
+What the PM already decided in the broad-step result or the capability map is not an assumption; do not repeat it.
 
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
@@ -108,7 +114,7 @@ Changes: [the docs-tree capability or capabilities, or "new: <name>"]
 ```
 
 - **A decision** is the PM's answer, with its reason and/or added value when the PM gave one; never guessed.
-- **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, migration, failure modes, performance) stay out; they belong to the devs' planning.
+- **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, moving old data, failure modes, performance) stay out; they belong to the devs' planning.
 - **Behaviour only:** what the product does, in the product glossary's terms; no implementation details.
 
 **Reframe instructions as success criteria.** When receiving vague requirements, translate them into concrete conditions:
@@ -130,9 +136,15 @@ This lets you loop, retry, and problem-solve toward a clear goal rather than gue
 **Stop after writing the module file (CRITICAL).** Once it is saved and self-reviewed:
 
 1. Summarize it and list any Open Questions.
-2. Ask the PM to confirm it or request changes.
-3. Hand off: name the next module's session, or `spec-generate` after the last module.
-4. **STOP YOUR TURN IMMEDIATELY.** Do NOT start the next module or `spec-generate` in this turn.
+2. Hand off: append the progress line. Ask in your own words whether the PM agrees, and name the module you start then; after the last module, name `spec-generate` instead.
+3. **STOP YOUR TURN IMMEDIATELY.** Do NOT start the next module or `spec-generate` in this turn.
+
+Then the PM answers:
+
+- **The PM agrees:** the module is confirmed. Start the next module in this session, without a command. After the last module, do not start `spec-generate`; the PM starts it.
+- **The PM asks for a change:** make it in the module file, summarize, and ask again.
+
+The PM can also start the next module in a new session.
 
 ## Keeping the Spec Alive
 
@@ -154,7 +166,8 @@ The spec is generated, never edited by hand. A change while the feature is open 
 
 - Skipping the spec because "it's obvious what to build"
 - Editing the generated spec by hand instead of the module file
-- Writing a module file and starting the next module or `spec-generate` in the same turn
+- Writing a module file and starting the next module before the PM agreed, or starting `spec-generate` yourself
+- A module session that opens with a list of what you read
 - Asking a question the docs tree or the rules already answer
 - A reason or added value the PM did not give
 - One spec whose requirements span several independently testable capabilities

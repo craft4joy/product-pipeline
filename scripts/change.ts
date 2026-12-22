@@ -1,13 +1,17 @@
 import type { Behaviour, Doc } from "./tree.ts"
 
-/** One item of a change: a behaviour, plus the name of a new capability for an ADDED item with a new code. */
-export type Item = Behaviour & { newCapability?: string }
+/**
+ * One item of a change: a behaviour, plus the name of a new capability for an ADDED item with a new code,
+ * and the `Follows:` and `Exception:` lines a MODIFIED item removes on purpose.
+ */
+export type Item = Behaviour & { newCapability?: string; removes: string[] }
 
 export type Change = { added: Item[]; modified: Item[]; removed: Item[] }
 
 const SECTION = /^## (ADDED|MODIFIED|REMOVED)\s*$/
 const HEADING = /^### ([A-Z]+-\d+) (.+)$/
 const NEW_CAPABILITY = /^New capability: (.+)$/
+const REMOVES = /^Removes: ((?:Follows|Exception): .+)$/
 
 /** Parses `change.md` (references/change-format.md). */
 export function parseChange(text: string): Change {
@@ -24,17 +28,28 @@ export function parseChange(text: string): Change {
       list = undefined
       current = undefined
     } else if (heading && list) {
-      current = { id: heading[1], name: heading[2], body: [] }
+      current = { id: heading[1], name: heading[2], body: [], removes: [] }
       list.push(current)
     } else if (current) {
       const newCapability = line.match(NEW_CAPABILITY)
+      const removes = line.match(REMOVES)
       if (newCapability) current.newCapability = newCapability[1].trim()
+      else if (removes) current.removes.push(...ruleLines([removes[1]]))
       else current.body.push(line)
     }
   }
   for (const item of [...change.added, ...change.modified, ...change.removed])
     while (item.body.at(-1) === "") item.body.pop()
   return change
+}
+
+/** The rules a behaviour follows, one per line, and its exceptions. */
+function ruleLines(body: string[]): string[] {
+  return body.flatMap((line) => {
+    const follows = line.match(/^Follows: (.+)$/)
+    if (follows) return follows[1].split(",").map((rule) => `Follows: ${rule.trim()}`)
+    return line.startsWith("Exception: ") ? [line.trim()] : []
+  })
 }
 
 export function codeOf(id: string): string {
@@ -75,6 +90,13 @@ export function changeProblems(change: Change, tree: Doc[]): string[] {
         if (ids.has(item.id)) problems.push(`ADDED ${item.id}: the ID is already used in the tree`)
       } else if (!live.has(item.id)) problems.push(`${kind} ${item.id}: no behaviour with this ID in the tree`)
     }
+
+  for (const item of change.modified) {
+    const before = tree.flatMap((doc) => doc.behaviours).find((b) => b.id === item.id)
+    const kept = new Set([...ruleLines(item.body), ...item.removes])
+    for (const line of ruleLines(before?.body ?? []))
+      if (!kept.has(line)) problems.push(`MODIFIED ${item.id}: lost '${line}'; keep the line, or add 'Removes: ${line}'`)
+  }
 
   const treeFiles = new Set(tree.map((doc) => doc.file))
   const newFiles = new Map<string, string>() // file name to the ID of the first item that names it

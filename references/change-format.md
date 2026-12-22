@@ -33,6 +33,8 @@ Reason: <why it goes>
 
 - **ADDED:** a new ID. Its code names the capability document it goes into. A code that is not in the tree needs a `New capability: <name>` line; the merge then creates that document.
 - **MODIFIED:** an existing ID, with the full new text of the behaviour; it replaces the old text.
+  - The behaviour keeps its `Follows:` and `Exception:` lines; carry them over from the docs tree.
+  - When the PM decides to remove one, say so with a line `Removes: Follows: <rule name>` or `Removes: Exception: <text>`; the line itself is not merged.
 - **REMOVED:** an existing ID; the ID is retired and never used again.
 - Reason and added value: as in the docs tree; optional, never guessed.
 

@@ -1,7 +1,7 @@
 {
   "name": "product-pipeline",
   "description": "The Product Pipeline: plan a feature from the broad picture to a spec stored as a change to the docs tree.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "owner": {
     "name": "product-pipeline"
   },
@@ -11,7 +11,7 @@
       "displayName": "Product Pipeline",
       "source": "./",
       "description": "Planning pipeline: broad step, spec in modules, AI review of the spec, docs tree and knowledge. No code is written.",
-      "version": "0.4.0",
+      "version": "0.5.0",
       "skills": [
         "./skills/interview-me",
         "./skills/idea-refine",
@@ -22,7 +22,9 @@
         "./skills/brainstorming",
         "./skills/wait-what",
         "./skills/ask-product-pipeline",
-        "./skills/onboard-docs"
+        "./skills/onboard-docs",
+        "./skills/domain-modeling",
+        "./skills/setup"
       ]
     }
   ]

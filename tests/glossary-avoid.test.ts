@@ -31,13 +31,23 @@ describe("_Avoid_ words in the plugin's own text", () => {
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['skills/sample/SKILL.md: "round", use Module'])
   })
 
-  test("a forked skill listed in UPSTREAM.md is skipped", () => {
+  test("a verbatim skill of UPSTREAM.md is skipped", () => {
     const root = pluginWith({
-      "UPSTREAM.md": "| Skill or agent | Upstream |\n|---|---|\n| sample | agent-skills |\n",
+      "UPSTREAM.md": "| Skill | Upstream | Path | Kind | Changes |\n|---|---|---|---|---|\n| `sample` | agent-skills | `x` | verbatim | — |\n",
       "skills/sample/SKILL.md": "Settle each round with the PM.\n",
     })
 
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), [])
+  })
+
+  test("in an adapted skill, only a line that equals an upstream line is skipped", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": "| Skill | Upstream | Path | Kind | Changes |\n|---|---|---|---|---|\n| `sample` | agent-skills | `x` | adapted | y |\n",
+      "tests/fixtures/upstream/skills/sample/SKILL.md": "After a few rounds, stop.\n",
+      "skills/sample/SKILL.md": "After a few rounds, stop.\nThen name the part.\n",
+    })
+
+    assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['skills/sample/SKILL.md: "part", use Module'])
   })
 
   test("an _Avoid_ word inside inline code, such as a skill name, is not reported", () => {
@@ -59,5 +69,27 @@ describe("_Avoid_ words in the plugin's own text", () => {
     })
 
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['docs/GLOSSARY.md: "round", use Module'])
+  })
+
+  test("the plural and the possessive of an _Avoid_ word are reported", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": NO_UPSTREAM,
+      "skills/sample/SKILL.md": "Two rounds.\n",
+      "skills/other/SKILL.md": "The round's end; both patches; three policies.\n",
+    })
+    const glossary = `${GLOSSARY_SAMPLE}\n**Correction**:\nA change.\n_Avoid_: patch\n\n**Rule**:\nA generalisation.\n_Avoid_: policy\n`
+
+    assert.deepEqual(avoidWordsUsed(root, glossary).sort(), [
+      'skills/other/SKILL.md: "patch", use Correction',
+      'skills/other/SKILL.md: "policy", use Rule',
+      'skills/other/SKILL.md: "round", use Module',
+      'skills/sample/SKILL.md: "round", use Module',
+    ])
+  })
+
+  test("an _Avoid_ word that names something else in this plugin is not reported", () => {
+    const root = pluginWith({ "UPSTREAM.md": NO_UPSTREAM, "skills/sample/SKILL.md": "The PM's workspace holds the features.\n" })
+
+    assert.deepEqual(avoidWordsUsed(root, "## Terms\n\n**Feature folder**:\nA folder.\n_Avoid_: workspace, ticket folder\n"), [])
   })
 })

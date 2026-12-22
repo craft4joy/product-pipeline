@@ -1,6 +1,7 @@
 ---
 name: brainstorming
 description: "Way 1 of the Product Pipeline's broad step: finds out what the PM actually wants from a feature, lays out the approaches, and writes the design doc into the feature folder. Use when the PM starts a feature with brainstorming."
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Brainstorming
@@ -18,8 +19,10 @@ hundred decisions they never mention the way they would have made them.
 
 This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine`. Nothing is built here: the result is the design doc.
 
-- **Feature folder.** If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest number under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
-- **Before the first question:** follow [the knowledge rules](../../references/knowledge.md) (read the rules and the docs tree, not the code) and [the glossary rules](../../references/glossary.md).
+- **Feature folder.** Follow [which feature](../../references/which-feature.md). If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
+- **Input:** what the PM said, as [the session context](../../references/session-context.md) says.
+- **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the design doc and hand off as the hard gate below says.
 
@@ -60,8 +63,8 @@ the questions.
 In an existing project, or when they've given you context (a spec, a plan,
 a handoff, files they pointed at, earlier conversation), dig in before your
 first message. Read what they referred to and the docs tree and rules it
-connects to, and keep reading until you can explain how the relevant
-parts work today and what this change would touch. Do not read the code
+connects to, and keep reading until you can explain how the behaviours
+it touches work today and what would change. Do not read the code
 on your own: when the docs tree does not answer something, ask, and
 suggest looking it up in the code. Never ask what the
 project or their context already answers, or reopen what they've
@@ -257,7 +260,7 @@ how big the work is in plain words. They can override it.
 
 | Size | The design doc |
 |------|----------------|
-| A change you showed whole | none: the change as shown is the design |
+| A change you showed whole | a short one: the change as shown |
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
 

@@ -1,6 +1,6 @@
 {
   "name": "product-pipeline",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "description": "Claude Code plugin for the Product Pipeline: from the broad picture of a feature to a spec stored as a change to the docs tree.",
@@ -8,6 +8,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/craft4joy/product-pipeline.git"
+  },
+  "engines": {
+    "node": ">=24.2"
   },
   "scripts": {
     "test": "node --test tests/"

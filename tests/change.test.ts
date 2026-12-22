@@ -1,9 +1,11 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, test } from "node:test"
 import { changeProblems, parseChange } from "../scripts/change.ts"
-import { readTree } from "../scripts/tree.ts"
+import { parseDoc, readTree } from "../scripts/tree.ts"
 
 const FIXTURES = join(import.meta.dirname, "fixtures")
 const TREE = readTree(join(FIXTURES, "tree", "docs", "behaviour"))
@@ -89,5 +91,37 @@ describe("change to the tree", () => {
     assert.deepEqual(changeProblems(parseChange(change), TREE), [
       "ADDED AIR-1: the document ai-review.md of the new capability 'AI  review' is also used by REV-1",
     ])
+  })
+
+  describe("a MODIFIED behaviour that follows a rule or has an exception", () => {
+    const tree = [parseDoc("spec.md", "# Spec\n\nCode: SPEC\n\n### SPEC-1 One\nOld text.\nFollows: Folder first, One place\nException: not for drafts\n")]
+    const change = (lines: string) => parseChange(`# Change: x\n\n## MODIFIED\n\n### SPEC-1 One\nNew text.\n${lines}`)
+
+    test("has no problem when it keeps both", () => {
+      assert.deepEqual(changeProblems(change("Follows: Folder first, One place\nException: not for drafts\n"), tree), [])
+    })
+
+    test("is reported when it lost a rule and the exception", () => {
+      assert.deepEqual(changeProblems(change("Follows: Folder first\n"), tree), [
+        "MODIFIED SPEC-1: lost 'Follows: One place'; keep the line, or add 'Removes: Follows: One place'",
+        "MODIFIED SPEC-1: lost 'Exception: not for drafts'; keep the line, or add 'Removes: Exception: not for drafts'",
+      ])
+    })
+
+    test("has no problem when the change says what it removes", () => {
+      const lines = "Follows: Folder first\nRemoves: Follows: One place\nRemoves: Exception: not for drafts\n"
+
+      assert.deepEqual(changeProblems(change(lines), tree), [])
+      assert.deepEqual(change(lines).modified[0].body, ["New text.", "Follows: Folder first"])
+    })
+  })
+
+  test("the check of a folder without change.md says so, without a stack trace", () => {
+    const folder = mkdtempSync(join(tmpdir(), "pp-feature-"))
+    const run = spawnSync(process.execPath, [join(import.meta.dirname, "..", "scripts", "check-change.ts"), folder, join(FIXTURES, "tree", "docs", "behaviour")], { encoding: "utf8" })
+
+    assert.equal(run.stdout, "change.md: missing\nspec.md: missing\n")
+    assert.equal(run.stderr, "")
+    assert.equal(run.status, 1)
   })
 })

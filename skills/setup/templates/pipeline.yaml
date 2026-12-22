@@ -1,0 +1,14 @@
+plugin-version: <version of the installed plugin>
+repos:
+  - name: <folder under repos/>
+    url: <clone URL; left out for a folder without a git of its own>
+    role: code-writing        # or read-only, external-source
+    docs-home: true           # on exactly one code-writing repo
+  - name: <folder under repos/>
+    url: <clone URL>
+    role: external-source
+    for: <one line on what it is for>
+links:
+  - name: <name>
+    url: <address>
+    for: <one line on what it is for>

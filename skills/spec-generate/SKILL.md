@@ -1,6 +1,7 @@
 ---
 name: spec-generate
-description: Generates a feature's spec from its feature folder: the change to the docs tree (change.md) and the rendered spec (spec.md). Use when every module of a feature's capability map has a module file, or when a module file changed and the spec must be generated again.
+description: "Generates a feature's spec from its feature folder: the change to the docs tree (change.md) and the rendered spec (spec.md). Use when every module of a feature's capability map has a module file, or when a module file changed and the spec must be generated again."
+argument-hint: "[feature ID, for example F-14]"
 ---
 
 # Spec Generate
@@ -18,19 +19,25 @@ Turns a feature's broad-step result and all its module files into its spec. The 
 
 ## Rules
 
-- Before writing: follow [the knowledge rules](../../references/knowledge.md) and [the glossary rules](../../references/glossary.md)
+- The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop
+- Follow [which feature](../../references/which-feature.md)
+- Before writing: Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - While writing: follow [the spec rules](../../references/spec-rules.md), [the change format](../../references/change-format.md), [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
 - At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
 
 ## Process
 
+First run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder). If it names a problem, tell the PM the needed version and stop; if `node` is not there at all, tell the PM that Node 24.2 or later is needed and stop.
+
 ### Step 1: Read the inputs, only from the folder
+
+This step is the one exception to [the session context](../../references/session-context.md): read the inputs from the feature folder again, also when the last module session ran in this session.
 
 - The broad-step result: `one-pager.md` (with `intent.md`) or `design.md`
 - `capability-map.md` and every file in `modules/`
 - The docs tree documents the modules name, and the rules
 
-Do not use the chat as a source. Ask nothing the inputs already answer; if something needed is missing, it becomes an open question in the right module file, not a guess.
+The chat is not a source. When you notice a decision that stands only there, it becomes an open question in the right module file and stays out of the spec. Ask nothing the inputs already answer; if something needed is missing, it becomes an open question too, not a guess.
 
 ### Step 2: Write `change.md`
 
@@ -38,6 +45,8 @@ One item per changed behaviour, under ADDED, MODIFIED or REMOVED (the change for
 
 - Every decision of every module file becomes behaviour, in the module's capability
 - Each behaviour carries the reason and/or added value of its decision, where the module file has one
+- A modified behaviour keeps its `Follows:` and `Exception:` lines; when the PM decided to remove one, say so as the change format describes
+- An accepted trade-off that changes nothing is not a behaviour
 - Behavioural edge cases are behaviour like any other; technical edge cases are not in the spec
 - A new behaviour gets the next free ID of its capability's code (never a retired one); a new capability gets a new code and a `New capability:` line
 

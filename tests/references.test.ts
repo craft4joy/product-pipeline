@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
-import { brokenReferenceLinks, missingReferenceLinks, REQUIRED_LINKS } from "./lib/checks.ts"
+import { brokenReferenceLinks, missingReferenceLinks, REQUIRED_LINKS, unlistedSkills } from "./lib/checks.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 
@@ -39,6 +39,24 @@ describe("shared references", () => {
 
     assert.deepEqual(missingReferenceLinks(root, { "glossary.md": ["sample"] }), [
       "skills/sample/SKILL.md: must link references/glossary.md",
+    ])
+  })
+
+  test("every own or adapted skill is on a reference's list or exempt", () => {
+    assert.deepEqual(unlistedSkills(ROOT, REQUIRED_LINKS), [])
+  })
+
+  test("a new skill on no list and not exempt is reported; a verbatim one is not", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": "| Skill | Upstream | Path | Kind | Changes |\n|---|---|---|---|---|\n| `copied` | agent-skills | `x` | verbatim | — |\n",
+      "skills/listed/SKILL.md": "x\n",
+      "skills/copied/SKILL.md": "x\n",
+      "skills/exempt/SKILL.md": "x\n",
+      "skills/new/SKILL.md": "x\n",
+    })
+
+    assert.deepEqual(unlistedSkills(root, { "glossary.md": ["listed"] }, new Set(["exempt"])), [
+      "skills/new: on no list of required links; add it to REQUIRED_LINKS or to NO_REQUIRED_LINKS",
     ])
   })
 })

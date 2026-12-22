@@ -38,4 +38,12 @@ describe("frontmatter of skills and agents", () => {
 
     assert.deepEqual(frontmatterProblems(root), ["agents/sample.md: model is missing", "agents/sample.md: tool Edit is not read-only"])
   })
+
+  test("a value with a colon that is not quoted is reported, because YAML cannot read it", () => {
+    const root = mkdtempSync(join(tmpdir(), "pp-colon-"))
+    mkdirSync(join(root, "skills", "sample"), { recursive: true })
+    writeFileSync(join(root, "skills", "sample", "SKILL.md"), "---\nname: sample\ndescription: Prepares: things\n---\n")
+
+    assert.deepEqual(frontmatterProblems(root), ["skills/sample/SKILL.md: description has a colon; put it in quotes"])
+  })
 })
