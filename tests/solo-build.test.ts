@@ -21,3 +21,9 @@ test("a worktree lies in the code repo, and nothing is built without one", () =>
   assert.ok(skill.includes("No worktree, no build"))
   assert.doesNotMatch(skill, /EnterWorktree|work(ing)? in (place|the current directory)|commit the change, then proceed/)
 })
+
+test("only a worktree named in the build file is the build's own", () => {
+  const skill = text("skills/using-git-worktrees/SKILL.md")
+  assert.ok(skill.includes("Only a worktree that a `Repo:` line names is the build's own"))
+  assert.doesNotMatch(skill, /already in (a )?linked worktree|Do NOT create another|GIT_DIR|GIT_COMMON|submodule/i)
+})

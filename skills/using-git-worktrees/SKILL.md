@@ -15,34 +15,17 @@ Ensure work happens in an isolated workspace: a git worktree in each code repo o
 
 ## Step 0: Detect Existing Isolation
 
-**Before creating anything, check if you are already in an isolated workspace.**
+**Before creating anything, check for the build's own worktree.** Only a worktree that a `Repo:` line names is the build's own. Any other, also when `repos/<name>` is itself a linked worktree, is the PM's working folder: create the build's worktree as usual.
 
 Run Step 0 in `repos/<name>`, the repo's normal folder, for each repo of the plan.
 
 ```bash
-GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
-GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
 START_HEAD=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
-printf 'GIT_DIR=%s\nGIT_COMMON=%s\nBRANCH=%s\nSTART_HEAD=%s\n' "$GIT_DIR" "$GIT_COMMON" "$BRANCH" "$START_HEAD"
+printf 'BRANCH=%s\nSTART_HEAD=%s\n' "$BRANCH" "$START_HEAD"
 ```
 
 Keep the printed `START_HEAD` (`<START_HEAD>`) visible: it is the commit the new branch starts from, and `BRANCH` is the base branch.
-
-**Submodule guard:** Before concluding "already in a worktree," verify you are not in a submodule:
-
-```bash
-# If this returns a path, you're in a submodule, not a worktree — treat as normal repo
-git rev-parse --show-superproject-working-tree 2>/dev/null
-```
-
-**If `GIT_DIR != GIT_COMMON` (and not a submodule):** You are already in a linked worktree. Skip to Step 2 (Project Setup). Do NOT create another worktree.
-
-Report with branch state:
-- On a branch: "Already in isolated workspace at `<path>` on branch `<name>`."
-- Detached HEAD: "Already in isolated workspace at `<path>` (detached HEAD, externally managed). Branch creation needed at finish time."
-
-**If `GIT_DIR == GIT_COMMON` (or in a submodule):** You are in a normal repo checkout.
 
 **A `Repo:` line for this repo in `build.md`** means the build has begun:
 
@@ -151,8 +134,6 @@ Ready to implement <feature-name>
 
 | Situation | Action |
 |-----------|--------|
-| Already in linked worktree | Skip creation (Step 0) |
-| In a submodule | Treat as normal repo (Step 0 guard) |
 | `Repo:` line in `build.md` | Use that worktree, or restore it (Step 0) |
 | `.worktrees/` missing | Create it |
 | Directory not ignored | Add to `info/exclude` |
@@ -169,7 +150,6 @@ Ready to implement <feature-name>
 
 | Excuse | Reality |
 |--------|---------|
-| "I'm obviously not in a worktree — no need to check" | Run Step 0. Harness-created isolation and submodules both fool eyeballing; the detection commands settle it. |
 | "The platform has its own worktree tool" | It makes a worktree of the session's repo, which is the workspace. Use `git worktree add` in the code repo. |
 | "The worktree directory is surely ignored already" | Run `git check-ignore`. An unignored worktree directory commits the whole tree into the repo. |
 | "Any directory name works" | `.worktrees/` in the code repo, always. |
