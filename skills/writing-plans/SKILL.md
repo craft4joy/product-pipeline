@@ -235,7 +235,7 @@ them to review the plan and choose an execution method before implementation.
 - The PM approves the plan without naming a way: the recommended one counts as chosen; say so
 - The answer is unclear: ask again
 - Before the PM's answer there is no worktree, no branch and no code change
-- A `build.md` that is already there has a `Way:` line: when the chosen way differs, append a new `Way:` line; the last one counts
+- A `build.md` that is already there holds a `Way:` line: when the chosen way differs from the last one, append a new `Way:` line; the last `Way:` line counts
 
 Once the PM approves the plan and the way is known, load the chosen skill and start the build in this same session. The PM's approval is that start, so this is the exception to "do not start the next skill" in the hand-off rules.
 

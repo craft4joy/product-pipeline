@@ -62,3 +62,7 @@ test("the plan step writes one plan into the feature folder and asks gaps first"
   assert.doesNotMatch(skill, /docs\/superpowers/)
   assert.ok(skill.indexOf("## Gaps in the Spec") < skill.indexOf("## Execution Handoff"))
 })
+
+test("after a changed choice the start and the plan step count the same Way: line", () => {
+  for (const path of ["references/solo-build.md", "skills/writing-plans/SKILL.md"]) assert.ok(text(path).includes("the last `Way:` line counts"), path)
+})
