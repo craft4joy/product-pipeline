@@ -14,6 +14,7 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
+  "solo-build.md": ["using-git-worktrees"],
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */
@@ -23,7 +24,6 @@ export const NO_REQUIRED_LINKS = new Set<string>([
   "writing-plans",
   "subagent-driven-development",
   "executing-plans",
-  "using-git-worktrees",
   "finishing-a-development-branch",
   "systematic-debugging",
   "requesting-code-review",
