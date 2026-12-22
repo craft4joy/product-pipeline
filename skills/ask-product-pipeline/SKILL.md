@@ -25,8 +25,13 @@ Read only `progress.md` of the feature (`features/open/<ID>/`), not its other fi
 | 4 | Spec | modules done | `module "…" done, all modules done` | `/spec-generate` |
 | 5 | Spec | spec generated | `spec generated, version <n>` | `/spec-ai-review` |
 | 6 | Spec | open questions | `spec reviewed, …` with more than 0 open questions | answer them in the module files, then `/spec-generate` |
-| 7 | Spec | reviewed | `spec reviewed, …, 0 open questions` | the PM's approval of the spec, then delivery (outside the pipeline in V1); after release: `/close-feature` |
-| 8 | Ship | released | `released` | `/close-feature` finishes the merge, the scan and the move in the same run |
+| 7 | Spec | reviewed | `spec reviewed, …, 0 open questions` | the PM's approval of the spec, then `/writing-plans`, or hand the spec to the devs; after release: `/close-feature` |
+| 8 | Build | plan written | `plan written` | the PM's approval of the plan, which starts the build; after an interruption or a stop, start the build again: `/subagent-driven-development` or `/executing-plans`, both go on in the saved way |
+| 9 | Build | build done | `build done` | the PM chooses: merge, merge request or keep the branch; starting the build again shows the choices |
+| 10 | Build | merge request created | `merge request created` | the PM merges it, then `/close-feature` |
+| 11 | Build | merged locally | `merged locally` | `/close-feature` |
+| 12 | Build | build discarded | `build discarded` | start the build again, or change the plan: `/writing-plans` |
+| 13 | Ship | released | `released` | `/close-feature` finishes the merge, the scan and the move in the same run |
 
 Answer with the feature's ID and name, its phase and state, the next step, and in one sentence why.
 
@@ -44,6 +49,8 @@ When the PM describes a situation instead of naming a feature, name the skill an
 - The next module: `/spec-driven-development`
 - All modules done, or a module file changed: `/spec-generate`
 - A spec without a review: `/spec-ai-review`
+- An approved spec the PM wants to build alone: `/writing-plans`
+- An approved plan, or an interrupted build: `/subagent-driven-development` or `/executing-plans`
 - A message that did not land: `/wait-what`
 - The feature is released: `/close-feature`
 - The product has no docs tree yet: `/onboard-docs`

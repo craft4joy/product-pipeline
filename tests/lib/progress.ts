@@ -6,7 +6,12 @@ export function stateOf(progress: string): number {
   const last = progress.split("\n").filter((line) => line.trim() !== "").at(-1) ?? ""
   const open = last.match(/spec reviewed, version \d+, (\d+) open questions?$/)
   if (open) return Number(open[1]) > 0 ? 6 : 7
-  if (/released$/.test(last)) return 8
+  if (/plan written$/.test(last)) return 8
+  if (/build done$/.test(last)) return 9
+  if (/merge request created$/.test(last)) return 10
+  if (/merged locally$/.test(last)) return 11
+  if (/build discarded$/.test(last)) return 12
+  if (/released$/.test(last)) return 13
   if (/spec generated, version \d+$/.test(last)) return 5
   if (/all modules done$/.test(last)) return 4
   if (/capability map written$|module ".+" done$/.test(last)) return 3
