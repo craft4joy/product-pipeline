@@ -41,4 +41,9 @@ describe("requirements", () => {
       "Node: README says nothing, package.json says 24.2",
     ])
   })
+
+  test("the skills name the same Node version", () => {
+    for (const name of ["close-feature", "spec-generate"])
+      assert.match(readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8"), new RegExp(`Node ${PACKAGE.engines.node.replace(">=", "")} or later`))
+  })
 })

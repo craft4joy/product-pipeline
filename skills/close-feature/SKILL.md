@@ -23,13 +23,15 @@ A feature's spec is the truth while it is delivered; at release the docs tree ta
 
 Follow [which feature](../../references/which-feature.md). When the PM passed no feature ID, name the feature with its ID and wait for the PM's yes before you record anything. Find the product's docs tree (`docs/behaviour/` in its code repo); if there is more than one candidate, ask the PM.
 
+Then run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder), before you write anything. If it names a problem, tell the PM the needed version and stop; if `node` is not there at all, tell the PM that Node 24.2 or later is needed and stop. The feature is not recorded as released.
+
 ### Step 1: Record the release
 
 Append the release line to the feature's `progress.md`: `<date> released`, as [the hand-off rules](../../references/hand-off.md) list it. If `progress.md` already ends with a `released` line, this is a re-run after a stop: do not append a second one.
 
 ### Step 2: Merge the change into the docs tree
 
-Run `node <plugin>/scripts/merge-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). It writes nothing if the change does not fit the tree; then show the PM what it printed, tell the PM the feature is "released, not merged" (the release line is already written), and stop. After the PM has fixed the change, `/close-feature` runs again from this step. Do not edit the tree by hand.
+Run `node <plugin>/scripts/merge-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). It writes nothing if the change does not fit the tree; then show the PM what it printed, tell the PM the feature is "released, not merged" (the release line is already written), and stop: no knowledge scan runs, and the feature folder stays in `features/open/`. After the PM has fixed the change, `/close-feature` runs again from this step. Do not edit the tree by hand.
 
 ### Step 3: Knowledge scan
 

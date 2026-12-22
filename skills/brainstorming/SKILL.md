@@ -260,7 +260,7 @@ how big the work is in plain words. They can override it.
 
 | Size | The design doc |
 |------|----------------|
-| A change you showed whole | none: the change as shown is the design |
+| A change you showed whole | a short one: the change as shown |
 | A small change | a short one: what you already covered together, written down |
 | A project | the full written design (below) |
 

@@ -26,6 +26,8 @@ Turns a feature's broad-step result and all its module files into its spec. The 
 
 ## Process
 
+First run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder). If it names a problem, tell the PM the needed version and stop; if `node` is not there at all, tell the PM that Node 24.2 or later is needed and stop.
+
 ### Step 1: Read the inputs, only from the folder
 
 This step is the one exception to [the session context](../../references/session-context.md): read the inputs from the feature folder again, also when the last module session ran in this session.
@@ -42,6 +44,8 @@ One item per changed behaviour, under ADDED, MODIFIED or REMOVED (the change for
 
 - Every decision of every module file becomes behaviour, in the module's capability
 - Each behaviour carries the reason and/or added value of its decision, where the module file has one
+- A modified behaviour keeps its `Follows:` and `Exception:` lines; when the PM decided to remove one, say so as the change format describes
+- An accepted trade-off that changes nothing is not a behaviour
 - Behavioural edge cases are behaviour like any other; technical edge cases are not in the spec
 - A new behaviour gets the next free ID of its capability's code (never a retired one); a new capability gets a new code and a `New capability:` line
 
