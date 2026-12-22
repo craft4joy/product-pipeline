@@ -102,7 +102,8 @@ test("a task's starting commit is saved, so a cut-off task can still be undone",
 })
 
 // Runs the commands as the skill's reader would, in a real repo.
-function skipIn(work: (repo: string, git: (...args: string[]) => string) => void) {
+type Git = (...args: string[]) => string
+function skipIn(work: (repo: string, git: Git) => void, after: (git: Git) => void = () => {}) {
   const repo = mkdtempSync(join(tmpdir(), "skip-"))
   const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" }).trim()
   try {
@@ -110,6 +111,7 @@ function skipIn(work: (repo: string, git: (...args: string[]) => string) => void
     git("config", "user.email", "test@example.com")
     git("config", "user.name", "test")
     git("config", "commit.gpgsign", "false")
+    git("config", "core.hooksPath", ".git/hooks")
     writeFileSync(join(repo, "kept"), "kept\n")
     git("add", "-A")
     git("commit", "-qm", "base")
@@ -120,6 +122,7 @@ function skipIn(work: (repo: string, git: (...args: string[]) => string) => void
     execFileSync("bash", ["-euc", commands.replaceAll("<BASE>", base).replaceAll("<N>", "2")], { cwd: repo, stdio: "pipe" })
     assert.equal(git("status", "--porcelain"), "")
     assert.equal(git("diff", "--stat", base, "HEAD"), "")
+    after(git)
     return { git: git("log", "--format=%s"), moved: before !== git("rev-parse", "HEAD") }
   } finally {
     rmSync(repo, { recursive: true, force: true })
@@ -148,4 +151,23 @@ test("skipping a task undoes its commits and its uncommitted changes", () => {
     rmSync(join(repo, "kept"))
     writeFileSync(join(repo, "untracked"), "half\n")
   })
+})
+
+test("skipping a task never goes around the repo's commit hooks: a refused attempt is stashed, earlier commits are reverted", () => {
+  assert.doesNotMatch(text("references/solo-build.md"), /--no-verify/)
+  skipIn(
+    (repo, git) => {
+      writeFileSync(join(repo, "kept"), "changed\n")
+      git("commit", "-qam", "first step")
+      writeFileSync(join(repo, "untracked"), "half\n")
+      mkdirSync(join(repo, ".git", "hooks"), { recursive: true })
+      writeFileSync(join(repo, ".git", "hooks", "pre-commit"), "#!/bin/sh\nexit 1\n", { mode: 0o755 })
+    },
+    (git) => {
+      assert.match(git("stash", "list"), /Task 2, unfinished attempt/)
+      assert.equal(git("diff", "--name-only", "stash@{0}^1", "stash@{0}"), "untracked")
+      assert.doesNotMatch(git("log", "--format=%s"), /attempt, not finished/)
+      assert.match(git("log", "--format=%s"), /Revert "first step"/)
+    },
+  )
 })

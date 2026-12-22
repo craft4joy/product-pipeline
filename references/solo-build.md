@@ -35,12 +35,12 @@ It leaves no half-built work. In the worktree of its repo, with BASE from its `s
 
 ```bash
 git add -A
-git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished"
+git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || git stash push -u -m "Task <N>, unfinished attempt"
 [ "$(git rev-parse HEAD)" = "<BASE>" ] || git revert --no-edit <BASE>..HEAD
 ```
 
-- The attempt stays readable in the history. No reset, no stash, no discard
-- A hook refuses the commit because the work is unfinished: commit with `--no-verify`. It refuses because of a secret: that is security-sensitive, stop
+- The attempt stays readable in the history. No reset, no discard
+- The repo's commit hooks count: never go around them. When one refuses the commit, the stash holds the work instead, and the `skipped` line names it with what was tried: `stash "Task <N>, unfinished attempt"`. Nowhere else does the build stash
 - The revert stops on a commit that changes nothing: `git revert --skip`
 - `git status --porcelain` prints nothing afterwards. Then write the `skipped` line
 - A task without a `started` line was never begun: there is nothing to undo
