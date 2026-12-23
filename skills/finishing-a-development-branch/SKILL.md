@@ -1,28 +1,32 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work, when the PM gives feedback on the merge request of a build, or when the PM asks to throw a build away or, once its merge request is merged, to remove its worktree
+description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work, when the PM wants a change after a build or gives feedback on the merge request of a build, or when the PM asks to throw a build away
 ---
 
 # Finishing a Development Branch
 
 ## Overview
 
-**Core principle:** Verify tests → Detect environment → Present options → Execute choice → Clean up.
+**In order:** Verify tests → Detect environment → Present options → Execute choice.
 
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
 ## In the Product Pipeline
 
-This skill ends the solo build, in the same run as the skill that built the plan. It also runs, in any session, when the PM gives feedback on the merge request ("Changes after the merge request"), asks to throw a build away ("If your human partner asks to discard the work") or, once the merge request is merged, to remove its worktree ("Step 6: Cleanup Workspace"): go straight there, without Steps 1 to 4. When you cannot tell which feature is meant, ask.
+This skill ends the solo build, in the same run as the skill that built the plan. In any session it also runs for one of these; go straight there, without Steps 1 to 4. When you cannot tell which feature is meant, ask.
 
-- **The build file:** `build.md` in the feature folder; its lines and the rules for a finished repo: [solo build](../../references/solo-build.md).
+- The PM wants a change after the build, or gives feedback on the merge request: "Changing something first"
+- The PM asks to throw a build away: "If your human partner asks to discard the work"
+- `close-feature` removes the worktrees at the release: "Step 6: Cleanup Workspace"
+
+What holds for all steps:
+
+- **The build file:** `build.md` in the feature folder; its lines and the rules for a merged repo: [solo build](../../references/solo-build.md).
 - **The spec:** follow [the spec rules](../../references/spec-rules.md).
 - **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say: the progress line where a step below names one, the next step in words, then stop.
-- **Repos:** a repo is open when it has a `Repo:` line in `build.md` and no `Merged:` or `Merge request:` line. Do Steps 1 and 2 in the worktree of every open repo. The PM's choice holds for all of them: do Steps 5 and 6 for one open repo after the other.
-- **Values:** `<feature-branch>`, `<base-branch>` and `WORKTREE_PATH` stand in the repo's `Repo:` line. The main repo root is the repo's normal folder, `repos/<name>`.
-- **A merged repo whose worktree is still there** at the start: the cleanup was cut off. From `repos/<name>`, do Step 6 for it and delete its branch, as Option 1 says.
-- **No open repo left** at the start: only the progress line is missing. Append `merged locally` or `merge request created`, whichever fits the lines, unless that is its last line already, and hand off.
+- **Repos:** "A merged repo" in solo build says when a repo is open; a merge request does not close it. Do Steps 1 and 2 in the worktree of every open repo. The PM's choice holds for all of them.
+- **Values:** `<feature-branch>`, `<base-branch>` and `WORKTREE_PATH` stand in the repo's `Repo:` line; for a docs home the build did not change, in its `Docs home:` line. The main repo root is the repo's normal folder, `repos/<name>`.
 
 ## Never-committed files are not yours to delete
 
@@ -33,6 +37,9 @@ history, not recoverable. Do not delete it yourself, by any route: no
 `git worktree remove --force`. "Clean up", "remove the worktree" and
 "delete the branch" do not cover these files. Only your human partner's
 answer about these specific files does.
+
+An ignored file counts too, unless an install or a build makes it again:
+Step 6 lists them.
 
 If you ask and get no answer (the question is skipped, the session is
 non-interactive, or they don't reply), the answer is **keep them**: leave
@@ -56,9 +63,9 @@ Tests failing (<N> failures). Must fix before completing:
 - These failures stand in the closing message (below); write it, without the menu
 - Failures the PM accepted at the first test run and those of a skipped task count too
 - Ask the PM what to do. Fix in the worktree, test-first, commit there, and run Step 1 again
-- When a test cannot be made to pass, name the ways left: solve the cause, merge by hand, or throw the build away. After a merge by hand, the decisions a user would notice and the missing behaviours do not reach the spec; say so
+- When a test cannot be made to pass, name the ways left: solve the cause; the PM merges by hand and then starts `/close-feature`; or throw the build away
 
-**If tests pass:** append `build done` to `progress.md`, unless that is its last line already. Write the closing message, then continue to Step 2.
+**If tests pass:** append `build done` to `progress.md`, unless that is its last line already, or that line is `merge request created` and nothing was committed since that push. Write the closing message, then continue to Step 2. After a round of changes, "The choices again" in `changes-after-the-build.md` says what differs here.
 
 ### The closing message
 
@@ -69,7 +76,7 @@ Take it from `build.md`, not from what you remember: this is the only place wher
 - The last review was a self-review (`Final review: self-review`): say so
 - The skipped tasks: those without a later `complete` line
 - The behaviours of the spec that are missing, because of these tasks or because the PM refused an action; not one that a later `Ruling:` of the PM names as built
-- The name of the branch, and what a finished repo already has: merged, or its merge request
+- The name of the branch, and what each repo already has: its merge request, or merged, as the PM said
 - Failing tests, if any
 
 ## Step 2: Detect Environment
@@ -92,6 +99,9 @@ If it prints anything, the worktree cannot be cleaned up until your human
 partner decides what happens to those files (see Step 6). Tests and the
 chosen integration can still go ahead.
 
+Ignored files are missing in this list; before a removal, Step 6 looks for them
+with `git status --porcelain --ignored`.
+
 Superpowers' own plan workspaces and persisted brainstorm sessions ignore
 themselves, so `git status` omits them and Step 6's `git worktree remove`
 deletes them without refusing. From the top of the worktree, check for
@@ -110,26 +120,25 @@ This determines which menu to show and how cleanup works:
 
 | State | Menu | Cleanup |
 |-------|------|---------|
-| `GIT_DIR == GIT_COMMON` (normal repo) | Standard 3 options | No worktree to clean up |
-| `GIT_DIR != GIT_COMMON`, named branch | Standard 3 options | Provenance-based (see Step 6) |
+| `GIT_DIR == GIT_COMMON` (normal repo) | The 2 options | No worktree to clean up |
+| `GIT_DIR != GIT_COMMON`, named branch | The 2 options | Provenance-based (see Step 6) |
 
 ## Step 3: Determine Base Branch
 
 The base branch stands after `from` in the repo's `Repo:` line. Do not ask.
-With several repos whose base branches differ, name each in the menu.
+With several repos, each merge request goes against its own.
 
 ## Step 4: Present Options
 
-**Normal repo and named-branch worktree — present exactly these 3 options:**
+**Present exactly these 2 options:**
 
 ```
 Implementation complete. What would you like to do?
 
-1. Merge back to <base-branch> locally
-2. Push and create a Pull Request
-3. Keep the branch as-is (I'll handle it later)
+1. Push: create the merge request, or update the open one
+2. Keep the branch as-is (I'll handle it later)
 
-Which option?
+Which option? You can also name something to change first.
 ```
 
 Present the menu exactly as written — concise, with every option coming
@@ -138,96 +147,53 @@ human partner explicitly asking for it (see "If your human partner asks to
 discard the work" below). Wait for their answer; the integration decision
 is theirs.
 
-**Another repo of this build is finished already:** do not show the menu. Name each open repo and what happened there, and offer only two ways for it: the same choice as in the finished repo, or leave it as it is.
+**An open repo or the docs home has no remote** (`git remote` prints nothing there): only offer to keep the branch, for all repos, and say why. This replaces the menu above:
 
-**The PM rejects a decision before choosing:** change the code in the worktree, test-first, and commit there. Append `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces>` to `build.md`. Then run Step 1 again.
+```
+Implementation complete. <repo> has no remote, so nothing can be pushed and I can only keep the branch as-is.
+
+Keep it? You can also name something to change first.
+```
+
+- **Wishes that wait:** `wanted-changes.md` in the feature folder holds changes that are still open: name them with the menu. When the PM pushes or keeps all the same, first end the round as [changes after the build](../../references/changes-after-the-build.md), step "One yes", says
+- **The PM names a change:** go to "Changing something first"
+- **The PM says that a branch is merged:** append its `Merged:` line. No repo is open any more: name `/close-feature` and stop. Else show the menu again
 
 ## Step 5: Execute Choice
 
-### Before Option 1 or 2: the spec
+### Option 1: Push
 
-Once per choice, before the first merge or push, also when the PM tries a choice again. Bring the module files in line with `build.md`:
+This choice is the PM's yes to every push and merge request below, also in the docs home; do not ask again. In this order:
 
-1. **Decisions of the build:** each decision that changes what a person using the product sees, can do or is refused goes into the fitting module file as a decision of its own: `- <what was decided> — AI's call (build)`, without a reason. When no module fits, write a new module file and add its row to `capability-map.md`. Technical decisions stay in `build.md` only
-2. **What was not built:** each decision and acceptance criterion whose behaviour is missing gets ` — not built (build)` at its end; its text stays. The same goes for one that an AI's call replaces: never overwrite the PM's text with an AI's call
-3. **The PM's own:** a decision the PM made in place of the AI's stands as the PM's decision, without a mark, and replaces the older one. When the PM only wants what the module file says already, write nothing new
-4. **Old marks:** `build.md` no longer supports a mark of an earlier choice, because the task is complete now, or a later `Ruling:` replaced the decision or names the behaviour as built: delete the `AI's call (build)` decision and take the `not built (build)` mark off the one it replaced; or take the mark off what is built now
+1. **The spec:** do what "The spec follows the build" in [solo build](../../references/solo-build.md) says.
+2. **The docs tree:** run [the docs tree and rules check](../../references/docs-tree-check.md) on the feature branch, in its worktree in the docs home.
+3. **Push** every open repo, and the docs home as below.
+4. **The merge request:** create it, or update the open one.
 
-When a module file changed, or the spec does not show these changes yet, generate the spec as "Inside the solo build" in `spec-generate` says. It brings up an open question, or a problem only the PM can solve: ask. Merge and push wait for the answer; then go on with the choice, without a new menu. Nothing changed: the spec keeps its version.
+**Before the push** (points 1 and 2):
 
-### Option 1: Merge Locally
+- An open question, a change that does not fit the docs tree, or a check that stops: push nothing in any repo. After the PM's answer go on with this choice, without a new menu
+- The check runs at most once per push, also when `docs-tree-state.ts` still prints `not written`
+- A push or a merge request failed in this session, and neither code nor a decision has changed since: skip points 1 and 2. When you cannot tell, do them again; without a change they write nothing
 
-```bash
-# Get main repo root for CWD safety
-MAIN_ROOT="<full path of repos/<name>>"
-cd "$MAIN_ROOT"
+**The docs home:**
 
-# Merge first — verify success before removing anything
-git checkout <base-branch> &&
-git pull &&
-git rev-parse HEAD &&  # <before>
-git merge <feature-branch> &&
-git rev-parse HEAD  # <after>
-```
+- It has a `Repo:` line: its worktree is the one named there, and code and docs tree go into one merge request
+- It has no `Repo:` line, because the build did not change it: the check gets a branch of the same name there, with a `Docs home:` line. It is pushed and gets a merge request of its own
+- In that second case, `git log --oneline <commit>..<feature-branch>`, with the commit of the `Docs home:` line, prints nothing after the check: remove the worktree (Step 6), then the branch with `git branch -d <feature-branch>`, and push nothing there. When git refuses, the branch can hold commits: keep it and say so. A `Docs home:` line whose branch is gone no longer counts, and the next check creates both again
+- The docs home is merged already: `git log --oneline <commit>..<feature-branch>`, with the commit of its last `Merged:` line, shows after the check what that merge does not hold
+  - It prints commits, and there is no `Merge request:` line after the `Merged:` line: push the same branch and create a new merge request
+  - It prints commits, and there is such a line: push; that merge request is the open one
+  - It prints nothing: push nothing there
+  - The `Merged:` line has no commit, and you cannot tell what came after the merge: ask the PM
 
-Keep both printed commits visible. When this is a later attempt and it starts exactly at the previous one's `<after>`, the previous one's `<before>` counts.
-
-Only when all of these succeeded, in the same folder:
-
-```bash
-# Verify tests on merged result
-<test command>
-```
-
-- The base branch has no upstream branch: leave out `git pull`
-- One of them fails: run no tests, see "When a merge, push or merge request fails"
-- Install what the merged result needs before its tests, as Step 2 of product-pipeline:using-git-worktrees does
-
-If tests fail on the merged result: stop, leave the worktree and branch in
-place, and investigate — nothing has been pushed, so the merge is local
-and recoverable.
-
-- Show the PM the cause and ask how to go on. The other open repos wait
-- Fix in the worktree, test-first, and commit there. Then do Step 5 again from its start for this choice, without a new menu. In a new session the build shows the menu again
-- When the PM wants the merge undone, give the PM the command from "Undoing a merge"
-
-Once the merged result is green, save it before anything is removed: append
-`Merged: <repo> — into <base branch> — <before>..<after>` to `build.md`, with the full commits.
-When no repo is open any more, append `merged locally` to `progress.md`.
-
-Then clean up the worktree (Step 6), then
-delete the branch:
-
-```bash
-git branch -d <feature-branch>
-```
-
-After the last repo, name the next step: the PM starts the release, `/close-feature`.
-
-### Undoing a merge
-
-The PM runs the command, in `repos/<name>` with the base branch checked out. Give the reset only when you know `<before>` and `<after>` from this session or the `Merged:` line, they differ, the tip of the base branch is still `<after>`, and the merge was not pushed. It checks the tip once more and keeps uncommitted changes:
-
-```bash
-[ "$(git rev-parse HEAD)" = "<after>" ] && git reset --keep <before>
-```
-
-When an earlier merge of this branch lies before `<before>`, say that it stays.
-
-**Everything else:** never a reset; it would take off the PM's commits. Read `git log` of the base branch, show the PM which commits are the build's, and give ONE `git revert` that names all of those, newest first, never for a commit of the PM.
-
-- A merge of the feature branch into the base branch needs `-m 1`, which also takes back the commits it brought: do not name them as well. Never revert a merge of the base branch into the feature branch: it holds the PM's commits
-- When it stops on a conflict, `git revert --abort` puts everything back
-- When the merge was pushed, the PM pushes the reverts too
-- A later merge of this branch does not bring the reverted changes back until the PM reverts the reverts
-
-### Option 2: Push and Create PR
-
-This choice is the PM's yes to the push and the merge request; do not ask again. From the worktree:
+**Push and merge request:** from the worktree of each repo to push:
 
 ```bash
 git push -u origin <feature-branch>
 ```
+
+A repo with an open merge request, that is a `Merge request:` line and no later `Merged:` line: the push updates it; create no second one, only add new "Deferred items" to its description. What follows is for a repo without one.
 
 Then create the pull/merge request against <base-branch> with the forge's
 tooling — its CLI if one is available, or the creation URL most forges
@@ -240,35 +206,36 @@ findings, copy those lines into the PR description under
 outlives the session.
 
 - Take the "Deferred items" from `build.md`, without a finding that a later `Final: fixed` line names
-- The branch has a merge request already, from an attempt that was cut off: use that one
+- The branch has an open merge request without a line in `build.md`, from an attempt that was cut off: use that one
 - You can only give the PM a creation URL: the merge request exists once the PM says so
-- Once it exists, append `Merge request: <repo> — <url>` to `build.md`. When no repo is open any more, append `merge request created` to `progress.md`
-- Name the next step: the PM merges it, then starts the release, `/close-feature`. The AI never merges it
+- Once it exists, append `Merge request: <repo> — <url>` to `build.md`
+
+**After the last repo:** when every repo to push is pushed and has its open merge request, append `merge request created` to `progress.md`, unless that is its last line already. Name the next step: the PM merges each merge request, the docs home's too, then starts the release, `/close-feature`. The AI never merges it.
 
 Keep the worktree — your human partner iterates on PR feedback there.
 
-**Changes after the merge request:**
-
-- Change the code in the worktree, test-first, run all tests, and commit there
-- A change of behaviour: append `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>` to `build.md`. Write it into the module file as the PM's decision; when it replaces an `AI's call (build)`, that one goes; take the `not built (build)` mark off what is built now. Then generate the spec as "Inside the solo build" in `spec-generate` says
-- Ask the PM before each further push; the choice covered only the first
-- After the PM merged it, the worktree stays until the PM asks to remove it. Then do Step 6
-
-### Option 3: Keep As-Is
+### Option 2: Keep As-Is
 
 Report: "Keeping branch <name>. Worktree preserved at <path>."
 
-Add that starting the build again shows these choices again, and that the decisions a user would notice reach the spec only through options 1 and 2. Change no module file and no spec, and append no progress line.
+Push nothing, run no check, change no module file and no spec, and append no progress line.
 
-### When a merge, push or merge request fails
+Say that starting the build again shows these choices again, and that the release, `/close-feature`, adds the docs tree to the branch before the PM merges it, by a merge request or by hand.
 
-This also holds when uncommitted changes in the repo's normal folder are in the way.
+### Changing something first
+
+The PM can name a change with the choices, after "keep", or after the push: a decision of the build the PM rejects, feedback on the merge request, or something new that came up while trying it out.
+
+- Every change goes the way of `changes-after-the-build.md`, whatever the reason: into the spec first, then a round of changes in the build, then back to Step 1 here
+- The worktree stays after the push, and the changes are made there
+- Each further push is again the PM's choice; an earlier yes does not cover it
+
+### When a push or merge request fails
 
 - Show why. Force nothing: no force push, no stash, no commit and no discarding of the PM's changes
-- A merge or pull that stopped on a conflict: `git merge --abort`, or `git rebase --abort` when the pull rebases
-- `git checkout <base-branch>` had switched the PM's folder: `git checkout -` takes it back to the PM's branch; when git refuses, say so
-- **One repo in this build:** show the menu again (Step 4)
-- **Several repos:** first do the other open repos. Then, for each one still open, the PM can only try the same choice again or leave it as it is. A repo left open keeps `build done` as the feature's last progress line; say that starting the build again offers it again
+- **One repo to push:** show the menu again (Step 4)
+- **Several, the docs home included:** first do the others. Then, for each one that is not done, the PM can only try the same choice again or leave it as it is
+- A repo left as it is: append no progress line, and say that starting the build again shows the choices again
 
 ### If your human partner asks to discard the work
 
@@ -284,6 +251,8 @@ This will permanently delete:
 Type 'discard' to confirm.
 ```
 
+Docs tree changes, new rules, rejected candidates and glossary terms the check has written go with the branch; say so when there are any.
+
 Wait for that exact confirmation. When it arrives:
 
 ```bash
@@ -292,34 +261,39 @@ cd "$MAIN_ROOT"
 rm -rf "<worktree path>/.superpowers/sdd/plan"  # this build's own scratch folder
 ```
 
-The list, this block and the steps below cover every repo with a `Repo:` line, also a finished one; leave out what is gone already.
+The list, this block and the steps below cover every repo with a `Repo:` or `Docs home:` line, also a merged one; leave out what is gone already.
 
 1. Clean up the worktree (Step 6). Files it asks about hold back only their worktree: do the steps below all the same
 2. The git guardrails block deleting the branch: give the PM the command, to run in `repos/<name>` once the worktree is gone: `git branch -D <feature-branch>`
-3. Say what stays: a branch already pushed and its merge request, and a merge into the base branch, with the command from "Undoing a merge". A merge whose tests failed has no `Merged:` line: the build is in the base branch when this succeeds, with the commit of the `Repo:` line: `git merge-base --is-ancestor "$(git rev-list --reverse --first-parent <commit>..<feature-branch> | head -n 1)" <base-branch>`
+3. Say what stays: a branch already pushed, its merge request, and a merge the PM made
 4. Take what this build wrote out of the module files: delete each `AI's call (build)` decision, and a module file and its row in `capability-map.md` that held nothing else; take off each `not built (build)` mark. The PM's own decisions stay. When there was anything to take out, generate the spec as "Inside the solo build" in `spec-generate` says
-5. Rename `build.md` to `build-discarded-<n>.md`, with the next free `<n>` from 1
+5. Rename `build.md` to `build-discarded-<n>.md`, with the next free `<n>` from 1. With the same `<n>`, rename `wanted-changes.md` to `wanted-changes-discarded-<n>.md` and `merge-record.json` to `merge-record-discarded-<n>.json`, where they exist
 6. Append `build discarded` to `progress.md`. Name the next step: start the build again, which begins from zero, or change the plan with `/writing-plans`
 
 ## Step 6: Cleanup Workspace
 
-**Runs for Option 1 and confirmed discards,** and when the PM asks to remove
-the worktree after merging the merge request: then change to the main repo root
-first, and delete the branch with `git branch -d` afterwards; when git refuses,
-give the PM the command with `-D`. Options 2 and 3 always
-preserve the worktree. Both callers have already changed directory to the
-main repo root — worktree removal must run from outside the worktree —
-and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in
-Step 2, from before that directory change.
-A worktree of a `Repo:` line is always the second case below, also when Step 2
-has not run: its path stands in that line.
+**Runs for confirmed discards, for the release, and for a docs home worktree
+in which the check changed nothing.** Options 1 and 2 otherwise always
+preserve the worktree. Change directory to the main repo root first —
+worktree removal must run from outside the worktree.
+
+- **The release:** `close-feature` runs this step for each `Repo:` and `Docs home:` line of `build.md`, without Steps 1 to 5. The local branch stays
+- **Values:** the path in the line is `WORKTREE_PATH`. A worktree of a `Repo:` or `Docs home:` line is always the second case below, also when Step 2 has not run
+- **The worktree is gone already:** run only `git worktree prune`
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 
 **If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
 created this worktree — we own cleanup:
 
-Run the block below only when both Step 2 checks, re-run against
+First look for ignored files, which `git worktree remove` deletes without refusing: `git -C "$WORKTREE_PATH" status --porcelain --ignored`, the lines with `!!`.
+
+- Leave out what an install or a build makes again, judged by name, such as `node_modules/` or `dist/`, and `.superpowers/`, which has its own check below
+- The rest counts as never committed: show it with the question below, names only, and never open it. Never commit it: (a) is not for these files
+- A folder is only one line there: list the files in it too, with `find "$WORKTREE_PATH/<folder>" ! -type d`
+- An env file is only named: never move or delete it, or a folder that holds it, the PM does that. While it is there, do not remove the worktree
+
+Run the block below only when nothing of these is left and both Step 2 checks, re-run against
 `"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
 `find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`),
 print nothing (`git worktree remove` deletes `.superpowers/` without
@@ -331,12 +305,12 @@ git worktree prune  # Self-healing: clean up any stale registrations
 ```
 
 **If removal is refused** (`contains modified or untracked files`), or
-Step 2 listed files: the worktree holds files that exist nowhere else —
+the checks list files: the worktree holds files that exist nowhere else —
 uncommitted plans, notes, or scratch work. Stop cleanup here. Leave the
 worktree, its files, and its branch exactly as they are, and ask:
 
 ```
-Merged and tested. I stopped before removing the worktree, because these
+I stopped before removing the worktree, because these
 files in <path> were never committed and exist nowhere else (not in git
 history):
 
@@ -350,6 +324,8 @@ d. Leave the worktree as it is
 Which?
 ```
 
+In a discard, leave (a) out of the question: the branch is deleted next, and the committed files with it.
+
 Act only on the choice they pick. No answer means (d), leave the
 worktree. Never pick (c), delete, for them, and never describe deleted
 files as recoverable.
@@ -357,18 +333,17 @@ files as recoverable.
 Directories under `.superpowers/` are local scratch and mockups, not
 branch commits — move them into `<main repo root>`, delete them, or leave
 the worktree as it is; never commit or force-add (`git add -f`) them.
-Once both Step 2 checks print nothing, remove the worktree.
+Once both Step 2 checks print nothing and no ignored file from the list is left, remove the worktree.
 
 **Otherwise:** The host environment owns this workspace — leave it in
 place. If your platform provides a workspace-exit tool, use it.
 
 ## Quick Reference
 
-| Option | Merge | Push | Keep Worktree | Cleanup Branch |
-|--------|-------|------|---------------|----------------|
-| 1. Merge locally | yes | - | - | yes |
-| 2. Create PR | - | yes | yes | - |
-| 3. Keep as-is | - | - | yes | - |
+| Option | Docs tree and rules check | Push | Keep Worktree | Cleanup Branch |
+|--------|---------------------------|------|---------------|----------------|
+| 1. Push | yes | yes | yes | - |
+| 2. Keep as-is | - | - | yes | - |
 | Discard (explicit request only) | - | - | - | the PM, with the command you give |
 
 ## Common Rationalizations
@@ -376,10 +351,10 @@ place. If your platform provides a workspace-exit tool, use it.
 | Excuse | Reality |
 |--------|---------|
 | "Tests passed earlier this session" | Run the suite on the tree you are about to integrate. A green run only proves the tree it ran on. |
-| "They obviously want it merged" | Integration is your human partner's decision. Present the menu and wait. |
+| "They obviously want it pushed" | Integration is your human partner's decision. Present the menu and wait. |
 | "They seem done with this feature — I'll offer to discard it" | The menu is complete as written. Discard happens only when your human partner asks for it in so many words. |
 | "'Yeah, get rid of it' counts as confirmation" | Only the typed word `discard` authorizes deletion. |
-| "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the PM asks to remove it. |
+| "The PR is up, so the worktree is clutter now" | PR feedback gets fixed in that worktree. It stays until the release removes it. |
 | "This other worktree looks stale — I'll clean it too" | Clean up only worktrees under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare. Everything else belongs to the host. |
 | "Removal refused — `--force` is just finishing the cleanup" | The refusal means files exist only in that worktree. `--force` destroys them permanently. Show your human partner and ask. |
 | "I'll delete the untracked files first, so removal works without `--force`" | Same loss as `--force`. `rm`, `git clean`, and `git stash` are all deletion here. Show the list and ask. |
@@ -387,6 +362,5 @@ place. If your platform provides a workspace-exit tool, use it.
 | "I asked, the question was skipped, so I'll use my judgment" | A skipped question is not a yes. Keep the files, leave the worktree, ask in your final message. |
 | "They're only scratch notes" | You can't know what they're worth. Only your human partner can. |
 | "They can be restored from git history" | Never-committed files are not in git history. Once deleted, they are gone. |
-| "The merged-result failure is probably flaky" | A failing merged result stops everything. Branch and worktree stay put while you investigate. |
-| "The base branch is obviously main" | Read it in the `Repo:` line. Merging into the wrong base is expensive to undo. |
+| "The base branch is obviously main" | Read it in the `Repo:` line. A merge request against the wrong base shows and merges the wrong changes. |
 | "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |

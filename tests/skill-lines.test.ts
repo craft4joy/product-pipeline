@@ -100,13 +100,13 @@ describe("release, spec generation and brainstorming", () => {
     const check = "`node <plugin>/scripts/check-node.mjs`"
 
     assert.ok(skill("close-feature").indexOf(check) > 0)
-    assert.ok(skill("close-feature").indexOf(check) < skill("close-feature").indexOf("### Step 1: Record the release"))
+    assert.ok(skill("close-feature").indexOf(check) < skill("close-feature").indexOf("### Step 1: Which case"))
     assert.ok(skill("spec-generate").indexOf(check) > 0)
     assert.ok(skill("spec-generate").indexOf(check) < skill("spec-generate").indexOf("### Step 2: Write `change.md`"))
   })
 
   test("a merge that does not fit ends the release", () => {
-    assert.match(skill("close-feature"), /no knowledge scan runs, and the feature folder stays in `features\/open\/`/)
+    assert.match(skill("close-feature"), /does not fit[^\n]*no `released` line[^\n]*the folder stays in `features\/open\/`/)
   })
 
   test("a modified behaviour keeps its rules and exceptions", () => {
@@ -148,12 +148,44 @@ describe("setup", () => {
     assert.doesNotMatch(block, /@/) // a pointer to the domain rules, no import
   })
 
+  test("the template of pipeline.yaml has no plugin version and leaves auto-mode and setup to setup", () => {
+    const yaml = template("pipeline.yaml")
+
+    assert.doesNotMatch(yaml, /plugin-version/)
+    for (const key of ["auto-mode", "setup"]) assert.match(yaml, new RegExp(`^# ${key}: .*written by setup`, "m"))
+    assert.match(yaml, /^# setup:[^\n]*\n#   <part>: <checksum>$/m) // a section, not one line
+    assert.ok(text.includes("Leave out an old `plugin-version`"))
+  })
+
+  test("setup keeps the sections of pipeline.yaml that scripts write", () => {
+    assert.ok(text.includes("Scripts write the sections `auto-mode:` and `setup:`: keep those that are there exactly as they are"))
+  })
+
+  test("the draft names the backstop rules, the boundary on links and a removed plugin version", () => {
+    const draft = text.slice(text.indexOf("### 3. Show the draft"), text.indexOf("### 4. Write"))
+
+    for (const words of ["no force push, no hard reset, no access to `.env` and `.env.local`", "The boundary on links", "An old `plugin-version` that goes"]) {
+      assert.ok(draft.includes(words), words)
+    }
+  })
+
+  test("setup runs again when the reminder says so, not after each plugin version", () => {
+    assert.match(frontmatter(text).description, /until the reminder says that it has to run again/)
+    assert.doesNotMatch(text, /once per workspace|after a new plugin version/i)
+  })
+
   test("the boundaries ask before a push and do not forbid commits", () => {
     const block = template("agent-skills-block.md")
 
-    assert.ok(block.includes("- Ask first: every push; every merge request; reading an external source. One yes of the PM after a build covers its push and its merge request"))
     assert.ok(block.includes("- Never: change a repo in `repos/` whose role is read-only or external-source"))
     assert.doesNotMatch(block, /never:?[^\n]*(commit|push)/i)
+  })
+
+  test("the boundaries ask before a link and not before a cloned external source", () => {
+    const block = template("agent-skills-block.md")
+
+    assert.ok(block.includes("- Ask first: every push; every merge request; opening a link. One yes of the PM after a build covers its push and its merge request"))
+    assert.doesNotMatch(block, /reading an external source/)
   })
 })
 
@@ -166,7 +198,24 @@ describe("the other steps know setup", () => {
 
   test("ask-product-pipeline names setup when there is no pipeline.yaml", () => {
     assert.match(skill("ask-product-pipeline"), /no `pipeline\.yaml`[^\n]*`\/setup`/)
-    assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet[^\n]*`\/setup`/m)
+    assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet, or the check above prints a line: `\/setup`$/m)
+  })
+})
+
+describe("external sources", () => {
+  test("a step may read a cloned external source without asking, and asks before a link and before the product's code", () => {
+    const domain = readFileSync(join(ROOT, "references", "domain.md"), "utf8")
+    const before = domain.slice(domain.indexOf("## Before exploring"), domain.indexOf("## Use the glossary's vocabulary"))
+
+    assert.ok(before.includes("Cloned external sources in `repos/`: read without asking. A link: only after the PM agrees"))
+    assert.ok(before.includes("**The code:** only after the PM agrees."))
+  })
+
+  test("outside recon waits for the PM's yes, except for cloned external sources", () => {
+    const flat = (name: string) => skill(name).replace(/\s+/g, " ")
+
+    assert.ok(flat("brainstorming").includes("Go look only after your human partner agrees. External sources cloned into `repos/` are the exception: read them without asking."))
+    assert.ok(flat("idea-refine").includes("run it only after the PM agrees. External sources cloned into `repos/` are the exception: read them without asking."))
   })
 })
 

@@ -8,7 +8,7 @@ Since version 0.4.0 it is a rebuild on top of [agent-skills](https://github.com/
 
 ```mermaid
 flowchart LR
-    S["/setup, once per workspace"] --> A
+    S["/setup, again only when the reminder says so"] --> A
     A["/interview-me → /idea-refine<br/>or /brainstorming"] --> B["/spec-driven-development<br/>capability map, then one module after the other"]
     B --> C[/spec-generate/]
     C --> D[/spec-ai-review/]
@@ -17,14 +17,17 @@ flowchart LR
     E --> G["the devs build it"]
     E --> H["plan: /writing-plans"]
     H -->|you approve the plan| I["build: /subagent-driven-development<br/>or /executing-plans"]
-    I --> J["finish: merge, merge request<br/>or keep the branch"]
+    I --> J["finish: push the merge request<br/>or keep the branch"]
+    J -->|you want a change| K["round of changes:<br/>spec first, then only the new tasks"]
+    K --> J
     G --> F[/close-feature/]
-    J -->|once merged| F
+    J -->|once you merged| F
 ```
 
 - `/writing-plans`: the plan for building an approved spec
 - `/subagent-driven-development` or `/executing-plans`: build the plan, with a new AI for each task or with one AI for all of them
-- `/setup`: prepare a workspace, with its repos, the instructions for the AI and three guards; run it again after a new plugin version
+- `/setup`: prepare a workspace, with its repos, the instructions for the AI and three guards; at the end you choose whether to add entries for auto mode. A line at the start of a session reminds you when it has to run again
+- `/close-feature`: the last step of every feature, whoever built it
 - `/ask-product-pipeline`: where a feature stands, what comes next, which skill fits
 - `/wait-what`: re-pitch the last message
 - `/onboard-docs`: build the docs tree of an existing product, once
@@ -36,18 +39,22 @@ You can have the AI build the feature instead of handing the spec to the devs:
 - **Plan:** the AI reads the code, asks you about gaps in the spec and writes the plan. Your approval of the plan starts the build; auto mode has to be on
 - **Build:** it writes each test before the code, and reviews the whole change at the end. It commits on a branch of its own, in a separate copy of each code repo, so your folder stays as it is
 - **Questions:** before the first task it may ask about a failing installation or failing tests. During the build it decides by itself and records why. It stops only to ask about something that cannot be undone, something security-sensitive, something others would see, or a plan too broken to follow
-- **Finish:** you see what it decided for you, then choose: merge, merge request or keep the branch. Nothing is pushed before you choose
-- **Spec:** before a merge or merge request, the decisions a user would notice, and what was not built, go into the module files and the spec
+- **Finish:** you see what it decided for you, then choose: push, which creates or updates the merge request, or keep the branch. Nothing is pushed before you choose, and only you merge
+- **Docs tree:** before the push, the decisions a user would notice, and what was not built, go into the spec. Then the docs tree and rules check merges the spec into the docs tree on the feature's branch and looks for new rules. Code and docs tree go into one merge request; when the docs tree lives in another repo than the changed code, it gets a merge request of its own there, which you merge too
+- **Round of changes:** name what you want changed, with the choices or later as feedback on the merge request. The AI checks it, asks only what is unclear, and starts after one yes: the spec first, then only the new tasks. Then you choose again
+- **Release:** after you merged, start `/close-feature`. It removes the worktrees and closes the feature. For a kept branch, start it before you merge too: it first adds the docs tree
+
+When your devs build the feature, `/close-feature` is the last step too: it writes the docs tree on a branch of its own and, after your yes, creates a merge request for it.
 
 An interrupted build goes on when you start it again. In a workspace set up with an earlier version, run `/setup` again first: its old instructions forbid the AI to commit, so the build does not start.
 
 ## Requirements
 
-- Node 24.2 or later: the change check, the merge at release, the hooks, the visual companion of `/brainstorming`, `npm test`
+- Node 24.2 or later: the change check, the merge in the docs tree and rules check, the hooks, the reminder to run `/setup` again (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
 - git: cloning the repos of a workspace, and the build
 - `bubblewrap` and `socat`, on Linux and WSL2: Claude Code's sandbox, which `/setup` turns on; without them, the guards still work. macOS needs no extra tool; Windows without WSL2 has no sandbox
 - bash: the build, which does not work without it, and the visual companion; without bash, `/brainstorming` works without visuals
-- GitHub CLI (`gh`), optional: the build creates the merge request with it; without it, you may get a link to create it yourself
+- GitHub CLI (`gh`), optional: the build and `/close-feature` create the merge request with it; without it, you may get a link to create it yourself
 
 ## Install
 

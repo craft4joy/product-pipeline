@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { readFileSync, readdirSync, statSync } from "node:fs"
-import { join } from "node:path"
+import { join, relative } from "node:path"
 import { describe, test } from "node:test"
 
 const ROOT = join(import.meta.dirname, "..")
@@ -39,7 +39,22 @@ describe("plugin skeleton", () => {
     const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
     for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("README.md").includes(skill), skill)
     assert.doesNotMatch(read(".claude-plugin/marketplace.json"), /No code is written/)
-    assert.equal(JSON.parse(read("package.json")).version, "0.6.1")
+    assert.equal(JSON.parse(read("package.json")).version, "0.7.0")
+  })
+
+  test("no text still speaks of merging locally, a plugin version in the workspace or setup after each update", () => {
+    const files = [join(ROOT, "README.md"), ...["skills", "references", "agents"].flatMap((dir) => filesUnder(join(ROOT, dir)))]
+    const setup = join(ROOT, "skills", "setup")
+    const stale = files.flatMap((file) =>
+      readFileSync(file, "utf8")
+        .split("\n")
+        // setup takes an old `plugin-version` out of the workspace, so it has to name it
+        .map((line) => (file.startsWith(setup) ? line.replaceAll("plugin-version", "") : line))
+        .filter((line) => /merged? locally|plugin-version|after a new plugin version/i.test(line))
+        .map((line) => `${relative(ROOT, file)}: ${line}`),
+    )
+
+    assert.deepEqual(stale, [])
   })
 
   test("no file names the predecessor", () => {

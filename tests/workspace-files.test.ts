@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
+import { parts, savedParts } from "../skills/setup/scripts/parts.mjs"
 import { missingSandboxTools } from "../skills/setup/scripts/workspace-files.mjs"
 
 const SCRIPT = join(import.meta.dirname, "..", "skills", "setup", "scripts", "workspace-files.mjs")
@@ -96,6 +97,18 @@ describe("workspace files of setup", () => {
     assert.equal(read(root, ".gitignore"), "node_modules/\nrepos/\n.claude/settings.local.json\n")
   })
 
+  test("the settings hold every backstop rule, next to the PM's own deny rules", () => {
+    const own = ["WebSearch", "Bash(git push -f *)"]
+    const added = ["Bash(git push --force *)", "Bash(git reset --hard *)", "Read(./.env)", "Read(./.env.local)", "Edit(./.env)", "Edit(./.env.local)"]
+    const fresh = workspaceWith()
+    const withOwn = workspaceWith({ ".claude/settings.json": JSON.stringify({ permissions: { deny: own } }) })
+
+    for (const root of [fresh, withOwn, withOwn]) run("write", root)
+
+    assert.deepEqual(json(fresh, ".claude/settings.json").permissions.deny, [added[0], own[1], ...added.slice(1)])
+    assert.deepEqual(json(withOwn, ".claude/settings.json").permissions.deny, [...own, ...added])
+  })
+
   test("a second run changes nothing", () => {
     const root = workspaceWith()
     run("write", root)
@@ -154,6 +167,79 @@ describe("workspace files of setup", () => {
     assert.deepEqual(missingSandboxTools("linux", (tool: string) => tool === "bwrap"), ["socat"])
     assert.deepEqual(missingSandboxTools("darwin", () => false), [])
     assert.deepEqual(missingSandboxTools("win32", () => true), ["a system with a sandbox (WSL2)"])
+  })
+})
+
+describe("checksums of setup in pipeline.yaml", () => {
+  const YAML = "# mine\nlinks: []\nplugin-version: 0.6.0 # old\nowner: me\nrepos: # by hand\n  - role: code-writing\n    name: app\n"
+  // Without the auto mode entries: their checksum is saved once the PM has them
+  const current = Object.fromEntries(Object.entries(parts()).filter(([key]) => key !== "auto-mode").map(([key, part]) => [key, part.checksum]))
+  const section = ["setup:", ...Object.entries(current).map(([key, value]) => `  ${key}: ${value}`), ""].join("\n")
+
+  test("checksums writes the section, removes plugin-version and keeps entries, comments and order", () => {
+    const root = workspaceWith({ "pipeline.yaml": YAML })
+
+    const { out, status } = run("checksums", root)
+
+    assert.equal(status, 0)
+    assert.equal(out, "saved: pipeline.yaml, the checksums of what setup writes\n")
+    assert.equal(read(root, "pipeline.yaml"), YAML.replace("plugin-version: 0.6.0 # old\n", "") + section)
+    assert.deepEqual(everything(root), ["pipeline.yaml"])
+  })
+
+  test("a pipeline.yaml with Windows line ends is read and stays in its line ends", () => {
+    const old = `${YAML}setup:\n  block: aaa111\n  auto-mode: bbb222\n`.replaceAll("\n", "\r\n")
+    const root = workspaceWith({ "pipeline.yaml": old })
+
+    run("checksums", root)
+
+    const text = read(root, "pipeline.yaml")
+    assert.doesNotMatch(text, /[^\r]\n/)
+    assert.deepEqual(savedParts(text), { ...current, "auto-mode": "bbb222" })
+  })
+
+  test("the checksum of the auto mode entries stays when it is there, and is not added", () => {
+    const root = workspaceWith({ "pipeline.yaml": `${YAML}setup:\n  auto-mode: bbb222\n` })
+    run("checksums", root)
+    assert.deepEqual(savedParts(read(root, "pipeline.yaml")), { ...current, "auto-mode": "bbb222" })
+
+    const without = workspaceWith({ "pipeline.yaml": YAML })
+    run("checksums", without)
+    assert.ok(!("auto-mode" in savedParts(read(without, "pipeline.yaml"))))
+  })
+
+  test("checksums saves the plugin's version of a part also when the PM kept a changed file", () => {
+    const mine = "// mine\n"
+    const root = workspaceWith({ "pipeline.yaml": YAML, ".claude/hooks/git-guardrails.mjs": mine, "docs/agents/domain.md": "# Mine\n" })
+    run("write", root)
+
+    run("checksums", root)
+
+    assert.equal(read(root, ".claude/hooks/git-guardrails.mjs"), mine)
+    const saved = savedParts(read(root, "pipeline.yaml"))
+    assert.equal(saved["git-guardrails"], current["git-guardrails"])
+    assert.equal(saved["domain-rules"], current["domain-rules"])
+  })
+
+  test("a one-line setup entry becomes a section, and a second run changes nothing", () => {
+    const root = workspaceWith({ "pipeline.yaml": `setup: {block: aaa111}\n${YAML}` })
+
+    run("checksums", root)
+    const once = read(root, "pipeline.yaml")
+    run("checksums", root)
+
+    assert.equal(once, section + YAML.replace("plugin-version: 0.6.0 # old\n", ""))
+    assert.equal(read(root, "pipeline.yaml"), once)
+  })
+
+  test("without pipeline.yaml nothing is written and the reason is named", () => {
+    const root = workspaceWith()
+
+    const { err, status } = run("checksums", root)
+
+    assert.equal(status, 1)
+    assert.match(err, /^pipeline\.yaml is not there/)
+    assert.deepEqual(everything(root), [])
   })
 })
 

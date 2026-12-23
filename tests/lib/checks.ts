@@ -14,7 +14,9 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development", "executing-plans"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review", "finishing-a-development-branch"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
-  "solo-build.md": ["using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
+  "docs-tree-check.md": ["close-feature", "finishing-a-development-branch"],
+  "changes-after-the-build.md": ["spec-driven-development", "writing-plans", "finishing-a-development-branch"],
+  "solo-build.md": ["close-feature", "using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */
@@ -128,6 +130,9 @@ const OTHER_MEANING = new Set([
   "tech documentation", // a later layer next to the docs tree, not the docs tree
 ])
 
+/** A file on a round of changes (PM, F-16) may say "round"; in any other file it stands for a module. */
+const ROUND_OF_CHANGES = /round of changes/i
+
 /** Matches a word on its own, in the singular, the plural or the possessive ("round", "rounds", "round's"). */
 function anyForm(word: string): RegExp {
   const forms = word.endsWith("y") ? `(?:${escape(word)}|${escape(word.slice(0, -1))}ies)` : `${escape(word)}(?:e?s)?`
@@ -151,6 +156,7 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
         .join("\n")
         .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
       return [...termsByWord.entries()]
+        .filter(([word]) => !(word === "round" && ROUND_OF_CHANGES.test(text)))
         .filter(([word]) => anyForm(word).test(text))
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)
     })

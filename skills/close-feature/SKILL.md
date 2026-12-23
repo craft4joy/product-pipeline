@@ -1,6 +1,6 @@
 ---
 name: close-feature
-description: "Closes a released feature: records the release in its progress file, merges its change into the docs tree, runs the knowledge scan for new rules, and moves its folder to features/closed/. Use when the PM says a feature is released."
+description: "Ends a feature without leftovers, whether the pipeline or a dev team built it: writes the docs tree on a branch when it is still missing, records the release, removes the worktrees and moves the folder to features/closed/. Use when the PM says a feature is released, or its branches are merged."
 disable-model-invocation: true
 argument-hint: "[feature ID, for example F-14]"
 ---
@@ -9,62 +9,176 @@ argument-hint: "[feature ID, for example F-14]"
 
 ## Overview
 
-A feature's spec is the truth while it is delivered; at release the docs tree takes over. This skill does that hand-over for one feature, in one run, in a fixed order. Only the PM starts it.
+The last step of a feature, whether the pipeline or a dev team built it. Only the PM starts it. The feature's spec is the truth until the branch with the docs tree is merged; then the docs tree takes over.
 
 ## Rules
 
-- Follow [the hand-off rules](../../references/hand-off.md) for the progress line, [refer-by-name](../../references/refer-by-name.md) for everything the PM reads and [the rules format](../../references/rules-format.md) for new rules
+- Follow [the hand-off rules](../../references/hand-off.md) for the progress line and [refer-by-name](../../references/refer-by-name.md) for everything the PM reads
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
-- Do not commit; the PM commits
+- `build.md`, its lines and the rules for a merged repo: [solo build](../../references/solo-build.md)
+- The release commits only what the check wrote, on a branch; the changes in the workspace stay with the PM
+- Merge nothing: every merge is the PM's
 
 ## Process
 
-**Input:** the feature's `progress.md` and `change.md`, as [the session context](../../references/session-context.md) says.
+**Input:** the feature's `progress.md`, `change.md` and, where they exist, `build.md`, `plan.md` and `wanted-changes.md`, as [the session context](../../references/session-context.md) says.
 
 Follow [which feature](../../references/which-feature.md). When the PM passed no feature ID, name the feature with its ID and wait for the PM's yes before you record anything. The docs tree is `docs/behaviour/` in the docs home. The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 
 Then run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder), before you write anything. If it names a problem, tell the PM the needed version and stop; if `node` is not there at all, tell the PM that Node 24.2 or later is needed and stop. The feature is not recorded as released.
 
-### Step 1: Record the release
+**Values:** the normal folder of a repo is `repos/<name>`. `<base-branch>` stands after `from` in the repo's line in `build.md`; for a repo without a line it is the remote's default branch, or without a remote the branch checked out in the normal folder. Without a remote, `<base-branch>` stands in for `origin/<base-branch>` everywhere below.
 
-Append the release line to the feature's `progress.md`: `<date> released`, as [the hand-off rules](../../references/hand-off.md) list it. If `progress.md` already ends with a `released` line, this is a re-run after a stop: do not append a second one.
+### Step 1: Which case
 
-### Step 2: Merge the change into the docs tree
+- **Cut off:** the folder is still in `features/open/` and the last line of `progress.md` is `released`. "Is the docs tree written?" (Step 3) says that no check is needed: go to Step 5, also in the session that wrote the line, and ask nothing again; the list in Step 4 still tells what is left to merge. Else an older version stopped there: go on here, with the progress line before it as the last one
+- **Build or no build:** a `Repo:` line in `build.md` means that the pipeline built the feature. Without one there is no build, also after `build discarded` or with a plan that was never begun: skip the rest of this list
+- **Merged?** Unless the PM has said so, ask the PM once whether the branches are merged: all of the `Repo:` and `Docs home:` lines in one question. Take the PM's word, and append the `Merged:` lines now, before Step 2 fetches
+  - A `Merged:` line answers it. A `Merge request:` line after its last `Merged:` line means that one more merge waits: ask about that one
+  - A `Docs home:` line whose branch is gone does not count
+- **Finished:** the last progress line is `build done` or `merge request created`, and no round is open. A round of changes is open when its last `Round <n>:` line is neither `built` nor `not built`
 
-Run `node <plugin>/scripts/merge-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). It writes nothing if the change does not fit the tree; then show the PM what it printed, tell the PM the feature is "released, not merged" (the release line is already written), and stop: no knowledge scan runs, and the feature folder stays in `features/open/`. After the PM has fixed the change, `/close-feature` runs again from this step. Do not edit the tree by hand.
+Which row, from the top:
 
-### Step 3: Knowledge scan
+- A `Repo:` repo has no `Merged:` line: one of the rows "not merged". A build that is not finished stops here, before Step 2
+- Every `Repo:` repo is merged: a row "Merged", whether the build is finished or not. Only a merge request the PM has not merged yet, after a `Merged:` line or in the docs home, makes it a row "Finished, a branch not merged"
+- A docs home that was never merged and has no `Merge request:` line does not hold up a merged build: only its docs tree waits, as in the last row
+- Step 3 finds out where the docs tree stands
 
-Read the reasons and added values of the whole docs tree, not only of this feature, and the rules in `docs/rules/` with `REJECTED.md`.
+| Case | What the release does |
+|---|---|
+| No build | Check on `docs/f<n>-<short name>`, commit, ask whether to push, merge request, release, remove the worktree, close |
+| Build not finished, not merged | Name the build as the next step, write nothing, stop |
+| Finished, a branch not merged, docs tree on the branch | Name the branch, record no release, stop |
+| Finished, a branch not merged, docs tree missing or older | Check on the feature branch, commit, ask whether to push, name the merge as the next step, record no release, stop |
+| Merged, docs tree written | Release, remove the worktrees, close |
+| Merged, docs tree missing, or committed after the merge | Check on the same branch, commit, ask whether to push, merge request, release, remove the worktrees, close |
 
-1. Look for rule candidates: a candidate generalises two or more similar reasons or added values; they need not match word for word.
-2. Leave out every candidate that is already a rule or is in `REJECTED.md` in the same form.
-3. Check each candidate against the existing rules; a contradiction is shown with both rules in words.
-4. Show the PM each candidate in words: its statement, and every behaviour it generalises with that behaviour's statement and reason or added value (never by ID alone).
-5. For each candidate the PM confirms, rewords or rejects:
-   - confirmed or reworded: write it to `docs/rules/` in the rules format, and add a `Follows:` line to each behaviour it generalises
-   - rejected: add a line to `docs/rules/REJECTED.md`
+### Step 2: Normal folders
 
-No rule is written without the PM's confirmation. If there is no candidate, say so in one line.
+For the docs home and each code-writing repo the feature changed: with a build the `Repo:` lines, without one the repos in `plan.md`, or without a plan all of them. Skip a repo without a remote.
 
-### Step 4: Move the folder
+```bash
+git -C "<normal folder>" fetch origin
+if [ "$(git -C "<normal folder>" branch --show-current)" = "<base-branch>" ]; then
+  git -C "<normal folder>" pull --ff-only --no-rebase --no-autostash origin "<base-branch>"
+else
+  echo "<base-branch> is not checked out"
+fi
+```
 
-Move the feature folder from `features/open/<ID>/` to `features/closed/<ID>/`, contents unchanged. From now on the docs tree is the truth.
+Not pulled: say why, give the PM `git pull --ff-only --no-rebase --no-autostash origin <base-branch>` for later, and go on. Do not switch the branch, and do not stash, commit or discard anything there.
 
-### Step 5: Summarize
+#### Commits the merge left out
 
-Tell the PM in a few lines, by name: which behaviours the tree gained, changed or lost; which rules were added; where the folder is now. Then stop your turn.
+A round of changes that ended with "keep" can lie only on the local branch while the PM merged what was pushed before. For each `Repo:` repo with a `Merged:` line, the docs home too, except one whose next merge request waits (Step 1), run in its normal folder:
+
+`git log --oneline <branch> --not <commit> origin/<base-branch> -- . ':(exclude)docs/behaviour' ':(exclude)docs/rules' ':(exclude)docs/GLOSSARY.md'`
+
+- `<commit>` stands in the repo's last `Merged:` line; leave it out when the line has none
+- Commits that change only the docs tree, the rules or the glossary are not printed: Step 4 takes care of them
+- It prints nothing, or an `Answer:` line releases without these commits: go on
+- Else tell the PM which commits these are and what they change, before you go on or record anything, and ask, for all repos in one question:
+  - **The branch still has to be merged:** the row "Finished, a branch not merged"
+  - **It is merged all the same**, as a squash or by hand: append a new `Merged:` line with the newest of these commits, so that no later start asks again
+  - **Release without them:** say in the question that the docs tree then describes something the base branch lacks, and in the docs home that a merge request of the docs tree carries these commits too, because it is the same branch. When the PM chooses it, save `Answer: <repo> released without its commits up to <newest of these commits>` in `build.md`
+
+### Step 3: The docs tree
+
+With a build, first bring the module files and the spec in line with it. Without one, go to "Is the docs tree written?".
+
+#### What was not built
+
+Only when every `Repo:` repo is merged.
+
+- **Tasks:** each task without a `complete` line, begun or never begun, gets its `skipped` line, as "A merged repo" in solo build says; not for a task of a round that is open or ended with `not built`
+- **An open round:** each `Written:` line of the round whose task has no `complete` line, or no task yet, is taken back in its module file, the last one first
+  - Put the old text with its mark back in place of the new one, also where the line says `deleted`; delete what the line calls `new`, and a module file with its row in `capability-map.md` that held nothing else
+  - The module file holds the old text already: leave it
+  - An `Answer:` of that round needs nothing more: its `Written:` line covers it
+  - Then append `Round <n>: not built`
+
+Then, for every build: "The spec follows the build" in solo build.
+
+#### Is the docs tree written?
+
+Run `node <plugin>/scripts/docs-tree-state.ts <feature folder> <normal folder of the docs home> <ref>`:
+
+- The docs home has a branch that is not merged: `<ref>` is that branch. Without a build that is only a `docs/f<n>-…` branch, left there by a release that was cut off; the branch of a discarded build does not count
+- It is merged, or there is no branch: `<ref>` is `origin/<base-branch>`, with `--history` at the end
+
+What it prints:
+
+- `written`: no check
+- `not written`, but the branch holds a commit `<feature ID> docs tree` that is not older than the last change of the file `change.md`: the check ran already, and other features changed the same behaviours since. It counts as written: do not run it again
+- `not written` otherwise: the docs tree is missing or older; run the check
+- `double:` two behaviours have the same ID. Keep both names for the message, change neither, go on
+
+#### The check
+
+Run [the docs tree and rules check](../../references/docs-tree-check.md) once, in the docs home, on the feature branch, also when that branch is merged already, or without a build on the `docs/f<n>-…` branch. Once it has committed, or had nothing to commit, go on, also when the state stays `not written`.
+
+- **The docs home has no such branch:** create it with its worktree, as Step 1 of `using-git-worktrees` says. It starts from `origin/<base-branch>`: `<START_HEAD>` is the commit that `git rev-parse origin/<base-branch>` prints
+  - With a build: the name of the feature branch, and a `Docs home:` line in `build.md`
+  - With no build: `docs/f<n>-<short name>`, for example `docs/f15-solo-build`, and write no line in `build.md`
+- **The change does not fit**, or the check stops: write no `released` line and push nothing; the folder stays in `features/open/`. Show the problems and go on after the PM's answer; without one, `/close-feature` starts again here
+
+### Step 4: Push
+
+Push only after the PM's yes; one yes covers the push and its merge request. Force nothing. After a failure, show why.
+
+**A branch is not merged:**
+
+- Docs tree just committed: ask whether to push. It was there already: ask only when a branch has no open merge request or has commits that were not pushed
+- An open repo or the docs home has no remote: do not ask; the PM merges by hand
+- Commits the merge left out (Step 2) go the same way: ask whether to push; after the yes push that branch too, with a new merge request and its `Merge request:` line
+- After the yes, do Option 1 of `finishing-a-development-branch` from its point 3 on, "After the last repo" included: it writes the `Merge request:` lines and `merge request created`. After a failure do not show its menu
+- Stop here: name each branch that waits, with its merge request or, when it was not pushed, the push command. The next step: the PM merges them, by merge request or by hand, then starts `/close-feature` again
+
+**No build, or merged:** what still has to be merged is what the command in "Commits the merge left out" (Step 2) prints in the docs home without its paths, that is without everything from ` -- ` on:
+
+- `<commit>` stands in the last `Merged:` line of the docs home, or without one in its `Docs home:` line; without a build leave it out
+- The `Merged:` line has no commit: leave it out too. The branch had its `<feature ID> docs tree` commit before this run: first ask the PM whether that one is merged
+- An `Answer:` line releases the docs home without its commits: put ` -- docs/behaviour docs/rules docs/GLOSSARY.md` at the end, so that only commits that still have to be merged for the docs tree are printed
+- It prints nothing, or there is no branch: nothing to push, go on with Step 5
+- Else ask whether to push. After the yes push the branch and create a merge request for it, as "Push and merge request" in `finishing-a-development-branch` says; use one that is open already
+- Write no `Merge request:` line and no `merge request created`: a release that starts again would wait for that merge
+- After a no, a failure or without a remote: go on with Step 5 all the same
+
+### Step 5: Record, clean up, close
+
+1. **Record:** append `<date> released` to `progress.md`, not twice
+2. **Worktrees:** remove them as "Step 6: Cleanup Workspace" in `finishing-a-development-branch` says: one for each `Repo:` and `Docs home:` line, and without a build the one of the docs branch. The local branch stays
+   - First, for each `Repo:` line with a `Merged:` line, delete the build's own scratch folder, and only this one: `rm -rf "<worktree path>/.superpowers/sdd/plan"`
+   - Files that were never committed are shown and kept, with their worktree, unless the PM says otherwise. Do not wait for the answer: close the feature all the same, and ask in the message (Step 6)
+3. **Close:** move the feature folder from `features/open/<ID>/` to `features/closed/<ID>/`, contents unchanged
+
+### Step 6: Message
+
+In a few lines, by name:
+
+- Which behaviours the docs tree gained, changed or lost, and which rules are new
+- Behaviours with the same ID, by both names: the PM settles it in a later feature
+- What was not built. Name each wanted change that was not built as a possible new feature, also one that stands in `wanted-changes.md` without a `Round` line
+- Commits the feature was released without, by repo and branch, and that the docs tree describes something the base branch lacks
+- Normal folders that were not pulled, with the command
+- Where the folder is now, and that the PM commits the changes in the workspace
+- Worktrees that were kept, with their files and the question
+- Last, the merge that is left: the branch with its merge request, or the command to push it, or without a remote that the PM merges it by hand
+
+Then stop your turn.
 
 ## Red Flags
 
-- Editing the docs tree by hand instead of running the merge
-- A rule written before the PM confirmed it
-- A candidate shown by ID alone
+- A `released` line while a branch of the build waits for its merge, other than for its docs tree, or while the change does not fit
+- Looking up whether a branch is merged instead of asking the PM
+- Running the check a second time because the state is still `not written`
+- A commit on the base branch or in a normal folder
 - Changing a file inside the feature folder during the move
 
 ## Verification
 
-- [ ] The release line is in `progress.md`
-- [ ] The merge printed "Merged."
-- [ ] Every candidate was confirmed, reworded or rejected by the PM
+- [ ] The release line is in `progress.md` once
+- [ ] The docs tree is written, on the base branch or on a branch the message names
+- [ ] Each worktree is gone, or its files are in the message
 - [ ] The folder is in `features/closed/` with unchanged contents

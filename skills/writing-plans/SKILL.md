@@ -30,7 +30,7 @@ This skill runs after the spec is generated and before the solo build. It writes
 Starting this step is the PM's approval of the spec. Before you write anything, check in this order:
 
 1. There is no `spec.md`: say so, name the step that is due, stop
-2. `build.md` in the feature folder holds a `Repo:` line: a build has begun ([solo build](../../references/solo-build.md)). Say so; the plan can be changed only after that build was thrown away. Stop. A `build.md` without a `Repo:` line does not lock the plan
+2. `build.md` in the feature folder holds a `Repo:` line: a build has begun ([solo build](../../references/solo-build.md)). In a round of changes with the PM's yes, go to "In a round of changes", without point 3. Else say so; the plan can be changed only after that build was thrown away. Stop. A `build.md` without a `Repo:` line does not lock the plan
 3. `plan.md` exists: say so, and ask the PM before you change it. When the PM wants no change, run Self-Review and Gaps in the Spec on the plan as it is, then go to Execution Handoff. If either would change the plan, ask the PM before you change it
 
 Read the code of the code repos without asking.
@@ -206,6 +206,17 @@ A gap or contradiction you find in the spec, and every question under its "Open 
 3. Go on with the plan, and bring the tasks already written in line with the new spec
 
 Technical edge cases, such as moving old data or two things happening at once, are not gaps: settle them in the plan.
+
+## In a round of changes
+
+The build has begun, and the plan only grows by the round's tasks, as [changes after the build](../../references/changes-after-the-build.md) says.
+
+1. Read `spec.md` and the round in `wanted-changes.md`: a change without a change of behaviour stands only there
+2. Append the tasks at the end of the plan, under `## Round <n>`, numbered on from the last task. Leave the earlier tasks untouched. A repo with a `Merged:` line gets no task
+3. Run Self-Review on the new tasks only
+4. Append the round's `tasks` line to `wanted-changes.md`, then `<date> plan written` to `progress.md`
+
+Ask nothing: not whether to add the tasks, whether the plan is right, or which way to build. A gap only the PM can answer is a question after the yes. Then go on with the round, without the Execution Handoff.
 
 ## Execution Handoff
 

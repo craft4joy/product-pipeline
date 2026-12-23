@@ -14,7 +14,7 @@ Write a structured specification before writing any code. The spec is the shared
 
 - A feature's broad-step result is saved and it has no capability map yet: Phase 0
 - The capability map is approved and a module has no module file yet: Phase 1 for the next module in build order
-- A decision changes while the feature is open: Phase 1 again for that module, or a new module
+- A decision changes while the feature is open: Phase 1 again for that module, or a new module; after the build: "In a round of changes"
 
 **When NOT to use:** before the broad step (use `interview-me` and `idea-refine`, or `brainstorming`), or to write the spec itself (use `spec-generate`).
 
@@ -146,9 +146,18 @@ Then the PM answers:
 
 The PM can also start the next module in a new session.
 
+## In a round of changes
+
+For a change after the build, as [changes after the build](../../references/changes-after-the-build.md) says. Where this differs from Phase 1, this counts:
+
+- Settle only the points the round leaves open; a large change gets a full session or a module of its own. Say whether it is large; the PM can decide otherwise
+- Save each answer at once as a `Settled:` line in `wanted-changes.md`, not in the module file. This is the exception to saving a decision in the module file
+- The sessions follow each other: no summary to agree to, no stop, no progress line. The PM's one yes covers all of them
+- After the PM's yes the answers go into the module files: reopen the module a change touches, or write a new one and add its row to `capability-map.md`. Then run the self-review
+
 ## Keeping the Spec Alive
 
-The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version. Every spec is a change against the docs tree; at release it is merged into the tree.
+The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version. Every spec is a change against the docs tree; the docs tree and rules check merges it into the tree.
 
 ## Common Rationalizations
 

@@ -102,4 +102,14 @@ describe("_Avoid_ words in the plugin's own text", () => {
 
     assert.deepEqual(avoidWordsUsed(root, "## Terms\n\n**Feature folder**:\nA folder.\n_Avoid_: workspace, ticket folder\n"), [])
   })
+
+  test("a file that speaks of a round of changes may say round; any other may not", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": NO_UPSTREAM,
+      "skills/changes/SKILL.md": "Start a round of changes.\nThe round ends with a part.\n",
+      "skills/other/SKILL.md": "Settle each round with the PM.\n",
+    })
+
+    assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE).sort(), ['skills/changes/SKILL.md: "part", use Module', 'skills/other/SKILL.md: "round", use Module'])
+  })
 })

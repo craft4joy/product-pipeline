@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
-import { cpSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, test } from "node:test"
@@ -53,6 +54,33 @@ describe("merge a change into the docs tree", () => {
     mergeChange(CHANGE, dir)
 
     assert.equal(readFileSync(join(dir, "ai-review.md"), "utf8"), "# AI review\n\nCode: REV\n\n### REV-1 Builder check\nA reviewer plays a builder who cannot ask the author and reports only the questions where a wrong guess would matter.\n")
+  })
+
+  /** Runs the script on a repo without a docs tree. */
+  function mergeWithoutTree(change: string) {
+    const root = mkdtempSync(join(tmpdir(), "pp-no-tree-"))
+    const feature = join(root, "feature")
+    mkdirSync(feature)
+    writeFileSync(join(feature, "change.md"), change)
+    const docs = join(root, "repo", "docs")
+    const script = join(import.meta.dirname, "..", "scripts", "merge-change.ts")
+    return { docs, feature, ...spawnSync(process.execPath, [script, feature, join(docs, "behaviour")], { encoding: "utf8" }) }
+  }
+
+  test("a product without a docs tree gets one with its first feature", () => {
+    const { docs, status, stdout, stderr } = mergeWithoutTree("# Change: x\n\n## ADDED\n\n### REV-1 Builder check\nText.\nNew capability: AI review\n")
+
+    assert.deepEqual({ status, stdout, stderr }, { status: 0, stdout: "Merged.\n", stderr: "" })
+    assert.deepEqual(readTree(join(docs, "behaviour")).flatMap((doc) => doc.behaviours.map((b) => b.id)), ["REV-1"])
+  })
+
+  test("a change that does not fit creates no docs tree", () => {
+    const { docs, feature, status, stderr } = mergeWithoutTree("# Change: x\n\n## MODIFIED\n\n### SPEC-1 Generate from the folder\nText.\n")
+
+    assert.equal(status, 1)
+    assert.match(stderr, /^The change was not merged:\n/)
+    assert.equal(existsSync(docs), false)
+    assert.deepEqual(readdirSync(feature), ["change.md"])
   })
 
   test("documents the change does not touch stay byte for byte the same", () => {
