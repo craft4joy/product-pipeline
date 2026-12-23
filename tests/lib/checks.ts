@@ -128,6 +128,9 @@ const OTHER_MEANING = new Set([
   "tech documentation", // a later layer next to the docs tree, not the docs tree
 ])
 
+/** A file on a round of changes (PM, F-16) may say "round"; in any other file it stands for a module. */
+const ROUND_OF_CHANGES = /round of changes/i
+
 /** Matches a word on its own, in the singular, the plural or the possessive ("round", "rounds", "round's"). */
 function anyForm(word: string): RegExp {
   const forms = word.endsWith("y") ? `(?:${escape(word)}|${escape(word.slice(0, -1))}ies)` : `${escape(word)}(?:e?s)?`
@@ -151,6 +154,7 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
         .join("\n")
         .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
       return [...termsByWord.entries()]
+        .filter(([word]) => !(word === "round" && ROUND_OF_CHANGES.test(text)))
         .filter(([word]) => anyForm(word).test(text))
         .map(([word, terms]) => `${relative(root, file)}: "${word}", use ${terms.join(" or ")}`)
     })

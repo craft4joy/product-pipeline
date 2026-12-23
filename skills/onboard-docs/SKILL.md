@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Overview
 
-The docs tree describes what the product does and why, so planning reads it instead of the code. For an existing product it is built once from the code; after that it changes only through the merge at release.
+The docs tree describes what the product does and why, so planning reads it instead of the code. For an existing product it is built once from the code; after that it changes only through the docs tree and rules check.
 
 ## Rules
 
