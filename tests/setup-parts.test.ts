@@ -16,6 +16,7 @@ const WORDS = {
   "domain-rules": "the domain rules",
   block: "the block of instructions for the AI",
   "pipeline-yaml": "the format of `pipeline.yaml`",
+  "auto-mode": "the auto mode entries",
 }
 type Parts = Record<string, { words: string; checksum: string }>
 

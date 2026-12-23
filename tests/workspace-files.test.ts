@@ -172,7 +172,8 @@ describe("workspace files of setup", () => {
 
 describe("checksums of setup in pipeline.yaml", () => {
   const YAML = "# mine\nlinks: []\nplugin-version: 0.6.0 # old\nowner: me\nrepos: # by hand\n  - role: code-writing\n    name: app\n"
-  const current = Object.fromEntries(Object.entries(parts()).map(([key, part]) => [key, part.checksum]))
+  // Without the auto mode entries: their checksum is saved once the PM has them
+  const current = Object.fromEntries(Object.entries(parts()).filter(([key]) => key !== "auto-mode").map(([key, part]) => [key, part.checksum]))
   const section = ["setup:", ...Object.entries(current).map(([key, value]) => `  ${key}: ${value}`), ""].join("\n")
 
   test("checksums writes the section, removes plugin-version and keeps entries, comments and order", () => {

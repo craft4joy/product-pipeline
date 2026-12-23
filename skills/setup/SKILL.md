@@ -1,6 +1,6 @@
 ---
 name: setup
-description: "Prepares a workspace for the Product Pipeline: its repos with their roles, the instructions for the AI, and three hooks. Run once per workspace, before the first feature."
+description: "Prepares a workspace for the Product Pipeline: its repos with their roles, the instructions for the AI, and three hooks. Run before the first feature; that is enough until the reminder says that it has to run again."
 disable-model-invocation: true
 ---
 
@@ -14,7 +14,7 @@ Prepare the workspace the pipeline's steps assume:
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write. Everything the PM reads follows [refer-by-name](../../references/refer-by-name.md).
 
-Two questions; everything else has a default. Feature folders and the docs tree are not created here, but by the step that first needs them. An old format of the workspace is not migrated.
+Two questions; everything else has a default, except the choice about auto mode at the end. Feature folders and the docs tree are not created here, but by the step that first needs them. An old format of the workspace is not migrated.
 
 `<plugin>` below is the folder of this plugin.
 
@@ -51,11 +51,15 @@ Summarise what's present and what's missing, in a few lines. Then ask the two qu
 
 Show the PM a draft of:
 
-- `pipeline.yaml`, from [the template](./templates/pipeline.yaml). Entries that are there and you do not know stay as they are; bring those you know to the template's format. Leave out an old `plugin-version`, and what is empty
+- `pipeline.yaml`, from [the template](./templates/pipeline.yaml). Entries that are there and you do not know stay as they are; bring those you know to the template's format. Leave out an old `plugin-version`, and what is empty. Scripts write the sections `auto-mode:` and `setup:`: keep those that are there exactly as they are, and leave out the template's commented lines for them
 - The block, from [the template](./templates/agent-skills-block.md)
   - **Commands:** read them from the usual places of each code-writing repo, for example `package.json`, a Makefile or the README. When you find none, leave the section out
   - **Boundaries:** the PM can change them, and add those of this workspace only
 - The files of the `check` above, with the repos to clone
+- In words, what the PM would not see from the files' names:
+  - The rules that the settings get: no force push, no hard reset, no access to `.env` and `.env.local` at the top of the workspace. They work without the hooks
+  - The boundary on links: opening one is asked first, reading a cloned external source is not
+  - An old `plugin-version` that goes
 - For each file marked "changed by the PM" or "not from setup": both versions, or their difference. The PM chooses which one stays
 
 Let them edit before writing. When the PM does not agree, change the draft or stop; nothing is written.
@@ -66,8 +70,13 @@ Let them edit before writing. When the PM does not agree, change the draft or st
 2. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs write .`; add `--replace <file> …` for each file the PM chose to replace
 3. Write the block to a temporary file and run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the PM chose to replace a changed block. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
 4. Clone each repo that is missing: `git clone <url> repos/<name>`. When one cannot be cloned, name it with the cause and go on with the rest; it stays in `pipeline.yaml`
+5. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs checksums .`. It saves in `pipeline.yaml` what was written, for the reminder; also when the PM kept a version of their own
 
-### 5. Done
+### 5. Offer the entries for auto mode
+
+Follow [the choice about auto mode](./auto-mode.md). A no, or a PM who stops here, breaks nothing; go on with "Done".
+
+### 6. Done
 
 Tell the PM in a few lines what was written, and what is missing:
 
@@ -83,13 +92,14 @@ Then name one next step and stop:
 
 Setup belongs to no feature, so it writes no progress line. Do not commit; the PM commits.
 
-Running it again is safe: it brings its own files up to date, for example after a new plugin version, and keeps what the PM changed.
+Once is enough until the reminder at the start of a session says that `/setup` has to run again. Running it again is always safe: it brings its own files up to date and keeps what the PM changed.
 
 ## Red Flags
 
 - Writing before the PM agreed to the draft
 - Replacing a file or a block the PM changed without asking
 - A repo listed anywhere but in `pipeline.yaml`
+- Writing the PM's user settings
 - Naming more than one next step
 
 ## Verification
@@ -97,4 +107,5 @@ Running it again is safe: it brings its own files up to date, for example after 
 - [ ] The PM agreed to the draft before anything was written
 - [ ] `pipeline.yaml` marks one code-writing repo as docs home, or none and the PM was told
 - [ ] The files of the script are "unchanged" when `check` runs again, apart from those the PM kept
+- [ ] `pipeline.yaml` holds the checksums, and the choice about auto mode when the PM made one
 - [ ] One next step was named, and the turn ended

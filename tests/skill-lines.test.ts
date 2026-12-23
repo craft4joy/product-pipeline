@@ -157,6 +157,23 @@ describe("setup", () => {
     assert.ok(text.includes("Leave out an old `plugin-version`"))
   })
 
+  test("setup keeps the sections of pipeline.yaml that scripts write", () => {
+    assert.ok(text.includes("Scripts write the sections `auto-mode:` and `setup:`: keep those that are there exactly as they are"))
+  })
+
+  test("the draft names the backstop rules, the boundary on links and a removed plugin version", () => {
+    const draft = text.slice(text.indexOf("### 3. Show the draft"), text.indexOf("### 4. Write"))
+
+    for (const words of ["no force push, no hard reset, no access to `.env` and `.env.local`", "The boundary on links", "An old `plugin-version` that goes"]) {
+      assert.ok(draft.includes(words), words)
+    }
+  })
+
+  test("setup runs again when the reminder says so, not after each plugin version", () => {
+    assert.match(frontmatter(text).description, /until the reminder says that it has to run again/)
+    assert.doesNotMatch(text, /once per workspace|after a new plugin version/i)
+  })
+
   test("the boundaries ask before a push and do not forbid commits", () => {
     const block = template("agent-skills-block.md")
 
