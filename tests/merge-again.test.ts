@@ -1,0 +1,241 @@
+import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { beforeEach, describe, test } from "node:test"
+import { parseChange } from "../scripts/change.ts"
+import { mergeChange } from "../scripts/merge-change.ts"
+import { readRecord, withoutFeature } from "../scripts/merge-record.ts"
+import { type Behaviour, readTree } from "../scripts/tree.ts"
+
+const FIXTURES = join(import.meta.dirname, "fixtures")
+const SAMPLE = join(FIXTURES, "tree", "docs", "behaviour")
+const TEXT = readFileSync(join(FIXTURES, "feature", "change.md"), "utf8")
+const CHANGE = parseChange(TEXT)
+const SPEC_3 = "The rendered spec lists the directions considered and rejected, each with why."
+const SPEC_1 = "The spec is generated from the feature folder alone, never from the chat, also in a new session."
+
+let dir: string
+let feature: string
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "pp-tree-"))
+  cpSync(SAMPLE, dir, { recursive: true })
+  feature = mkdtempSync(join(tmpdir(), "pp-feature-"))
+  cpSync(join(FIXTURES, "feature"), feature, { recursive: true })
+})
+
+function snapshot(folder: string): Record<string, string> {
+  return Object.fromEntries(readdirSync(folder).sort().map((name) => [name, readFileSync(join(folder, name), "utf8")]))
+}
+
+/** The fixture's change with one text replaced. */
+function changed(from: string | RegExp, to: string) {
+  const text = TEXT.replace(from, to)
+  assert.notEqual(text, TEXT)
+  return parseChange(text)
+}
+
+/** Changes a document as another feature or the knowledge scan would. */
+function edit(file: string, from: string, to: string): void {
+  const text = readFileSync(join(dir, file), "utf8")
+  assert.ok(text.includes(from), `${file} holds '${from}'`)
+  writeFileSync(join(dir, file), text.replace(from, to))
+}
+
+const behaviour = (id: string): Behaviour | undefined => readTree(dir).flatMap((doc) => doc.behaviours).find((b) => b.id === id)
+const idsOf = (code: string) => readTree(dir).find((doc) => doc.code === code)?.behaviours.map((b) => b.id)
+const otherFeature = (text: string) => mergeChange(parseChange(`# Change: other\n\n${text}`), dir)
+
+describe("merge a feature's change again", () => {
+  test("a second merge without a change in between changes no file", () => {
+    mergeChange(CHANGE, dir, feature)
+    const before = snapshot(dir)
+    const record = snapshot(feature)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(snapshot(dir), before)
+    assert.deepEqual(snapshot(feature), record)
+  })
+
+  test("a changed text replaces the one merged before", () => {
+    mergeChange(CHANGE, dir, feature)
+
+    mergeChange(changed(/The rendered spec lists[\s\S]*?chosen\./, "New text."), dir, feature)
+
+    assert.deepEqual(behaviour("SPEC-3")?.body, ["New text."])
+    assert.deepEqual(idsOf("SPEC"), ["SPEC-1", "SPEC-2", "SPEC-3"])
+  })
+
+  test("a behaviour added and dropped again is gone, not retired, and an empty new document is deleted", () => {
+    mergeChange(CHANGE, dir, feature)
+
+    mergeChange(changed(/### REV-1[\s\S]*?(?=## MODIFIED)/, ""), dir, feature)
+
+    assert.equal(existsSync(join(dir, "ai-review.md")), false)
+    assert.doesNotMatch(Object.values(snapshot(dir)).join("\n"), /REV-1/)
+  })
+
+  test("a modification that was dropped gives the text before back", () => {
+    mergeChange(CHANGE, dir, feature)
+    const before = readTree(SAMPLE).flatMap((doc) => doc.behaviours).find((b) => b.id === "SPEC-1")
+
+    mergeChange(changed(/## MODIFIED[\s\S]*?(?=## REMOVED)/, ""), dir, feature)
+
+    assert.deepEqual(behaviour("SPEC-1"), before)
+    assert.deepEqual(idsOf("SPEC"), ["SPEC-1", "SPEC-2", "SPEC-3"])
+  })
+
+  test("a removal that was dropped comes back at its old place and is no longer retired", () => {
+    mergeChange(CHANGE, dir, feature)
+    otherFeature("## ADDED\n\n### FOLD-3 Another\nText.\n")
+
+    mergeChange(changed(/## REMOVED[\s\S]*$/, ""), dir, feature)
+
+    assert.deepEqual(idsOf("FOLD"), ["FOLD-1", "FOLD-2", "FOLD-3"])
+    assert.deepEqual(readTree(dir).find((doc) => doc.code === "FOLD")?.retired, [])
+  })
+
+  test("a rule followed since the first merge stays, unless the change removes it", () => {
+    mergeChange(CHANGE, dir, feature)
+    edit("spec-generation.md", "Added value: devs see why the direction was chosen.", "Added value: devs see why the direction was chosen.\nFollows: Folder first")
+    const followed = snapshot(dir)
+
+    mergeChange(CHANGE, dir, feature)
+    assert.deepEqual(snapshot(dir), followed)
+    mergeChange(CHANGE, dir, feature)
+    assert.deepEqual(snapshot(dir), followed)
+
+    mergeChange(changed(SPEC_3, "New text."), dir, feature)
+    assert.equal(behaviour("SPEC-3")?.body[0], "New text.")
+    assert.equal(behaviour("SPEC-3")?.body.at(-1), "Follows: Folder first")
+
+    mergeChange(changed(SPEC_3, "New text.\nRemoves: Follows: Folder first"), dir, feature)
+    assert.doesNotMatch(behaviour("SPEC-3")!.body.join("\n"), /Follows/)
+  })
+
+  test("a rule followed since the first merge stays when the modification is dropped, before the exceptions", () => {
+    edit("spec-generation.md", "Added value: a new session can pick up any feature.", "Exception: not for drafts")
+    const change = changed("only in the chat.\n", "only in the chat.\nException: not for drafts\n")
+    mergeChange(change, dir, feature)
+    edit("spec-generation.md", "Exception: not for drafts", "Follows: Folder first\nException: not for drafts")
+
+    mergeChange(changed(/## MODIFIED[\s\S]*?(?=## REMOVED)/, ""), dir, feature)
+
+    assert.deepEqual(behaviour("SPEC-1")?.body, [
+      "The spec is generated from the feature folder alone, never from the chat.",
+      "Reason: the broad picture got lost when it lived only in the chat.",
+      "Follows: Folder first",
+      "Exception: not for drafts",
+    ])
+  })
+
+  test("a rule the change itself named and names no longer is gone", () => {
+    mergeChange(changed(SPEC_3, `${SPEC_3}\nFollows: Folder first`), dir, feature)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.doesNotMatch(behaviour("SPEC-3")!.body.join("\n"), /Follows/)
+  })
+
+  test("a behaviour of another feature merged in between stays", () => {
+    mergeChange(CHANGE, dir, feature)
+    otherFeature("## ADDED\n\n### SPEC-4 Another\nText.\n")
+    const before = snapshot(dir)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(behaviour("SPEC-4")?.body, ["Text."])
+    assert.deepEqual(snapshot(dir), before)
+  })
+
+  test("removals of another feature in the same documents change no order", () => {
+    mergeChange(CHANGE, dir, feature)
+    otherFeature("## ADDED\n\n### SPEC-4 Another\nText.\n\n## REMOVED\n\n### SPEC-2 Never edited by hand\n\n### FOLD-1 One folder per feature\n")
+    const before = snapshot(dir)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(snapshot(dir), before)
+  })
+
+  test("a text another feature changed since stays when this feature's item is unchanged", () => {
+    mergeChange(CHANGE, dir, feature)
+    edit("spec-generation.md", SPEC_1, "Text of another feature.")
+    const before = snapshot(dir)
+    const record = snapshot(feature)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(snapshot(dir), before)
+    assert.deepEqual(snapshot(feature), record)
+  })
+
+  test("a behaviour of this feature that another feature removed since stays removed", () => {
+    mergeChange(CHANGE, dir, feature)
+    otherFeature("## REMOVED\n\n### SPEC-3 Rejected alternatives in the spec\n")
+    const before = snapshot(dir)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(snapshot(dir), before)
+  })
+
+  test("a tree without the feature gets the change, also with a record", () => {
+    mergeChange(CHANGE, dir, feature)
+    const merged = snapshot(dir)
+    dir = mkdtempSync(join(tmpdir(), "pp-tree-"))
+    cpSync(SAMPLE, dir, { recursive: true })
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(snapshot(dir), merged)
+  })
+
+  test("of two behaviours with the same ID only this feature's one is replaced", () => {
+    mergeChange(CHANGE, dir, feature)
+    edit("spec-generation.md", "### SPEC-3 Rejected", "### SPEC-3 Another\nText.\n\n### SPEC-3 Rejected")
+
+    mergeChange(changed("### SPEC-3", "### SPEC-4"), dir, feature)
+
+    const names = readTree(dir).find((doc) => doc.code === "SPEC")?.behaviours.map((b) => `${b.id} ${b.name}`)
+    assert.deepEqual(names?.slice(2), ["SPEC-3 Another", "SPEC-4 Rejected alternatives in the spec"])
+  })
+
+  test("a change that does not fit leaves the tree and the record as they were", () => {
+    mergeChange(CHANGE, dir, feature)
+    const before = snapshot(dir)
+    const record = snapshot(feature)
+
+    assert.throws(() => mergeChange(changed("### SPEC-1", "### SPEC-9"), dir, feature), /SPEC-9/)
+
+    assert.deepEqual(snapshot(dir), before)
+    assert.deepEqual(snapshot(feature), record)
+  })
+
+  test("the commands merge twice, and check-change accepts a tree that already holds this feature's change", () => {
+    const run = (script: string) => spawnSync(process.execPath, [join(import.meta.dirname, "..", "scripts", script), feature, dir], { encoding: "utf8" })
+    assert.equal(run("merge-change.ts").status, 0)
+    assert.ok(existsSync(join(feature, "merge-record.json")))
+    const before = snapshot(dir)
+
+    const check = run("check-change.ts")
+    assert.equal(check.status, 0, check.stdout + check.stderr)
+    assert.equal(run("merge-change.ts").status, 0)
+    assert.deepEqual(snapshot(dir), before)
+  })
+
+  test("withoutFeature gives the tree before the merge back", () => {
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(withoutFeature(readTree(dir), readRecord(feature)), readTree(SAMPLE))
+  })
+
+  test("withoutFeature leaves a tree without the change as it is", () => {
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(withoutFeature(readTree(SAMPLE), readRecord(feature)), readTree(SAMPLE))
+  })
+})

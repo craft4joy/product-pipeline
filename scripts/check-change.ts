@@ -1,8 +1,9 @@
 // Usage: node scripts/check-change.ts <feature folder> <docs tree folder>
-// Checks change.md against the docs tree and spec.md for the sections of spec R6; prints each problem, exits 1 on any.
+// Checks change.md against the docs tree without this feature's own change, and spec.md for the sections of spec R6; prints each problem, exits 1 on any.
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { changeProblems, missingSpecSections, parseChange } from "./change.ts"
+import { readRecord, withoutFeature } from "./merge-record.ts"
 import { readTree } from "./tree.ts"
 
 const [feature, tree] = process.argv.slice(2)
@@ -12,7 +13,7 @@ if (!feature || !tree) {
 }
 const problems = [
   ...(existsSync(join(feature, "change.md"))
-    ? changeProblems(parseChange(readFileSync(join(feature, "change.md"), "utf8")), existsSync(tree) ? readTree(tree) : [])
+    ? changeProblems(parseChange(readFileSync(join(feature, "change.md"), "utf8")), existsSync(tree) ? withoutFeature(readTree(tree), readRecord(feature)) : [])
     : ["change.md: missing"]),
   ...(existsSync(join(feature, "spec.md"))
     ? missingSpecSections(readFileSync(join(feature, "spec.md"), "utf8")).map((section) => `spec.md: missing section '${section}'`)

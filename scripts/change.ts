@@ -44,7 +44,7 @@ export function parseChange(text: string): Change {
 }
 
 /** The rules a behaviour follows, one per line, and its exceptions. */
-function ruleLines(body: string[]): string[] {
+export function ruleLines(body: string[]): string[] {
   return body.flatMap((line) => {
     const follows = line.match(/^Follows: (.+)$/)
     if (follows) return follows[1].split(",").map((rule) => `Follows: ${rule.trim()}`)
