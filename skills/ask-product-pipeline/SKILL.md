@@ -1,6 +1,6 @@
 ---
 name: ask-product-pipeline
-description: Says where a feature stands and what comes next, lists all open features, or names the skill that fits a situation. Reads only the progress files, the `Round` lines of the wanted changes and whether the workspace is set up; writes nothing.
+description: Says where a feature stands and what comes next, lists all open features, or names the skill that fits a situation. Reads only the progress files, the `Round` lines of the wanted changes and whether the workspace is set up and up to date; writes nothing.
 disable-model-invocation: true
 argument-hint: "[feature ID, for example F-14]"
 ---
@@ -11,7 +11,11 @@ You only read; you write no file. Everything the PM reads follows [refer-by-name
 
 ## First: is the workspace set up?
 
-Check only whether the file is there: with no `pipeline.yaml` in the workspace, `/setup` is the next step, whatever the PM asks.
+`<plugin>` below is the folder of this plugin.
+
+- Check only whether the file is there: with no `pipeline.yaml` in the workspace, `/setup` is the next step, whatever the PM asks
+- With the file there, run `node <plugin>/hooks/setup-reminder.mjs --check .`
+- When it prints a line, name `/setup` in addition to the next step, and say why in the line's words
 
 ## Where a feature stands
 
@@ -44,7 +48,7 @@ For each folder under `features/open/`: ID, name, phase, state, next step; one l
 
 When the PM describes a situation instead of naming a feature, name the skill and why:
 
-- The workspace is not set up yet, or a new plugin version is installed: `/setup`
+- The workspace is not set up yet, or the check above prints a line: `/setup`
 - A new feature, still vague: `/interview-me`, then `/idea-refine`; or `/brainstorming` for one conversation that ends in a design doc
 - A one-pager or design doc is ready: `/spec-driven-development` for the capability map
 - The next module: `/spec-driven-development`

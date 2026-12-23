@@ -198,7 +198,7 @@ describe("the other steps know setup", () => {
 
   test("ask-product-pipeline names setup when there is no pipeline.yaml", () => {
     assert.match(skill("ask-product-pipeline"), /no `pipeline\.yaml`[^\n]*`\/setup`/)
-    assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet[^\n]*`\/setup`/m)
+    assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet, or the check above prints a line: `\/setup`$/m)
   })
 })
 
