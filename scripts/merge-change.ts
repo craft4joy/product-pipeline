@@ -3,7 +3,7 @@
 // A merge record in the feature folder lets the next merge undo this one first, so nothing is merged twice or left over.
 import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { type Change, changeProblems, codeOf, fileSlug, type Item, newCapabilities, parseChange } from "./change.ts"
+import { type Change, changeProblems, codeOf, fileSlug, type Item, newCapabilities, parseChange, ruleLines } from "./change.ts"
 import { findMerged, followsLines, type MergeRecord, newHead, planMerge, readRecord, RECORD_FILE, sameText, type Touched } from "./merge-record.ts"
 import { followRules } from "./rule-lists.ts"
 import { type Behaviour, type Doc, readTree, renderDoc } from "./tree.ts"
@@ -104,7 +104,7 @@ function keepFollowedRules(change: Change, docs: Doc[], tree: Doc[], earlier: To
     if (!found || !behaviour || !(item || entry.before)) continue
     const inTree = found.doc.behaviours[found.index]
     const known = [...followsLines(entry.merged!), ...followsLines(behaviour), ...(item?.removes ?? [])]
-    const since = followsLines(inTree).filter((line) => !known.includes(line))
+    const since = followedSince(inTree, known)
     const lastFollows = behaviour.body.findLastIndex((line) => line.startsWith("Follows: "))
     const firstException = behaviour.body.findIndex((line) => line.startsWith("Exception: "))
     const at = lastFollows >= 0 ? lastFollows + 1 : firstException >= 0 ? firstException : behaviour.body.length
@@ -113,6 +113,15 @@ function keepFollowedRules(change: Change, docs: Doc[], tree: Doc[], earlier: To
     const same = sameText(inTree, { ...behaviour, body }) && followsLines(inTree).length === followsLines({ ...behaviour, body }).length
     behaviour.body = same ? inTree.body : body
   }
+}
+
+/** The `Follows:` lines of the tree without the known rules. What is left of one line stays one line: a rule's name may hold a comma. */
+function followedSince(inTree: Behaviour, known: string[]): string[] {
+  return inTree.body.flatMap((line) => {
+    if (!line.startsWith("Follows: ")) return []
+    const names = ruleLines([line]).filter((part) => !known.includes(part)).map((part) => part.slice("Follows: ".length))
+    return names.length > 0 ? [`Follows: ${names.join(", ")}`] : []
+  })
 }
 
 if (import.meta.main) {

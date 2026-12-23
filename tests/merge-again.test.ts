@@ -117,6 +117,20 @@ describe("merge a feature's change again", () => {
     assert.doesNotMatch(behaviour("SPEC-3")!.body.join("\n"), /Follows/)
   })
 
+  for (const line of ["Follows: Taken over, unless a change adds value", "Follows: Folder first, Taken over, unless a change adds value"])
+    test(`'${line}', added after the first merge, stays one unchanged line`, () => {
+      mergeChange(CHANGE, dir, feature)
+      edit("spec-generation.md", "Added value: devs see why the direction was chosen.", `Added value: devs see why the direction was chosen.\n${line}`)
+      const newText = changed(SPEC_3, "New text.")
+
+      mergeChange(newText, dir, feature)
+      assert.deepEqual(behaviour("SPEC-3")?.body.filter((other) => other.startsWith("Follows: ")), [line])
+
+      const before = [snapshot(dir), snapshot(feature)]
+      mergeChange(newText, dir, feature)
+      assert.deepEqual([snapshot(dir), snapshot(feature)], before)
+    })
+
   test("a rule followed since the first merge stays when the modification is dropped, before the exceptions", () => {
     edit("spec-generation.md", "Added value: a new session can pick up any feature.", "Exception: not for drafts")
     const change = changed("only in the chat.\n", "only in the chat.\nException: not for drafts\n")

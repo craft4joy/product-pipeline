@@ -144,6 +144,17 @@ describe("the lists of the rules follow the docs tree", () => {
     assert.equal(rule("taken-over.md"), listed.replace("Generate from the folder (SPEC-2)", "Never edited by hand (SPEC-2)"))
   })
 
+  test("a line that names two rules keeps the behaviour in the list of the one with a comma", () => {
+    const name = "Taken over, unless a change adds value"
+    const listed = RULE.replace("The folder is the source", name)
+    writeFileSync(join(rules, "taken-over.md"), listed)
+
+    merge(`## MODIFIED\n\n${SPEC_1}${FOLLOWS}, ${name}\n`)
+
+    assert.equal(rule("taken-over.md"), listed)
+    assert.equal(rule(), RULE)
+  })
+
   test("a line of a dropped item settles, also when its behaviour never named the rule", () => {
     writeFileSync(join(rules, RULE_FILE), RULE.replace("(FOLD-1)", "(SPEC-2)"))
     merge("## REMOVED\n\n### SPEC-2 Never edited by hand\n")
