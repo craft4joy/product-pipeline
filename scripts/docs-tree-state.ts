@@ -1,0 +1,105 @@
+// Usage: node scripts/docs-tree-state.ts <feature folder> <repo folder> <ref> [--history]
+// Prints `written` or `not written`: does the docs tree of the ref hold the feature's change as it is now (spec TREE-20)?
+// With --history, for a base branch, an earlier state of its first-parent history counts too.
+// Then one `double:` line per behaviour ID that stands twice at the ref's tip (spec TREE-24). Reads with git, writes nothing.
+import { execFileSync } from "node:child_process"
+import { readFileSync } from "node:fs"
+import { basename, join } from "node:path"
+import { type Change, parseChange } from "./change.ts"
+import { followsLines, type MergeRecord, readRecord, sameText, type Touched } from "./merge-record.ts"
+import { type Behaviour, type Doc, parseTree } from "./tree.ts"
+
+const TREE_DIR = "docs/behaviour"
+
+/**
+ * Whether the tree holds the change: added and modified behaviours with their text, removed ones gone, and nothing left
+ * of what the last merge wrote and the change no longer has. With two behaviours of the same ID, one that fits is enough.
+ */
+export function holdsChange(change: Change, tree: Doc[], record?: MergeRecord): boolean {
+  if (tree.length === 0) return false
+  const behavioursOf = (id: string) => tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
+  const retired = (id: string) => tree.some((doc) => doc.retired.includes(id))
+  const items = [...change.added, ...change.modified]
+  const written = items.every((item) => behavioursOf(item.id).some((b) => sameText(b, item) && lacks(b, item.removes)))
+  // A second behaviour with a removed ID stays; the retired list then shows the removal
+  const gone = change.removed.every(({ id }) => behavioursOf(id).length === 0 || retired(id))
+  const named = new Set([...items, ...change.removed].map((item) => item.id))
+  const leftOver = (record?.touched ?? []).some((entry) => {
+    const { id, merged } = entry
+    if (!merged) return !named.has(id) && behavioursOf(id).length === 0 && retired(id)
+    // The change still has the behaviour: only a rule it followed in the last version can be left
+    if (named.has(id)) {
+      const item = items.find((other) => other.id === id)
+      if (!item) return false
+      const dropped = withoutLines(followsLines(merged), [...followsLines(item), ...(entry.before ? followsLines(entry.before) : [])])
+      return !behavioursOf(id).some((b) => sameText(b, item) && lacks(b, [...item.removes, ...dropped]))
+    }
+    return behavioursOf(id).some((b) => sameText(b, merged) && !isBefore(b, entry))
+  })
+  return written && gone && !leftOver
+}
+
+/** Whether the behaviour follows none of these rules. */
+function lacks(behaviour: Behaviour, lines: string[]): boolean {
+  const followed = followsLines(behaviour)
+  return lines.every((line) => !followed.includes(line))
+}
+
+function withoutLines(lines: string[], others: string[]): string[] {
+  return lines.filter((line) => !others.includes(line))
+}
+
+/** The behaviour is back to the text before the merge: it has that text and none of the rules the merge added. */
+function isBefore(behaviour: Behaviour, { before, merged }: Touched): boolean {
+  if (!before || !sameText(behaviour, before)) return false
+  return lacks(behaviour, withoutLines(followsLines(merged!), followsLines(before)))
+}
+
+/** Each behaviour ID that stands more than once in the tree, with the name and document of each. */
+export function doubleIds(tree: Doc[]): string[] {
+  const places = new Map<string, string[]>()
+  for (const { file, behaviours } of tree)
+    for (const { id, name } of behaviours) places.set(id, [...(places.get(id) ?? []), `"${name}" in ${file}`])
+  return [...places].filter(([, found]) => found.length > 1).map(([id, found]) => `${id}: ${found.join(" and ")}`)
+}
+
+function git(repo: string, ...args: string[]): string {
+  return execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: "pipe", maxBuffer: 64 * 1024 * 1024 })
+}
+
+/** The docs tree as a commit holds it; empty without one. Nothing is checked out. */
+function treeAt(repo: string, commit: string): Doc[] {
+  const paths = git(repo, "ls-tree", "-z", "--name-only", commit, `${TREE_DIR}/`).split("\0").filter((path) => path.endsWith(".md"))
+  return parseTree(Object.fromEntries(paths.map((path) => [basename(path), git(repo, "show", `${commit}:${path}`)])))
+}
+
+function docsTreeState(feature: string, repo: string, ref: string, history: boolean): { written: boolean; doubles: string[] } {
+  const change = parseChange(readFileSync(join(feature, "change.md"), "utf8"))
+  const record = readRecord(feature)
+  const tip = git(repo, "rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`).trim()
+  const tipTree = treeAt(repo, tip)
+  let written = holdsChange(change, tipTree, record)
+  if (!written && history) {
+    // First parents only: a state that a merged branch passed through never was the base branch's
+    const commits = git(repo, "log", "--first-parent", "--format=%H", tip, "--", TREE_DIR).split("\n").filter(Boolean)
+    written = commits.some((commit) => holdsChange(change, treeAt(repo, commit), record))
+  }
+  return { written, doubles: doubleIds(tipTree) }
+}
+
+if (import.meta.main) {
+  const args = process.argv.slice(2)
+  const [feature, repo, ref, flag] = args
+  if (args.length < 3 || args.length > 4 || (flag !== undefined && flag !== "--history")) {
+    console.error("Usage: node scripts/docs-tree-state.ts <feature folder> <repo folder> <ref> [--history]")
+    process.exit(2)
+  }
+  try {
+    const { written, doubles } = docsTreeState(feature, repo, ref, flag === "--history")
+    console.log(written ? "written" : "not written")
+    for (const double of doubles) console.log(`double: ${double}`)
+  } catch (error) {
+    console.error((error as Error).message)
+    process.exit(2)
+  }
+}

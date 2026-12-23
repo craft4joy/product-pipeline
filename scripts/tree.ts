@@ -40,9 +40,15 @@ export function renderDoc(doc: Doc): string {
   return parts.join("\n\n") + "\n"
 }
 
-export function readTree(dir: string): Doc[] {
-  return readdirSync(dir)
+/** The documents of a docs tree, from the text of each file by name. */
+export function parseTree(files: Record<string, string>): Doc[] {
+  return Object.keys(files)
     .filter((name) => name.endsWith(".md"))
     .sort()
-    .map((name) => parseDoc(name, readFileSync(join(dir, name), "utf8")))
+    .map((name) => parseDoc(name, files[name]))
+}
+
+export function readTree(dir: string): Doc[] {
+  const names = readdirSync(dir).filter((name) => name.endsWith(".md"))
+  return parseTree(Object.fromEntries(names.map((name) => [name, readFileSync(join(dir, name), "utf8")])))
 }

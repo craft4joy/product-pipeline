@@ -1,0 +1,223 @@
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { beforeEach, describe, test } from "node:test"
+import { parseChange } from "../scripts/change.ts"
+import { mergeChange } from "../scripts/merge-change.ts"
+
+const FIXTURES = join(import.meta.dirname, "fixtures")
+const SAMPLE = join(FIXTURES, "tree", "docs", "behaviour")
+const SCRIPT = join(import.meta.dirname, "..", "scripts", "docs-tree-state.ts")
+const TEXT = readFileSync(join(FIXTURES, "feature", "change.md"), "utf8")
+
+let repo: string
+let tree: string
+let feature: string
+
+const git = (...args: string[]): string => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" })
+
+function commit(message: string): void {
+  git("add", "-A")
+  git("commit", "-q", "--allow-empty", "-m", message)
+}
+
+beforeEach(() => {
+  repo = mkdtempSync(join(tmpdir(), "pp-repo-"))
+  tree = join(repo, "docs", "behaviour")
+  feature = mkdtempSync(join(tmpdir(), "pp-feature-"))
+  git("init", "-q", "-b", "main")
+  for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", ".git/hooks"]])
+    git("config", key, value)
+  cpSync(SAMPLE, tree, { recursive: true })
+  write(TEXT)
+  commit("start")
+})
+
+/** Saves the feature's change.md. */
+const write = (text: string): void => writeFileSync(join(feature, "change.md"), text)
+
+/** Merges the feature's change into the docs tree of the working copy, as the check does. */
+const merge = () => mergeChange(parseChange(readFileSync(join(feature, "change.md"), "utf8")), tree, feature)
+
+/** The fixture's change with one text replaced. */
+function changed(from: string | RegExp, to: string, text = TEXT): string {
+  const result = text.replace(from, to)
+  assert.notEqual(result, text)
+  return result
+}
+
+/** Changes a document as another feature would. */
+function edit(file: string, from: string, to: string): void {
+  writeFileSync(join(tree, file), changed(from, to, readFileSync(join(tree, file), "utf8")))
+}
+
+const run = (...args: string[]) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: "utf8" })
+
+/** The command's output for a ref; it succeeds for both answers. */
+function state(ref = "main", ...flags: string[]): string {
+  const { status, stdout, stderr } = run(feature, repo, ref, ...flags)
+  assert.equal(status, 0, stderr)
+  return stdout
+}
+
+const WRITTEN = "written\n"
+const NOT_WRITTEN = "not written\n"
+
+describe("is the docs tree written", () => {
+  test("a branch whose tip holds the change is written", () => {
+    git("switch", "-q", "-c", "feature")
+    merge()
+    commit("docs tree")
+    git("switch", "-q", "main")
+
+    assert.equal(state("feature"), WRITTEN)
+    assert.equal(state("main"), NOT_WRITTEN)
+  })
+
+  test("a branch that holds the version before the last round is not written", () => {
+    merge()
+    commit("docs tree")
+
+    write(changed("each with why.", "each with its reason."))
+
+    assert.equal(state(), NOT_WRITTEN)
+  })
+
+  test("a behaviour left over from the version before makes it not written", () => {
+    merge()
+    commit("docs tree")
+
+    write(changed(/### REV-1[\s\S]*?(?=## MODIFIED)/, ""))
+
+    assert.equal(state(), NOT_WRITTEN)
+    merge()
+    commit("docs tree again")
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("a modification that the last round dropped makes it not written", () => {
+    merge()
+    commit("docs tree")
+
+    write(changed(/## MODIFIED[\s\S]*?(?=## REMOVED)/, ""))
+
+    assert.equal(state(), NOT_WRITTEN)
+    merge()
+    commit("docs tree again")
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("a removal that the last round dropped makes it not written", () => {
+    merge()
+    commit("docs tree")
+
+    write(changed(/## REMOVED[\s\S]*/, ""))
+
+    assert.equal(state(), NOT_WRITTEN)
+    merge()
+    commit("docs tree again")
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("a followed rule that the change removes or drops makes it not written while the tree holds it", () => {
+    edit("spec-generation.md", "never from the chat.", "never from the chat.\nFollows: Folder first")
+    const removing = changed("never from the chat, also in a new session.", "never from the chat.\nRemoves: Follows: Folder first")
+    write(removing)
+    commit("rule followed")
+    assert.equal(state(), NOT_WRITTEN)
+    merge()
+    commit("docs tree")
+    assert.equal(state(), WRITTEN)
+
+    const added = "when it lived only in the chat."
+    write(changed(added, `${added}\nFollows: One place`, removing))
+    merge()
+    commit("docs tree with a rule")
+    assert.equal(state(), WRITTEN)
+
+    write(removing)
+    assert.equal(state(), NOT_WRITTEN)
+  })
+
+  test("a rule followed only since the merge leaves it written", () => {
+    merge()
+    edit("ai-review.md", "would matter.", "would matter.\nFollows: One place")
+    commit("docs tree")
+
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("on the base branch a change that a later feature changed again still counts as written, with --history", () => {
+    git("switch", "-q", "-c", "feature")
+    merge()
+    commit("docs tree")
+    git("switch", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "merge feature", "feature")
+    edit("spec-generation.md", "also in a new session", "also tomorrow")
+    commit("later feature")
+
+    assert.equal(state(), NOT_WRITTEN)
+    assert.equal(state("main", "--history"), WRITTEN)
+  })
+
+  test("with --history a state that only a commit inside a merged branch had does not count", () => {
+    git("switch", "-q", "-c", "feature")
+    merge()
+    commit("docs tree")
+    git("revert", "--no-edit", "HEAD")
+    git("switch", "-q", "main")
+    commit("main moves on")
+    git("merge", "-q", "--no-ff", "-m", "merge feature", "feature")
+
+    assert.equal(state("main", "--history"), NOT_WRITTEN)
+  })
+
+  test("a ref without a docs tree is not written", () => {
+    write("# Change: removal only\n\n## REMOVED\n\n### SPEC-9 Gone\n")
+    rmSync(join(repo, "docs"), { recursive: true })
+    commit("no docs tree")
+
+    assert.equal(state(), NOT_WRITTEN)
+    assert.equal(state("main", "--history"), WRITTEN)
+  })
+
+  test("two behaviours with the same ID are both named, and nothing is written to disk", () => {
+    merge()
+    writeFileSync(join(tree, "zz-other.md"), "# Other\n\nCode: SPEC\n\n### SPEC-3 A twin\nAnother text.\n\n### SPEC-2 Second twin\nText.\n")
+    commit("docs tree with twins")
+    const record = readFileSync(join(feature, "merge-record.json"), "utf8")
+
+    const output = state()
+
+    assert.equal(
+      output,
+      'written\n' +
+        'double: SPEC-2: "Never edited by hand" in spec-generation.md and "Second twin" in zz-other.md\n' +
+        'double: SPEC-3: "Rejected alternatives in the spec" in spec-generation.md and "A twin" in zz-other.md\n',
+    )
+    assert.equal(git("status", "--porcelain"), "")
+    assert.deepEqual(readdirSync(feature).sort(), ["change.md", "merge-record.json"])
+    assert.equal(readFileSync(join(feature, "merge-record.json"), "utf8"), record)
+  })
+
+  test("the double lines describe the tip, also when an older commit holds the change", () => {
+    merge()
+    commit("docs tree")
+    edit("spec-generation.md", "also in a new session", "also tomorrow")
+    writeFileSync(join(tree, "zz-other.md"), "# Other\n\nCode: SPEC\n\n### SPEC-3 A twin\nAnother text.\n")
+    commit("later feature")
+
+    assert.match(state("main", "--history"), /^written\ndouble: SPEC-3: /)
+  })
+
+  test("wrong use and an unknown ref end with exit 2", () => {
+    for (const args of [[feature, repo], [feature, repo, "main", "--histroy"], [feature, repo, "nope"], [repo, repo, "main"], [feature, feature, "main"]]) {
+      const { status, stdout, stderr } = run(...args)
+      assert.equal(status, 2, args.join(" "))
+      assert.equal(stdout, "")
+      assert.notEqual(stderr, "")
+    }
+  })
+})
