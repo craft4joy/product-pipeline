@@ -250,6 +250,53 @@ describe("is the docs tree written", () => {
     assert.equal(state("main", "--history"), NOT_WRITTEN)
   })
 
+  const ROUND_2 = {
+    "changes a text": changed("each with why.", "each with its reason."),
+    "drops an addition": changed(/### REV-1[\s\S]*?(?=## MODIFIED)/, ""),
+    "drops a modification": changed(/## MODIFIED[\s\S]*?(?=## REMOVED)/, ""),
+    "drops a removal": changed(/## REMOVED[\s\S]*/, ""),
+  }
+
+  for (const [name, round2] of Object.entries(ROUND_2))
+    test(`a tip that holds the version before an uncommitted merge is not written, when the round ${name}`, () => {
+      merge()
+      commit("docs tree")
+      write(round2)
+      merge()
+
+      assert.equal(state(), NOT_WRITTEN)
+      assert.equal(state("main", "--history"), NOT_WRITTEN)
+      commit("docs tree again")
+      assert.equal(state(), WRITTEN)
+    })
+
+  test("a tip with a rule that the last round dropped is not written after an uncommitted merge", () => {
+    write(changed("each with why.", "each with why.\nFollows: Folder first"))
+    merge()
+    commit("docs tree")
+    write(TEXT)
+    merge()
+
+    assert.equal(state(), NOT_WRITTEN)
+  })
+
+  for (const [name, text, other] of [
+    ["used the same new ID", "# Change: one addition\n\n## ADDED\n\n### SPEC-3 Ours\nOur text.\n", "## ADDED\n\n### SPEC-3 Theirs\nTheir text.\n"],
+    ["changed the only behaviour this feature modifies", MODIFY_ONLY, "## MODIFIED\n\n### SPEC-1 Generate from the folder\nTheir text.\nReason: the broad picture got lost when it lived only in the chat.\nAdded value: a new session can pick up any feature.\n"],
+  ])
+    test(`a base branch without this feature, where another feature ${name}, is not written`, () => {
+      write(text)
+      git("switch", "-q", "-c", "feature")
+      merge()
+      commit("docs tree")
+      git("switch", "-q", "main")
+      mergeChange(parseChange(`# Change: other\n\n${other}`), tree)
+      commit("another feature")
+
+      assert.equal(state(), NOT_WRITTEN)
+      assert.equal(state("main", "--history"), NOT_WRITTEN)
+    })
+
   test("two behaviours with the same ID are both named, and nothing is written to disk", () => {
     merge()
     writeFileSync(join(tree, "zz-other.md"), "# Other\n\nCode: SPEC\n\n### SPEC-3 A twin\nAnother text.\n\n### SPEC-2 Second twin\nText.\n")

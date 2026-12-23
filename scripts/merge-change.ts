@@ -4,7 +4,7 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { type Change, changeProblems, codeOf, fileSlug, type Item, newCapabilities, parseChange, ruleLines } from "./change.ts"
-import { findMerged, followsLines, type MergeRecord, newHead, planMerge, readRecord, RECORD_FILE, sameText, type Touched } from "./merge-record.ts"
+import { findMerged, followsLines, type MergeRecord, newHead, ownTexts, planMerge, readRecord, RECORD_FILE, sameText, type Touched, withHistory } from "./merge-record.ts"
 import { followRules } from "./rule-lists.ts"
 import { type Behaviour, type Doc, readTree, renderDoc } from "./tree.ts"
 
@@ -31,7 +31,11 @@ export function mergeChange(change: Change, treeDir: string, feature?: string): 
   for (const { file } of tree) if (!docs.some((doc) => doc.file === file)) rmSync(join(treeDir, file))
   for (const [file, text] of rules.files) writeFileSync(join(rulesDir, file), text)
   if (feature) {
-    const next: MergeRecord = { touched: [...kept, ...touched], ruleEdits: rules.edits }
+    const previous = new Map(earlier.map((entry) => [entry.id, entry]))
+    const written = [...kept, ...touched.map((entry) => withHistory(previous.get(entry.id), entry))]
+    const ids = new Set(written.map((entry) => entry.id))
+    const dropped = earlier.filter((entry) => !ids.has(entry.id)).map((entry) => withHistory(entry))
+    const next: MergeRecord = { touched: [...written, ...dropped], ruleEdits: rules.edits }
     writeFileSync(join(feature, RECORD_FILE), JSON.stringify(next, null, 2) + "\n")
   }
   return { skipped, replaced }
@@ -103,7 +107,7 @@ function keepFollowedRules(change: Change, docs: Doc[], tree: Doc[], earlier: To
     const behaviour = docs.flatMap((doc) => doc.behaviours).find((b) => b.id === entry.id)
     if (!found || !behaviour || !(item || entry.before)) continue
     const inTree = found.doc.behaviours[found.index]
-    const known = [...followsLines(entry.merged!), ...followsLines(behaviour), ...(item?.removes ?? [])]
+    const known = [...ownTexts(entry).flatMap(followsLines), ...followsLines(behaviour), ...(item?.removes ?? [])]
     const since = followedSince(inTree, known)
     const lastFollows = behaviour.body.findLastIndex((line) => line.startsWith("Follows: "))
     const firstException = behaviour.body.findIndex((line) => line.startsWith("Exception: "))

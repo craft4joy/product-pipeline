@@ -7,8 +7,19 @@ import type { Behaviour, Doc } from "./tree.ts"
  * One behaviour the feature's change touched: its text before the merge and the text the merge wrote.
  * `before` is missing for an added behaviour, `merged` for a removed one.
  * `index` is its place in the document: after the merge for an added behaviour, before it for the others.
+ * `earlier` holds the other texts the feature's merges wrote; a tree can still hold one of them.
+ * `dropped` marks an ID the change no longer has, `removed` one that an earlier merge removed.
  */
-export type Touched = { id: string; file: string; index: number; before?: Behaviour; merged?: Behaviour }
+export type Touched = {
+  id: string
+  file: string
+  index: number
+  before?: Behaviour
+  merged?: Behaviour
+  earlier?: Behaviour[]
+  dropped?: true
+  removed?: true
+}
 
 /** A list line taken out of a rule. */
 export type RuleEdit = { file: string; index: number; line: string }
@@ -35,13 +46,48 @@ export function sameText(inTree: Behaviour, merged: Behaviour): boolean {
   return text(inTree) === text(merged) && followsLines(merged).every((line) => followed.has(line))
 }
 
-/** Where the tree holds the text this feature merged; with two behaviours of the same ID, the one that fits. */
-export function findMerged(tree: Doc[], { id, merged }: Touched): { doc: Doc; index: number } | undefined {
-  if (!merged) return undefined
-  for (const doc of tree) {
-    const index = doc.behaviours.findIndex((b) => b.id === id && sameText(b, merged))
-    if (index >= 0) return { doc, index }
+/** The texts the feature's merges wrote for this ID, the last one first. */
+export function ownTexts({ merged, earlier = [] }: Touched): Behaviour[] {
+  return merged ? [merged, ...earlier] : earlier
+}
+
+/** Whether the last merge removed the behaviour. */
+function isRemoval({ merged, dropped }: Touched): boolean {
+  return !merged && !dropped
+}
+
+/** Whether the tree can lack the behaviour because a merge of this feature removed it. */
+export function removedByFeature(entry: Touched): boolean {
+  return Boolean(entry.before && (isRemoval(entry) || entry.removed))
+}
+
+/** The record entry after another merge: `next` is what this merge wrote, missing when the change dropped the ID. */
+export function withHistory(previous: Touched | undefined, next?: Touched): Touched {
+  const { id, file, index, before } = next ?? previous!
+  const merged = next?.merged
+  const key = (b: Behaviour) => JSON.stringify([b.name, b.body])
+  const texts = new Map((previous ? [...(previous.earlier ?? []), ...(previous.merged ? [previous.merged] : [])] : []).map((b) => [key(b), b]))
+  if (merged) texts.delete(key(merged))
+  const removed = previous && removedByFeature(previous) && !(next && !merged)
+  return {
+    id,
+    file,
+    index,
+    ...(before && { before }),
+    ...(merged && { merged }),
+    ...(texts.size > 0 && { earlier: [...texts.values()] }),
+    ...(!next && { dropped: true as const }),
+    ...(removed && { removed: true as const }),
   }
+}
+
+/** Where the tree holds a text this feature wrote; with two behaviours of the same ID, the one that fits. */
+export function findMerged(tree: Doc[], entry: Touched): { doc: Doc; index: number } | undefined {
+  for (const text of ownTexts(entry))
+    for (const doc of tree) {
+      const index = doc.behaviours.findIndex((b) => b.id === entry.id && sameText(b, text))
+      if (index >= 0) return { doc, index }
+    }
   return undefined
 }
 
@@ -64,7 +110,7 @@ export function withoutFeature(tree: Doc[], record?: MergeRecord): Doc[] {
       if (isEmptyNewDoc(doc)) docs = docs.filter((other) => other !== doc)
     }
   }
-  const removed = touched.filter((entry) => !entry.merged).sort((a, b) => a.index - b.index)
+  const removed = touched.filter(removedByFeature).sort((a, b) => a.index - b.index)
   for (const { id, index, before } of removed) {
     const doc = docs.find((other) => other.retired.includes(id))
     if (!doc || !before) continue
@@ -110,14 +156,14 @@ function unchangedItem(change: Change, { id, before, merged }: Touched): Item | 
 }
 
 /**
- * The tree holds neither the merged text nor the one before: another feature changed or removed the behaviour since.
+ * The tree holds neither a text of this feature nor the one before: another feature changed or removed the behaviour since.
  * After a removal, the tree holds another text than the one before.
  */
 function changedByOthers(tree: Doc[], entry: Touched): boolean {
   if (findMerged(tree, entry)) return false
   const { id, before, merged } = entry
   const inTree = tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
-  if (!merged) return inTree.length > 0 && !inTree.some((b) => sameText(b, before!))
-  if (inTree.length === 0) return tree.some((doc) => doc.retired.includes(id))
+  if (!merged) return inTree.length > 0 && !(before && inTree.some((b) => sameText(b, before)))
+  if (inTree.length === 0) return !removedByFeature(entry) && tree.some((doc) => doc.retired.includes(id))
   return !before || !inTree.some((b) => sameText(b, before))
 }

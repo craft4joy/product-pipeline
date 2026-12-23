@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { beforeEach, describe, test } from "node:test"
@@ -327,5 +327,58 @@ describe("merge a feature's change again", () => {
     mergeChange(CHANGE, dir, feature)
 
     assert.deepEqual(withoutFeature(readTree(SAMPLE), readRecord(feature)), readTree(SAMPLE))
+  })
+
+  const DROPS_ALL = "# Change: round 2\n\n## ADDED\n\n### SPEC-3 Rejected alternatives in the spec\nNew text.\n"
+  const ROUND_2 = {
+    "changes a text": TEXT.replace(SPEC_3, "New text.").replace(SPEC_1, "Another new text."),
+    "drops an addition, a modification and a removal": DROPS_ALL,
+    "removes what it modified, and brings back what it removed": TEXT.replace(/## MODIFIED[\s\S]*?## REMOVED\n/, "## REMOVED\n\n### SPEC-1 Generate from the folder\n").replace(/### FOLD-2[\s\S]*$/, ""),
+    "modifies what it removed": TEXT.replace(/## REMOVED[\s\S]*$/, "").replace("## MODIFIED\n", "## MODIFIED\n\n### FOLD-2 Closed after release\nKept open.\nReason: replaced by close-feature, which keeps the folder as history.\n"),
+  }
+
+  for (const [name, round2] of Object.entries(ROUND_2))
+    test(`a tree that still holds the version of an earlier round gets the current one, when the round ${name}`, () => {
+      mergeChange(CHANGE, dir, feature)
+      const first = snapshot(dir)
+      writeFileSync(join(feature, "change.md"), round2)
+      assert.equal(run("merge-change.ts").stdout, "Merged.\n")
+      const second = [snapshot(dir), snapshot(feature)]
+
+      assert.equal(run("merge-change.ts").stdout, "Merged.\n")
+      assert.deepEqual([snapshot(dir), snapshot(feature)], second)
+
+      for (const file of readdirSync(dir)) rmSync(join(dir, file))
+      for (const [file, text] of Object.entries(first)) writeFileSync(join(dir, file), text)
+      assert.equal(run("merge-change.ts").stdout, "Merged.\n")
+      assert.deepEqual([snapshot(dir), snapshot(feature)], second)
+    })
+
+  test("a rule that a later round dropped is not kept from a tree of the earlier round", () => {
+    mergeChange(changed(SPEC_3, `${SPEC_3}\nFollows: Folder first`), dir, feature)
+    const first = readFileSync(join(dir, "spec-generation.md"), "utf8")
+    mergeChange(CHANGE, dir, feature)
+    const second = snapshot(dir)
+    writeFileSync(join(dir, "spec-generation.md"), first)
+
+    mergeChange(CHANGE, dir, feature)
+
+    assert.deepEqual(snapshot(dir), second)
+  })
+
+  test("a record without earlier texts still merges again", () => {
+    mergeChange(CHANGE, dir, feature)
+    assert.doesNotMatch(readFileSync(join(feature, "merge-record.json"), "utf8"), /"earlier"/)
+
+    mergeChange(changed(SPEC_3, "New text."), dir, feature)
+
+    assert.equal(behaviour("SPEC-3")?.body[0], "New text.")
+    assert.deepEqual(readRecord(feature)?.touched.find((entry) => entry.id === "SPEC-3")?.earlier?.map((b) => b.body[0]), [SPEC_3])
+  })
+
+  test("the record holds each earlier text once", () => {
+    for (const text of ["One.", "Two.", "One.", "Two."]) mergeChange(changed(SPEC_3, text), dir, feature)
+
+    assert.deepEqual(readRecord(feature)?.touched.find((entry) => entry.id === "SPEC-3")?.earlier?.map((b) => b.body[0]), ["One."])
   })
 })

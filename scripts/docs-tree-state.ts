@@ -6,14 +6,14 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { type Change, type Item, parseChange } from "./change.ts"
-import { followsLines, type MergeRecord, planMerge, readRecord, sameText, type Touched } from "./merge-record.ts"
+import { followsLines, type MergeRecord, ownTexts, planMerge, readRecord, removedByFeature, sameText } from "./merge-record.ts"
 import { type Behaviour, type Doc, parseTree } from "./tree.ts"
 
 const TREE_DIR = "docs/behaviour"
 
 /**
  * Whether the tree holds the change, as a merge would leave it: an item the merge would keep another feature's text for
- * counts as held.
+ * counts as held, as long as another item shows that the feature is in the tree.
  */
 export function holdsChange(change: Change, tree: Doc[], record?: MergeRecord): boolean {
   return holds(change, tree, record, planMerge(change, tree, record).skipped)
@@ -28,21 +28,27 @@ function holds(change: Change, tree: Doc[], record: MergeRecord | undefined, ski
   const behavioursOf = (id: string) => tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
   const retired = (id: string) => tree.some((doc) => doc.retired.includes(id))
   const items = [...change.added, ...change.modified]
-  const written = items.every((item) => skipped.includes(item) || behavioursOf(item.id).some((b) => sameText(b, item) && lacks(b, item.removes)))
+  const fits = (item: Item) => behavioursOf(item.id).some((b) => sameText(b, item) && lacks(b, item.removes))
+  const written = items.every((item) => skipped.includes(item) || fits(item))
   // The retired list, not the absence: before a behaviour was added it was absent too. A second one with the ID stays.
   const gone = change.removed.every(({ id }) => retired(id))
+  const touched = record?.touched ?? []
+  // Another feature's text alone does not show that the feature is here: one item has to stand as this feature wrote it
+  const removedHere = ({ id }: Item) => retired(id) && touched.some((entry) => entry.id === id && !entry.merged && !entry.dropped)
+  if (skipped.length > 0 && !items.some((item) => !skipped.includes(item) && fits(item)) && !change.removed.some(removedHere)) return false
   const named = new Set([...items, ...change.removed].map((item) => item.id))
-  const leftOver = (record?.touched ?? []).some((entry) => {
-    const { id, merged } = entry
-    if (!merged) return !named.has(id) && behavioursOf(id).length === 0 && retired(id)
-    // The change still has the behaviour: only a rule it followed in the last version can be left
+  const leftOver = touched.some((entry) => {
+    const { id, before } = entry
+    // The change still has the behaviour: only a rule it followed in an earlier version can be left
     if (named.has(id)) {
       const item = items.find((other) => other.id === id)
       if (!item || skipped.includes(item)) return false
-      const dropped = withoutLines(followsLines(merged), [...followsLines(item), ...(entry.before ? followsLines(entry.before) : [])])
+      const known = [...followsLines(item), ...(before ? followsLines(before) : [])]
+      const dropped = withoutLines(ownTexts(entry).flatMap(followsLines), known)
       return !behavioursOf(id).some((b) => sameText(b, item) && lacks(b, [...item.removes, ...dropped]))
     }
-    return behavioursOf(id).some((b) => sameText(b, merged) && !isBefore(b, entry))
+    if (removedByFeature(entry) && behavioursOf(id).length === 0 && retired(id)) return true
+    return behavioursOf(id).some((b) => ownTexts(entry).some((text) => sameText(b, text) && !isBefore(b, text, before)))
   })
   return written && gone && !leftOver
 }
@@ -57,10 +63,10 @@ function withoutLines(lines: string[], others: string[]): string[] {
   return lines.filter((line) => !others.includes(line))
 }
 
-/** The behaviour is back to the text before the merge: it has that text and none of the rules the merge added. */
-function isBefore(behaviour: Behaviour, { before, merged }: Touched): boolean {
+/** The behaviour is back to the text before the merge: it has that text and none of the rules the written one added. */
+function isBefore(behaviour: Behaviour, written: Behaviour, before?: Behaviour): boolean {
   if (!before || !sameText(behaviour, before)) return false
-  return lacks(behaviour, withoutLines(followsLines(merged!), followsLines(before)))
+  return lacks(behaviour, withoutLines(followsLines(written), followsLines(before)))
 }
 
 /** Each behaviour ID that stands more than once in the tree, with the name and document of each. */
