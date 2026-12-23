@@ -48,7 +48,7 @@ Do not open any other file, and nothing in `modules/`. Do not call another revie
 Report your findings, each with the place in the spec it comes from.
 ```
 
-Nothing is written while they run. Save each report as it is in `review/<agent>.md` in the feature folder only after all three are back.
+Nothing is written while they run. Save each report as it is in `review/<agent>.md` in the feature folder only after all three are back. The files of an earlier AI review go to `review/version-<n>/` first, with the version it reviewed.
 
 ### Step 3: Sort the findings into four piles
 
@@ -74,9 +74,9 @@ A finding that an earlier review already settled has its mark in a module file: 
 - For the PM: an open question in the right module file
 - Minor: settle it yourself, write it into the right module file, and mark it as your call. A real finding that costs more to fix than to accept is an accepted trade-off: mark it with what the fix would cost and why you accept it. One that changes nothing is not a behaviour and stays out of the spec
 
-Send the PM all "for the PM" questions in one message, most important first.
+Send the PM all "for the PM" questions in one message, most important first, in Step 7.
 
-The PM only reads your calls, and acts only to veto one: the PM says so in the conversation, and the PM's decision replaces your call in the module file. Then the spec is generated again.
+The PM only reads your calls, and acts only to veto one: the PM says so in the conversation, and the PM's decision replaces your call in the module file, as "The PM's answer" says.
 
 ### Step 5: The fix loop, run once
 
@@ -94,7 +94,22 @@ Write `review/summary.md`, by name throughout:
 
 ### Step 7: Hand off
 
-Append the progress line (`spec reviewed, version <n>, <k> open questions`) and name the next step: answer the open questions in the module files and generate again, or, with no open questions, the PM's approval of the spec, then the plan step (`writing-plans`) or handing the spec to the devs. Stop your turn.
+Append the progress line (`spec reviewed, version <n>, <k> open questions`), where `<k>` counts all open questions of the module files, also those the generation found. Then send one message and stop your turn:
+
+- **With questions:** all of them, called Q1, Q2, …, each with your suggestion, then the second choices of "Choices" in [the hand-off rules](../../references/hand-off.md). The next step is the PM's answers together with a number
+- **Without questions:** the PM's approval of the spec is next, then the plan step (`writing-plans`) or handing the spec to the devs. Add in one line that the PM can name a veto or a wish instead, with 1 or 2 of the same choices
+
+## The PM's answer
+
+The PM's answers, a veto of one of your calls and a new wish take the same way, also in a new session. A bare number is always a choice, never the answer to a question; an answer to Q1 names it or says what it means.
+
+1. **Check:** Check the answers against the module files, the docs tree and the rules. Ask only where something contradicts them or is missing, before any file changes
+2. **A large new wish** gets a module session first, as `spec-driven-development` says. Once the PM agrees to the module, the number already given holds
+3. **Save:** each answer becomes a decision in its module file, and its question leaves the open questions; a veto replaces your call. What the PM rules out goes into the out-of-scope list. A question the PM does not answer stays an open question and does not hold up the run
+4. **With a number:** run the chosen steps: 1 is `spec-generate`, 2 is `spec-generate` and then this skill again
+5. **Without a number:** append `<date> answers saved, spec not generated again` and show the choices again. No step runs, and the spec is not up for approval before it was generated again
+
+An "ok" without anything else gives the approval when no question is open and nothing was saved since.
 
 ## Red Flags
 
@@ -104,6 +119,8 @@ Append the progress line (`spec reviewed, version <n>, <k> open questions`) and 
 - A finding left in no pile, or dismissed without a reason
 - A finding taken over without checking it
 - A trade-off put to the PM that you could accept yourself
+- A module file changed before the PM's answers were checked
+- An AI review started again without the PM's 2
 
 ## Verification
 

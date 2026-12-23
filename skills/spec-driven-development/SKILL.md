@@ -137,12 +137,12 @@ This lets you loop, retry, and problem-solve toward a clear goal rather than gue
 **Stop after writing the module file (CRITICAL).** Once it is saved and self-reviewed:
 
 1. Summarize it, name the new entries of the out-of-scope list, so that the PM can defer one at once, and list any Open Questions.
-2. Hand off: append the progress line. Ask in your own words whether the PM agrees, and name the module you start then; after the last module, name `spec-generate` instead.
+2. Hand off: append the progress line. Ask in your own words whether the PM agrees, and name the module you start then; after the last module, show the first choices of "Choices" in [the hand-off rules](../../references/hand-off.md) instead.
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT start the next module or `spec-generate` in this turn.
 
 Then the PM answers:
 
-- **The PM agrees:** the module is confirmed. Start the next module in this session, without a command. After the last module, do not start `spec-generate`; the PM starts it.
+- **The PM agrees:** the module is confirmed. Start the next module in this session, without a command. After the last module, start `spec-generate` only for a number: the number is also the PM's agreement to the last module, and 2 runs `spec-ai-review` after it. An agreement without a number confirms the module and starts nothing; show the choices again.
 - **The PM asks for a change:** make it in the module file, summarize, and ask again.
 
 The PM can also start the next module in a new session.
@@ -176,7 +176,7 @@ The spec is generated, never edited by hand. A change while the feature is open 
 
 - Skipping the spec because "it's obvious what to build"
 - Editing the generated spec by hand instead of the module file
-- Writing a module file and starting the next module before the PM agreed, or starting `spec-generate` yourself
+- Writing a module file and starting the next module before the PM agreed, or starting `spec-generate` without a number from the PM
 - A module session that opens with a list of what you read
 - Asking a question the docs tree or the rules already answer
 - A reason or added value the PM did not give

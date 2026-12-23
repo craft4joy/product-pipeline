@@ -53,9 +53,9 @@ describe("lines that several skills share", () => {
 describe("spec-driven-development", () => {
   const text = skill("spec-driven-development")
 
-  test("the PM's agreement starts the next module, but not the spec generation", () => {
+  test("the PM's agreement starts the next module, but not the spec generation: that takes a number", () => {
     assert.match(text, /The PM agrees:\*\* the module is confirmed\. Start the next module in this session/)
-    assert.match(text, /do not start `spec-generate`; the PM starts it/)
+    assert.match(text, /After the last module, start `spec-generate` only for a number/)
   })
 
   test("a module session opens with assumptions, not with a list of what was read", () => {
@@ -68,7 +68,7 @@ describe("spec-ai-review", () => {
   const text = skill("spec-ai-review")
 
   test("sorts into four piles, in the order in which they are tried", () => {
-    const piles = [...text.matchAll(/^\d\. \*\*(.+?):\*\*/gm)].map((match) => match[1])
+    const piles = [...text.split("### Step 3")[1].split("### Step 4")[0].matchAll(/^\d\. \*\*(.+?):\*\*/gm)].map((match) => match[1])
 
     assert.deepEqual(piles, ["Dismissed", "Answered already", "For the PM", "Minor"])
   })

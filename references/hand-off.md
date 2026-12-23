@@ -6,8 +6,41 @@ When the skill has finished its work:
 
 1. Append one line to `progress.md` in the feature folder: the date and what was finished, in the words of the list below. Create the file if it does not exist. Never rewrite earlier lines. Write no line for an approval.
 2. Name the next step in words, the same step `ask-product-pipeline` would name. If an approval of the PM is due first, name it.
-3. Stop your turn. Do not start the next skill; the PM starts it in a later turn. From one module to the next, the PM's agreement is that start: name the module, not the skill. From the plan to the build, the PM's approval of the plan is that start.
+3. Stop your turn. Do not start the next skill; the PM starts it in a later turn, by its command, by "ok", or by a number where choices are due. From one module to the next, the PM's agreement is that start: name the module, not the skill. From the plan to the build, the PM's approval of the plan is that start.
    - In a round of changes after the build, the PM's one yes is that start for all its steps: spec, tasks and build. The module sessions before the yes follow each other
+
+## Choices
+
+Where several steps can follow each other without the PM, the step that ends offers them as numbered choices, in these words.
+
+After the last module:
+
+```
+1. Generate the spec
+2. Generate the spec + AI review
+```
+
+After an AI review with questions, and whenever answers, a veto or a wish wait for a new spec:
+
+```
+1. Generate again
+2. Generate again + AI review
+```
+
+- The PM answers with a number. Run these steps one after the other in this session until you need the PM; each writes its progress line. Nothing runs that the PM did not choose
+- Name what the AI review means when you offer it: it takes longer and costs more
+- No other step offers choices for several steps. In a round of changes there are no choices. The menu at the end of a build is something else
+
+## The PM's "ok"
+
+- When only one step can follow, the PM's "ok" starts it, without a command
+- When an approval is due, "ok" gives that approval
+- It never starts `close-feature`: the release closes the feature
+- After the approved spec it starts neither the plan step nor the handing over to the devs: ask which way
+- Where choices are due it starts nothing: show them again
+- What the build asks before it starts stays as it is
+
+## Who commits
 
 Only the build and the release commit:
 
@@ -31,6 +64,7 @@ In any step the PM can note an idea by saying so, for example "note this as an i
 | `spec-driven-development`, Phase 1 | `<date> module "<name>" done`; for the last module of the map: `<date> module "<name>" done, all modules done` |
 | `spec-generate` | `<date> spec generated, version <n>` |
 | `spec-ai-review` | `<date> spec reviewed, version <n>, <k> open questions` |
+| `spec-ai-review` | `<date> answers saved, spec not generated again`, when the PM answered without a number |
 | `writing-plans` | `<date> plan written`; again once the tasks of a round of changes are in the plan |
 | `finishing-a-development-branch` | `<date> build done` |
 | `finishing-a-development-branch`, `close-feature` | `<date> merge request created` |
