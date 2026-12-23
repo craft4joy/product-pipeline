@@ -34,6 +34,7 @@ This skill is the second half of way 2 of the broad step, after `interview-me`.
 
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** the feature folder's `intent.md`, as [the session context](../../references/session-context.md) says.
+- **Ideas:** when the feature folder holds ideas (`ideas/`), read them too. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption. Weigh each hint with the other directions: it goes into the chosen direction, or is rejected with why.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **Outside recon** (other products, patterns, standards; the Analogous Inspiration lens of `frameworks.md`): suggest it when it makes sense, for example for a common or generic problem, and run it only after the PM agrees. External sources cloned into `repos/` are the exception: read them without asking.
@@ -159,7 +160,7 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 
 **The "Not Doing" list is arguably the most valuable part.** Focus is about saying no to good ideas. Make the trade-offs explicit.
 
-When the user confirms the one-pager, save it as `one-pager.md` in the feature folder. Then hand off as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name the capability map (`spec-driven-development`) as the next step, and stop your turn.
+When the user confirms the one-pager, save it as `one-pager.md` in the feature folder. The user confirms it with its "Not Doing" list; on saving, the list goes into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say, and the saved one-pager holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in its place. Then hand off as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name the capability map (`spec-driven-development`) as the next step, and stop your turn.
 
 ### Anti-patterns to Avoid
 

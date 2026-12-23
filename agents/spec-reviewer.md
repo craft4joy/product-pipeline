@@ -15,7 +15,7 @@ Do not call another reviewer or agent. If another check seems needed, say so in 
 
 ## Review Framework
 
-1. **Correctness:** the spec delivers the broad-step result's direction; nothing in it contradicts the problem, the objective or Not Doing.
+1. **Correctness:** the spec delivers the broad-step result's direction; nothing in it contradicts the problem, the objective or the spec's own "Out of scope".
 2. **Readability:** a dev who does not know the docs tree can read and build from it; every term is a glossary term or plain language.
 3. **Architecture:** each changed behaviour sits in the right capability of the docs tree; no behaviour leaks across capabilities; nothing contradicts the unchanged behaviours around it.
 4. **User perspective:** read the spec as a user of the product would meet it: what they see, what they can do, what happens when something goes wrong.

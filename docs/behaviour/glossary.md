@@ -5,7 +5,7 @@ Code: GLOS
 Keeps one vocabulary per product, so every step uses the same terms for the same things.
 
 ### GLOS-1 Read first by every step that touches the domain
-Every step that touches the domain (the broad step, the capability map and module sessions, spec generation, the AI review, the plan step, the build, the release, the onboarding) reads the product glossary first. `ask-product-pipeline` does not touch the domain and does not read it.
+Every step that touches the domain (the broad step, the capability map and module sessions, spec generation, the AI review, the plan step, the build, the release, the onboarding, the skill `ideas`) reads the product glossary first. `ask-product-pipeline` does not touch the domain and does not read it.
 Added value: specs, one-pagers and docs read consistently.
 
 ### GLOS-2 No product glossary is no blocker

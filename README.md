@@ -9,11 +9,13 @@ Since version 0.4.0 it is a rebuild on top of [agent-skills](https://github.com/
 ```mermaid
 flowchart LR
     S["/setup, again only when the reminder says so"] --> A
+    N["/ideas<br/>note, sort, pick"] -.->|a feature can start from ideas| A
     A["/interview-me → /idea-refine<br/>or /brainstorming"] --> B["/spec-driven-development<br/>capability map, then one module after the other"]
-    B --> C[/spec-generate/]
-    C --> D[/spec-ai-review/]
-    D -->|open questions, answered in the module files| C
+    B -->|1 or 2| C[/spec-generate/]
+    C -->|2, or when you start it| D[/spec-ai-review/]
+    D -->|"your answers, a veto or a wish, with 1 or 2"| C
     D --> E{you approve the spec}
+    C -->|1, after a review| E
     E --> G["the devs build it"]
     E --> H["plan: /writing-plans"]
     H -->|you approve the plan| I["build: /subagent-driven-development<br/>or /executing-plans"]
@@ -24,6 +26,7 @@ flowchart LR
     J -->|once you merged| F
 ```
 
+- `/ideas`: your idea backlog; note an idea in one sentence in any step, sort the new ones, list them as you need them
 - `/writing-plans`: the plan for building an approved spec
 - `/subagent-driven-development` or `/executing-plans`: build the plan, with a new AI for each task or with one AI for all of them
 - `/setup`: prepare a workspace, with its repos, the instructions for the AI and three guards; at the end you choose whether to add entries for auto mode. A line at the start of a session reminds you when it has to run again
@@ -31,6 +34,14 @@ flowchart LR
 - `/ask-product-pipeline`: where a feature stands, what comes next, which skill fits
 - `/wait-what`: re-pitch the last message
 - `/onboard-docs`: build the docs tree of an existing product, once
+
+## Ideas, choices and what is out of scope
+
+- **Ideas:** say "note this as an idea" in any step; you get its ID and the work goes on. `/ideas triage` suggests size, priority, product part and kind, finds duplicates and links similar ideas. Ask for any list, for example "show the bugs, sorted by size". Each idea is a file in `ideas/` of your workspace
+- **A feature from ideas:** `/interview-me i12 i14` or `/brainstorming i12` begins with the problem behind them; a solution written in an idea is only a hint. The ideas move into the feature folder
+- **Choices:** after the last module you answer with a number, "Generate the spec" or "Generate the spec + AI review", and come back when you are needed. After an AI review you give your answers and a number together, "Generate again" or "Generate again + AI review"
+- **"ok":** where only one step can follow, "ok" starts it, and it gives an approval that is due. It never starts the release
+- **Out of scope:** everything a feature leaves out stands in `out-of-scope.md` in its feature folder and in the spec. Say "defer that" to keep a point as an idea; the last message of the release lists what was not done, so you can still defer it
 
 ## Building it yourself
 
@@ -50,7 +61,7 @@ An interrupted build goes on when you start it again. In a workspace set up with
 
 ## Requirements
 
-- Node 24.2 or later: the change check, the merge in the docs tree and rules check, the hooks, the reminder to run `/setup` again (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
+- Node 24.2 or later: the change check, the merge in the docs tree and rules check, the hooks, the idea backlog, the reminder to run `/setup` again (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
 - git: cloning the repos of a workspace, and the build
 - `bubblewrap` and `socat`, on Linux and WSL2: Claude Code's sandbox, which `/setup` turns on; without them, the guards still work. macOS needs no extra tool; Windows without WSL2 has no sandbox
 - bash: the build, which does not work without it, and the visual companion; without bash, `/brainstorming` works without visuals

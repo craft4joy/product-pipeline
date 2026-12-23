@@ -5,7 +5,7 @@ Code: REV
 Reviews a generated spec by AI before the PM approves it: a self-review, three reviewers in parallel, then one fix loop; not the review by humans.
 
 ### REV-1 Self-review first
-The AI review starts with a self-review of the full spec against the module files and the broad-step result; fixes go into the module files and the spec is generated again before the reviewers read it.
+The AI review starts with a self-review of the full spec against the module files, the broad-step result and the out-of-scope list; fixes go into the module files and the spec is generated again before the reviewers read it. The reviewers read the out-of-scope list in the spec.
 
 ### REV-2 Three reviewers in parallel
 Three reviewers read the same version of the spec at the same time: the builder check (a builder who cannot ask the author, reporting only questions where a wrong guess would matter), a spec reviewer (correctness, readability, architecture, user perspective, knowledge), and a test engineer (testable acceptance criteria, behavioural edge cases).
@@ -19,7 +19,7 @@ Every finding is checked against the spec and its inputs, then put into the firs
 Reason: two of the three reviewers report findings, not only questions, and a finding can be wrong.
 
 ### REV-5 Fixed without the PM where possible
-A finding answered already becomes a correction in the right module file, with its source in words. A minor one is settled by the AI, also by accepting it as a trade-off, and is marked in the module file as the AI's call, so the next AI review does not ask about it again, even when a reviewer raises it. An accepted trade-off that changes nothing is not a behaviour. A dismissed one changes nothing, and is not discussed with the reviewer. The PM only reads the AI's calls, and acts only to veto one: the PM says so in the conversation, and the PM's decision replaces the call in the module file.
+A finding answered already becomes a correction in the right module file, with its source in words. A minor one is settled by the AI, also by accepting it as a trade-off, and is marked in the module file as the AI's call, so the next AI review does not ask about it again, even when a reviewer raises it. An accepted trade-off that changes nothing is not a behaviour. A finding dismissed because it asks for something out of scope is added to the out-of-scope list as `not done`, unless the list already holds it; one dismissed because it is wrong, or because it is a technical edge case, changes nothing; technical edge cases belong to the planning. A dismissed one is not discussed with the reviewer. The PM only reads the AI's calls, and acts only to veto one: the PM says so in the conversation, and the PM's decision replaces the call in the module file.
 Reason: it is faster, and the PM is not forced to answer many small things.
 Added value: the PM sees only real questions, and it is just as safe, because the summary shows every call.
 Follows: The PM is asked only what only the PM can answer
@@ -34,3 +34,9 @@ Reason: first see how costly the loop is in real use.
 ### REV-8 Summary of the review
 The review ends with a summary, by name: every correction with its source, every call of the AI (for an accepted trade-off, with what fixing it would cost and why it was accepted), every question for the PM, every dismissed finding with its reason, and what is still open.
 Added value: the PM can check the AI's calls.
+
+### REV-9 Answers and a choice in one message
+After an AI review with questions, the PM answers them and gives a number in the same message: 1 generate again, 2 generate again + AI review. The questions are called Q1, Q2 and so on, also in the saved summary of the review; a number alone is always a choice. A veto of a call of the AI and a new wish take the same way, also when the review had no questions. An answer that only rules something out takes the same way. A question the PM leaves unanswered stays an open question and does not hold up the run. Answers without a number are checked and saved in the module files in the same way; then the choices are offered again, and the spec is not up for approval before it was generated again.
+
+### REV-10 Answers are checked before the run
+Before the chosen steps run, the AI checks the PM's answers against the module files, the docs tree and the rules. It asks only where something contradicts or is missing. A large new wish gets a module session first; once the PM agrees to it, the number already given holds. Then the answers go into the module files and the chosen steps run.

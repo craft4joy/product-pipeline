@@ -112,4 +112,21 @@ describe("_Avoid_ words in the plugin's own text", () => {
 
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE).sort(), ['skills/changes/SKILL.md: "part", use Module', 'skills/other/SKILL.md: "round", use Module'])
   })
+
+  test("an _Avoid_ word that is itself a term is not reported", () => {
+    const root = pluginWith({ "UPSTREAM.md": NO_UPSTREAM, "skills/sample/SKILL.md": "A feature starts from an idea. Not a story.\n" })
+    const glossary = "## Terms\n\n**Feature**:\nA change.\n_Avoid_: story, idea\n\n**Idea**:\nA note.\n_Avoid_: feature\n"
+
+    assert.deepEqual(avoidWordsUsed(root, glossary), ['skills/sample/SKILL.md: "story", use Feature'])
+  })
+
+  test("a product part is not a Module, a part alone still is", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": NO_UPSTREAM,
+      "skills/ideas/SKILL.md": "Name the product part. Product parts are reused.\n",
+      "skills/other/SKILL.md": "Name the part of the product.\n",
+    })
+
+    assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['skills/other/SKILL.md: "part", use Module'])
+  })
 })

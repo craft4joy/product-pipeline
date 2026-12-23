@@ -16,4 +16,8 @@ describe("rendered spec", () => {
 
     assert.deepEqual(missingSpecSections(spec), ["Rejected alternatives"])
   })
+
+  test("a spec needs the section Out of scope", () => {
+    assert.deepEqual(missingSpecSections(SPEC.replace(/^## (Out of scope|Not doing)$/m, "## Not doing")), ["Out of scope"])
+  })
 })

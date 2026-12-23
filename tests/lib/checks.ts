@@ -7,8 +7,8 @@ import { parseEntries } from "./glossary.ts"
  * A skill is added here when it is written; the check then holds it to the link.
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
-  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs", "writing-plans", "subagent-driven-development", "executing-plans"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
+  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs", "writing-plans", "subagent-driven-development", "executing-plans", "ideas"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch", "ideas"],
   "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
   "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "writing-plans", "subagent-driven-development", "executing-plans"],
   "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development", "executing-plans"],
@@ -16,6 +16,8 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
   "docs-tree-check.md": ["close-feature", "finishing-a-development-branch"],
   "changes-after-the-build.md": ["spec-driven-development", "writing-plans", "finishing-a-development-branch"],
+  "idea-backlog.md": ["ideas"],
+  "out-of-scope.md": ["interview-me", "idea-refine", "brainstorming", "spec-driven-development", "spec-generate", "spec-ai-review", "writing-plans", "close-feature"],
   "solo-build.md": ["close-feature", "using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
@@ -128,7 +130,12 @@ function escape(word: string): string {
 const OTHER_MEANING = new Set([
   "workspace", // the PM's folder around the feature folders and the repos, not a feature folder
   "tech documentation", // a later layer next to the docs tree, not the docs tree
+  "number", // the number of a choice, or a count, not a behaviour ID
+  "request", // a merge request, or what someone asks for, not an idea
 ])
+
+/** A product part names where an idea belongs in the product, not a module (PM, F-17). */
+const PRODUCT_PART = /product parts?/gi
 
 /** A file on a round of changes (PM, F-16) may say "round"; in any other file it stands for a module. */
 const ROUND_OF_CHANGES = /round of changes/i
@@ -141,8 +148,11 @@ function anyForm(word: string): RegExp {
 
 export function avoidWordsUsed(root: string, glossary: string): string[] {
   const termsByWord = new Map<string, string[]>()
-  for (const entry of parseEntries(glossary).entries)
-    for (const word of entry.avoid.filter((word) => !OTHER_MEANING.has(word.toLowerCase()))) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
+  const { entries } = parseEntries(glossary)
+  // "Do not call a feature an idea": both are terms, and only a reader sees which one is meant
+  const terms = new Set(entries.map((entry) => entry.term.toLowerCase()))
+  for (const entry of entries)
+    for (const word of entry.avoid.filter((word) => !OTHER_MEANING.has(word.toLowerCase()) && !terms.has(word.toLowerCase()))) termsByWord.set(word.toLowerCase(), [...(termsByWord.get(word.toLowerCase()) ?? []), entry.term])
 
   const verbatim = upstreamNames(root, "verbatim")
   const glossaryFile = join(root, "docs", "GLOSSARY.md")
@@ -155,6 +165,7 @@ export function avoidWordsUsed(root: string, glossary: string): string[] {
         .filter((line) => !line.startsWith("_Avoid_:")) // the glossary lists the words there
         .join("\n")
         .replace(/`[^`\n]*`/g, "") // inline code holds names, not prose
+        .replace(PRODUCT_PART, "")
       return [...termsByWord.entries()]
         .filter(([word]) => !(word === "round" && ROUND_OF_CHANGES.test(text)))
         .filter(([word]) => anyForm(word).test(text))

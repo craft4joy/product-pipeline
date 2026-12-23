@@ -61,7 +61,6 @@ test("an unfinished build the PM merged by hand is released, for a skipped task 
   assert.match(missing, /`Written:` line[^\n]*no `complete` line[^\n]*last one first/)
   assert.match(missing, /old text with its mark/)
   assert.ok(missing.indexOf("`Written:`") < missing.indexOf("append `Round <n>: not built`"))
-  assert.match(step(6), /possible new feature[^\n]*without a `Round` line/)
 })
 
 test("what was not built is taken out before the spec follows, and both come before the check", () => {
@@ -114,6 +113,39 @@ test("the release deletes the build's own scratch folder, and no other", () => {
   } finally {
     rmSync(worktree, { recursive: true, force: true })
   }
+})
+
+test("what was not built goes into the out-of-scope list before the folder moves, and not twice", () => {
+  const list = step(5).match(/^2\. \*\*Out-of-scope list:\*\*[\s\S]*?(?=^3\. )/m)?.[0] ?? ""
+  assert.match(list, /`not done`, each once/)
+  assert.match(list, /`missing:`[^\n]*still not built[^\n]*skipped[^\n]*refused/)
+  assert.match(list, /`wanted-changes\.md`[^\n]*not built[^\n]*without a `Round` line/)
+  assert.ok(step(5).indexOf("**Out-of-scope list:**") < step(5).indexOf("to `features/closed/<ID>/`"))
+})
+
+test("a release that was cut off after released still fills and shows the list", () => {
+  assert.match(step(1), /last line of `progress\.md` is `released`[^\n]*Step 5/)
+  assert.match(step(5), /also when `released` stood there already/)
+})
+
+test("the not done entries are numbered, stand before the merge that is left, and ask nothing", () => {
+  assert.match(step(6), /`not done` entries of the out-of-scope list, numbered[^\n]*"defer 2 5"/)
+  assert.match(step(6), /not a question[^\n]*nothing waits/i)
+  assert.ok(step(6).indexOf("`not done` entries") < step(6).indexOf("Last, the merge that is left"))
+  assert.ok(step(6).indexOf("Worktrees that were kept") < step(6).indexOf("`not done` entries"))
+})
+
+test("without a not done entry the message says nothing about the list", () => {
+  assert.match(step(6), /No such entry: do not mention the list/)
+})
+
+test("defer with numbers makes ideas, only in the session of the release", () => {
+  assert.match(step(6), /[Oo]nly in this session[^\n]*"Defer" in \[the out-of-scope rules\]/)
+  assert.match(step(6), /only change made to a closed feature/)
+})
+
+test("a round the release takes back puts an entry of the out-of-scope list back too", () => {
+  assert.match(section("What was not built"), /taken back in the file it names/)
 })
 
 test("the local feature branch stays", () => {

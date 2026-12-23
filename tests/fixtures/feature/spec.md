@@ -18,8 +18,12 @@ Generate the spec from the feature folder alone.
 ## Acceptance criteria
 - In a new session, the spec is generated from the folder alone.
 
-## Not doing
+## Out of scope
+### Not done
 - A hook against hand edits.
+
+### Deferred
+- None.
 
 ## Open questions
 - None.

@@ -121,7 +121,7 @@ export const SPEC_SECTIONS = [
   "Rejected alternatives",
   "Changed behaviours",
   "Acceptance criteria",
-  "Not doing",
+  "Out of scope",
   "Open questions",
 ]
 

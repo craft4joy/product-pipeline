@@ -1,7 +1,7 @@
 ---
 name: interview-me
 description: Extracts what the user actually wants instead of what they think they should want. Achieves this through one-question-at-a-time interview until ~95% confidence about the underlying intent. Use when an ask is underspecified ("build me X" without "for whom" or "why now"), when the user explicitly invokes ("interview me", "grill me", "are we sure?", "stress-test my thinking"), or when you catch yourself silently filling in ambiguous requirements before any plan, spec, or code exists.
-argument-hint: "[feature ID, for example F-14]"
+argument-hint: "[feature ID, for example F-14, or ideas, for example i12 i14]"
 ---
 
 # Interview Me
@@ -42,6 +42,7 @@ This skill is the first half of way 2 of the broad step; `idea-refine` is the se
 
 - **Feature folder.** Follow [which feature](../../references/which-feature.md). If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
 - **Input:** what the PM said, as [the session context](../../references/session-context.md) says.
+- **Ideas:** when the feature folder holds ideas (`ideas/`), read them first. The hypothesis and the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
@@ -116,9 +117,12 @@ Here's what I now think you want:
 - Success:      <one line — how we know it worked>
 - Constraint:   <one line — the binding limit>
 - Out of scope: <one line — what we're explicitly not doing>
+- Solution hints: <from the ideas, not decided — one line each>
 
 Yes / no / refine?
 ```
+
+Add the "Solution hints" line only when the feature has ideas with hints: they stay apart from what the user wants, and a yes to the restate does not decide them.
 
 Including "Out of scope" is non-negotiable. Half of misalignment is silent disagreement about what is *not* being built.
 
@@ -138,7 +142,7 @@ If they correct you, fold the correction in and restate. Loop until you get an e
 When the user confirms the statement of intent with an explicit "yes":
 
 1. **Deliver the confirmed Statement of Intent.**
-2. **Save it** as `intent.md` in the feature folder.
+2. **Save it** as `intent.md` in the feature folder. What is out of scope goes into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say; the saved intent holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in its place.
 3. **Hand off** as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name `idea-refine` as the next step.
 4. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
 

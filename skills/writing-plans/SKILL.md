@@ -29,7 +29,7 @@ This skill runs after the spec is generated and before the solo build. It writes
 
 Starting this step is the PM's approval of the spec. Before you write anything, check in this order:
 
-1. There is no `spec.md`: say so, name the step that is due, stop
+1. There is no `spec.md`: say so, name the step that is due, stop. The last line of `progress.md` is `answers saved, spec not generated again`: the spec is not up for approval; say so, show the second choices of "Choices" in [the hand-off rules](../../references/hand-off.md), stop
 2. `build.md` in the feature folder holds a `Repo:` line: a build has begun ([solo build](../../references/solo-build.md)). In a round of changes with the PM's yes, go to "In a round of changes", without point 3. Else say so; the plan can be changed only after that build was thrown away. Stop. A `build.md` without a `Repo:` line does not lock the plan
 3. `plan.md` exists: say so, and ask the PM before you change it. When the PM wants no change, run Self-Review and Gaps in the Spec on the plan as it is, then go to Execution Handoff. If either would change the plan, ask the PM before you change it
 
@@ -201,7 +201,7 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 A gap or contradiction you find in the spec, and every question under its "Open questions", is the PM's to answer. Ask the PM about each one before you ask for the approval of the plan. For each answer:
 
-1. Save it in the module file it concerns, as a decision, and take the question it answers out of that file's open questions
+1. Save it in the module file it concerns, as a decision, and take the question it answers out of that file's open questions. An answer that rules something out goes into the out-of-scope list too, as [the out-of-scope rules](../../references/out-of-scope.md) say
 2. Generate the spec again as "Inside the solo build" of `product-pipeline:spec-generate` says
 3. Go on with the plan, and bring the tasks already written in line with the new spec
 

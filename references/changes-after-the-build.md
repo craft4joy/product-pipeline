@@ -20,6 +20,8 @@ Applies to every change the PM wants after a build, whatever the reason: into th
 6. **Module files and spec:** put each change of behaviour and each `Settled:` point about behaviour into its module file. For each, first append the `Written:` line, then change the file. Then `spec-generate`, "Inside the solo build", and `Round <n>: spec, version <n>`. No change of behaviour: both stay as they are, without these lines
    - What the round builds must reach the spec now: this step takes off the mark `not built (build)` of each such decision and acceptance criterion, also when its text stays the same
    - It deletes an `AI's call (build)` decision that the PM replaced
+   - What the round leaves out or takes back changes [the out-of-scope list](out-of-scope.md) now, with a line of its own: `Written: out-of-scope.md — "<new entry>", or: deleted — instead of: "<old entry>", or: new`
+   - An idea the PM named for this round moves into the feature folder now, with `take`, as "Ideas" in [which feature](which-feature.md) says. An idea of a round that is not started stays in the idea backlog
    - Each of these gets a `Written:` line of its own, with the old text with its mark after `instead of:`, so that the release can put it back
 7. **Tasks:** `writing-plans` adds them to the plan and writes the `tasks` line
 8. **Build:** with the skill of the last `Way:` line, only the round's tasks, in the same worktree and on the same branch

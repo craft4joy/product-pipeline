@@ -27,6 +27,7 @@ This skill runs after the broad step and before `spec-generate`. It runs Phase 0
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
+- **Out of scope:** Read the out-of-scope list first and suggest nothing that stands on it. What the capability map or a module session leaves out goes into it, as [the out-of-scope rules](../../references/out-of-scope.md) say.
 - **While writing:** follow [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md).
 - **At the end of each phase:** hand off as [the hand-off rules](../../references/hand-off.md) say.
 
@@ -135,13 +136,13 @@ This lets you loop, retry, and problem-solve toward a clear goal rather than gue
 
 **Stop after writing the module file (CRITICAL).** Once it is saved and self-reviewed:
 
-1. Summarize it and list any Open Questions.
-2. Hand off: append the progress line. Ask in your own words whether the PM agrees, and name the module you start then; after the last module, name `spec-generate` instead.
+1. Summarize it, name the new entries of the out-of-scope list, so that the PM can defer one at once, and list any Open Questions.
+2. Hand off: append the progress line. Ask in your own words whether the PM agrees, and name the module you start then; after the last module, show the first choices of "Choices" in [the hand-off rules](../../references/hand-off.md) instead.
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT start the next module or `spec-generate` in this turn.
 
 Then the PM answers:
 
-- **The PM agrees:** the module is confirmed. Start the next module in this session, without a command. After the last module, do not start `spec-generate`; the PM starts it.
+- **The PM agrees:** the module is confirmed. Start the next module in this session, without a command. After the last module, start `spec-generate` only for a number: the number is also the PM's agreement to the last module, and 2 runs `spec-ai-review` after it. An agreement without a number confirms the module and starts nothing; show the choices again.
 - **The PM asks for a change:** make it in the module file, summarize, and ask again.
 
 The PM can also start the next module in a new session.
@@ -166,7 +167,7 @@ The spec is generated, never edited by hand. A change while the feature is open 
 | "The spec will slow us down" | A 15-minute spec prevents hours of rework. Waterfall in 15 minutes beats debugging in 15 hours. |
 | "Requirements will change anyway" | That's why the spec is a living document. An outdated spec is still better than no spec. |
 | "The user knows what they want" | Even clear requests have implicit assumptions. The spec surfaces those assumptions. |
-| "This idea is good, I'll fold it into the current spec" | Mid-build scope growth is how V1 slips. Park it under Out of Scope (Deferred) — captured without expanding the current cycle. |
+| "This idea is good, I'll fold it into the current spec" | Mid-build scope growth is how V1 slips. Put it into the out-of-scope list; the PM can defer it — captured without expanding the current cycle. |
 | "The spec is generated, I'll just fix this line in it" | The spec is never edited by hand. Change the decision in the module file and generate the spec again. |
 | "It's one big feature; splitting it is overhead" | If acceptance criteria cluster into independently testable groups, a monolithic spec forces every downstream task to reason over the whole contract. A ten-line capability map is the cheap alternative. |
 | "I'll decompose during planning" | Planning slices tasks within a spec. By then the oversized artifact already exists — module boundaries and dependency direction must be decided before the spec is written, not after. |
@@ -175,7 +176,7 @@ The spec is generated, never edited by hand. A change while the feature is open 
 
 - Skipping the spec because "it's obvious what to build"
 - Editing the generated spec by hand instead of the module file
-- Writing a module file and starting the next module before the PM agreed, or starting `spec-generate` yourself
+- Writing a module file and starting the next module before the PM agreed, or starting `spec-generate` without a number from the PM
 - A module session that opens with a list of what you read
 - Asking a question the docs tree or the rules already answer
 - A reason or added value the PM did not give

@@ -34,6 +34,7 @@ First run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder
 This step is the one exception to [the session context](../../references/session-context.md): read the inputs from the feature folder again, also when the last module session ran in this session.
 
 - The broad-step result: `one-pager.md` (with `intent.md`) or `design.md`
+- `out-of-scope.md`. A feature without it gets it now, as [the out-of-scope rules](../../references/out-of-scope.md) say
 - `capability-map.md` and every file in `modules/`
 - The docs tree documents the modules name, and the rules
 
@@ -73,12 +74,18 @@ Feature: F-<n> · Version: <n>
 ## Acceptance criteria
 - [one list for the feature, from the module files]
 
-## Not doing
-- [from the broad-step result and the module files]
+## Out of scope
+### Not done
+- [what is left out] — [reason, when there is one]
+
+### Deferred
+- [what is left out] — I-<n> — [reason, when there is one]
 
 ## Open questions
 - [question] — module: [module name]
 ```
+
+"Out of scope" holds every entry of `out-of-scope.md`, and no other.
 
 The version goes up by one each time the spec is generated again.
 
@@ -88,7 +95,14 @@ Run `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>` 
 
 ### Step 5: Hand off
 
-Summarize the spec in a few lines, then hand off: append the progress line (`spec generated, version <n>`) and name `spec-ai-review` as the next step. Stop your turn.
+Append the progress line (`spec generated, version <n>`). Then:
+
+- **The PM chose the AI review too:** go on with `spec-ai-review` in the same turn, also when the spec has open questions; the PM gets all questions together at its end
+- **Else** summarize the spec in a few lines, name its open questions, name the next step and stop your turn:
+  - `progress.md` holds no earlier `spec reviewed` line: `spec-ai-review`
+  - It holds an earlier `spec reviewed` line: the PM's approval of the spec, then the plan step (`writing-plans`) or handing the spec to the devs. Say that the PM can still start another AI review
+
+The spec cannot be generated, because Step 4 prints a problem that the inputs do not solve: no progress line and no AI review; say why, ask, and stop.
 
 ## Inside the solo build
 
@@ -108,4 +122,4 @@ When the plan step, the end of a build, a round of changes, the release or a dis
 - [ ] Every decision of every module file is in `change.md` and `spec.md`, except one marked `not built (build)`
 - [ ] The spec holds the direction and the rejected alternatives of the broad-step result
 - [ ] The version went up by one
-- [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended, except inside the solo build
+- [ ] The progress line is appended, and the chosen AI review runs, or the next step is named and the turn ended, except inside the solo build

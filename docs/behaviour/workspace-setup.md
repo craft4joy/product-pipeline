@@ -114,8 +114,8 @@ When the tools the sandbox needs are missing, or the system has no sandbox, `set
 ### SETUP-30 Steps that need the code repo
 In a workspace that is not set up, `onboard-docs`, `spec-driven-development`, `spec-generate`, `spec-ai-review`, the plan step, the build and `close-feature` tell the PM to run `setup` and stop; they do not guess a repo. They stop as well when there is no docs home or its folder is missing, and say what is missing: a code-writing repo, or the folder. When a repo named in the plan is missing or its role is not code-writing, the build says so and does not start.
 
-### SETUP-31 The broad step works without setup
-`interview-me`, `idea-refine` and `brainstorming` work in a workspace that is not set up.
+### SETUP-31 The broad step and the idea backlog work without setup
+`interview-me`, `idea-refine`, `brainstorming` and `ideas` work in a workspace that is not set up.
 
 ### SETUP-33 No extra permissions for the build
 `setup` writes no list of allowed commands for the build.
