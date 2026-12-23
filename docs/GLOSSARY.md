@@ -24,6 +24,12 @@ _Avoid_: status, stage
 The section of the lifecycle a **State** belongs to: Spec, Build or Ship.
 _Avoid_: stage
 
+## Idea backlog
+
+**Idea**:
+Something the PM may want to do later, noted in the idea backlog; a solution written in it is a hint, not a **Decision**.
+_Avoid_: ticket, request, feature
+
 ## Broad step
 
 **Broad step**:
@@ -35,7 +41,7 @@ What the PM actually wants from a **Feature**, written down by `interview-me` be
 _Avoid_: brief
 
 **One-pager**:
-The result of the **Broad step** made by `idea-refine`: problem, recommended direction, rejected directions with why, assumptions, MVP and Not Doing.
+The result of the **Broad step** made by `idea-refine`: problem, recommended direction, rejected directions with why, assumptions and MVP.
 _Avoid_: direction doc, concept, idea file
 
 **Design doc**:

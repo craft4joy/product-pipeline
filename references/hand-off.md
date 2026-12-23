@@ -15,6 +15,10 @@ Only the build and the release commit:
 - The release only what the docs tree and rules check wrote, on a branch
 - After every other step, and for the changes in the workspace, the PM commits
 
+## An idea along the way
+
+In any step the PM can note an idea by saying so, for example "note this as an idea". Follow "Note an idea" in [the idea backlog](idea-backlog.md), then go on where you were. It changes neither the progress file nor the next step.
+
 ## Progress lines
 
 `ask-product-pipeline` reads the state from these lines, so use these words:

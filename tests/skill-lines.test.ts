@@ -9,7 +9,7 @@ const SKILLS = readdirSync(join(ROOT, "skills"))
 const skill = (name: string) => readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8")
 const skillsWith = (line: string) => SKILLS.filter((name) => skill(name).includes(line)).sort()
 
-const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "executing-plans", "idea-refine", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate", "subagent-driven-development", "writing-plans"]
+const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "executing-plans", "idea-refine", "ideas", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate", "subagent-driven-development", "writing-plans"]
 
 const WORK_ON_A_FEATURE = ["brainstorming", "close-feature", "executing-plans", "idea-refine", "interview-me", "spec-ai-review", "spec-driven-development", "spec-generate", "subagent-driven-development", "writing-plans"]
 

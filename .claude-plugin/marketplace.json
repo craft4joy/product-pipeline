@@ -13,6 +13,7 @@
       "description": "Planning pipeline and solo build: broad step, spec in modules, AI review of the spec, plan, test-first build with review, docs tree and knowledge.",
       "version": "0.7.1",
       "skills": [
+        "./skills/ideas",
         "./skills/interview-me",
         "./skills/idea-refine",
         "./skills/spec-driven-development",
