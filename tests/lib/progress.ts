@@ -9,12 +9,17 @@ export function stateOf(progress: string): number {
   if (/plan written$/.test(last)) return 8
   if (/build done$/.test(last)) return 9
   if (/merge request created$/.test(last)) return 10
-  if (/merged locally$/.test(last)) return 11
-  if (/build discarded$/.test(last)) return 12
-  if (/released$/.test(last)) return 13
+  if (/build discarded$/.test(last)) return 11
+  if (/released$/.test(last)) return 12
   if (/spec generated, version \d+$/.test(last)) return 5
   if (/all modules done$/.test(last)) return 4
   if (/capability map written$|module ".+" done$/.test(last)) return 3
   if (/broad step done$/.test(last)) return 2
   return 1 // no line, or `intent saved`
+}
+
+/** A round of changes is open when its last `Round <n>:` line in `wanted-changes.md` is neither `built` nor `not built`. */
+export function roundIsOpen(wantedChanges: string): boolean {
+  const last = wantedChanges.split("\n").filter((line) => /^Round \d+: /.test(line)).at(-1)
+  return last !== undefined && !/: (not )?built$/.test(last.trimEnd())
 }
