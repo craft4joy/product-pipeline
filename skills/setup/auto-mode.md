@@ -49,15 +49,19 @@ Run `echo "$CLAUDE_CODE_ENTRYPOINT"`. `cli` means a terminal, everything else th
    - `scope`, from which projects the entries are drafted: `all` or `project`, this one only. It limits only what is scanned, not where the entries apply
    - `depth`, what else is scanned: `shell` (the shell history), `repos` (the other repos), `both`, or `here` (nothing else)
 2. Give the PM this line to paste, with the answers: `/auto-mode-setup --wizard posture=<…> scope=<…> depth=<…> --propose`. It prints a draft and saves nothing. Wait for it; when you cannot see the draft, ask the PM to copy it into the chat
-3. Take the draft's `environment`, `soft_deny` and `hard_deny`. When it has no line for "Trusted repo" or "Internal sharing", add the built-in one from `"$CLAUDE_CODE_EXECPATH" auto-mode defaults`
+3. Take the draft's `environment`, `soft_deny` and `hard_deny`
 4. Leave out lines that say "not found". Reword or leave out what fits only one project, such as its default branch
-5. Go on with "The proposal"
+5. Fill in "The built-in lines", then go on with "The proposal"
 
 ### In the editor, without a scan
 
 1. Run `"$CLAUDE_CODE_EXECPATH" auto-mode defaults` and take its `environment`; without these lines the PM's other projects would lose them
-2. Leave out the lines marked "None configured", but always keep those for internal sharing, sensitive data, production targets, infrastructure and "Trusted repo"
-3. Go on with "The proposal"
+2. Leave out the lines marked "None configured"
+3. Fill in "The built-in lines", then go on with "The proposal"
+
+### The built-in lines
+
+The text always has a line for internal sharing, sensitive data, production targets, infrastructure and "Trusted repo". For each one that is missing now, take the line from `"$CLAUDE_CODE_EXECPATH" auto-mode defaults`, also when it is marked "None configured".
 
 ### The proposal
 
@@ -74,8 +78,10 @@ The line on the primary use of Claude Code says: `a product manager who plans an
 
 In a terminal, and whenever a command is refused or not available:
 
-- Show the pipeline's entries, one list after the other, for the PM to add in `/permissions`, tab "Auto mode"
-- Each of the three lists needs `$defaults` as an entry of its own, which keeps Claude Code's built-in entries. Not for `environment` after the scan's dialog, which has written those lines itself
+- Show the text agreed in step 4 when there is one, else the pipeline's entries, one list after the other, for the PM to add in `/permissions`, tab "Auto mode"
+- From "Changed entries": only what the PM accepts from `new`, without `$defaults`, which is there already; in the agreed wording when there is one
+- Otherwise `soft_deny` and `hard_deny` need `$defaults` as an entry of its own, which keeps Claude Code's built-in entries. So does `environment`, unless the text already holds the built-in lines or the scan's dialog has written them
+- Let the PM reword any entry; show the changed text again
 - Go on with step 5
 
 ## 4. Show it and give the line
@@ -91,7 +97,7 @@ In a terminal, and whenever a command is refused or not available:
 Set `choice` in the entries file to `no`, `pipeline` or `scan`; change nothing else in it, also when the PM reworded an entry. A scan that could not run counts as `pipeline`. Then `node <script> saved . <entries file>` writes it into `pipeline.yaml`.
 
 - **No:** save it at once, and say in one line: to change this, delete the `auto-mode` line in `pipeline.yaml` and run `/setup` again
-- **Yes:** save it only when the PM says that the entries are saved; ask, and wait for the answer. Without that word save nothing; the next `/setup` offers them again
+- **Yes, with entries the PM accepted:** save it only when the PM says that the entries are saved; ask, and wait for the answer. Without that word save nothing; the next `/setup` offers them again
 
 Then go back to `setup`.
 
@@ -102,5 +108,9 @@ The PM said yes on an earlier run, and the pipeline's entries or the code repos 
 1. Ask for the `visibility` of new code-writing repos that have none, and run `entries` again
 2. Show what is in `new`, say that it goes into the user settings, which every project reads, and ask whether the PM wants it
 3. Name what is in `outdated`, for the PM to delete in `/permissions`, tab "Auto mode". The PM may have reworded it there
-4. In the editor, with something in `new`: make "The proposal" from `new` alone, without built-in lines, then do step 4. In a terminal, show `new` "As text", without `$defaults`, which is there already
-5. Do step 5 with the `choice` that is there. When the PM wants no entries any more, save `no`, and say that those saved before stay until the PM deletes them
+4. For what the PM accepts: in the editor, make "The proposal" from it alone, without built-in lines, then do step 4. In a terminal, go on with "As text"
+5. Remember it:
+   - **Accepted, all or some:** do step 5 only when the PM says that these are saved
+   - **All declined, or only outdated ones named:** that counts as answered. Do step 5 at once with the `choice` that is there
+   - Say in one line that a declined entry will not be offered again until it changes, and an outdated one will not be named again
+   - **No entries any more:** save `no`, and say that those saved before stay until the PM deletes them

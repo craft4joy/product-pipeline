@@ -324,7 +324,41 @@ describe("the texts of setup", () => {
 
   test("a no is saved at once, a yes only after the PM's word", () => {
     assert.ok(offer.includes("**No:** save it at once"))
-    assert.ok(offer.includes("**Yes:** save it only when the PM says that the entries are saved"))
+    assert.ok(offer.includes("**Yes, with entries the PM accepted:** save it only when the PM says that the entries are saved"))
+  })
+
+  const section = (title: string) => {
+    const from = offer.indexOf(`\n${title}\n`)
+    assert.ok(from > 0, title)
+    return offer.slice(from + 1).split(/\n#{2,3} /)[0]
+  }
+
+  test("a refused command keeps what the PM has seen and reworded", () => {
+    const asText = section("### As text")
+
+    assert.ok(asText.includes("Show the text agreed in step 4 when there is one, else the pipeline's entries"))
+    assert.ok(asText.includes('From "Changed entries": only what the PM accepts from `new`, without `$defaults`'))
+    assert.ok(asText.includes("Let the PM reword any entry"))
+  })
+
+  test("a changed entry that the PM declines or leaves is not offered again; an accepted one waits for the PM's word", () => {
+    const changed = section("## Changed entries")
+
+    assert.ok(changed.includes("**All declined, or only outdated ones named:** that counts as answered. Do step 5 at once with the `choice` that is there"))
+    assert.ok(changed.includes("not be offered again until it changes"))
+    assert.ok(changed.includes("**Accepted, all or some:** do step 5 only when the PM says that these are saved"))
+  })
+
+  test("with and without a scan, the built-in lines are filled in after the dropping, from one list", () => {
+    const five = "internal sharing, sensitive data, production targets, infrastructure and \"Trusted repo\""
+    assert.equal(offer.split(five).length, 2)
+    assert.ok(section("### The built-in lines").includes(five))
+
+    for (const [title, drop] of [["### In the editor, with a scan", 'Leave out lines that say "not found"'], ["### In the editor, without a scan", 'Leave out the lines marked "None configured"']]) {
+      const text = section(title)
+      assert.ok(text.includes(drop), title)
+      assert.ok(text.indexOf(drop) < text.indexOf('Fill in "The built-in lines"'), title)
+    }
   })
 
   test("the lines given to the PM are those the command knows", () => {
