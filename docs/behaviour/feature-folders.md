@@ -15,7 +15,7 @@ When the PM starts a broad step without naming a feature, the step opens a new f
 The PM opens a feature directly and starts its broad step; there is no idea before it.
 
 ### FOLD-4 What the folder holds
-The folder holds the broad-step result (intent and one-pager, or design doc), the capability map, one module file per module, the review results, the generated spec (change and rendered spec), and the progress file.
+The folder holds the broad-step result (intent and one-pager, or design doc), the capability map, one module file per module, the review results, the generated spec (change and rendered spec), and the progress file. When the feature is planned and built in the pipeline, it also holds the plan and the decisions and deferred points of the build.
 
 ### FOLD-5 Every feature has a broad-step result
 Every feature has a broad-step result; for a small change it may be short.
@@ -55,3 +55,6 @@ When the passed ID belongs to a closed feature, the step says that the feature i
 
 ### FOLD-14 An existing broad-step result is not overwritten silently
 When a step of the broad step gets the ID of a feature that already has this step's result, it says so and asks before it changes that result.
+
+### FOLD-15 Decisions of the build are saved as they happen
+Each decision of the build is saved in the feature folder at once, with its why and what it costs if it is wrong, in one list in the order the decisions were made. Decisions a user would notice get no group of their own. Deferred points are findings the build did not fix; they stand in the same file, marked as deferred.

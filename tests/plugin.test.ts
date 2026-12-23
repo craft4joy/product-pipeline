@@ -39,7 +39,7 @@ describe("plugin skeleton", () => {
     const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
     for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("README.md").includes(skill), skill)
     assert.doesNotMatch(read(".claude-plugin/marketplace.json"), /No code is written/)
-    assert.equal(JSON.parse(read("package.json")).version, "0.6.0")
+    assert.equal(JSON.parse(read("package.json")).version, "0.6.1")
   })
 
   test("no file names the predecessor", () => {
