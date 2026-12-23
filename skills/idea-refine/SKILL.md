@@ -160,7 +160,7 @@ Produce a concrete artifact — a markdown one-pager that moves work forward:
 
 **The "Not Doing" list is arguably the most valuable part.** Focus is about saying no to good ideas. Make the trade-offs explicit.
 
-When the user confirms the one-pager, save it as `one-pager.md` in the feature folder. Then hand off as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name the capability map (`spec-driven-development`) as the next step, and stop your turn.
+When the user confirms the one-pager, save it as `one-pager.md` in the feature folder. The user confirms it with its "Not Doing" list; on saving, the list goes into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say, and the saved one-pager holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in its place. Then hand off as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name the capability map (`spec-driven-development`) as the next step, and stop your turn.
 
 ### Anti-patterns to Avoid
 

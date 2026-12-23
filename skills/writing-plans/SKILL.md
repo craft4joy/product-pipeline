@@ -201,7 +201,7 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 A gap or contradiction you find in the spec, and every question under its "Open questions", is the PM's to answer. Ask the PM about each one before you ask for the approval of the plan. For each answer:
 
-1. Save it in the module file it concerns, as a decision, and take the question it answers out of that file's open questions
+1. Save it in the module file it concerns, as a decision, and take the question it answers out of that file's open questions. An answer that rules something out goes into the out-of-scope list too, as [the out-of-scope rules](../../references/out-of-scope.md) say
 2. Generate the spec again as "Inside the solo build" of `product-pipeline:spec-generate` says
 3. Go on with the plan, and bring the tasks already written in line with the new spec
 

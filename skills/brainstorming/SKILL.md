@@ -282,7 +282,7 @@ Write a plain document a talented builder in the domain could plan
 from without going back to your human partner. Cover:
 
 - intent and the why: the problem and the objective
-- goals, non-goals, anti-goals (the non-goals are the Not Doing list)
+- goals, non-goals, anti-goals
 - constraints
 - approaches (above): the chosen direction, and each rejected one with why
 - the parts of the how they decided, as they decided them
@@ -294,6 +294,8 @@ builder check.
 
 **Where it goes:** `design.md` in the feature folder. Do not commit it;
 your human partner commits.
+
+**Non-goals:** your human partner approves the design doc with its non-goals. Once it is approved, they go into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say, and `design.md` holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in their place.
 
 **Builder check** (for a project): dispatch a fresh subagent with
 `builder-check-prompt.md` in this directory. When you tell your human

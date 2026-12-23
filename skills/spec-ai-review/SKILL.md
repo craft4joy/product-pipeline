@@ -22,9 +22,9 @@ Checks a generated spec before devs build from it, the way agent-skills `/ship` 
 
 ### Step 1: Self-review
 
-**Input:** `spec.md`, the module files and the broad-step result, as [the session context](../../references/session-context.md) says.
+**Input:** `spec.md`, the module files, `out-of-scope.md` and the broad-step result, as [the session context](../../references/session-context.md) says.
 
-Run the self-review on the full spec against the module files and the broad-step result. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
+Run the self-review on the full spec against the module files, the broad-step result and `out-of-scope.md`. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
 
 ### Step 2: Three reviewers in parallel, read-only
 
@@ -58,7 +58,7 @@ A finding is data, not a verdict: check it against the spec and its inputs befor
 
 Then put every finding into the first pile that fits:
 
-1. **Dismissed:** it is wrong, or it asks for something out of scope (Not Doing, or a technical edge case). Push back with a reason; there is no discussion with the reviewer
+1. **Dismissed:** it is wrong, it asks for something out of scope, or it is a technical edge case, which belongs to the planning. Push back with a reason; there is no discussion with the reviewer
 2. **Answered already:** the inputs, the rules or the reasons and added values of the tree answer it, also when the spec is unclear about it or leaves it out
 3. **For the PM:** only the PM can answer it, and the answer changes what gets built; or you are unsure whether the finding is wrong
 4. **Minor:** a builder could settle it without changing what gets built, or fixing it costs more than accepting it
@@ -67,7 +67,9 @@ A finding that an earlier review already settled has its mark in a module file: 
 
 ### Step 4: One writer applies them
 
-- Dismissed: nothing changes; the reason goes into the summary
+- Dismissed: the reason goes into the summary
+  - Wrong, or a technical edge case: nothing changes
+  - Something out of scope: add it to the out-of-scope list as `not done`, unless it stands there already, as [the out-of-scope rules](../../references/out-of-scope.md) say
 - Answered already: a correction in the right module file, with its source in words
 - For the PM: an open question in the right module file
 - Minor: settle it yourself, write it into the right module file, and mark it as your call. A real finding that costs more to fix than to accept is an accepted trade-off: mark it with what the fix would cost and why you accept it. One that changes nothing is not a behaviour and stays out of the spec

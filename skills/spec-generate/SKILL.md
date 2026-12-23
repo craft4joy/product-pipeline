@@ -34,6 +34,7 @@ First run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder
 This step is the one exception to [the session context](../../references/session-context.md): read the inputs from the feature folder again, also when the last module session ran in this session.
 
 - The broad-step result: `one-pager.md` (with `intent.md`) or `design.md`
+- `out-of-scope.md`. A feature without it gets it now, as [the out-of-scope rules](../../references/out-of-scope.md) say
 - `capability-map.md` and every file in `modules/`
 - The docs tree documents the modules name, and the rules
 
@@ -73,12 +74,18 @@ Feature: F-<n> · Version: <n>
 ## Acceptance criteria
 - [one list for the feature, from the module files]
 
-## Not doing
-- [from the broad-step result and the module files]
+## Out of scope
+### Not done
+- [what is left out] — [reason, when there is one]
+
+### Deferred
+- [what is left out] — I-<n> — [reason, when there is one]
 
 ## Open questions
 - [question] — module: [module name]
 ```
+
+"Out of scope" holds every entry of `out-of-scope.md`, and no other.
 
 The version goes up by one each time the spec is generated again.
 
