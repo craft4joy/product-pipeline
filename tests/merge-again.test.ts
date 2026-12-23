@@ -45,6 +45,7 @@ function edit(file: string, from: string, to: string): void {
 }
 
 const behaviour = (id: string): Behaviour | undefined => readTree(dir).flatMap((doc) => doc.behaviours).find((b) => b.id === id)
+const run = (script: string) => spawnSync(process.execPath, [join(import.meta.dirname, "..", "scripts", script), feature, dir], { encoding: "utf8" })
 const idsOf = (code: string) => readTree(dir).find((doc) => doc.code === code)?.behaviours.map((b) => b.id)
 const otherFeature = (text: string) => mergeChange(parseChange(`# Change: other\n\n${text}`), dir)
 
@@ -216,7 +217,6 @@ describe("merge a feature's change again", () => {
   })
 
   test("the commands merge twice, and check-change accepts a tree that already holds this feature's change", () => {
-    const run = (script: string) => spawnSync(process.execPath, [join(import.meta.dirname, "..", "scripts", script), feature, dir], { encoding: "utf8" })
     assert.equal(run("merge-change.ts").status, 0)
     assert.ok(existsSync(join(feature, "merge-record.json")))
     const before = snapshot(dir)
@@ -225,6 +225,33 @@ describe("merge a feature's change again", () => {
     assert.equal(check.status, 0, check.stdout + check.stderr)
     assert.equal(run("merge-change.ts").status, 0)
     assert.deepEqual(snapshot(dir), before)
+  })
+
+  test("a behaviour another feature changed since is named by the merge and is no problem for check-change", () => {
+    mergeChange(CHANGE, dir, feature)
+    edit("spec-generation.md", SPEC_3, "Text of another feature.")
+    const before = snapshot(dir)
+
+    const check = run("check-change.ts")
+    assert.equal(check.status, 0, check.stdout + check.stderr)
+    const merge = run("merge-change.ts")
+    assert.equal(merge.status, 0, merge.stderr)
+    assert.equal(merge.stdout, "kept: SPEC-3 Rejected alternatives in the spec, changed by another feature since\nMerged.\n")
+    assert.deepEqual(snapshot(dir), before)
+  })
+
+  test("the merge returns the items it skipped, and none when it skipped none", () => {
+    assert.deepEqual(mergeChange(CHANGE, dir, feature), [])
+    edit("spec-generation.md", SPEC_1, "Text of another feature.")
+
+    assert.deepEqual(mergeChange(CHANGE, dir, feature).map((item) => item.id), ["SPEC-1"])
+  })
+
+  test("an ID twice in the change is a problem, also when another feature changed the behaviour since", () => {
+    mergeChange(CHANGE, dir, feature)
+    edit("spec-generation.md", SPEC_3, "Text of another feature.")
+
+    assert.throws(() => mergeChange(changed("### REV-1", "### SPEC-3 Twice\nText.\n\n### REV-1"), dir, feature), /more than once/)
   })
 
   test("withoutFeature gives the tree before the merge back", () => {

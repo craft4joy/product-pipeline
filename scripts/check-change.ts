@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { changeProblems, missingSpecSections, parseChange } from "./change.ts"
-import { readRecord, withoutFeature } from "./merge-record.ts"
+import { planMerge, readRecord } from "./merge-record.ts"
 import { readTree } from "./tree.ts"
 
 const [feature, tree] = process.argv.slice(2)
@@ -11,10 +11,14 @@ if (!feature || !tree) {
   console.error("Usage: node scripts/check-change.ts <feature folder> <docs tree folder>")
   process.exit(2)
 }
+function problemsOfChange(): string[] {
+  const change = parseChange(readFileSync(join(feature, "change.md"), "utf8"))
+  const { docs, rest } = planMerge(change, existsSync(tree) ? readTree(tree) : [], readRecord(feature))
+  return changeProblems(rest, docs)
+}
+
 const problems = [
-  ...(existsSync(join(feature, "change.md"))
-    ? changeProblems(parseChange(readFileSync(join(feature, "change.md"), "utf8")), existsSync(tree) ? withoutFeature(readTree(tree), readRecord(feature)) : [])
-    : ["change.md: missing"]),
+  ...(existsSync(join(feature, "change.md")) ? problemsOfChange() : ["change.md: missing"]),
   ...(existsSync(join(feature, "spec.md"))
     ? missingSpecSections(readFileSync(join(feature, "spec.md"), "utf8")).map((section) => `spec.md: missing section '${section}'`)
     : ["spec.md: missing"]),

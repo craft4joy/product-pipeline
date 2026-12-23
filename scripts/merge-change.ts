@@ -4,18 +4,15 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { type Change, changeProblems, codeOf, fileSlug, type Item, newCapabilities, parseChange } from "./change.ts"
-import { findMerged, followsLines, type MergeRecord, newHead, readRecord, RECORD_FILE, sameText, type Touched, withoutFeature } from "./merge-record.ts"
+import { findMerged, followsLines, type MergeRecord, newHead, planMerge, readRecord, RECORD_FILE, sameText, type Touched } from "./merge-record.ts"
 import { type Behaviour, type Doc, readTree, renderDoc } from "./tree.ts"
 
-export function mergeChange(change: Change, treeDir: string, feature?: string): void {
+/** Merges the change and returns the items it skipped, because another feature changed their behaviour since. */
+export function mergeChange(change: Change, treeDir: string, feature?: string): Item[] {
   const tree = readTree(treeDir)
   const record = feature ? readRecord(feature) : undefined
   const earlier = record?.touched ?? []
-  const docs = withoutFeature(tree, record)
-
-  const kept = earlier.filter((entry) => isUnchanged(change, entry) && changedByOthers(tree, entry))
-  const open = (item: Item) => !kept.some((entry) => entry.id === item.id)
-  const rest: Change = { added: change.added.filter(open), modified: change.modified.filter(open), removed: change.removed }
+  const { docs, rest, kept, skipped } = planMerge(change, tree, record)
   const problems = changeProblems(rest, docs)
   if (problems.length > 0) throw new Error(`The change was not merged:\n${problems.join("\n")}`)
 
@@ -29,21 +26,7 @@ export function mergeChange(change: Change, treeDir: string, feature?: string): 
     const next: MergeRecord = { touched: [...kept, ...touched], ruleEdits: [] }
     writeFileSync(join(feature, RECORD_FILE), JSON.stringify(next, null, 2) + "\n")
   }
-}
-
-/** The change still holds the item this entry was recorded for, with the same text. */
-function isUnchanged(change: Change, { id, before, merged }: Touched): boolean {
-  const item = (before ? change.modified : change.added).find((other) => other.id === id)
-  return !!item && !!merged && item.name === merged.name && item.body.join("\n") === merged.body.join("\n")
-}
-
-/** The tree holds neither the merged text nor the one before: another feature changed or removed the behaviour since. */
-function changedByOthers(tree: Doc[], entry: Touched): boolean {
-  if (!entry.merged || findMerged(tree, entry)) return false
-  const { id, before } = entry
-  const inTree = tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
-  if (inTree.length === 0) return tree.some((doc) => doc.retired.includes(id))
-  return !before || !inTree.some((b) => sameText(b, before))
+  return skipped
 }
 
 /** Applies the change to `docs`, the tree without this feature, and returns what it touched. */
@@ -131,7 +114,8 @@ if (import.meta.main) {
     process.exit(2)
   }
   try {
-    mergeChange(parseChange(readFileSync(join(feature, "change.md"), "utf8")), tree, feature)
+    const skipped = mergeChange(parseChange(readFileSync(join(feature, "change.md"), "utf8")), tree, feature)
+    for (const { id, name } of skipped) console.log(`kept: ${id} ${name}, changed by another feature since`)
     console.log("Merged.")
   } catch (error) {
     console.error((error as Error).message)

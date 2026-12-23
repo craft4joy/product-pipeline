@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { ruleLines } from "./change.ts"
+import { type Change, type Item, ruleLines } from "./change.ts"
 import type { Behaviour, Doc } from "./tree.ts"
 
 /**
@@ -77,4 +77,39 @@ export function withoutFeature(tree: Doc[], record?: MergeRecord): Doc[] {
 /** Nothing is left in the document but the lines a merge creates it with. */
 function isEmptyNewDoc(doc: Doc): boolean {
   return doc.behaviours.length === 0 && doc.retired.length === 0 && doc.head.join("\n") === newHead(doc.capability, doc.code).join("\n")
+}
+
+/**
+ * What a merge works with, for the check and the merge alike: `docs`, the tree without this feature, and `rest`, the change
+ * without the `skipped` items: those that are unchanged while another feature changed their behaviour since. `kept` holds their entries.
+ */
+export function planMerge(change: Change, tree: Doc[], record?: MergeRecord): { docs: Doc[]; rest: Change; kept: Touched[]; skipped: Item[] } {
+  const kept: Touched[] = []
+  const skipped: Item[] = []
+  for (const entry of record?.touched ?? []) {
+    const item = unchangedItem(change, entry)
+    if (!item || !changedByOthers(tree, entry)) continue
+    kept.push(entry)
+    skipped.push(item)
+  }
+  const open = (item: Item) => !skipped.includes(item)
+  const rest: Change = { added: change.added.filter(open), modified: change.modified.filter(open), removed: change.removed }
+  return { docs: withoutFeature(tree, record), rest, kept, skipped }
+}
+
+/** The item this entry was recorded for, when the change still holds it with the same text and its ID only once. */
+function unchangedItem(change: Change, { id, before, merged }: Touched): Item | undefined {
+  const items = [...change.added, ...change.modified, ...change.removed].filter((item) => item.id === id)
+  const item = (before ? change.modified : change.added).find((other) => other.id === id)
+  if (items.length !== 1 || !item || !merged) return undefined
+  return item.name === merged.name && item.body.join("\n") === merged.body.join("\n") ? item : undefined
+}
+
+/** The tree holds neither the merged text nor the one before: another feature changed or removed the behaviour since. */
+function changedByOthers(tree: Doc[], entry: Touched): boolean {
+  if (!entry.merged || findMerged(tree, entry)) return false
+  const { id, before } = entry
+  const inTree = tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
+  if (inTree.length === 0) return tree.some((doc) => doc.retired.includes(id))
+  return !before || !inTree.some((b) => sameText(b, before))
 }
