@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { delimiter, join } from "node:path"
 import { beforeEach, describe, test } from "node:test"
 
 const SCRIPT = join(import.meta.dirname, "..", "scripts", "move-glossary.ts")
@@ -43,7 +43,28 @@ function setup(start: string | null = START): void {
   mkdirSync(join(worktree, "docs"), { recursive: true })
 }
 
-const run = (command: string) => spawnSync(process.execPath, [SCRIPT, command, normal, worktree], { encoding: "utf8" })
+const run = (command: string, env = process.env) => spawnSync(process.execPath, [SCRIPT, command, normal, worktree], { encoding: "utf8", env })
+
+/** Runs the command while the PM saves `text` in the normal folder, just before the first git call that names `call`. */
+function runWhileSaving(command: string, call: string, text: string, onlyWhenGone = false) {
+  const bin = mkdtempSync(join(tmpdir(), "pp-shim-"))
+  const real = execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim()
+  const [saved, file, done] = [join(bin, "text"), join(normal, FILE), join(bin, "done")]
+  writeFileSync(saved, text)
+  const when = `[ ! -e '${done}' ]${onlyWhenGone ? ` && [ ! -e '${file}' ]` : ""}`
+  writeFileSync(join(bin, "git"), `#!/bin/sh\ncase "$*" in *'${call}'*) if ${when}; then cp '${saved}' '${file}'; : > '${done}'; fi;; esac\nexec '${real}' "$@"\n`)
+  chmodSync(join(bin, "git"), 0o755)
+  const result = run(command, { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}` })
+  assert.ok(existsSync(done), `no git call names ${call}`)
+  return result
+}
+
+const backupPath = (name = "move-glossary-backup.md"): string => join(normal, ".git", name)
+
+/** `clear` succeeds and names the backup of what it took out. */
+function clears(backup = backupPath()): void {
+  succeeds("clear", `cleared\nbackup: ${backup}`)
+}
 
 function succeeds(command: string, output: string): void {
   const { status, stdout, stderr } = run(command)
@@ -72,7 +93,7 @@ describe("move the glossary's uncommitted changes", () => {
     assert.equal(read(worktree), ADDED)
     assert.equal(read(normal), ADDED)
     commit(worktree)
-    succeeds("clear", "cleared")
+    clears()
 
     assert.equal(read(normal), START)
     assert.equal(status(normal), "")
@@ -85,7 +106,7 @@ describe("move the glossary's uncommitted changes", () => {
 
     succeeds("copy", "copied")
     commit(worktree)
-    succeeds("clear", "cleared")
+    clears()
 
     assert.equal(read(worktree), ADDED)
     assert.equal(status(normal), "")
@@ -100,7 +121,7 @@ describe("move the glossary's uncommitted changes", () => {
       succeeds("copy", "copied")
       assert.equal(read(worktree), ADDED)
       commit(worktree)
-      succeeds("clear", "cleared")
+      clears()
 
       assert.equal(existsSync(join(normal, FILE)), false)
       assert.equal(status(normal), "")
@@ -170,7 +191,7 @@ describe("move the glossary's uncommitted changes", () => {
     assert.equal(read(worktree), ADDED)
     assert.equal(status(worktree), "")
 
-    succeeds("clear", "cleared")
+    clears()
     assert.equal(status(normal), "")
   })
 
@@ -180,7 +201,7 @@ describe("move the glossary's uncommitted changes", () => {
     write(normal, ADDED)
 
     succeeds("copy", "copied")
-    succeeds("clear", "cleared")
+    clears()
 
     assert.equal(status(normal), "")
   })
@@ -201,8 +222,10 @@ describe("move the glossary's uncommitted changes", () => {
     commit(worktree)
     write(normal, ADDED.replace("What Customer means.", "A buyer, says the PM.").replace(entry("Invoice") + "\n", ""))
 
-    const output = refuses("copy", /conflict/)
+    const printed = refuses("copy", /conflict/)
+    const [output, diff] = printed.split("diff --git")
 
+    assert.ok(diff.includes("-What Customer means.\n+A buyer, says the PM."), printed)
     assert.ok(output.includes("**Customer**:\nA buyer, says the PM."), output)
     assert.ok(output.includes(entry("Refund")), output)
     assert.ok(output.includes("removed: Invoice"), output)
@@ -219,9 +242,116 @@ describe("move the glossary's uncommitted changes", () => {
     write(worktree, START.replace("What Customer means.", "A buyer, says both."))
     commit(worktree)
     refuses("copy", /conflict/)
-    succeeds("clear", "cleared")
+    clears()
 
     assert.equal(status(normal), "")
+  })
+
+  test("an edit saved while copy runs is not cleared", () => {
+    write(normal, ADDED)
+    const later = `${ADDED}\n${entry("Voucher")}`
+
+    const { status: code, stdout } = runWhileSaving("copy", "merge-file", later)
+    assert.equal(code, 0, stdout)
+    commit(worktree)
+
+    refuses("clear", /changed since copy/)
+    assert.equal(read(normal), later)
+  })
+
+  test("an edit saved while clear runs stays", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    commit(worktree)
+    const later = `${ADDED}\n${entry("Voucher")}`
+
+    const { status: code, stdout } = runWhileSaving("clear", "status --porcelain", later)
+
+    assert.equal(code, 1, stdout)
+    assert.match(stdout, /changed since copy/)
+    assert.equal(read(normal), later)
+    assert.deepEqual(readdirSync(join(normal, "docs")), ["GLOSSARY.md"])
+  })
+
+  test("a file saved after clear moved the glossary aside is not overwritten", () => {
+    for (const start of [START, null]) {
+      setup(start)
+      write(normal, ADDED)
+      succeeds("copy", "copied")
+      commit(worktree)
+      const later = `${ADDED}\n${entry("Voucher")}`
+
+      const { status: code, stdout } = runWhileSaving("clear", "hash-object", later, true)
+
+      assert.equal(code, 1, stdout)
+      assert.ok(stdout.includes(backupPath()), stdout)
+      assert.equal(read(normal), later)
+      assert.equal(readFileSync(backupPath(), "utf8"), ADDED)
+      assert.deepEqual(readdirSync(join(normal, "docs")), ["GLOSSARY.md"])
+    }
+  })
+
+  test("another glossary commit does not stand for the terms", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    write(worktree, START.replace("# Product", "# The product"))
+    commit(worktree)
+
+    refuses("clear", /not committed/)
+  })
+
+  test("after a conflict, every added term is in the commit and every removed one is gone", () => {
+    write(worktree, START.replace("What Customer means.", "A buyer, says the branch."))
+    commit(worktree)
+    write(normal, ADDED.replace("What Customer means.", "A buyer, says the PM.").replace(entry("Invoice") + "\n", ""))
+    refuses("copy", /conflict/)
+
+    write(worktree, START.replace("What Customer means.", "A buyer, says both."))
+    commit(worktree)
+    refuses("clear", /not committed.*Refund, Invoice/)
+
+    write(worktree, ADDED.replace("What Customer means.", "A buyer, says both.").replace(entry("Invoice") + "\n", ""))
+    commit(worktree)
+    clears()
+  })
+
+  test("after a conflict, another glossary commit does not stand for a changed definition", () => {
+    write(worktree, START.replace("What Customer means.", "A buyer, says the branch."))
+    commit(worktree)
+    write(normal, START.replace("What Customer means.", "A buyer, says the PM."))
+    refuses("copy", /conflict/)
+    write(worktree, read(worktree).replace("# Product", "# The product"))
+    commit(worktree)
+
+    refuses("clear", /not committed.*Customer/)
+  })
+
+  test("the conflict output holds the whole change, also with Windows line ends", () => {
+    const windows = (text: string): string => text.replaceAll("\n", "\r\n")
+    write(worktree, windows(START.replace("What Customer means.", "A buyer, says the branch.")))
+    commit(worktree)
+    const mine = START.replace("## Language", "New intro prose.\n\n## Language").replace("What Customer means.", "A buyer.\nSecond line.\n\nSecond paragraph.")
+    write(normal, windows(mine))
+
+    const [terms, diff] = refuses("copy", /conflict/).replaceAll("\r", "").split("diff --git")
+
+    assert.ok(terms.includes("**Customer**:\nA buyer.\nSecond line."), terms)
+    for (const line of ["+New intro prose.", "+A buyer.", "+Second line.", "+Second paragraph."]) assert.ok(diff.includes(line), diff)
+  })
+
+  test("the backup holds what clear took out, and an older backup stays", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    commit(worktree)
+    clears()
+    const second = START.replace("What Order means.", "What an order is now.")
+    write(normal, second)
+    succeeds("copy", "copied")
+    commit(worktree)
+    clears(backupPath("move-glossary-backup-2.md"))
+
+    assert.equal(readFileSync(backupPath(), "utf8"), ADDED)
+    assert.equal(readFileSync(backupPath("move-glossary-backup-2.md"), "utf8"), second)
   })
 
   test("other uncommitted files of the normal folder stay as they are", () => {
@@ -234,7 +364,7 @@ describe("move the glossary's uncommitted changes", () => {
 
     succeeds("copy", "copied")
     commit(worktree)
-    succeeds("clear", "cleared")
+    clears()
 
     assert.equal(status(normal), others)
     assert.equal(read(normal, "other.md"), "edited\n")
