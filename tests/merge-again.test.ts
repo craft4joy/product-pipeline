@@ -283,6 +283,26 @@ describe("merge a feature's change again", () => {
     assert.equal(behaviour("SPEC-1"), undefined)
   })
 
+  /** As after a git merge that brings the behaviour this feature removed back into the tree. */
+  const bringBackRemoved = () => cpSync(join(SAMPLE, "feature-folders.md"), join(dir, "feature-folders.md"))
+
+  test("a removal that takes another feature's text out again is named", () => {
+    run("merge-change.ts")
+    bringBackRemoved()
+    edit("feature-folders.md", "After release the folder moves", "Text of another feature: the folder moves")
+
+    assert.equal(run("merge-change.ts").stdout, "replaced: FOLD-2 Closed after release, changed by another feature since\nMerged.\n")
+    assert.equal(behaviour("FOLD-2"), undefined)
+  })
+
+  test("a removal of a behaviour that holds the text from before the merge names nothing", () => {
+    run("merge-change.ts")
+    bringBackRemoved()
+
+    assert.equal(run("merge-change.ts").stdout, "Merged.\n")
+    assert.equal(behaviour("FOLD-2"), undefined)
+  })
+
   test("a normal second merge with a changed text names nothing as replaced", () => {
     run("merge-change.ts")
     writeFileSync(join(feature, "change.md"), TEXT.replace(SPEC_1, "New text."))

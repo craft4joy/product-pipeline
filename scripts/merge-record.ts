@@ -109,11 +109,15 @@ function unchangedItem(change: Change, { id, before, merged }: Touched): Item | 
   return item.name === merged.name && item.body.join("\n") === merged.body.join("\n") ? item : undefined
 }
 
-/** The tree holds neither the merged text nor the one before: another feature changed or removed the behaviour since. */
+/**
+ * The tree holds neither the merged text nor the one before: another feature changed or removed the behaviour since.
+ * After a removal, the tree holds another text than the one before.
+ */
 function changedByOthers(tree: Doc[], entry: Touched): boolean {
-  if (!entry.merged || findMerged(tree, entry)) return false
-  const { id, before } = entry
+  if (findMerged(tree, entry)) return false
+  const { id, before, merged } = entry
   const inTree = tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
+  if (!merged) return inTree.length > 0 && !inTree.some((b) => sameText(b, before!))
   if (inTree.length === 0) return tree.some((doc) => doc.retired.includes(id))
   return !before || !inTree.some((b) => sameText(b, before))
 }
