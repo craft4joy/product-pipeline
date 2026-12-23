@@ -100,7 +100,15 @@ describe("the setup reminder", () => {
   })
 
   test("a workspace without checksums gets the line until they are saved", () => {
-    for (const yaml of ["repos: []\n", "plugin-version: 0.6.0\nrepos: []\n", "setup: { block: 0123456789ab }\n", ""]) {
+    const older = [
+      "plugin-version: 0.6.0\nrepos:\n  - name: app\n",
+      "repos: []\n",
+      "plugin-version: 0.6.0\n",
+      "\uFEFFrepos: []\n",
+      "\uFEFF# our product\r\nrepos:\r\n  - name: app\r\n",
+      "repos:\r\nsetup: { block: 0123456789ab }\r\n",
+    ]
+    for (const yaml of older) {
       const root = workspace(yaml)
 
       assert.equal(message(root), EARLIER, yaml)
@@ -109,6 +117,31 @@ describe("the setup reminder", () => {
     const root = workspace("plugin-version: 0.6.0\n")
     writeFileSync(join(root, "pipeline.yaml"), withParts("plugin-version: 0.6.0\n", saved()))
     assert.equal(message(root), "")
+  })
+
+  test("a pipeline.yaml of another tool: no output", () => {
+    const others = [
+      "stages:\n  - build\njobs:\n  build:\n    repos: none\n",
+      "setup:\n  - npm ci\nsteps: []\n",
+      "setup:\n  image: abc\n",
+      "setup: { block: 0123456789ab }\n",
+      "# repos: none\nmyrepos: []\n",
+      "",
+    ]
+    for (const yaml of others) {
+      const root = workspace(yaml)
+
+      assert.equal(message(root), "", yaml)
+      assert.deepEqual(run(["--check", root]), SILENT, yaml)
+    }
+  })
+
+  test("another tool's setup: map in a workspace counts as no saved checksums", () => {
+    assert.equal(message(workspace("repos: []\nsetup:\n  image: abc\n")), EARLIER)
+  })
+
+  test("saved checksums are read behind a byte order mark", () => {
+    assert.equal(message(workspace(`\uFEFF${withParts("", saved())}repos: []\n`)), "")
   })
 
   test("changed auto mode entries count only after a yes", () => {

@@ -12,9 +12,14 @@ const START = "Product Pipeline: run /setup again; "
 /** The line for the PM, empty when nothing is due. */
 async function reminder(yaml) {
   const { parts, savedParts } = await import("../skills/setup/scripts/parts.mjs")
-  const saved = savedParts(yaml)
-  if (Object.keys(saved).length === 0) return `${START}this workspace was set up with an earlier version.`
-  const changed = Object.entries(parts())
+  const text = yaml.replace(/^\uFEFF/, "")
+  const now = parts()
+  const saved = savedParts(text)
+  // Other tools have a pipeline.yaml too, also one with a `setup:` map: only the names of the pipeline's parts count
+  if (!Object.keys(now).some((key) => saved[key])) {
+    return /^(repos|plugin-version):(\s|$)/m.test(text) ? `${START}this workspace was set up with an earlier version.` : ""
+  }
+  const changed = Object.entries(now)
     // Without its checksum, the PM does not want the auto mode entries or has not saved them yet
     .filter(([key, part]) => saved[key] !== part.checksum && !(key === "auto-mode" && !saved[key]))
     .map(([, part]) => part.words)
