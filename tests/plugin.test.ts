@@ -35,6 +35,13 @@ describe("plugin skeleton", () => {
     assert.deepEqual([marketplace.version, marketplace.plugins[0].version], [version, version])
   })
 
+  test("the README and the marketplace know the solo build", () => {
+    const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
+    for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("README.md").includes(skill), skill)
+    assert.doesNotMatch(read(".claude-plugin/marketplace.json"), /No code is written/)
+    assert.equal(JSON.parse(read("package.json")).version, "0.6.0")
+  })
+
   test("no file names the predecessor", () => {
     // The name is assembled here so that this file does not contain it either.
     const predecessor = ["pm", "nexus"].join("-")
