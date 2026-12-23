@@ -44,7 +44,31 @@ test("every wanted change is written down before anything else", () => {
 test("before the yes nothing but the build's own decisions is written into module files, spec, plan and code", () => {
   assert.match(step("Check"), /"The spec follows the build"/)
   assert.match(step("One yes"), /Before it[^\n]*only the build's own decisions[^\n]*module files[^\n]*spec[^\n]*plan[^\n]*code/)
-  assert.match(step("Ask"), /`Settled:` line/)
+})
+
+test("the size of a session and where its answers go stand only in the skill", () => {
+  assert.match(step("Ask"), /`spec-driven-development`, "In a round of changes"/)
+  assert.doesNotMatch(step("Ask"), /large|`Settled:`/)
+  const session = sectionOf(skill("spec-driven-development"), "In a round of changes")
+  assert.match(session, /large change[^\n]*module of its own[^\n]*Say whether it is large[^\n]*PM can decide otherwise/)
+})
+
+test("before the first task the spec holds what the round builds, also what was marked as not built", () => {
+  const write = step("Module files and spec")
+  assert.match(write, /takes off[^\n]*`not built \(build\)`[^\n]*decision[^\n]*acceptance criterion/)
+  assert.match(write, /deletes[^\n]*`AI's call \(build\)`[^\n]*replaced/)
+  assert.match(write, /each[^\n]*`Written:` line of its own[^\n]*old text with its mark/i)
+  assert.ok(flow.includes('- Written: <module file> — "<new decision>", or: deleted — instead of: "<old decision>", or: new'))
+})
+
+test("the spec does not follow the build while a round is being built, so no mark and no replaced call comes back", () => {
+  const when = sectionOf(text("references/solo-build.md"), "The spec follows the build").split("\n1. ")[0]
+  assert.match(when, /`yes` line of a round[^\n]*until[^\n]*`built`[^\n]*does not run[^\n]*release[^\n]*takes out/)
+})
+
+test("an answer after the yes reaches the module file and the spec before the round goes on, also after a cut", () => {
+  assert.match(sectionOf(flow, "A question after the yes"), /answer about behaviour[^\n]*repeat step 6[^\n]*module file[^\n]*spec[^\n]*new `spec, version <n>` line[^\n]*before[^\n]*go on/i)
+  assert.match(sectionOf(flow, "Cut off"), /`yes` or `spec`[^\n]*`Answer:` about behaviour[^\n]*no module file holds yet[^\n]*`Written:` line after the last `spec` line[^\n]*step 6 first/)
 })
 
 test("everything is asked before the yes", () => {
@@ -107,7 +131,8 @@ test("a round builds only its own tasks: skipped ones are not tried again", () =
 test("a round is built in the way chosen before, with one review and no repeated first test run", () => {
   const build = step("Build")
   assert.match(build, /last `Way:` line/)
-  assert.match(build, /first test run is not repeated/)
+  assert.doesNotMatch(build, /first test run/)
+  assert.match(skill("using-git-worktrees"), /`First test run:` line for this repo[^\n]*skip Step 3/)
   assert.match(build, /one review of the new commits/)
 })
 

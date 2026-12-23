@@ -150,7 +150,7 @@ The PM can also start the next module in a new session.
 
 For a change after the build, as [changes after the build](../../references/changes-after-the-build.md) says. Where this differs from Phase 1, this counts:
 
-- Settle only the points the round leaves open; for a large change, hold a full session or give it a module of its own
+- Settle only the points the round leaves open; a large change gets a full session or a module of its own. Say whether it is large; the PM can decide otherwise
 - Save each answer at once as a `Settled:` line in `wanted-changes.md`, not in the module file. This is the exception to saving a decision in the module file
 - The sessions follow each other: no summary to agree to, no stop, no progress line. The PM's one yes covers all of them
 - After the PM's yes the answers go into the module files: reopen the module a change touches, or write a new one and add its row to `capability-map.md`. Then run the self-review
