@@ -78,7 +78,8 @@ When a module file changed, or the spec does not show these changes yet, generat
 A repo is open when it has a `Repo:` line in `build.md` and no `Merged:` line. The build neither looks up nor asks whether a branch is merged: it goes by what the PM has said. When the PM says so, append the `Merged:` line.
 
 - A repo whose merge request is still open can be changed further, in the same worktree and on the same branch
-- In a merged repo nothing more is built: its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos
+- In a merged repo nothing more is built and nothing is undone: its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos
+- Before the rules in "A task's start": each task of a merged repo without a `complete` line, begun or not, and each unfinished task that depends on one, gets a `skipped` line with `missing: <behaviours>`, unless it has one. None of them is tried again
 - Its worktree is not needed and not restored, and no tests and no review run there
 - The other repos go on as usual
 - Every repo is merged: a wanted change is a new feature

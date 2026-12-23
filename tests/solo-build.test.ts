@@ -311,6 +311,12 @@ test("a restart leaves a merged repo alone", () => {
   assert.doesNotMatch(worktrees(), /`Merge request:`/)
 })
 
+test("a repo merged in the middle of a build ends its open tasks as skipped, before any begun task is ended", () => {
+  const rule = section("A merged repo")
+  assert.ok(rule.includes("nothing more is built and nothing is undone"))
+  assert.match(rule, /Before the rules in "A task's start"[^\n]*without a `complete` line[^\n]*begun or not[^\n]*depends on[^\n]*`skipped` line with `missing: <behaviours>`[^\n]*None of them is tried again/)
+})
+
 test("a repo with an open merge request can be built further", () => {
   assert.ok(section("A merged repo").includes("A repo whose merge request is still open can be changed further"))
   assert.match(section("A merged repo"), /open when it has a `Repo:` line[^\n]*no `Merged:` line/)
