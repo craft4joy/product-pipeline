@@ -67,7 +67,7 @@ A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is
 
 ## The build file
 
-`build.md` in the feature folder. Append only, and save each line at once. The later line counts: a `complete` line replaces an earlier `skipped` one of its task, and a `Ruling:` that names another one replaces it. Its formats, next to those the skills name:
+`build.md` in the feature folder. Append only, and save each line at once. The later line counts: a `complete` line replaces an earlier `skipped` one of its task, and a `Ruling:` that names another one, or a missing behaviour, replaces it. Its formats, next to those the skills name:
 
 - `# SDD ledger — plan: <plan file path>`
 - `Way: subagent-driven-development` or `Way: executing-plans`
@@ -76,8 +76,8 @@ A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is
 - `Task <N>: started — <repo> at <commit>`
 - `Final review: done — <repo> at <commit>`
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
-- `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces>`
-- `Merged: <repo> — into <base branch>`
+- `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>`
+- `Merged: <repo> — into <base branch> — <before>..<tip>`
 - `Merge request: <repo> — <url>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`

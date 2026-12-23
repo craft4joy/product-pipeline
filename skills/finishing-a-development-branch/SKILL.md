@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work
+description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work, when the PM gives feedback on the merge request of a build, or when the PM asks to throw a build away
 ---
 
 # Finishing a Development Branch
@@ -13,7 +13,7 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## In the Product Pipeline
 
-This skill ends the solo build, in the same run as the skill that built the plan. It also runs when the PM asks to throw a build away.
+This skill ends the solo build, in the same run as the skill that built the plan. It also runs, in any session, when the PM gives feedback on the merge request ("Changes after the merge request") or asks to throw a build away ("If your human partner asks to discard the work"): go straight there, without Steps 1 to 4. When you cannot tell which feature is meant, ask.
 
 - **The build file:** `build.md` in the feature folder; its lines and the rules for a finished repo: [solo build](../../references/solo-build.md).
 - **The spec:** follow [the spec rules](../../references/spec-rules.md).
@@ -56,7 +56,7 @@ Tests failing (<N> failures). Must fix before completing:
 - These failures stand in the closing message (below); write it, without the menu
 - Failures the PM accepted at the first test run and those of a skipped task count too
 - Ask the PM what to do. Fix in the worktree, test-first, commit there, and run Step 1 again
-- When a test cannot be made to pass, name the ways left: solve the cause, merge by hand, or throw the build away
+- When a test cannot be made to pass, name the ways left: solve the cause, merge by hand, or throw the build away. After a merge by hand, the decisions a user would notice and the missing behaviours do not reach the spec; say so
 
 **If tests pass:** append `build done` to `progress.md`, unless that is its last line already. Write the closing message, then continue to Step 2.
 
@@ -68,7 +68,7 @@ Take it from `build.md`, not from what you remember: this is the only place wher
 - `Deferred minors`: every `minor (deferred)` line
 - The last review was a self-review (`Final review: self-review`): say so
 - The skipped tasks: those without a later `complete` line
-- The behaviours of the spec that are missing, because of these tasks or because the PM refused an action
+- The behaviours of the spec that are missing, because of these tasks or because the PM refused an action; not one that a later `Ruling:` of the PM names as built
 - The name of the branch, and what a finished repo already has: merged, or its merge request
 - Failing tests, if any
 
@@ -151,7 +151,7 @@ Once per choice, before the first merge or push, also when the PM tries a choice
 1. **Decisions of the build:** each decision that changes what a person using the product sees, can do or is refused goes into the fitting module file as a decision of its own: `- <what was decided> — AI's call (build)`, without a reason. When no module fits, write a new module file and add its row to `capability-map.md`. Technical decisions stay in `build.md` only
 2. **What was not built:** each decision and acceptance criterion whose behaviour is missing gets ` — not built (build)` at its end; its text stays. The same goes for one that an AI's call replaces: never overwrite the PM's text with an AI's call
 3. **The PM's own:** a decision the PM made in place of the AI's stands as the PM's decision, without a mark, and replaces the older one. When the PM only wants what the module file says already, write nothing new
-4. **Old marks:** `build.md` no longer supports a mark of an earlier choice, because the task is complete now or the decision was replaced: delete the `AI's call (build)` decision and take the `not built (build)` mark off the one it replaced; or take the mark off what is built now
+4. **Old marks:** `build.md` no longer supports a mark of an earlier choice, because the task is complete now, or a later `Ruling:` replaced the decision or names the behaviour as built: delete the `AI's call (build)` decision and take the `not built (build)` mark off the one it replaced; or take the mark off what is built now
 
 When a module file changed, or the spec does not show these changes yet, generate the spec as "Inside the solo build" in `spec-generate` says. It brings up an open question, or a problem only the PM can solve: ask. Merge and push wait for the answer; then go on with the choice, without a new menu. Nothing changed: the spec keeps its version.
 
@@ -165,15 +165,18 @@ cd "$MAIN_ROOT"
 # Merge first — verify success before removing anything
 git checkout <base-branch> &&
 git pull &&
-git rev-parse HEAD &&  # keep it visible: the base branch before the merge
 git merge <feature-branch>
+```
 
+Only when all of these succeeded, in the same folder:
+
+```bash
 # Verify tests on merged result
 <test command>
 ```
 
 - The base branch has no upstream branch: leave out `git pull`
-- A command before the tests fails: run no tests, see "When a merge, push or merge request fails"
+- One of them fails: run no tests, see "When a merge, push or merge request fails"
 - Install what the merged result needs before its tests, as Step 2 of product-pipeline:using-git-worktrees does
 
 If tests fail on the merged result: stop, leave the worktree and branch in
@@ -182,10 +185,11 @@ and recoverable.
 
 - Show the PM the cause and ask how to go on. The other open repos wait
 - Fix in the worktree, test-first, and commit there. Then do Step 5 again from its start for this choice, without a new menu. In a new session the build shows the menu again
-- When the PM wants the merge undone, give the PM the command, to run in `repos/<name>`: `git reset --keep <commit>`, with the commit the base branch was at before the first merge
+- When the PM wants the merge undone, give the PM the command from "Undoing a merge"
 
 Once the merged result is green, save it before anything is removed: append
-`Merged: <repo> — into <base branch>` to `build.md`. When no repo is open any
+`Merged: <repo> — into <base branch> — <before>..<tip>` to `build.md`: `<before>` as in "Undoing a merge", `<tip>` the last
+commit of the feature branch. When no repo is open any
 more, append `merged locally` to `progress.md`.
 
 Then clean up the worktree (Step 6), then
@@ -196,6 +200,23 @@ git branch -d <feature-branch>
 ```
 
 After the last repo, name the next step: the PM starts the release, `/close-feature`.
+
+### Undoing a merge
+
+The PM runs the command, in `repos/<name>` with the base branch checked out. `<before>` is the commit of the base branch before this build's first merge, `<tip>` the last commit of the feature branch. A `Merged:` line holds both; else find `<before>` first:
+
+```bash
+git reflog show --format='%H %gs' <base-branch>
+```
+
+Newest is on top. Look only above the newest `reset:` line that undid a merge of this branch, if there is one: `<before>` is the line right below the oldest `merge <feature-branch>:`. Then see what else came onto the base branch since:
+
+```bash
+git rev-list --first-parent --oneline <before>..<base-branch> ^<tip>
+```
+
+- It shows nothing but merges of `<feature-branch>` and of `git pull`, and the merge was not pushed: `git reset --keep <before>`, which keeps uncommitted changes
+- Anything else, or you cannot find `<before>`: never a reset, it would take off the PM's commits. `git revert --no-edit <before>..<tip>`; without `<before>`, use the commit after `at` in the `Repo:` line. Say that a later merge of this branch does not bring the reverted changes back until the PM reverts these reverts
 
 ### Option 2: Push and Create PR
 
@@ -226,7 +247,7 @@ Keep the worktree — your human partner iterates on PR feedback there.
 **Changes after the merge request:**
 
 - Change the code in the worktree, test-first, run all tests, and commit there
-- A change of behaviour goes into the module file as the PM's decision; when it replaces an `AI's call (build)`, that one goes. Then generate the spec as "Inside the solo build" in `spec-generate` says
+- A change of behaviour: append `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>` to `build.md`. Write it into the module file as the PM's decision; when it replaces an `AI's call (build)`, that one goes; take the `not built (build)` mark off what is built now. Then generate the spec as "Inside the solo build" in `spec-generate` says
 - Ask the PM before each further push; the choice covered only the first
 - After the PM merged it, the worktree stays until the PM asks to remove it. Then do Step 6
 
@@ -270,7 +291,7 @@ The list and the steps below cover every repo with a `Repo:` line, also a finish
 
 1. Clean up the worktree (Step 6). Files it asks about hold back only their worktree: do the steps below all the same
 2. The git guardrails block deleting the branch: give the PM the command, to run in `repos/<name>` once the worktree is gone: `git branch -D <feature-branch>`
-3. Say what stays: a branch already pushed and its merge request, and a merge into the base branch, with the command that undoes it when it was not pushed (Option 1)
+3. Say what stays: a branch already pushed and its merge request, and a merge into the base branch, with the command from "Undoing a merge"
 4. Take what this build wrote out of the module files: delete each `AI's call (build)` decision, and a module file and its row in `capability-map.md` that held nothing else; take off each `not built (build)` mark. The PM's own decisions stay. When there was anything to take out, generate the spec as "Inside the solo build" in `spec-generate` says
 5. Rename `build.md` to `build-discarded-<n>.md`, with the next free `<n>` from 1
 6. Append `build discarded` to `progress.md`. Name the next step: start the build again, which begins from zero, or change the plan with `/writing-plans`
@@ -285,6 +306,8 @@ preserve the worktree. Both callers have already changed directory to the
 main repo root — worktree removal must run from outside the worktree —
 and use the `GIT_DIR`/`GIT_COMMON`/`WORKTREE_PATH` values captured in
 Step 2, from before that directory change.
+A worktree of a `Repo:` line is always the second case below, also when Step 2
+has not run: its path stands in that line.
 
 **If `GIT_DIR == GIT_COMMON`:** Normal repo, no worktree to clean up. Done.
 
