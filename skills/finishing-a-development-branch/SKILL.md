@@ -146,14 +146,7 @@ is theirs.
 
 ### Before Option 1 or 2: the spec
 
-Once per choice, before the first merge or push, also when the PM tries a choice again. Bring the module files in line with `build.md`:
-
-1. **Decisions of the build:** each decision that changes what a person using the product sees, can do or is refused goes into the fitting module file as a decision of its own: `- <what was decided> — AI's call (build)`, without a reason. When no module fits, write a new module file and add its row to `capability-map.md`. Technical decisions stay in `build.md` only
-2. **What was not built:** each decision and acceptance criterion whose behaviour is missing gets ` — not built (build)` at its end; its text stays. The same goes for one that an AI's call replaces: never overwrite the PM's text with an AI's call
-3. **The PM's own:** a decision the PM made in place of the AI's stands as the PM's decision, without a mark, and replaces the older one. When the PM only wants what the module file says already, write nothing new
-4. **Old marks:** `build.md` no longer supports a mark of an earlier choice, because the task is complete now, or a later `Ruling:` replaced the decision or names the behaviour as built: delete the `AI's call (build)` decision and take the `not built (build)` mark off the one it replaced; or take the mark off what is built now
-
-When a module file changed, or the spec does not show these changes yet, generate the spec as "Inside the solo build" in `spec-generate` says. It brings up an open question, or a problem only the PM can solve: ask. Merge and push wait for the answer; then go on with the choice, without a new menu. Nothing changed: the spec keeps its version.
+Once per choice, before the first merge or push, also when the PM tries a choice again: do what "The spec follows the build" in [solo build](../../references/solo-build.md) says. Merge and push wait for the answer to its questions; then go on with the choice, without a new menu.
 
 ### Option 1: Merge Locally
 

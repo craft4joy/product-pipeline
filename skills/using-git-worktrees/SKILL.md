@@ -31,7 +31,7 @@ Keep the printed `START_HEAD` (`<START_HEAD>`) visible: it is the commit the new
 
 **A `Repo:` line for this repo in `build.md`** means the build has begun:
 
-- `build.md` also has a `Merged:` or `Merge request:` line for this repo: it is finished, and a missing worktree is not a lost one. Leave the repo out: restore nothing, skip Steps 1 to 3
+- `build.md` also has a `Merged:` line for this repo: it is merged, and a missing worktree is not a lost one. Leave the repo out: restore nothing, skip Steps 1 to 3
 - Its worktree exists: use it and skip to Step 2
 - The folder is gone but the branch exists: `git worktree prune`, then `git worktree add <path> <branch>`, and skip to Step 2
 - Both are gone: say so and ask whether to discard the build
@@ -80,7 +80,7 @@ git worktree add "$worktree_path" -b "$BRANCH_NAME" "<START_HEAD>"
 cd "$worktree_path"
 ```
 
-Add the `Repo:` line to `build.md`, with the worktree's full path.
+Add the `Repo:` line to `build.md`, with the worktree's full path; for a docs home the build did not change, the `Docs home:` line instead.
 
 **Failure:** No worktree, no build: say why and stop. Never work in the repo's normal folder. A failed `git worktree add -b` can leave its new branch behind; delete the branch this attempt created:
 
@@ -150,7 +150,7 @@ Ready to implement <feature-name>
 | Situation | Action |
 |-----------|--------|
 | `Repo:` line in `build.md` | Use that worktree, or restore it (Step 0) |
-| `Merged:` or `Merge request:` line for the repo | Leave the repo out (Step 0) |
+| `Merged:` line for the repo | Leave the repo out (Step 0) |
 | `.worktrees/` missing | Create it |
 | Directory not ignored | Add to `info/exclude` |
 | Branch name taken | Append `-2`, `-3` |

@@ -6,13 +6,17 @@ Applies to `subagent-driven-development` and `executing-plans`; `using-git-workt
 
 In this order, before any worktree, branch or commit:
 
-1. **Already finished:** a repo with a `Merged:` line whose worktree still exists gets its cleanup in `finishing-a-development-branch` first. Then: the last line of `progress.md` is `merge request created`, `merged locally` or `released`. Say so, name the next step, stop
+1. **Already merged:**
+   - The PM says at the start that a branch is merged: write its `Merged:` line first
+   - The last line of `progress.md` is `released`, or `build.md` has `Repo:` lines and each of these repos has a `Merged:` line. Make up for a missing progress line: `merge request created`, when the last line is `build done` and each of these repos has a `Merge request:` line. Then say so, name `/close-feature`, stop
+   - `merge request created` with an open repo ("A merged repo"): go on
 2. **No plan:** there is no `plan.md` in the feature folder. Say so, name `/writing-plans`, stop
 3. **The way to build:** with a `build.md`, the last `Way:` line counts; load the other skill when it names that one. Without one: the way the PM named, or the skill the PM started. A plan approved without a way: the recommended one, and say so. Else ask. Starting the build is the PM's approval of the plan. Do not compare the version of the spec
 4. **Commits:** the workspace's instructions say that the AI never commits or pushes on its own. Say so, name `/setup`, stop
 5. **Repos:** a repo named in the plan is missing in `repos/`, or its role is not code-writing. Say so, stop
 6. **Auto mode:** when auto mode is visibly off, ask the PM to switch it on, and wait. When you cannot tell, ask, and take the PM's word. The approval and the way still hold afterwards
 7. **Saved question:** `build.md` has a `Stop:` without an `Answer:`. Show the question and wait. After a no, go on without the action and record that as a `Ruling:`
+8. **Open round of changes:** the last `Round <n>:` line in `wanted-changes.md` is neither `built` nor `not built`. The round goes on where it stopped, as `changes-after-the-build.md` says; a wish from a build that has not ended still waits for the choices
 
 When all checks pass and there is no `build.md`: create it with the `# SDD ledger` line and the `Way:` line. Then create the worktrees with `using-git-worktrees`.
 
@@ -22,6 +26,7 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 - From the first task to the end of the last review, only the four reasons to stop named in your skill count. A skill loaded on the way that says "ask" or "stop" for anything else means: decide, and record it. This also holds for a task where a test makes no sense
 - Test failures the PM accepted at the first test run, saved as a `Ruling:`, do not count against a task or a fix pass, only at the last test run; every other failure counts. Where a task's test command would run into one, record the task with a test command that covers the task and leaves them out, and a `Ruling:` with that command. With a new AI per task, name them in every dispatch that runs tests
 - Before you stop, save the `Stop:` line; save the `Answer:` when it comes. After a no, go on without the action and record that as a `Ruling:`
+- The PM names a change while the build runs: write it into `wanted-changes.md` in the feature folder, and take it up when the choices come
 - Between equally good answers, take the one that is easiest to reverse
 - Saving in the feature folder, commits on the feature branch and installing what a repo needs are not effects outside the worktree
 - Each task runs in the worktree of its repo. Commit without asking, only there and on the feature branch. The first and the last test run and the commits happen in every repo; the last review covers all of them
@@ -57,13 +62,26 @@ git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || 
 - A repo with such a line is not reviewed again
 - A task of that repo got its `complete` line after it: the review covers only the commits since the commit in the repo's last such line, again with one fix pass, and a new line is written
 
-## A finished repo
+## The spec follows the build
 
-A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is done in this repo. After a restart:
+Bring the module files in line with `build.md` before each docs tree and rules check ([the check](docs-tree-check.md)), before a round of changes is checked, and at the release. After "keep" it does not run.
 
+1. **Decisions of the build:** each decision that changes what a person using the product sees, can do or is refused goes into the fitting module file as a decision of its own: `- <what was decided> — AI's call (build)`, without a reason. When no module fits, write a new module file and add its row to `capability-map.md`. Technical decisions stay in `build.md` only
+2. **What was not built:** each decision and acceptance criterion whose behaviour is missing gets ` — not built (build)` at its end; its text stays. The same goes for one that an AI's call replaces: never overwrite the PM's text with an AI's call
+3. **The PM's own:** a decision the PM made in place of the AI's stands as the PM's decision, without a mark, and replaces the older one. When the PM only wants what the module file says already, write nothing new
+4. **Old marks:** `build.md` no longer supports a mark of an earlier choice, because the task is complete now, or a later `Ruling:` replaced the decision or names the behaviour as built: delete the `AI's call (build)` decision and take the `not built (build)` mark off the one it replaced; or take the mark off what is built now
+
+When a module file changed, or the spec does not show these changes yet, generate the spec as "Inside the solo build" in `spec-generate` says. It brings up an open question, or a problem only the PM can solve: ask, and go on only after the answer. Nothing changed: the spec keeps its version.
+
+## A merged repo
+
+A repo is open when it has a `Repo:` line in `build.md` and no `Merged:` line. The build neither looks up nor asks whether a branch is merged: it goes by what the PM has said. When the PM says so, append the `Merged:` line.
+
+- A repo whose merge request is still open can be changed further, in the same worktree and on the same branch
+- In a merged repo nothing more is built: its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos
 - Its worktree is not needed and not restored, and no tests and no review run there
-- Nothing more is built there: its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos
-- The other repos go on as usual, and `finishing-a-development-branch` offers only what is not done yet
+- The other repos go on as usual
+- Every repo is merged: a wanted change is a new feature
 
 ## The build file
 
@@ -72,12 +90,15 @@ A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is
 - `# SDD ledger — plan: <plan file path>`
 - `Way: subagent-driven-development` or `Way: executing-plans`
 - `Repo: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`
+- `Docs home: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`
 - `First test run: <name> — passed`, or `— failed, the PM goes on`, or `— no tests`; one per repo
 - `Task <N>: started — <repo> at <commit>`
 - `Final review: done — <repo> at <commit>`
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
 - `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>`
-- `Merged: <repo> — into <base branch> — <before>..<after>`
+- `Merged: <repo> — the PM said so`, also in the older form `Merged: <repo> — into …`
 - `Merge request: <repo> — <url>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`
+
+A docs home the build did not change gets a `Docs home:` line and never a `Repo:` line, also when its worktree was made only for the docs tree and rules check: no tests and no review run there.

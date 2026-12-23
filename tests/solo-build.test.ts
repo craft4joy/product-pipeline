@@ -10,7 +10,7 @@ const text = (path: string): string => readFileSync(join(ROOT, path), "utf8")
 
 test("the start checks everything before it creates anything", () => {
   const start = text("references/solo-build.md").split("## During the build")[0]
-  for (const part of ["`plan.md`", "`merged locally`", "`Way:`", "never commits or pushes on its own", "auto mode", "code-writing"]) assert.ok(start.includes(part), part)
+  for (const part of ["`plan.md`", "`released`", "`Way:`", "never commits or pushes on its own", "auto mode", "code-writing"]) assert.ok(start.includes(part), part)
 })
 
 test("the build file has its line formats", () => {
@@ -273,8 +273,10 @@ test("the menu is upstream's", () => {
 })
 
 test("decisions a user would notice reach the module files before a merge or push", () => {
-  assert.ok(finish().includes("AI's call (build)") && finish().includes("not built (build)"))
-  assert.ok(finish().indexOf("AI's call (build)") < finish().indexOf("### Option 1"))
+  const rule = section("The spec follows the build")
+  assert.ok(rule.includes("AI's call (build)") && rule.includes("not built (build)"))
+  const link = finish().indexOf('"The spec follows the build" in [solo build](../../references/solo-build.md)')
+  assert.ok(link > 0 && link < finish().indexOf("### Option 1"))
 })
 
 test("the AI never force-deletes the branch itself", () => {
@@ -295,19 +297,61 @@ test("the closing message exists once, and the build skills point to it", () => 
 })
 
 test("what the choice did is saved per repo before the worktree goes", () => {
-  for (const line of ["`Merged: <repo> — into <base branch> — <before>..<after>`", "`Merge request: <repo> — <url>`"]) {
-    assert.ok(section("The build file").includes(line), line)
-    assert.ok(finish().includes(line), line)
-  }
+  for (const line of ["`Merged: <repo> — the PM said so`", "`Docs home: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`", "`Merge request: <repo> — <url>`"]) assert.ok(section("The build file").includes(line), line)
+  for (const line of ["`Merged: <repo> — into <base branch> — <before>..<after>`", "`Merge request: <repo> — <url>`"]) assert.ok(finish().includes(line), line)
   const merge = finishSection("### Option 1: Merge Locally")
   assert.ok(merge.indexOf("`Merged: ") > 0 && merge.indexOf("`Merged: ") < merge.indexOf("(Step 6)"))
 })
 
-test("a restart leaves a finished repo alone", () => {
-  assert.ok(section("A finished repo").includes("its skipped tasks stay skipped"))
+test("a restart leaves a merged repo alone", () => {
+  assert.ok(section("A merged repo").includes("its skipped tasks stay skipped"))
   const step = worktrees().split("## Step 0")[1].split("## Step 1")[0]
-  assert.ok(step.includes("`Merged:` or `Merge request:` line"))
-  assert.ok(step.indexOf("`Merged:` or `Merge request:` line") < step.indexOf("Both are gone"))
+  assert.ok(step.includes("`Merged:` line"))
+  assert.ok(step.indexOf("`Merged:` line") < step.indexOf("Both are gone"))
+  assert.doesNotMatch(worktrees(), /`Merge request:`/)
+})
+
+test("a repo with an open merge request can be built further", () => {
+  assert.ok(section("A merged repo").includes("A repo whose merge request is still open can be changed further"))
+  assert.match(section("A merged repo"), /open when it has a `Repo:` line[^\n]*no `Merged:` line/)
+})
+
+test("the build neither looks up nor asks whether a branch is merged", () => {
+  assert.ok(section("A merged repo").includes("goes by what the PM has said"))
+})
+
+test("a merged line of an older build still counts", () => {
+  assert.ok(section("The build file").includes("also in the older form `Merged: <repo> — into …`"))
+})
+
+test("only a released build or one with every repo merged stops at the start", () => {
+  const first = section("Start").split("\n2. ")[0]
+  assert.match(first, /says[^\n]*branch is merged[^\n]*`Merged:` line first/)
+  assert.match(first, /`released`, or `build\.md` has `Repo:` lines and each of these repos has a `Merged:` line[^\n]*`\/close-feature`[^\n]*stop/)
+  assert.match(first, /`merge request created` with an open repo[^\n]*go on/)
+})
+
+test("an open round of changes goes on at the start, after the saved question", () => {
+  const last = section("Start").split("\n").filter((line) => /^\d+\. /.test(line)).at(-1) ?? ""
+  assert.match(last, /`wanted-changes\.md`[^\n]*neither `built` nor `not built`[^\n]*where it stopped[^\n]*`changes-after-the-build\.md`/)
+})
+
+test("a wish during the build is written down and waits", () => {
+  assert.match(section("During the build"), /`wanted-changes\.md`[^\n]*when the choices come/)
+})
+
+test("a docs home the build did not change gets no Repo: line, so no tests and no review run there", () => {
+  assert.match(section("The build file"), /docs home the build did not change[^\n]*`Docs home:` line[^\n]*never a `Repo:` line[^\n]*no tests and no review/)
+  assert.match(worktrees().split("## Step 1")[1].split("## Step 2")[0], /`Repo:` line to `build\.md`[^\n]*docs home the build did not change[^\n]*`Docs home:` line instead/)
+})
+
+test("the spec follows the build before each check, before a round is checked and at the release", () => {
+  const rule = section("The spec follows the build")
+  const when = rule.split("\n1. ")[0]
+  for (const moment of ["before each docs tree and rules check", "before a round of changes is checked", "at the release"]) assert.ok(when.includes(moment), moment)
+  assert.match(when, /After "keep" it does not run/)
+  assert.ok(text("references/docs-tree-check.md").includes('"The spec follows the build" in [solo-build.md](solo-build.md)'))
+  assert.doesNotMatch(finish(), /\*\*Old marks:\*\*/) // the text exists once
 })
 
 test("a replaced decision and a finished skipped task no longer count", () => {
@@ -508,12 +552,6 @@ test("a folder without a checked-out branch gets no worktree: the merge would ha
     assert.match(bash(toplevel(git), command), /^BRANCH=$/m)
   })
   assert.match(step, /`BRANCH` is empty[^\n]*no branch checked out[^\n]*name the folder[^\n]*No worktree, no build/)
-})
-
-test("a cleanup that was cut off goes on before the start says that the build is finished", () => {
-  const start = section("Start").split("\n").find((line) => line.startsWith("1. ")) ?? ""
-  assert.match(start, /`Merged:` line whose worktree still exists[^\n]*`finishing-a-development-branch`[^\n]*first/)
-  assert.match(finish(), /No open repo left[^\n]*unless that is its last line already/)
 })
 
 test("the request to remove the worktree of a merged merge request leads to the finishing skill", () => {
