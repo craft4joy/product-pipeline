@@ -261,3 +261,91 @@ test("after a restart in the middle of a task the work already there is looked a
 test("the fix pass runs the whole suite of each repo it changed", () => {
   assert.ok(text("skills/executing-plans/SKILL.md").includes("the whole suite of each repo the pass changed"))
 })
+
+const finish = () => text("skills/finishing-a-development-branch/SKILL.md")
+const finishSection = (heading: string): string => finish().split(`\n${heading}\n`)[1]?.split(/\n#{2,3} /)[0] ?? ""
+
+test("the menu is upstream's", () => {
+  const menu = (s: string) => s.match(/Implementation complete\. What would you like to do\?[\s\S]*?Which option\?/)?.[0]
+  assert.ok(menu(finish()))
+  assert.equal(menu(finish()), menu(text("tests/fixtures/upstream/skills/finishing-a-development-branch/SKILL.md")))
+  assert.doesNotMatch(finish(), /detached HEAD/i)
+})
+
+test("decisions a user would notice reach the module files before a merge or push", () => {
+  assert.ok(finish().includes("AI's call (build)") && finish().includes("not built (build)"))
+  assert.ok(finish().indexOf("AI's call (build)") < finish().indexOf("### Option 1"))
+})
+
+test("the AI never force-deletes the branch itself", () => {
+  assert.match(finish(), /give the PM the command[^\n]*`git branch -D/)
+  for (const [, block] of finish().matchAll(/```bash\n([\s\S]*?)```/g)) assert.doesNotMatch(block, /branch -D|--force|--hard/)
+})
+
+test("each end of a build has its progress line", () => {
+  for (const line of ["build done", "merge request created", "merged locally", "build discarded"]) assert.ok(finish().includes(`\`${line}\``), line)
+})
+
+test("the closing message exists once, and the build skills point to it", () => {
+  assert.equal(finish().match(/^### The closing message$/gm)?.length, 1)
+  for (const path of ["skills/executing-plans/SKILL.md", "skills/subagent-driven-development/references/final-review.md"]) {
+    assert.ok(text(path).includes('"The closing message"'), path)
+    assert.doesNotMatch(text(path), /collect every/, path)
+  }
+})
+
+test("what the choice did is saved per repo before the worktree goes", () => {
+  for (const line of ["`Merged: <repo> — into <base branch>`", "`Merge request: <repo> — <url>`"]) {
+    assert.ok(section("The build file").includes(line), line)
+    assert.ok(finish().includes(line), line)
+  }
+  const merge = finishSection("### Option 1: Merge Locally")
+  assert.ok(merge.indexOf("`Merged: ") > 0 && merge.indexOf("`Merged: ") < merge.indexOf("(Step 6)"))
+})
+
+test("a restart leaves a finished repo alone", () => {
+  assert.ok(section("A finished repo").includes("its skipped tasks stay skipped"))
+  const step = worktrees().split("## Step 0")[1].split("## Step 1")[0]
+  assert.ok(step.includes("`Merged:` or `Merge request:` line"))
+  assert.ok(step.indexOf("`Merged:` or `Merge request:` line") < step.indexOf("Both are gone"))
+})
+
+test("a replaced decision and a finished skipped task no longer count", () => {
+  assert.ok(section("The build file").includes("`Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces>`"))
+  assert.ok(finishSection("### The closing message").includes("leave out a decision that a later line replaces"))
+})
+
+test("the merge runs in the repo's normal folder, wherever the shell stands", () => {
+  assert.doesNotMatch(finish(), /MAIN_ROOT=\$\(git/)
+  assert.equal(finish().match(/MAIN_ROOT="<full path of repos\/<name>>"/g)?.length, 2)
+})
+
+test("the build decides alone only until the last review; the choice at the end is the PM's", () => {
+  assert.ok(section("During the build").includes("From the first task to the end of the last review, only the four reasons to stop"))
+})
+
+test("a merge that fails its tests can be undone without losing the PM's uncommitted changes", () => {
+  const command = finishSection("### Option 1: Merge Locally").match(/`git reset (--\w+) <commit>`/)?.[1] ?? ""
+  const repo = mkdtempSync(join(tmpdir(), "undo-"))
+  const git = (...args: string[]) => execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false", ...args], { encoding: "utf8" }).trim()
+  const commit = (file: string) => {
+    writeFileSync(join(repo, file), "committed\n")
+    git("add", file)
+    git("commit", "-qm", file)
+  }
+  try {
+    git("init", "-q", "-b", "main")
+    commit("mine")
+    git("checkout", "-qb", "feature")
+    commit("built")
+    git("checkout", "-q", "main")
+    writeFileSync(join(repo, "mine"), "not committed\n")
+    const before = git("rev-parse", "HEAD")
+    git("merge", "-q", "feature")
+    git("reset", command, before)
+    assert.equal(git("rev-parse", "HEAD"), before)
+    assert.equal(readFileSync(join(repo, "mine"), "utf8"), "not committed\n")
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})

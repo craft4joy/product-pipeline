@@ -19,7 +19,7 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 ## During the build
 
 - The spec and the module files stay unchanged until the last review has ended
-- Only the four reasons to stop named in your skill count. A skill loaded on the way that says "ask" or "stop" for anything else means: decide, and record it. This also holds for a task where a test makes no sense
+- From the first task to the end of the last review, only the four reasons to stop named in your skill count. A skill loaded on the way that says "ask" or "stop" for anything else means: decide, and record it. This also holds for a task where a test makes no sense
 - Test failures the PM accepted at the first test run, saved as a `Ruling:`, do not count against a task or a fix pass, only at the last test run; every other failure counts. Where a task's test command would run into one, record the task with a test command that covers the task and leaves them out, and a `Ruling:` with that command. With a new AI per task, name them in every dispatch that runs tests
 - Before you stop, save the `Stop:` line; save the `Answer:` when it comes. After a no, go on without the action and record that as a `Ruling:`
 - Between equally good answers, take the one that is easiest to reverse
@@ -57,9 +57,17 @@ git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || 
 - A repo with such a line is not reviewed again
 - A task of that repo got its `complete` line after it: the review covers only the commits since the commit in the repo's last such line, again with one fix pass, and a new line is written
 
+## A finished repo
+
+A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is done in this repo. After a restart:
+
+- Its worktree is not needed and not restored, and no tests and no review run there
+- Nothing more is built there: its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos
+- The other repos go on as usual, and `finishing-a-development-branch` offers only what is not done yet
+
 ## The build file
 
-`build.md` in the feature folder. Append only, and save each line at once. Its formats, next to those the skills name:
+`build.md` in the feature folder. Append only, and save each line at once. The later line counts: a `complete` line replaces an earlier `skipped` one of its task, and a `Ruling:` that names another one replaces it. Its formats, next to those the skills name:
 
 - `# SDD ledger — plan: <plan file path>`
 - `Way: subagent-driven-development` or `Way: executing-plans`
@@ -68,5 +76,8 @@ git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || 
 - `Task <N>: started — <repo> at <commit>`
 - `Final review: done — <repo> at <commit>`
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
+- `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces>`
+- `Merged: <repo> — into <base branch>`
+- `Merge request: <repo> — <url>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`
