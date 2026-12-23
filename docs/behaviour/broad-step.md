@@ -13,7 +13,7 @@ The PM chooses one of two ways per feature, each started by its own command: `br
 Reason: the PM finds out in live use which way fits better.
 
 ### BRD-3 Outside recon on demand
-The step suggests looking at other products, patterns and standards when it makes sense, for example for a common problem, and does so only after the PM agrees.
+The step suggests looking at other products, patterns and standards when it makes sense, for example for a common problem, and looks on the web only after the PM agrees. External sources cloned into the workspace it may read without asking.
 Added value: the PM does not reinvent a common solution.
 
 ### BRD-4 Intent first on way 2

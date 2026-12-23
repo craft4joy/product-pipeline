@@ -4,10 +4,10 @@ A part or concept taken over from an upstream stays as it is there; the pipeline
 
 ## Generalises
 
-- Three choices at the end (SOLO-32): deviating from the menu of the upstream adds nothing
+- Two choices at the end (SOLO-32): push and keep stay as in the upstream; leaving out the local merge adds value, because no feature reaches the base branch without the PM's merge
 - A newer spec version is not checked (SOLO-10): the risk is minimal, so a check of our own adds nothing
 - All tests run before the first task (SOLO-17): the step already tells the PM something, and the PM can ask what went wrong
-- Changes after the merge request (SOLO-35): changes can still be made in the same worktree, so a step of our own adds nothing
+- One flow for every change after the build (SOLO-35): a flow of our own adds value, because every change behaves the same, so the PM knows what to do and what follows
 
 ## Exceptions
 

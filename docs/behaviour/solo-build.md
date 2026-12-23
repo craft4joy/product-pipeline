@@ -18,13 +18,13 @@ The plan settles technical edge cases, such as moving old data or two things hap
 A gap or contradiction in the spec that the plan step finds becomes a question to the PM before the PM is asked to approve the plan. The answer goes into the module file, the AI generates the spec again at once, and the plan step goes on, without a new AI review and without a new approval of the spec.
 
 ### SOLO-6 Several code-writing repos
-A plan can hold changes in more than one code-writing repo and says for each task which repo it changes. The build then creates a worktree in each, with the same branch name; the first and the last test run and the commits happen in every one, and the review of the whole change covers all of them. The PM's choice at the end holds for all; each gets its own merge or its own merge request.
+A plan can hold changes in more than one code-writing repo and says for each task which repo it changes. The build then creates a worktree in each, with the same branch name; the first and the last test run and the commits happen in every one, and the review of the whole change covers all of them. The PM's choice at the end holds for all; with "push" each gets its own merge request.
 
 ### SOLO-7 The AI checks its own plan
 The AI checks the plan it wrote before showing it; no separate reviewer reads it.
 
 ### SOLO-8 One question at the end of the plan step
-The plan step ends with one message that links the plan and asks whether it captures what the PM wants and which of the two ways to build: a new AI per task, or one AI for everything. It names both ways and recommends one, with a reason taken from the plan. When the PM has already named the way, it asks only about the plan. When the PM asks for changes, the plan is changed and the PM is asked again. When the PM approves the plan without naming a way, the recommended way counts as chosen, and the build says so; an unclear answer is asked again. The chosen way is saved in the feature folder.
+The plan step ends with one message that links the plan and asks whether it captures what the PM wants and which of the two ways to build: a new AI per task, or one AI for everything. It names both ways and recommends one, with a reason taken from the plan. When the PM has already named the way, it asks only about the plan. When the PM asks for changes, the plan is changed and the PM is asked again. When the PM approves the plan without naming a way, the recommended way counts as chosen, and the build says so; an unclear answer is asked again. The chosen way is saved in the feature folder. In a round of changes after the build this question is not asked, because the PM's one yes covers it.
 
 ### SOLO-9 The PM's answer starts the build
 Once the PM approves the plan and the way to build is known, the build starts in the same session, without a command in between. Before that answer there is no worktree, no branch and no code change.
@@ -54,7 +54,7 @@ The build commits without asking, only in its worktree and on its feature branch
 When the worktree cannot be created, for whatever reason, the build says why and does not start; it never works in the repo's normal folder. This also holds when no branch is checked out in the normal folder; the build then names the folder.
 
 ### SOLO-17 All tests run before the first task
-Before the first task the build installs what the repo needs and runs all tests once. When they pass, it says that it is ready. When they fail, it shows the failures and asks the PM whether to go on or to look into them first; it adds no named causes and no commands to copy. "Look into them first" means that the AI looks for the cause with the PM and then asks again. When the PM goes on, the known failures are saved as a decision; they hold up no task, count again at the last test run, and are not asked about a second time. A failed installation is shown and asked about in the same way; in a repo without tests the build says so and goes on. While its question is open, the build waits and starts no task.
+Before the first task the build installs what the repo needs and runs all tests once. When they pass, it says that it is ready. When they fail, it shows the failures and asks the PM whether to go on or to look into them first; it adds no named causes and no commands to copy. "Look into them first" means that the AI looks for the cause with the PM and then asks again. When the PM goes on, the known failures are saved as a decision; they hold up no task, count again at the last test run, and are not asked about a second time. A failed installation is shown and asked about in the same way; in a repo without tests the build says so and goes on. While its question is open, the build waits and starts no task. In a round of changes after the build these tests are not run again, because all tests passed at the end of the build; only a repo that gets its first task in the round gets this first test run.
 Reason: the step already tells the PM something, and when it fails the PM can ask what went wrong.
 Follows: Taken over as it is, unless a deviation adds value
 
@@ -101,24 +101,25 @@ The build ends with a message that holds all its decisions in the order they wer
 ### SOLO-31 All tests run once more at the end
 Before the PM is asked how to go on, all tests run once more. When they fail, the message at the end holds the failures, the PM is not asked how to go on, and nothing is merged or pushed. The PM says what to do; the failures are fixed in the worktree and all tests run again, until they pass. This also holds for failures the PM accepted before the first task and for those of a skipped task. When a test cannot be made to pass, the message names the ways that are left: solve the cause, merge by hand, or throw the build away.
 
-### SOLO-32 Three choices at the end
-After the message the PM chooses one of three ways: merge locally, push and create a merge request, or keep the branch as it is. Choosing the merge request is the PM's yes to both the push and the merge request, and the AI does both without a second question. When the AI can only give the PM a link to create the merge request, it counts as created once the PM says so. Before the PM has chosen, nothing is pushed.
-Reason: there is no benefit in deviating from the menu of the upstream.
+### SOLO-32 Two choices at the end
+After the message the PM chooses one of two ways: push, or keep the branch as it is. Push creates the merge request, or updates it when it is already open; it is the PM's yes to both the push and the merge request, and the AI does both without a second question. When the AI can only give the PM a link to create the merge request, it counts as created once the PM says so. Before the PM has chosen, nothing is pushed. No step of the pipeline merges a feature branch into the base branch.
+Added value: no feature reaches the base branch without the PM's merge.
 Follows: Taken over as it is, unless a deviation adds value
 
 ### SOLO-33 Decisions a user would notice reach the docs tree
-When the PM chooses to merge or to create a merge request, the AI first writes those decisions of the build that a user would notice into the right module file, marked as the AI's call and without a reason of the AI, and the spec is generated again. A behaviour that was not built, because its task was skipped or the PM refused an action, is marked so in the module file and leaves the spec; it comes back when it is built after all, because the marks are brought in line with what is built before each merge or merge request. This new version needs no new AI review, no new approval and no new plan. Technical decisions stay only in the feature folder. When there is no such decision and every behaviour was built, or the PM keeps the branch as it is, the module files and the spec do not change. A decision a user would notice changes what a person using the product sees, can do or is refused. When no module fits, it goes into a new module. The PM can veto such a decision before choosing, or later as feedback; the PM's decision then replaces the AI's call. Before the choice, the AI changes the code in the worktree, test-first, and the choices come again; after the merge request, it is feedback like any other. When generating the spec brings up an open question or a problem that cannot be fixed without the PM, the merge or push waits for the answer.
+Before the docs tree and rules check runs, and before a round of changes is checked, the AI writes those decisions of the build that a user would notice into the right module file, marked as the AI's call and without a reason of the AI, and the spec is generated again. A behaviour that was not built, because its task was skipped or the PM refused an action, is marked so in the module file and leaves the spec; it comes back when it is built after all, because the marks are brought in line with what is built before each check. This new version needs no new AI review, no new approval and no new plan. Technical decisions stay only in the feature folder. When there is no such decision and every behaviour was built, the module files and the spec do not change. A decision a user would notice changes what a person using the product sees, can do or is refused. When no module fits, it goes into a new module. The PM can reject such a decision like any other change after the build; the PM's decision then replaces the AI's call. When generating the spec brings up an open question or a problem that cannot be fixed without the PM, the push waits for the answer.
 
 ### SOLO-34 Deferred points in the merge request
 The description of the merge request also holds the deferred points.
 
-### SOLO-35 Changes after the merge request
-The worktree stays after the merge request is created, and the AI changes feedback there, test-first, with commits on the feature branch; there is no step of its own for changes. A change of behaviour goes into a module file, and the AI generates the spec again at once, without a new AI review and without a new approval. Each further push is asked first. After the PM merged, the worktree stays until the PM asks to remove it; the feature branch then goes too, and when git refuses, the PM gets the command.
-Reason: it is only a merge request, not merged yet, so changes can still be made in the same worktree.
+### SOLO-35 One flow for every change after the build
+Every change the PM wants after the build goes the same way, whatever the reason: a decision of the build the PM rejects, feedback on the merge request, or a next idea while prototyping. The changes are written down, checked, asked about where needed, started with one yes, written into the spec, built, and end at the same choices. The round uses the pipeline's own steps for the module session, the spec, the plan and the build, and has none of its own. The worktree stays after the merge request is created, and the changes are made there.
+Reason: always the same flow for changes, and all changes are written and checked against the spec first.
+Added value: the same behaviour for every change, so the PM knows what to do and what follows.
 Follows: Taken over as it is, unless a deviation adds value
 
 ### SOLO-36 Thrown away only on request
-The work of a build is thrown away only when the PM asks for it in the conversation. The AI lists the branch, its commits and the worktree, and removes the work only after the PM typed "discard". The AI then removes the worktree and gives the PM the command that deletes the branch, because the git guardrails block it for the AI. A branch already pushed and its merge request stay, and so does a merge into the branch the build started from; the AI says so and gives the command for undoing the merge. The AI's calls of this build and the marks for what was not built leave the module files, and the spec is generated again when there were any; the next build starts from zero, with all tasks open, the way to build asked again and an empty list of decisions; the old list is kept apart. When the old branch still exists, the next build takes a new branch name.
+The work of a build is thrown away only when the PM asks for it in the conversation. The AI lists the branch, its commits and the worktree, and removes the work only after the PM typed "discard". Before it removes the worktree, it shows files that were never committed, also the names of those git ignores, unless an install or a build makes them again. The AI then removes the worktree and gives the PM the command that deletes the branch, because the git guardrails block it for the AI. The docs tree changes, new rules and rejected candidates of the build go with the branch, so such a candidate can come up again at a later check, as the one exception to "Rejected candidates are not proposed again". A branch already pushed and its merge request stay, and so does a merge the PM made; the AI says so. The AI's calls of this build and the marks for what was not built leave the module files, and the spec is generated again when there were any; the next build starts from zero, with all tasks open, the way to build asked again and an empty list of decisions; the old list is kept apart. When the old branch still exists, the next build takes a new branch name.
 
 ### SOLO-37 No version step
 The pipeline does not raise a product's version; a workspace that needs this has it as a boundary in its instructions for the AI.
@@ -128,7 +129,7 @@ Reason: it would be in many places, only to raise the version once at the very e
 The PM merges the merge request and then starts the release.
 
 ### SOLO-39 A plan is not overwritten silently
-When the feature already has a plan, the plan step says so, and asks before it changes the plan. When the PM keeps the plan, the plan step checks it again, also for gaps in the spec, asks before this check changes it, and then asks its question at the end. When a build from it has begun, the plan step says so; the plan can then be changed only after that build was thrown away.
+When the feature already has a plan, the plan step says so, and asks before it changes the plan, except in a round of changes, which only adds tasks. When the PM keeps the plan, the plan step checks it again, also for gaps in the spec, asks before this check changes it, and then asks its question at the end. When a build from it has begun, the plan step says so; the plan can then only grow by the tasks of a round of changes, or be changed after that build was thrown away.
 
 ### SOLO-40 Serious and minor findings
 In the reviews of the build, a finding is serious when it harms a user or the product, such as a bug, a security problem, lost data, a missing function or a missing test; it is minor when it concerns style, optimisation or wording. What counts is the effect on the person using the product, also where the spec says nothing.
@@ -136,20 +137,72 @@ In the reviews of the build, a finding is serious when it harms a user or the pr
 ### SOLO-41 A stuck task is skipped at last
 A task that is stuck gets more context, a stronger AI model or smaller pieces, or the plan is corrected by a saved decision. When it still cannot be finished, for example because an access is missing, it is skipped together with the tasks that depend on it, and the rest is built. A skipped task leaves nothing half-built: its changes are undone before the build goes on, and the attempt stays readable in git.
 
-### SOLO-42 Merge locally
-The feature branch is merged in the repo's normal folder into the branch it started from, and all tests run on the result. When they pass, the worktree and the feature branch are removed; when they fail, both stay, the merge stays in the local repo, nothing is pushed, and the AI shows the cause and asks the PM how to go on. The fix is made in the worktree, and the branch is merged again without a new choice; until then the feature shows as "build done", and in a new session the PM gets the choices again. Undoing the merge is a command the PM runs; it never takes away commits of the PM. Files in the worktree that were never committed are not deleted without the PM's answer.
-
 ### SOLO-43 Keep the branch
-Nothing is merged or pushed, and the worktree stays. The message says that the PM gets the choices again by starting the build again, and that decisions a user would notice reach the spec only through these choices.
+"Keep" does nothing more: the branch and the worktree stay for later, nothing is pushed, and the docs tree and rules check does not run. The message says that the PM gets the choices again by starting the build again, and that the release adds the docs tree to the branch before the PM merges it, by a merge request or by hand. The build's decisions are not written into the module files yet; the next check or the next round does it.
+Reason: prototyping happens on the branch of the merge request, so "keep" only puts work aside.
 
-### SOLO-44 A merge or push that fails
-When a merge, a push or creating the merge request fails, or uncommitted changes in the repo's normal folder are in the way, the AI shows why and forces nothing. A merge that stops halfway is taken back, and the normal folder goes back to the branch the PM had checked out; when git refuses, the AI says so. With one repo, all three choices come again. With several repos, for each one that is not done the PM can only try the same choice again or leave it as it is.
+### SOLO-44 A push that fails
+When a push or creating the merge request fails, the AI shows why and forces nothing. With one repo, the choices come again, and the docs tree and rules check is not repeated when nothing changed since. With several repos, for each one that is not done the PM can only try the same choice again or leave it as it is.
 
 ### SOLO-45 Starting a finished build
-Starting a build whose tasks are all finished or skipped tries the skipped ones again, then runs the last tests and shows the message and the choices again. When it is already merged or has a merge request, the build says so and names the next step; a cleanup or progress line still missing from a build that was cut off at its very end is made up for first.
+Starting a build whose tasks are all finished or skipped tries the skipped ones again, then runs the last tests and shows the message and the choices again, also when a merge request is open. When the PM has said that it is already merged, the build says so and names the release as the next step; a progress line still missing from a build that was cut off at its very end is made up for first.
 
 ### SOLO-46 What the build needs
 The build needs bash and does not work without it. GitHub's command-line tool is optional.
 
-### SOLO-47 A finished repo is not built further
-When a build changes several repos and one is already merged or has a merge request, nothing more is built there. Its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos.
+### SOLO-47 A merged repo is not built further
+When a build changes several repos and the PM has said that one is already merged, nothing more is built there. Its skipped tasks stay skipped, and so do the tasks that depend on them, also in other repos. A repo whose merge request is still open can be changed further.
+
+### SOLO-48 The docs tree and rules check runs before a push
+After the PM has chosen "push" and before anything is pushed, the docs tree and rules check runs. A change that does not fit the docs tree holds the push back until it fits.
+
+### SOLO-49 Without a remote only "keep"
+When a repo has no remote, the build offers only to keep the branch and says why. With several repos, one without a remote is enough: "keep" then holds for all, also when only the docs home has none. The PM starts the release, which adds the docs tree to the branch, and merges by hand.
+
+### SOLO-50 Code and docs tree in one merge request
+The merge request holds the code and the docs tree together. When the build changed nothing in the docs home, the docs tree goes onto a branch of the same name there, with a merge request of its own; the PM's one choice covers both. When the docs tree and rules check changes nothing there either, no branch is pushed and no merge request created; the docs home never gets two.
+
+### SOLO-51 Wanted changes are written down first
+All changes the PM wants after the build are saved in the feature folder before anything else happens. Further ones the PM names before the yes that starts the round join the same round.
+
+### SOLO-52 Changes are checked before they are built
+The AI checks the wanted changes against the spec, the module files, the docs tree and the rules, and looks for contradictions, gaps and side effects on other behaviours. It reads the docs tree, the rules and the product glossary on the feature's branch, so a rule just confirmed already applies; terms not committed yet it reads in the normal folder.
+
+### SOLO-53 Questions only where a change needs them
+What the spec, the module files, the docs tree and the rules already answer is not asked. A contradiction, a gap or a side effect becomes a module session on just those points; a large change gets a full session or a module of its own. The AI judges whether a change is large and says so; the PM can decide otherwise.
+Added value: a small change stays quick, a big one gets the same quality as the feature itself.
+
+### SOLO-54 One yes starts a round of changes
+The AI says in a few lines what changes and which behaviours it touches. After the PM's yes nothing more is asked until the choices come again, apart from the four reasons that stop every build. Everything a round has to ask, also what generating the spec or the docs tree would bring up, is asked before this yes; when a question comes up afterwards all the same, the round stops, saves it like any stop of a build, and goes on after the answer. This is about the steps before the tasks; while tasks are built, only the four reasons stop the build. The questions and stops the single steps have otherwise fall away: the plan step does not ask whether it may add the tasks, whether the plan is right or which way to build, and the module session and the spec's generation do not wait for the PM to start the next step. The module sessions of a round follow each other before the yes; the yes starts the spec's generation and everything after it. The tests before the first task are not run again, because all tests passed at the end of the build, except in a repo that gets its first task in the round. Without the yes nothing is changed; the wanted changes stay written down, and the choices come again; when the PM then chooses push or keep, they no longer count as open and stay written down as not built.
+
+### SOLO-55 Spec before code
+A change of behaviour, also what a module session for the round settled, goes into the module files after the yes, and the spec is generated again, before the first task of the round is built; without a new AI review and without a separate approval of the spec or the plan. A change that touches no behaviour leaves the module files and the spec as they are. Before the yes, only the decisions the build made itself go into the module files; what a module session for the round settles is saved with the wanted changes in the feature folder until then.
+Reason: all changes are written and checked against the spec first.
+
+### SOLO-56 Only the new tasks are built
+A round of changes adds its tasks to the feature's plan; finished tasks stay untouched. The build runs only the new tasks, in the same worktree, on the same branch and in the way of building already chosen. Like every build, it runs only in auto mode. The new commits are reviewed once, with one fix pass, and then all tests run.
+
+### SOLO-57 The choices come again after a round
+A round ends with a short message on what it changed and what the build decided itself, and with the same choices as before.
+
+### SOLO-58 A round that was cut off goes on
+When the PM starts the build again after a round of changes was cut off, the round goes on where it stopped and does not ask again what was already answered.
+
+### SOLO-59 A wish during the build waits
+A change the PM names while the build is running is written down and taken up when the choices come.
+
+### SOLO-60 A change that is a feature of its own
+When a wanted change is really a feature of its own, the AI says so and suggests opening one; the PM decides. Once every branch of the build is merged, a wanted change is a new feature. The build does not look up whether a branch is merged and does not ask; it goes by what the PM has said.
+
+### SOLO-61 No release before the merge
+When the pipeline built the feature and one of its branches is not merged, the release names it, records nothing and stops; on a kept branch it first adds the docs tree when that is missing. When an unmerged branch already holds the docs tree, the release asks whether to push if a branch has no open merge request or has commits that were not pushed. A kept branch the PM already merged by hand, where only the docs tree waits, is the exception. The release does not look up whether a branch is merged: it asks the PM once for all branches of the build, unless the PM has already said so, and takes the PM's word. When the branch of a merged repo holds commits that did not reach the base branch, the release names them and asks before it records anything: they still have to be merged, they are merged all the same, or the feature is released without them. A build that is not finished and not merged is no kept branch: the release names the build as the next step, writes nothing and stops. A build is finished when its state is "build done" or "merge request created" and no wanted change is open; a round that was cut off and a build whose last tests failed are not. A plan whose build never began is no build, and the release goes the way without a build. A wanted change that is still open when every branch is merged does not hold the release up: what of it was not built is taken out of the module files again, the spec is generated again, and the message names it as a possible new feature. A build that is not finished but that the PM merged by hand is released like a kept branch merged by hand; what was not built is marked so and does not reach the docs tree. After "build discarded" the feature counts as one the pipeline did not build, also while the old branch still exists. When the push or the merge request of a kept branch that is not merged fails, the release shows why and forces nothing; the PM merges by hand or starts the release again.
+Reason: the PM can always tell whether a branch is merged.
+
+### SOLO-62 The release removes the worktree
+The release removes the worktree in every repo of the build, and in a docs home the build did not change, once its branch is merged, without the PM asking for it. The worktrees of a kept branch the PM already merged by hand are removed in the same run, once the docs tree is committed. Files in it that were never committed are shown first and kept, with the worktree, unless the PM says otherwise; the feature is closed all the same. When the PM says to delete them, they go together with the worktree. Files git ignores, for example an env file, count too and are shown by name, unless an install or a build makes them again.
+Added value: nothing is left to remember.
+
+### SOLO-63 The local feature branch stays
+The release does not delete the local feature branch. The branch on GitHub can be deleted by GitHub itself on merging, which the PM sets there.
+
+Retired: SOLO-42
