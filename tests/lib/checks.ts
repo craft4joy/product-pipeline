@@ -14,9 +14,9 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development", "executing-plans"],
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review", "finishing-a-development-branch"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
-  "docs-tree-check.md": ["finishing-a-development-branch"],
+  "docs-tree-check.md": ["close-feature", "finishing-a-development-branch"],
   "changes-after-the-build.md": ["spec-driven-development", "writing-plans", "finishing-a-development-branch"],
-  "solo-build.md": ["using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
+  "solo-build.md": ["close-feature", "using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */

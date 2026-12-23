@@ -100,13 +100,13 @@ describe("release, spec generation and brainstorming", () => {
     const check = "`node <plugin>/scripts/check-node.mjs`"
 
     assert.ok(skill("close-feature").indexOf(check) > 0)
-    assert.ok(skill("close-feature").indexOf(check) < skill("close-feature").indexOf("### Step 1: Record the release"))
+    assert.ok(skill("close-feature").indexOf(check) < skill("close-feature").indexOf("### Step 1: Which case"))
     assert.ok(skill("spec-generate").indexOf(check) > 0)
     assert.ok(skill("spec-generate").indexOf(check) < skill("spec-generate").indexOf("### Step 2: Write `change.md`"))
   })
 
   test("a merge that does not fit ends the release", () => {
-    assert.match(skill("close-feature"), /no knowledge scan runs, and the feature folder stays in `features\/open\/`/)
+    assert.match(skill("close-feature"), /does not fit[^\n]*no `released` line[^\n]*the folder stays in `features\/open\/`/)
   })
 
   test("a modified behaviour keeps its rules and exceptions", () => {
