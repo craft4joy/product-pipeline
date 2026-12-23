@@ -5,7 +5,7 @@
 // `cleared` and the path of the backup it keeps in the normal folder's git folder.
 // Whatever could lose an edit of the PM exits 1, says why and leaves both glossaries as they are.
 import { execFileSync, spawnSync } from "node:child_process"
-import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { constants, copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 
@@ -38,6 +38,16 @@ const readCopied = (path: string): Copied | undefined => (existsSync(path) ? JSO
 function stop(why: string): never {
   console.log(why)
   process.exit(1)
+}
+
+/** Stops when a `clear` that was killed left the glossary it had moved aside: the folder then lacks it, or has a newer one. */
+function stopAtLeftover(normal: string, action: "copied" | "cleared"): void {
+  const docs = join(normal, dirname(FILE))
+  for (const name of existsSync(docs) ? readdirSync(docs) : []) {
+    const path = join(docs, name, "GLOSSARY.md")
+    if (name.startsWith(".move-glossary-") && existsSync(path))
+      stop(`not ${action}: ${path} holds the PM's glossary, left over from an interrupted clear`)
+  }
 }
 
 /** The three-way merge of the two changes against `base`, or null on a conflict. */
@@ -93,13 +103,14 @@ function missingTerms(copied: Copied, theirs: Buffer, committed: Buffer | null):
   const written = [...mine].filter(([term, entry]) => {
     if (base.get(term) === entry) return false
     if (!now.has(term)) return true
-    return base.has(term) && now.get(term) === before.get(term) && now.get(term) !== entry
+    return now.get(term) === before.get(term) && now.get(term) !== entry
   })
   const removed = [...base.keys()].filter((term) => !mine.has(term) && now.has(term))
   return [...written.map(([term]) => term), ...removed]
 }
 
 function copy(normal: string, worktree: string): void {
+  stopAtLeftover(normal, "copied")
   const record = recordPath(worktree)
   const base = headText(normal)
   const theirs = fileText(normal)
@@ -191,6 +202,7 @@ function takeOut(normal: string, hash: string, text: Buffer | null): string {
 }
 
 function clear(normal: string, worktree: string): void {
+  stopAtLeftover(normal, "cleared")
   const record = recordPath(worktree)
   const copied = readCopied(record)
   if (!copied) stop("not cleared: copy has not run for this worktree")
@@ -201,12 +213,16 @@ function clear(normal: string, worktree: string): void {
   const why = uncommitted(copied, theirs, worktree)
   if (why) stop(`not cleared: ${why}`)
   const backup = takeOut(normal, copied.normal, headText(normal))
-  if (staged !== head) {
+  rmSync(record)
+  // Reported first: the file is taken out by now, whatever happens to the index
+  console.log(`cleared\nbackup: ${backup}`)
+  if (staged === head) return
+  try {
     if (head) git(normal, "reset", "-q", "HEAD", "--", FILE)
     else git(normal, "rm", "-q", "--cached", "--ignore-unmatch", "--force", "--", FILE)
+  } catch (error) {
+    stop(`but the staged ${FILE} of the normal folder could not be taken out of the index: ${(error as Error).message}`)
   }
-  rmSync(record)
-  console.log(`cleared\nbackup: ${backup}`)
 }
 
 const [command, normal, worktree] = process.argv.slice(2)

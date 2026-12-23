@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { delimiter, join } from "node:path"
 import { beforeEach, describe, test } from "node:test"
@@ -352,6 +352,60 @@ describe("move the glossary's uncommitted changes", () => {
 
     assert.equal(readFileSync(backupPath(), "utf8"), ADDED)
     assert.equal(readFileSync(backupPath("move-glossary-backup-2.md"), "utf8"), second)
+  })
+
+  test("after a conflict, another glossary commit does not stand for a term the branch added differently", () => {
+    write(worktree, `${START}\n**Refund**:\nThe branch's meaning.\n`)
+    commit(worktree)
+    write(normal, ADDED)
+    refuses("copy", /conflict/)
+    write(worktree, read(worktree).replace("# Product", "# The product"))
+    commit(worktree)
+
+    refuses("clear", /not committed.*Refund/)
+
+    write(worktree, read(worktree).replace("The branch's meaning.", "Both meanings."))
+    commit(worktree)
+    clears()
+  })
+
+  test("copy and clear change nothing while an interrupted clear's file is left over, and name it", () => {
+    for (const start of [START, null]) {
+      setup(start)
+      write(normal, ADDED)
+      succeeds("copy", "copied")
+      commit(worktree)
+      // As a clear killed between the move and the write leaves it
+      const folder = join(normal, "docs", ".move-glossary-killed")
+      mkdirSync(folder)
+      renameSync(join(normal, FILE), join(folder, "GLOSSARY.md"))
+      const record = join(normal, ".git", "worktrees", "worktree", "move-glossary")
+
+      for (const command of ["copy", "clear"]) {
+        const output = refuses(command, /holds the PM's glossary/)
+        assert.ok(output.includes(join(folder, "GLOSSARY.md")), output)
+        assert.ok(existsSync(record))
+        assert.equal(readFileSync(join(folder, "GLOSSARY.md"), "utf8"), ADDED)
+      }
+    }
+  })
+
+  test("a failed index reset still reports cleared and the backup", () => {
+    for (const start of [START, null]) {
+      setup(start)
+      write(normal, ADDED)
+      git(normal, "add", FILE)
+      succeeds("copy", "copied")
+      commit(worktree)
+      write(normal, "", join(".git", "index.lock"))
+
+      const { status: code, stdout } = run("clear")
+
+      assert.equal(code, 1, stdout)
+      assert.ok(stdout.startsWith(`cleared\nbackup: ${backupPath()}\n`), stdout)
+      assert.match(stdout, /index.*index\.lock/s)
+      assert.equal(readFileSync(backupPath(), "utf8"), ADDED)
+    }
   })
 
   test("other uncommitted files of the normal folder stay as they are", () => {
