@@ -17,7 +17,7 @@ The step suggests looking at other products, patterns and standards when it make
 Added value: the PM does not reinvent a common solution.
 
 ### BRD-4 Intent first on way 2
-`interview-me` asks one question at a time, each with its guess, until it can predict the PM's answers, then writes back the intent, including what is out of scope; it saves the intent only after the PM's explicit yes.
+`interview-me` asks one question at a time, each with its guess, until it can predict the PM's answers, then writes back the intent and shows with it what is out of scope; it saves the intent only after the PM's explicit yes. When the feature started from ideas, the intent keeps their solution hints apart from what the PM wants.
 
 ### BRD-5 One-pager on way 2
 `idea-refine` reads the intent first, expands it into variations grounded in the docs tree, narrows them to a few directions, and saves the one-pager after the PM confirms it.
@@ -26,9 +26,20 @@ Added value: the PM does not reinvent a common solution.
 `brainstorming` lays out the approaches in a message of their own, lets the PM pick one, sizes the work, and saves the design doc after the PM approves it; a project gets a builder check of the design first.
 
 ### BRD-7 What the result holds
-The one-pager or design doc holds the problem and objective, the chosen direction, each rejected direction with why, and Not Doing.
+The one-pager or design doc holds the problem and objective, the chosen direction and each rejected direction with why. What the feature will not do stands in the feature's out-of-scope list, to which the document points.
 Added value: the "why this way" is not lost.
 Follows: The why is kept
 
 ### BRD-8 Short for a small change
 For a small change the broad-step result may be short, but it is always written.
+
+### BRD-9 The problem comes first
+A broad step that starts from ideas begins with the problem behind them and what the PM wants, and only then turns to solutions.
+Reason: an idea means "I want to do something in this general area", not a finished solution.
+
+### BRD-10 A solution in an idea is a hint
+The broad step does not call a solution from an idea settled, does not ask the PM to confirm it as a decision and does not list it as an assumption. `idea-refine` and `brainstorming` weigh it with the other directions and may reject it; a rejected hint is named with why, like every rejected direction.
+Added value: a hint such as "like upstream mattpocock" is valuable input.
+
+### BRD-11 The broad step starts the out-of-scope list
+What the PM rules out while the intent, the one-pager or the design doc is made goes into the feature's out-of-scope list, once the PM confirms that document. What the PM is shown to confirm still says what is out of scope; the saved intent, one-pager or design doc points to the list and holds none of its own.

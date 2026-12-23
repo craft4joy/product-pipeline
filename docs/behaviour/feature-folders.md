@@ -9,13 +9,13 @@ Each feature has one folder in the PM's workspace, named by its ID (`F-<n>`).
 Added value: the PM finds a feature's broad-step result, decisions, reviews and spec in one place, and can work on several features at once.
 
 ### FOLD-2 Opened by the broad step
-When the PM starts a broad step without naming a feature, the step opens a new folder under `features/open/`, with the next free number across `features/open/` and `features/closed/`, and tells the PM the feature's ID.
+When the PM starts a broad step without naming a feature, with or without naming ideas, the step opens a new folder under `features/open/`, with the next free number across `features/open/` and `features/closed/`, and tells the PM the feature's ID.
 
-### FOLD-3 No idea before a feature
-The PM opens a feature directly and starts its broad step; there is no idea before it.
+### FOLD-3 A feature can start from ideas
+The PM can start either way of the broad step from one or more ideas, named by their IDs, for example `interview-me i12 i14`; a number without "I" or "idea" stays a feature ID there. An idea can be picked in both states. An idea ID that is not in the backlog is a question: the step says so and asks before it opens a feature folder. A feature without an idea stays possible.
 
 ### FOLD-4 What the folder holds
-The folder holds the broad-step result (intent and one-pager, or design doc), the capability map, one module file per module, the review results, the generated spec (change and rendered spec), and the progress file. When the feature is planned and built in the pipeline, it also holds the plan, the decisions and deferred points of the build, and the changes the PM wanted after it.
+The folder holds the ideas the feature started from or took in later, the broad-step result (intent and one-pager, or design doc), the out-of-scope list, the capability map, one module file per module, the review results, the generated spec (change and rendered spec), and the progress file. When the feature is planned and built in the pipeline, it also holds the plan, the decisions and deferred points of the build, and the changes the PM wanted after it.
 
 ### FOLD-5 Every feature has a broad-step result
 Every feature has a broad-step result; for a small change it may be short.
@@ -27,7 +27,7 @@ Added value: a new session can pick up any feature.
 Follows: The feature folder is the source
 
 ### FOLD-7 Closed after release
-After release the folder moves from `features/open/` to `features/closed/`, with its contents unchanged.
+After release the folder moves from `features/open/` to `features/closed/`, with its contents unchanged. The only change made to a closed feature is an out-of-scope entry the PM defers in answer to the last message of the release.
 Added value: a released feature stays as history of how it was decided.
 
 ### FOLD-8 Inputs are reused within a session
@@ -58,3 +58,35 @@ When a step of the broad step gets the ID of a feature that already has this ste
 
 ### FOLD-15 Decisions of the build are saved as they happen
 Each decision of the build is saved in the feature folder at once, with its why and what it costs if it is wrong, in one list in the order the decisions were made. Decisions a user would notice get no group of their own. Deferred points are findings the build did not fix; they stand in the same file, marked as deferred.
+
+### FOLD-16 Ideas move into the feature folder
+When the broad step opens a feature folder from ideas, it copies each idea into the folder with everything it holds and deletes it from the idea backlog. Naming the ideas is the PM's yes to this. The copy is not changed afterwards. An idea always moves as a whole; what the feature leaves out of it is handled like everything else out of scope.
+Reason: ideas that are done would pile up in the backlog.
+
+### FOLD-17 Similar ideas move only when the PM says so
+When a picked idea links to others, the AI lists them with ID and title and asks which ones to take along; the others stay in the backlog. Without links there is no question.
+Reason: they can be a whole cluster on one topic, of which the PM wants to look at only a part today.
+
+### FOLD-24 An idea can join an open feature
+The PM can take an idea into a feature that is already open by saying so, or by naming the feature ID and the idea when starting a step. The idea is copied and deleted as when a feature starts from it, and what it asks for is settled like any other change of the feature. The question about similar ideas comes here too. In a round of changes after the build the idea leaves the backlog only with the PM's yes that starts the round. When the idea belongs to a `deferred` entry of the same feature, the entry leaves the out-of-scope list.
+
+### FOLD-18 One out-of-scope list per feature
+Everything a feature leaves out stands in one list, `out-of-scope.md` in its feature folder, and nowhere else. Whatever the PM rules out in any step of the planning goes into it: in the broad step when the PM confirms its document, and right away at the capability map, in a module session, in the answers after the AI review and in the answers to gaps the plan step finds. A feature without the list, because its broad step ran before there was one, gets it from the "Not Doing" of its broad-step result the first time a step needs it, each point as `not done`. After the build, leaving something out or taking an entry back waits for the PM's yes that starts the round, like every other change to what gets built; deferring an entry never waits.
+Added value: during the feature, one look shows what is out of scope.
+
+### FOLD-19 Not done or deferred
+An out-of-scope entry says what is left out, whether it is `not done` (simply left out) or `deferred` (the PM wants to keep it for later), and the reason when there is one. A deferred entry also names the ID of its idea.
+Reason: not everything a feature leaves out is worth an idea, for example something a reviewer invented.
+
+### FOLD-20 Only the PM defers
+What the AI leaves out itself is `not done`; an entry becomes `deferred` only when the PM says so.
+
+### FOLD-21 A deferred entry becomes an idea right away
+When the PM defers an entry, it gets its own idea in the idea backlog, which names the feature and holds the entry's text and reason, marked as the AI's own words where the AI wrote them. When that idea is deleted later, the entry stays as it is.
+Added value: the PM can pick it at any time.
+
+### FOLD-22 An entry can change while the feature is open
+While the feature is open, the PM can turn a `not done` entry into a `deferred` one, or take an entry back into the feature. Taken back, it becomes a decision in a module file and leaves the list; when it was deferred, its idea is deleted.
+
+### FOLD-23 The build's deferred points are not out of scope
+The deferred points of the build are small findings in the code and do not stand in the out-of-scope list. The PM can note one as an idea.

@@ -40,6 +40,7 @@ Only the PM starts the release of a feature; it is the last step, whether the pi
 ### TREE-10 Mechanical merge
 In the docs tree and rules check the feature's change is merged into the docs tree by behaviour ID: an added behaviour goes into the document of its code, a modified one replaces the old text, a removed one goes and its ID is retired. A behaviour with a code not yet in the tree creates the document of its new capability. Documents the change does not touch stay as they are.
 Reason: an AI rewrite at release loses details and goes stale.
+Follows: What is done again and again is a script
 
 ### TREE-11 No merge when the change does not fit
 If the change does not fit the docs tree, or a modified behaviour lost a followed rule or an exception without the change saying so, nothing is merged and no knowledge scan runs. The AI fixes in the module files what the inputs already answer, generates the spec again and tries again; for the rest it shows the PM the problems. At the release nothing is recorded until the change fits, and the feature folder stays open.
@@ -70,6 +71,7 @@ After the check the PM sees in a few lines, by name, which behaviours were added
 ### TREE-19 Other open features are not looked up
 The check does not fetch the newest base branch and does not compare with the branches of other features.
 Reason: it costs extra time and a fresh look at the repo, and only adds value when several people work on the same repo.
+Follows: What takes long or costs a lot runs only when the PM chooses it
 
 ### TREE-20 The release sees whether the docs tree is written
 The release finds out by itself whether the docs tree already holds the feature's change as it is now; the PM does not say how the feature was built. When it does, the release runs neither the merge into the docs tree nor the knowledge scan again. When the branch holds an older version, for example after a round of changes that ended with "keep", the check runs again.
@@ -88,3 +90,6 @@ Added value: the next build and the planning start from the current code and doc
 
 ### TREE-24 A double behaviour ID is reported
 When two behaviours in the docs tree have the same ID, the release shows both by name, goes on and changes neither; the PM settles it in a later feature. Until then a later change by that ID has two targets.
+
+### TREE-25 The release shows what was not done
+Before its last message the release adds what was not built to the out-of-scope list as `not done`: behaviours of a skipped task or a refused action, and changes the PM wanted after the build that were not built. The last message of the release lists the feature's `not done` entries, numbered, and asks nothing about them. The PM can answer, for example "defer 2 5", and those become ideas that name the feature; the others stay `not done`. Nothing waits for an answer. An answer counts only in the session of the release; later the PM notes an idea. The list stands before what is left to do, such as a merge, which stays the last thing in the message. Without `not done` entries the message does not mention the list.

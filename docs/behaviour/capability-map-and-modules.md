@@ -16,7 +16,7 @@ Added value: the spec knows where each change goes.
 The PM approves the capability map before the first module session.
 
 ### MOD-4 One module at a time
-Modules are settled one after the other, in the map's build order. After each module, and after the capability map, the step summarises, asks whether the PM agrees and names the module it will start next; the PM's agreement confirms the result and starts that module in the same session. When the PM asks for changes, the step makes them and asks again. The PM can also start the next module in a new session. After the last module, the step names spec generation, which the PM starts. In a round of changes after the build the module sessions follow each other before the PM's one yes, and that yes starts spec generation.
+Modules are settled one after the other, in the map's build order. After each module, and after the capability map, the step summarises, asks whether the PM agrees and names the module it will start next; the PM's agreement confirms the result and starts that module in the same session. When the PM asks for changes, the step makes them and asks again. The PM can also start the next module in a new session. After the last module, the step offers two numbered choices: 1 generate the spec, 2 generate the spec + AI review; the number is also the PM's agreement to the last module, and agreement without a number confirms the module and starts nothing. In a round of changes after the build there are no choices; the module sessions follow each other before the PM's one yes, and that yes starts spec generation.
 Reason: calling the same skill over and over makes no sense.
 
 ### MOD-5 Assumptions first, then one question at a time
@@ -48,3 +48,6 @@ The pipeline does not stop at the spec: planning and building happen in the pipe
 
 ### MOD-12 A module can be opened again after the build
 A round of changes after the build reopens the module it touches, or adds a new one to the capability map.
+
+### MOD-13 A module session uses the out-of-scope list
+A module session reads the feature's out-of-scope list first and suggests nothing that is already ruled out. What the session leaves out is added to the list, and the summary at the end of the module names the new entries, so the PM can defer one at once.
