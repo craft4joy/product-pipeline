@@ -96,7 +96,9 @@ function list(workspace: string, args: string[]): string {
   }
   const sort = values("sort", (word) => oneOf("sort", word, SORTS)) ?? ["priority", "size"]
 
-  const ideas = readBacklog(workspace)
+  const backlog = new Backlog(workspace)
+  if (selection.similarTo) backlog.named(selection.similarTo.map(String))
+  const ideas = [...backlog.ideas.values()]
   if (ideas.length === 0) return "The idea backlog is empty."
   if (Object.keys(options).some((name) => name !== "sort")) {
     return selectIdeas(ideas, selection, sort).map(ideaLine).join("\n") || "No idea matches."

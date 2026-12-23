@@ -349,7 +349,7 @@ describe("joining, deleting and moving", () => {
   test("one unknown ID: nothing changes for any of them", () => {
     idea(12)
     const before = snapshot()
-    for (const args of [["set", "12", "99", "--size", "S"], ["set", "12", "--similar", "99"], ["join", "12", "99"], ["delete", "12", "99"], ["take", join(workspace, "features/open/F-1"), "12", "99"]]) {
+    for (const args of [["set", "12", "99", "--size", "S"], ["set", "12", "--similar", "99"], ["list", "--similar-to", "12,99"], ["join", "12", "99"], ["delete", "12", "99"], ["take", join(workspace, "features/open/F-1"), "12", "99"]]) {
       const { status, err } = run(...args)
       assert.deepEqual([status, err.trim()], [1, "Not in the idea backlog: I-99"], args[0])
       assert.deepEqual(snapshot(), before, args[0])
