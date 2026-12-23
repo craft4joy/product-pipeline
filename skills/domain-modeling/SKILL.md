@@ -35,7 +35,7 @@ Test every new term this way before the PM confirms it.
 
 ### Cross-reference with the docs tree
 
-When the PM states how something works, check whether the docs tree agrees. If you find a contradiction, surface it in the same reply: "The docs tree says a closed feature stays unchanged, but you just said it can be edited. Which is right?" Compare with the docs tree, not with the code; read the code only after the PM agrees. Only onboarding reads the code without asking.
+When the PM states how something works, check whether the docs tree agrees. If you find a contradiction, surface it in the same reply: "The docs tree says a closed feature stays unchanged, but you just said it can be edited. Which is right?" Compare with the docs tree, not with the code; read the code only after the PM agrees. Only onboarding, the plan step and the build read the code without asking.
 
 ### Update the glossary inline
 

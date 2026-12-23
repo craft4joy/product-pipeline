@@ -11,5 +11,5 @@ Product glossary, docs tree and rules: `repos/<docs home>/docs/`. How to read th
 
 ### Boundaries
 - Always: work on a feature branch in a code repo; run the tests before every commit; use the glossary's terms
-- Ask first: every merge request; reading an external source
-- Never: commit or push on your own; change a repo in `repos/` whose role is read-only or external-source
+- Ask first: every push; every merge request; reading an external source. One yes of the PM after a build covers its push and its merge request
+- Never: change a repo in `repos/` whose role is read-only or external-source

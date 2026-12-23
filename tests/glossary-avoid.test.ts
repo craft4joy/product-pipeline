@@ -50,6 +50,16 @@ describe("_Avoid_ words in the plugin's own text", () => {
     assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), ['skills/sample/SKILL.md: "part", use Module'])
   })
 
+  test("a line that differs from upstream only in the plugin prefix is skipped", () => {
+    const root = pluginWith({
+      "UPSTREAM.md": NO_UPSTREAM,
+      "tests/fixtures/upstream/skills/sample/SKILL.md": "Each round uses superpowers:x.\n",
+      "skills/sample/SKILL.md": "Each round uses product-pipeline:x.\n",
+    })
+
+    assert.deepEqual(avoidWordsUsed(root, GLOSSARY_SAMPLE), [])
+  })
+
   test("an _Avoid_ word inside inline code, such as a skill name, is not reported", () => {
     const root = pluginWith({ "UPSTREAM.md": NO_UPSTREAM, "skills/sample/SKILL.md": "Run `/round-up` next.\n" })
 

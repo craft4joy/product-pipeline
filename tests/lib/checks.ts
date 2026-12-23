@@ -7,22 +7,27 @@ import { parseEntries } from "./glossary.ts"
  * A skill is added here when it is written; the check then holds it to the link.
  */
 export const REQUIRED_LINKS: Record<string, string[]> = {
-  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs"],
-  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup"],
-  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
-  "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming"],
-  "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline"],
-  "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review"],
+  "domain.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "onboard-docs", "writing-plans", "subagent-driven-development", "executing-plans"],
+  "refer-by-name.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "onboard-docs", "setup", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
+  "hand-off.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
+  "session-context.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "writing-plans", "subagent-driven-development", "executing-plans"],
+  "which-feature.md": ["interview-me", "idea-refine", "spec-driven-development", "spec-generate", "close-feature", "spec-ai-review", "brainstorming", "ask-product-pipeline", "writing-plans", "subagent-driven-development", "executing-plans"],
+  "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review", "finishing-a-development-branch"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
+  "solo-build.md": ["using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */
 export const NO_REQUIRED_LINKS = new Set<string>([
   "domain-modeling", // loaded by the steps that argue terms; it holds the habit itself
+  // loaded by the build, as upstream
+  "systematic-debugging",
+  "requesting-code-review",
 ])
 
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
+const SKILL_REFERENCE = /(product-pipeline|superpowers):([a-z0-9-]+)/g
 
 function markdownFilesUnder(dir: string): string[] {
   if (!existsSync(dir)) return []
@@ -37,13 +42,34 @@ function ownTextFiles(root: string): string[] {
   return OWN_TEXT_DIRS.flatMap((dir) => markdownFilesUnder(join(root, dir)))
 }
 
+/** The shared references, and for a file of a skill also that skill's own. */
+function referenceDirs(root: string, file: string): string[] {
+  const [top, name] = relative(root, file).split("/")
+  const shared = join(root, "references")
+  return top === "skills" ? [shared, join(root, "skills", name, "references")] : [shared]
+}
+
 export function brokenReferenceLinks(root: string): string[] {
   return ownTextFiles(root).flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(REFERENCE_LINK)]
       .map((match) => match[1])
-      .filter((name) => !existsSync(join(root, "references", name)))
+      .filter((name) => !referenceDirs(root, file).some((dir) => existsSync(join(dir, name))))
       .map((name) => `${relative(root, file)}: references/${name} does not exist`),
   )
+}
+
+/** A verbatim skill keeps upstream's names. */
+export function brokenSkillReferences(root: string): string[] {
+  const verbatim = upstreamNames(root, "verbatim")
+  return ownTextFiles(root)
+    .filter((file) => !verbatim.has(nameOf(root, file)))
+    .flatMap((file) =>
+      [...readFileSync(file, "utf8").matchAll(SKILL_REFERENCE)].flatMap(([, prefix, skill]) => {
+        if (prefix === "superpowers") return [`${relative(root, file)}: superpowers:${skill} must be product-pipeline:${skill}`]
+        if (existsSync(join(root, "skills", skill))) return []
+        return [`${relative(root, file)}: skill '${skill}' does not exist`]
+      }),
+    )
 }
 
 export function missingReferenceLinks(root: string, required: Record<string, string[]>): string[] {
@@ -80,10 +106,13 @@ function nameOf(root: string, file: string): string {
   return relative(root, file).split("/")[1].replace(/\.md$/, "")
 }
 
-/** Upstream's text of an adapted file at the synced commit; its lines are not the plugin's own wording. */
+/**
+ * Upstream's text of an adapted file at the synced commit; its lines are not the plugin's own wording.
+ * The plugin prefix replaces upstream's, so a line that differs only in it counts as upstream's.
+ */
 function upstreamLines(root: string, file: string): Set<string> {
   const path = join(root, "tests", "fixtures", "upstream", relative(root, file))
-  return new Set(existsSync(path) ? readFileSync(path, "utf8").split("\n").map((line) => line.trim()) : [])
+  return new Set(existsSync(path) ? readFileSync(path, "utf8").replaceAll("superpowers:", "product-pipeline:").split("\n").map((line) => line.trim()) : [])
 }
 
 function escape(word: string): string {

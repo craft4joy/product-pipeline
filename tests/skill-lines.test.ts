@@ -9,9 +9,9 @@ const SKILLS = readdirSync(join(ROOT, "skills"))
 const skill = (name: string) => readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8")
 const skillsWith = (line: string) => SKILLS.filter((name) => skill(name).includes(line)).sort()
 
-const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "idea-refine", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate"]
+const TOUCH_THE_DOMAIN = ["brainstorming", "close-feature", "executing-plans", "idea-refine", "interview-me", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate", "subagent-driven-development", "writing-plans"]
 
-const WORK_ON_A_FEATURE = ["brainstorming", "close-feature", "idea-refine", "interview-me", "spec-ai-review", "spec-driven-development", "spec-generate"]
+const WORK_ON_A_FEATURE = ["brainstorming", "close-feature", "executing-plans", "idea-refine", "interview-me", "spec-ai-review", "spec-driven-development", "spec-generate", "subagent-driven-development", "writing-plans"]
 
 describe("lines that several skills share", () => {
   test("exactly the steps that touch the domain carry the domain line", () => {
@@ -147,17 +147,50 @@ describe("setup", () => {
     for (const start of ["- Always: ", "- Ask first: ", "- Never: "]) assert.ok(block.includes(start), start)
     assert.doesNotMatch(block, /@/) // a pointer to the domain rules, no import
   })
+
+  test("the boundaries ask before a push and do not forbid commits", () => {
+    const block = template("agent-skills-block.md")
+
+    assert.ok(block.includes("- Ask first: every push; every merge request; reading an external source. One yes of the PM after a build covers its push and its merge request"))
+    assert.ok(block.includes("- Never: change a repo in `repos/` whose role is read-only or external-source"))
+    assert.doesNotMatch(block, /never:?[^\n]*(commit|push)/i)
+  })
 })
 
 describe("the other steps know setup", () => {
   test("exactly the steps that need the docs home stop without it", () => {
     const line = "The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`."
 
-    assert.deepEqual(skillsWith(line), ["close-feature", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate"])
+    assert.deepEqual(skillsWith(line), ["close-feature", "executing-plans", "onboard-docs", "spec-ai-review", "spec-driven-development", "spec-generate", "subagent-driven-development", "writing-plans"])
   })
 
   test("ask-product-pipeline names setup when there is no pipeline.yaml", () => {
     assert.match(skill("ask-product-pipeline"), /no `pipeline\.yaml`[^\n]*`\/setup`/)
     assert.match(skill("ask-product-pipeline"), /^- The workspace is not set up yet[^\n]*`\/setup`/m)
+  })
+})
+
+describe("the solo build in the other steps", () => {
+  test("onboarding, the plan step and the build read the code without asking", () => {
+    const domain = readFileSync(join(ROOT, "references", "domain.md"), "utf8")
+    assert.ok(domain.includes("Only onboarding, the plan step and the build read the code without asking"))
+  })
+  test("technical edge cases belong to the planning, in the pipeline or with the devs", () => {
+    assert.ok(skill("spec-driven-development").includes("they belong to the planning, in the pipeline or with the devs"))
+    assert.doesNotMatch(skill("spec-driven-development"), /belong to the devs/)
+  })
+  test("inside the solo build the spec is generated without a progress line", () => {
+    const text = skill("spec-generate")
+    assert.match(text, /## Inside the solo build\n/)
+    assert.ok(text.includes("run only Steps 1 to 4: no progress line, no AI review, no new approval"))
+    assert.ok(text.includes("`not built (build)`"))
+    assert.match(text, /- \[ \] The progress line is appended[^\n]*except inside the solo build/)
+  })
+  test("a decision marked as not built is excepted wherever every decision must be in the spec", () => {
+    const except = "except one marked `not built (build)`"
+    const lines = skill("spec-generate").split("\n")
+    for (const start of ["- Every decision of every module file becomes behaviour", "- A decision of a module file missing from the spec", "- [ ] Every decision of every module file is in"]) {
+      assert.ok(lines.find((line) => line.startsWith(start))?.includes(except), start)
+    }
   })
 })

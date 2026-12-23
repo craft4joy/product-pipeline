@@ -56,6 +56,7 @@ describe("workspace files of setup", () => {
 
     assert.equal(settings.permissions.blockReadsOutsideWorkingDirectories, true)
     assert.equal(settings.permissions.blockWritesOutsideWorkingDirectories, undefined)
+    assert.equal(settings.permissions.allow, undefined)
     assert.equal(settings.sandbox.enabled, true)
     assert.deepEqual(
       settings.hooks.PreToolUse.map((entry: { hooks: { command: string }[] }) => entry.hooks[0].command.match(/[\w-]+\.mjs/)?.[0]),
@@ -69,7 +70,7 @@ describe("workspace files of setup", () => {
     const root = workspaceWith()
     run("write", root)
 
-    const input = JSON.stringify({ tool_name: "Bash", tool_input: { command: "git push" } })
+    const input = JSON.stringify({ tool_name: "Bash", tool_input: { command: "git push --force" } })
     const { stdout } = spawnSync(process.execPath, [join(root, ".claude", "hooks", "git-guardrails.mjs")], { input, encoding: "utf8" })
 
     assert.match(stdout, /"permissionDecision":"deny"/)

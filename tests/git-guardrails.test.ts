@@ -5,19 +5,19 @@ import { runHook } from "./lib/hooks.ts"
 const guard = (command: string) => runHook("git-guardrails.mjs", { tool_name: "Bash", tool_input: { command } })
 
 const BLOCKED = [
-  "git push",
+  "git push --force",
   "git push --force origin main",
-  "git -C repos/product-pipeline push",
-  "git -c user.name=x --no-pager push",
-  "cd x && git push",
-  "npm test; git push",
-  "git status | cat && (git push)",
-  "GIT_SSH_COMMAND=ssh git push",
-  "sudo git push",
-  "if true; then git push; fi",
-  "echo $(git push)",
-  'echo "result: $(git push)"',
-  `git commit -m "$(cat <<'EOF'\nDon't: a) "quote" it\nEOF\n)" && git push`,
+  "git -C repos/product-pipeline push --force",
+  "git -c user.name=x --no-pager push --force",
+  "cd x && git push --force",
+  "npm test; git push --force",
+  "git status | cat && (git push --force)",
+  "GIT_SSH_COMMAND=ssh git push --force",
+  "sudo git push --force",
+  "if true; then git push --force; fi",
+  "echo $(git push --force)",
+  'echo "result: $(git push --force)"',
+  `git commit -m "$(cat <<'EOF'\nDon't: a) "quote" it\nEOF\n)" && git push --force`,
   "git reset --hard",
   "git reset --hard HEAD~1",
   "git clean -f",
@@ -33,18 +33,30 @@ const BLOCKED = [
   "git restore .",
   "git restore --staged --worktree .",
   "git restore :/",
+  "git push -f",
+  "git push -fu origin x",
+  "git push --force-with-lease",
+  "git push --force-with-lease=main origin main",
+  "git push origin +main",
+  "git push origin +HEAD:main",
+  "git push --mirror",
+  "git push --delete origin x",
+  "git push -d origin x",
+  "git push origin :x",
+  "git push --prune origin",
+  "git -C repos/x push --force",
 ]
 
 const ALLOWED = [
   "git commit -m x",
-  'git commit -m "never git push on your own"',
-  'echo "git push"',
+  'git commit -m "never git push --force on your own"',
+  'echo "git push --force"',
   "grep -rn 'git reset --hard' docs",
-  "cat > notes.md <<'EOF'\ngit push\nEOF",
-  "cat > notes.md <<EOF && git status\ngit push\nEOF",
-  "# git push",
-  `git commit -m "$(cat <<'EOF'\nDon't: a) "quote" it\ngit push\nEOF\n)"`,
-  "git status # then git push",
+  "cat > notes.md <<'EOF'\ngit push --force\nEOF",
+  "cat > notes.md <<EOF && git status\ngit push --force\nEOF",
+  "# git push --force",
+  `git commit -m "$(cat <<'EOF'\nDon't: a) "quote" it\ngit push --force\nEOF\n)"`,
+  "git status # then git push --force",
   "git checkout .github/x.yml",
   "git checkout -b x",
   "git checkout main",
@@ -59,8 +71,16 @@ const ALLOWED = [
   "git push --dry-run",
   "git stash push",
   "git log --grep push",
-  "bash -c 'git push'", // inside another program: unclear, so it passes
+  "bash -c 'git push --force'", // inside another program: unclear, so it passes
   "bash deploy.sh",
+  "git push",
+  "git push -u origin feature/x",
+  "git -C repos/product-pipeline push",
+  "npm test && git push",
+  "git push origin HEAD:main",
+  "git push -o ci.skip",
+  "git push -oforce",
+  "git push --force --dry-run",
 ]
 
 describe("git guardrails", () => {
@@ -75,9 +95,9 @@ describe("git guardrails", () => {
     })
 
   test("a refusal names the rule and the command, and says that the PM can run it", () => {
-    const { reason, message } = guard("cd x && git -C y push origin")
+    const { reason, message } = guard("cd x && git -C y push --force origin")
 
-    assert.equal(reason, "Git guardrails: `git push` is blocked (git -C y push origin). The PM can run the command.")
+    assert.equal(reason, "Git guardrails: `git push --force` is blocked (git -C y push --force origin). The PM can run the command.")
     assert.equal(message, reason)
   })
 

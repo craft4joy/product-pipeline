@@ -43,7 +43,7 @@ The chat is not a source. When you notice a decision that stands only there, it 
 
 One item per changed behaviour, under ADDED, MODIFIED or REMOVED (the change format):
 
-- Every decision of every module file becomes behaviour, in the module's capability
+- Every decision of every module file becomes behaviour, in the module's capability, except one marked `not built (build)`
 - Each behaviour carries the reason and/or added value of its decision, where the module file has one
 - A modified behaviour keeps its `Follows:` and `Exception:` lines; when the PM decided to remove one, say so as the change format describes
 - An accepted trade-off that changes nothing is not a behaviour
@@ -90,10 +90,14 @@ Run `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>` 
 
 Summarize the spec in a few lines, then hand off: append the progress line (`spec generated, version <n>`) and name `spec-ai-review` as the next step. Stop your turn.
 
+## Inside the solo build
+
+When `writing-plans` or `finishing-a-development-branch` needs the spec generated again, run only Steps 1 to 4: no progress line, no AI review, no new approval. The feature keeps the next step it had. A decision or an acceptance criterion marked `not built (build)` stays out of the change and the spec.
+
 ## Red Flags
 
 - A sentence in the spec that no module file or broad-step result supports
-- A decision of a module file missing from the spec
+- A decision of a module file missing from the spec, except one marked `not built (build)`
 - The rejected alternatives missing from the spec
 - A reason or added value that no input gives
 - Editing `spec.md` or `change.md` by hand instead of the module file
@@ -101,7 +105,7 @@ Summarize the spec in a few lines, then hand off: append the progress line (`spe
 ## Verification
 
 - [ ] `check-change.ts` prints no problem
-- [ ] Every decision of every module file is in `change.md` and `spec.md`
+- [ ] Every decision of every module file is in `change.md` and `spec.md`, except one marked `not built (build)`
 - [ ] The spec holds the direction and the rejected alternatives of the broad-step result
 - [ ] The version went up by one
-- [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended
+- [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended, except inside the solo build
