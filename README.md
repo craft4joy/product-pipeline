@@ -42,7 +42,7 @@ You can have the AI build the feature instead of handing the spec to the devs:
 - **Finish:** you see what it decided for you, then choose: push, which creates or updates the merge request, or keep the branch. Nothing is pushed before you choose, and only you merge
 - **Docs tree:** before the push, the decisions a user would notice, and what was not built, go into the spec. Then the docs tree and rules check merges the spec into the docs tree on the feature's branch and looks for new rules. Code and docs tree go into one merge request; when the docs tree lives in another repo than the changed code, it gets a merge request of its own there, which you merge too
 - **Round of changes:** name what you want changed, with the choices or later as feedback on the merge request. The AI checks it, asks only what is unclear, and starts after one yes: the spec first, then only the new tasks. Then you choose again
-- **Release:** after you merged, start `/close-feature`. It removes the worktrees and closes the feature
+- **Release:** after you merged, start `/close-feature`. It removes the worktrees and closes the feature. For a kept branch, start it before you merge too: it first adds the docs tree
 
 When your devs build the feature, `/close-feature` is the last step too: it writes the docs tree on a branch of its own and, after your yes, creates a merge request for it.
 

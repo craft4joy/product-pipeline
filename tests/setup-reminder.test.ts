@@ -73,6 +73,7 @@ describe("the setup reminder", () => {
     assert.equal(json.hooks.SessionStart.length, 1)
     assert.equal(json.hooks.SessionStart[0].matcher, "startup|resume")
     assert.match(json.hooks.SessionStart[0].hooks[0].command, /^node "\$\{CLAUDE_PLUGIN_ROOT\}"\/hooks\/setup-reminder\.mjs$/)
+    assert.equal(json.hooks.SessionStart[0].hooks[0].timeout, 10)
   })
 
   test("changed git guardrails give one line that names them and /setup", () => {

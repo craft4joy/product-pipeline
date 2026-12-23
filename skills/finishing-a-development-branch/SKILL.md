@@ -180,7 +180,7 @@ This choice is the PM's yes to every push and merge request below, also in the d
 
 - It has a `Repo:` line: its worktree is the one named there, and code and docs tree go into one merge request
 - It has no `Repo:` line, because the build did not change it: the check gets a branch of the same name there, with a `Docs home:` line. It is pushed and gets a merge request of its own
-- In that second case, `git log --oneline <commit>..<feature-branch>`, with the commit of the `Docs home:` line, prints nothing after the check: remove the worktree (Step 6), then the branch with `git branch -d <feature-branch>`, and push nothing there. When git refuses, give the PM the command. A `Docs home:` line whose branch is gone no longer counts, and the next check creates both again
+- In that second case, `git log --oneline <commit>..<feature-branch>`, with the commit of the `Docs home:` line, prints nothing after the check: remove the worktree (Step 6), then the branch with `git branch -d <feature-branch>`, and push nothing there. When git refuses, the branch can hold commits: keep it and say so. A `Docs home:` line whose branch is gone no longer counts, and the next check creates both again
 - The docs home is merged already: `git log --oneline <commit>..<feature-branch>`, with the commit of its last `Merged:` line, shows after the check what that merge does not hold
   - It prints commits, and there is no `Merge request:` line after the `Merged:` line: push the same branch and create a new merge request
   - It prints commits, and there is such a line: push; that merge request is the open one
@@ -290,7 +290,8 @@ First look for ignored files, which `git worktree remove` deletes without refusi
 
 - Leave out what an install or a build makes again, judged by name, such as `node_modules/` or `dist/`, and `.superpowers/`, which has its own check below
 - The rest counts as never committed: show it with the question below, names only, and never open it. Never commit it: (a) is not for these files
-- An env file is only named: never move or delete it, the PM does that. While it is there, do not remove the worktree
+- A folder is only one line there: list the files in it too, with `find "$WORKTREE_PATH/<folder>" ! -type d`
+- An env file is only named: never move or delete it, or a folder that holds it, the PM does that. While it is there, do not remove the worktree
 
 Run the block below only when nothing of these is left and both Step 2 checks, re-run against
 `"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
@@ -322,6 +323,8 @@ d. Leave the worktree as it is
 
 Which?
 ```
+
+In a discard, leave (a) out of the question: the branch is deleted next, and the committed files with it.
 
 Act only on the choice they pick. No answer means (d), leave the
 worktree. Never pick (c), delete, for them, and never describe deleted

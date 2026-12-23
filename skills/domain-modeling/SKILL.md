@@ -41,4 +41,4 @@ When the PM states how something works, check whether the docs tree agrees. If y
 
 When the PM confirms a term, update `docs/GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Before the PM confirms, the glossary stays unchanged. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
 
-The product glossary is totally devoid of implementation details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+The product glossary is totally devoid of implementation and process details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.

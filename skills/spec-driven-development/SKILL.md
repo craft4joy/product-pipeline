@@ -157,7 +157,7 @@ For a change after the build, as [changes after the build](../../references/chan
 
 ## Keeping the Spec Alive
 
-The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version. Every spec is a change against the docs tree; at release it is merged into the tree.
+The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version. Every spec is a change against the docs tree; the docs tree and rules check merges it into the tree.
 
 ## Common Rationalizations
 

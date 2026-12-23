@@ -311,6 +311,8 @@ test("the docs home of a build that changed only another repo gets a branch of t
   const push = finishSection("### Option 1: Push")
   assert.match(push, /no `Repo:` line[^\n]*same name[^\n]*`Docs home:` line/)
   assert.match(push, /remove the worktree \(Step 6\)[^\n]*`git branch -d <feature-branch>`[^\n]*push nothing there/)
+  assert.match(push, /When git refuses[^\n]*keep it and say so/)
+  assert.doesNotMatch(push, /When git refuses, give the PM the command/)
   // Not "the check committed nothing": a commit of an earlier check may still wait for its push.
   const command = push.match(/`(git log --oneline <commit>\.\.<feature-branch>)`/)?.[1] ?? "false"
   repoWith(({ git, commit }) => {
@@ -458,7 +460,7 @@ test("the spec follows the build before each check, before a round is checked an
   const rule = section("The spec follows the build")
   const when = rule.split("\n1. ")[0]
   for (const moment of ["before each docs tree and rules check", "before a round of changes is checked", "at the release"]) assert.ok(when.includes(moment), moment)
-  assert.match(when, /After "keep" it does not run/)
+  assert.match(when, /The choice "keep" does not run it/)
   assert.ok(text("references/docs-tree-check.md").includes('"The spec follows the build" in [solo-build.md](solo-build.md)'))
   assert.doesNotMatch(finish(), /\*\*Old marks:\*\*/) // the text exists once
 })
@@ -543,7 +545,7 @@ test("a discard keeps the build's files apart under one number and names what st
 test("a confirmed discard in the middle of a build removes the worktree; another plan's folder still holds it back", () => {
   const discard = finishSection("### If your human partner asks to discard the work").match(/```bash\n([\s\S]*?)```/)?.[1] ?? "false"
   const cleanup = finish().split("## Step 6")[1]
-  const find = cleanup.match(/`(find "\$WORKTREE_PATH[^`]*)`/)?.[1] ?? "false"
+  const find = cleanup.match(/`(find "\$WORKTREE_PATH\/\.superpowers[^`]*)`/)?.[1] ?? "false"
   const remove = cleanup.match(/```bash\n([\s\S]*?)```/)?.[1] ?? "false"
   for (const sibling of [false, true]) {
     repoWith(({ git }) => {
@@ -562,6 +564,27 @@ test("a confirmed discard in the middle of a build removes the worktree; another
       bash(repo, `WORKTREE_PATH="${worktree}"\n${remove}`)
       assert.ok(!git("worktree", "list").includes("feature"))
     })
+  }
+})
+
+test("a discard never offers to commit files to the branch that is deleted next", () => {
+  assert.match(finishSection("## Step 6: Cleanup Workspace"), /In a discard, leave \(a\) out of the question: the branch is deleted next/)
+})
+
+test("a skipped task whose behaviours the PM's decisions name as built is not tried again", () => {
+  assert.match(section("A task's start"), /`Ruling:`[^\n]*every behaviour[^\n]*`missing:` as built: do not try the task again/)
+})
+
+test("the files of an ignored folder are listed by name, also in a folder below it", () => {
+  const command = finishSection("## Step 6: Cleanup Workspace").match(/`(find "\$WORKTREE_PATH\/<folder>"[^`]*)`/)?.[1] ?? "false"
+  const root = mkdtempSync(join(tmpdir(), "folder-"))
+  try {
+    mkdirSync(join(root, "notes", "deep"), { recursive: true })
+    for (const file of ["one.txt", "deep/two.txt"]) writeFileSync(join(root, "notes", file), "x\n")
+    const listed = bash(root, `WORKTREE_PATH="${root}"\n${command.replace("<folder>", "notes/")}`).trim().split("\n")
+    assert.deepEqual(listed.map((file) => file.slice(root.length).replace("//", "/")).sort(), ["/notes/deep/two.txt", "/notes/one.txt"])
+  } finally {
+    rmSync(root, { recursive: true, force: true })
   }
 })
 

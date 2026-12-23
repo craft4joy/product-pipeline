@@ -81,7 +81,7 @@ A round of changes that ended with "keep" can lie only on the local branch while
 - Else tell the PM which commits these are and what they change, before you go on or record anything, and ask, for all repos in one question:
   - **The branch still has to be merged:** the row "Finished, a branch not merged"
   - **It is merged all the same**, as a squash or by hand: append a new `Merged:` line with the newest of these commits, so that no later start asks again
-  - **Release without them:** say plainly that the docs tree then describes something the base branch lacks. Save `Answer: <repo> released without its commits up to <newest of these commits>` in `build.md`. In the docs home, say also that the merge request of the docs tree carries these commits too, because it is the same branch
+  - **Release without them:** say in the question that the docs tree then describes something the base branch lacks, and in the docs home that a merge request of the docs tree carries these commits too, because it is the same branch. When the PM chooses it, save `Answer: <repo> released without its commits up to <newest of these commits>` in `build.md`
 
 ### Step 3: The docs tree
 
@@ -116,7 +116,7 @@ What it prints:
 
 #### The check
 
-Run [the docs tree and rules check](../../references/docs-tree-check.md) once, in the docs home, on the feature branch, also when that branch is merged already, or without a build on the `docs/f<n>-…` branch. Whatever the state is afterwards, go on.
+Run [the docs tree and rules check](../../references/docs-tree-check.md) once, in the docs home, on the feature branch, also when that branch is merged already, or without a build on the `docs/f<n>-…` branch. Once it has committed, or had nothing to commit, go on, also when the state stays `not written`.
 
 - **The docs home has no such branch:** create it with its worktree, as Step 1 of `using-git-worktrees` says. It starts from `origin/<base-branch>`: `<START_HEAD>` is the commit that `git rev-parse origin/<base-branch>` prints
   - With a build: the name of the feature branch, and a `Docs home:` line in `build.md`
@@ -139,6 +139,7 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 
 - `<commit>` stands in the last `Merged:` line of the docs home, or without one in its `Docs home:` line; without a build leave it out
 - The `Merged:` line has no commit: leave it out too. The branch had its `<feature ID> docs tree` commit before this run: first ask the PM whether that one is merged
+- An `Answer:` line releases the docs home without its commits: put ` -- docs/behaviour docs/rules docs/GLOSSARY.md` at the end, so that only commits that still have to be merged for the docs tree are printed
 - It prints nothing, or there is no branch: nothing to push, go on with Step 5
 - Else ask whether to push. After the yes push the branch and create a merge request for it, as "Push and merge request" in `finishing-a-development-branch` says; use one that is open already
 - Write no `Merge request:` line and no `merge request created`: a release that starts again would wait for that merge
@@ -148,7 +149,8 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 
 1. **Record:** append `<date> released` to `progress.md`, not twice
 2. **Worktrees:** remove them as "Step 6: Cleanup Workspace" in `finishing-a-development-branch` says: one for each `Repo:` and `Docs home:` line, and without a build the one of the docs branch. The local branch stays
-   - Files that were never committed are shown and kept, with their worktree, unless the PM says otherwise. Do not wait for the answer: close the feature all the same, and end the message with that question
+   - First, for each `Repo:` line with a `Merged:` line, delete the build's own scratch folder, and only this one: `rm -rf "<worktree path>/.superpowers/sdd/plan"`
+   - Files that were never committed are shown and kept, with their worktree, unless the PM says otherwise. Do not wait for the answer: close the feature all the same, and ask in the message (Step 6)
 3. **Close:** move the feature folder from `features/open/<ID>/` to `features/closed/<ID>/`, contents unchanged
 
 ### Step 6: Message
@@ -168,7 +170,7 @@ Then stop your turn.
 
 ## Red Flags
 
-- A `released` line while a branch of the build waits for its merge, or while the change does not fit
+- A `released` line while a branch of the build waits for its merge, other than for its docs tree, or while the change does not fit
 - Looking up whether a branch is merged instead of asking the PM
 - Running the check a second time because the state is still `not written`
 - A commit on the base branch or in a normal folder

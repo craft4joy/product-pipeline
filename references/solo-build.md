@@ -38,6 +38,7 @@ Before a task's first step, append `Task <N>: started — <repo> at <commit>` wi
 - A begun task has a `started` line and no later `complete` or `skipped` line. End it, finished or skipped, before another task starts
 - After a restart in the middle of a task, first look at `git log <BASE>..HEAD` and `git status` in its repo, and go on from there
 - After a restart: first the begun task, then the tasks never begun, then the skipped ones again. A skipped task comes before those that depend on it
+- Later `Ruling:` lines of the PM name every behaviour after a skipped task's `missing:` as built: do not try the task again
 - The last `Round <n>:` line in `wanted-changes.md` is `tasks <first>–<last>`: only these tasks count, also for the scan of the plan. An earlier skipped task waits until the round is over
 
 ## A skipped task
@@ -65,7 +66,7 @@ git diff --cached --quiet || git commit -m "Task <N>: attempt, not finished" || 
 
 ## The spec follows the build
 
-Bring the module files in line with `build.md` before each docs tree and rules check ([the check](docs-tree-check.md)), before a round of changes is checked, and at the release. After "keep" it does not run. From the `yes` line of a round until its `built` line it does not run either: the module files are ahead of the build then. Only the release can come in between, and it first takes out what the round did not build.
+Bring the module files in line with `build.md` before each docs tree and rules check ([the check](docs-tree-check.md)), before a round of changes is checked, and at the release. The choice "keep" does not run it. From the `yes` line of a round until its `built` line it does not run either: the module files are ahead of the build then. Only the release can come in between, and it first takes out what the round did not build.
 
 1. **Decisions of the build:** each decision that changes what a person using the product sees, can do or is refused goes into the fitting module file as a decision of its own: `- <what was decided> — AI's call (build)`, without a reason. When no module fits, write a new module file and add its row to `capability-map.md`. Technical decisions stay in `build.md` only
 2. **What was not built:** each decision and acceptance criterion whose behaviour is missing gets ` — not built (build)` at its end; its text stays. The same goes for one that an AI's call replaces: never overwrite the PM's text with an AI's call

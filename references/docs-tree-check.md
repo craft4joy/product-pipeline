@@ -42,7 +42,7 @@ No candidate: ask nothing and go on.
 2. Wait for the PM's next message, then go on, also when it leaves candidates open. An unanswered candidate holds nothing up: it is not saved and can come up again at the next check
 3. Write the answers in the worktree:
    - Confirmed or reworded: the rule in `docs/rules/`, as [the rules format](rules-format.md) says, and a `Follows:` line in each behaviour it generalises
-   - Rejected: a line with the date in `REJECTED.md`
+   - Rejected: a line with its statement and the date in `REJECTED.md`
 
 No rule is written without the PM's confirmation.
 

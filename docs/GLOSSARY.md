@@ -43,7 +43,7 @@ The result of the **Broad step** made by `brainstorming`, holding the same secti
 _Avoid_: design spec, concept
 
 **Recon**:
-Reading what is already known before asking: inside recon reads the **Docs tree**, the **Rules** and the **Product glossary**; outside recon looks at other products, patterns and standards, and runs only after the PM agrees, except for external sources cloned into `repos/`.
+Reading what is already known before asking: inside recon reads the **Docs tree**, the **Rules** and the **Product glossary**; outside recon looks at other products, patterns and standards, and runs only after the PM agrees.
 _Avoid_: research, discovery
 
 ## Spec

@@ -86,10 +86,10 @@ In a terminal, and whenever a command is refused or not available:
 
 ## 4. Show it and give the line
 
-1. Show the PM the whole text, every entry, and let them reword it
-2. Write exactly the text they agreed to into a proposal file
-3. Run `node <script> line <proposal file>` and give the PM the line it prints. When it names problems, solve them and show the text again
-4. After any change to the file, show the text and run `line` again; an earlier line saves nothing any more
+1. Write "The proposal" to the proposal file, then show the PM the text of that file, every entry
+2. The PM rewords something: write the file and show its text again, until they agree
+3. Run `node <script> line <proposal file>` and give the PM the line it prints. When it names problems, solve them in the file and show its text again
+4. After any change to the file, show its text and run `line` again; an earlier line saves nothing any more
 5. The command is refused or not available: "As text" above
 
 ## 5. Remember the choice

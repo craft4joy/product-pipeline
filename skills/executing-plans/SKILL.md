@@ -160,7 +160,7 @@ and the new one resumes from the same `build.md`.
   `Task <N>: complete` line are DONE — do not redo them; take the others in
   the order of "A task's start" in [solo build](../../references/solo-build.md), not simply the first
   task without one. A `Task <N>: skipped` line does not finish a task: it is
-  tried again, and a later `complete` line replaces the `skipped` one. A
+  tried again, unless it is built by now, and a later `complete` line replaces the `skipped` one. A
   `Final review: done` line: see "The last review" there.
   In a round of changes only its tasks count, and an earlier skipped task waits.
 - The commits `build.md` names exist in git even when your context no longer

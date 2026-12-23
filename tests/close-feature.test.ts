@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { test } from "node:test"
@@ -97,6 +97,23 @@ test("a release that was cut off is not recorded twice", () => {
 
 test("files never committed hold back only their worktree", () => {
   assert.match(step(5), /never committed[^\n]*kept[^\n]*close the feature all the same/)
+})
+
+test("a docs tree that waits for its merge does not hold the released line back", () => {
+  assert.match(close.split("\n## Red Flags\n")[1], /`released` line while a branch of the build waits for its merge, other than for its docs tree,/)
+})
+
+test("the release deletes the build's own scratch folder, and no other", () => {
+  assert.match(step(5), /each `Repo:` line with a `Merged:` line[^\n]*only this one/)
+  const command = step(5).match(/`(rm -rf [^`]*)`/)?.[1] ?? "false"
+  const worktree = mkdtempSync(join(tmpdir(), "scratch-"))
+  try {
+    for (const folder of ["sdd/plan", "sdd/other", "brainstorm/one"]) mkdirSync(join(worktree, ".superpowers", folder), { recursive: true })
+    execFileSync("bash", ["-euc", command.replace("<worktree path>", worktree)])
+    assert.deepEqual(readdirSync(join(worktree, ".superpowers"), { recursive: true }).toSorted(), ["brainstorm", "brainstorm/one", "sdd", "sdd/other"])
+  } finally {
+    rmSync(worktree, { recursive: true, force: true })
+  }
 })
 
 test("the local feature branch stays", () => {
@@ -209,16 +226,16 @@ test("commits a merge left out in any repo of the build are asked about before a
   assert.match(leftOut, /merged all the same[^\n]*new `Merged:` line[^\n]*newest of these commits/)
   assert.match(leftOut, /docs home too/)
   assert.match(leftOut, /only the docs tree, the rules or the glossary[^\n]*Step 4/)
-  assert.match(leftOut, /In the docs home[^\n]*merge request of the docs tree carries these commits too/)
+  assert.match(leftOut, /in the docs home[^\n]*merge request of the docs tree carries these commits too/)
   assert.match(step(4), /without its paths/)
-  assert.match(leftOut, /Release without[^\n]*docs tree then describes something the base branch lacks[^\n]*`Answer: /)
+  assert.match(leftOut, /Release without[^\n]*in the question[^\n]*docs tree then describes something the base branch lacks[^\n]*`Answer: /)
   assert.ok(close.indexOf("#### Commits the merge left out") < close.indexOf("### Step 3"))
   assert.match(step(4), /commits the merge left out[^\n]*new merge request/i)
   assert.match(step(6), /released without/)
 })
 
 /** A feature branch in the PM's repo; the skill's own command, with or without a commit from the `Merged:` line. */
-function leftOutIn(scenario: (repo: { git: Git; commit: (file: string) => string; left: (merged?: string) => string[] }) => void) {
+function leftOutIn(scenario: (repo: { git: Git; commit: (file: string) => string; left: (merged?: string, paths?: string) => string[] }) => void) {
   const repo = mkdtempSync(join(tmpdir(), "left-"))
   const git: Git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
   const commit = (file: string) => {
@@ -228,9 +245,9 @@ function leftOutIn(scenario: (repo: { git: Git; commit: (file: string) => string
     git("commit", "-qm", file)
     return git("rev-parse", "HEAD")
   }
-  const left = (merged = "") => {
+  const left = (merged = "", paths?: string) => {
     const command = leftOut.match(/`(git log [^`]*)`/)?.[1] ?? "false"
-    const filled = command.replace("<branch>", "feature").replace("<commit>", merged).replace("origin/<base-branch>", "main")
+    const filled = (paths === undefined ? command : command.split(" -- ")[0] + paths).replace("<branch>", "feature").replace("<commit>", merged).replace("origin/<base-branch>", "main")
     return execFileSync("bash", ["-c", filled], { cwd: repo, encoding: "utf8" }).split("\n").filter(Boolean).map((line) => line.split(" ")[1])
   }
   try {
@@ -283,5 +300,20 @@ test("in the docs home a docs tree commit alone brings no question, a code commi
     assert.deepEqual(left(pushed), ["code"])
     commit("docs/other.md")
     assert.deepEqual(left(pushed), ["docs/other.md", "code"])
+  })
+})
+
+test("commits the PM released without are not offered for a push, a docs tree that waits still is", () => {
+  const paths = step(4).match(/`Answer:` line releases the docs home without its commits: put `( -- [^`]*)` at the end/)?.[1] ?? " -- none"
+  leftOutIn(({ git, commit, left }) => {
+    const pushed = commit("docs/behaviour/FOLD.md")
+    git("switch", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "merge", pushed)
+    git("switch", "-q", "feature")
+    commit("declined")
+    assert.deepEqual(left(pushed, ""), ["declined"])
+    assert.deepEqual(left(pushed, paths), [])
+    commit("docs/rules/one.md")
+    assert.deepEqual(left(pushed, paths), ["docs/rules/one.md"])
   })
 })
