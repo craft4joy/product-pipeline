@@ -108,4 +108,4 @@ When `writing-plans` or `finishing-a-development-branch` needs the spec generate
 - [ ] Every decision of every module file is in `change.md` and `spec.md`, except one marked `not built (build)`
 - [ ] The spec holds the direction and the rejected alternatives of the broad-step result
 - [ ] The version went up by one
-- [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended
+- [ ] The progress line is appended, `spec-ai-review` is named, and the turn ended, except inside the solo build

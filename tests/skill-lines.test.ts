@@ -184,6 +184,7 @@ describe("the solo build in the other steps", () => {
     assert.match(text, /## Inside the solo build\n/)
     assert.ok(text.includes("run only Steps 1 to 4: no progress line, no AI review, no new approval"))
     assert.ok(text.includes("`not built (build)`"))
+    assert.match(text, /- \[ \] The progress line is appended[^\n]*except inside the solo build/)
   })
   test("a decision marked as not built is excepted wherever every decision must be in the spec", () => {
     const except = "except one marked `not built (build)`"

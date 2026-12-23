@@ -35,7 +35,7 @@ You can have the AI build the feature instead of handing the spec to the devs:
 
 - **Plan:** the AI reads the code, asks you about gaps in the spec and writes the plan. Your approval of the plan starts the build; auto mode has to be on
 - **Build:** it writes each test before the code, and reviews the whole change at the end. It commits on a branch of its own, in a separate copy of each code repo, so your folder stays as it is
-- **Questions:** before the first task it may ask about a failing installation or failing tests. After that it decides by itself and records why. It stops only to ask about something that cannot be undone, something security-sensitive, something others would see, or a plan too broken to follow
+- **Questions:** before the first task it may ask about a failing installation or failing tests. During the build it decides by itself and records why. It stops only to ask about something that cannot be undone, something security-sensitive, something others would see, or a plan too broken to follow
 - **Finish:** you see what it decided for you, then choose: merge, merge request or keep the branch. Nothing is pushed before you choose
 - **Spec:** before a merge or merge request, the decisions a user would notice, and what was not built, go into the module files and the spec
 
@@ -46,7 +46,7 @@ An interrupted build goes on when you start it again. In a workspace set up with
 - Node 24.2 or later: the change check, the merge at release, the hooks, the visual companion of `/brainstorming`, `npm test`
 - git: cloning the repos of a workspace, and the build
 - `bubblewrap` and `socat`, on Linux and WSL2: Claude Code's sandbox, which `/setup` turns on; without them, the guards still work. macOS needs no extra tool; Windows without WSL2 has no sandbox
-- bash: the build, and starting and stopping the visual companion; without it, `/brainstorming` works without visuals
+- bash: the build, which does not work without it, and the visual companion; without bash, `/brainstorming` works without visuals
 - GitHub CLI (`gh`), optional: the build creates the merge request with it; without it, you may get a link to create it yourself
 
 ## Install
