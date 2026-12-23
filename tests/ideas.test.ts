@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterEach, beforeEach, describe, test } from "node:test"
@@ -215,5 +215,144 @@ describe("the overview", () => {
     put("ideas/notes.md", "# Notes")
 
     assert.equal(run("list").out, "The idea backlog is empty.")
+  })
+})
+
+/** Every file of the workspace with its text. */
+const snapshot = () => Object.fromEntries(readdirSync(workspace, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => [join(entry.parentPath, entry.name), readFileSync(join(entry.parentPath, entry.name), "utf8")]))
+const similar = (id: number) => parseIdea(read(id), id).similar
+
+describe("changing an idea", () => {
+  test("set changes only the named values, in the named ideas", () => {
+    const body = "## The PM's words\n\nSize: not a header.\n\n### Deeper\n"
+    for (const id of [1, 2, 3]) idea(id, { State: "new", Priority: "2", Owner: "x" }, body)
+    const third = read(3)
+
+    const { out } = run("set", "i1", "2", "--state", "triaged", "--size", "s", "--part", "Search, find", "--kind", "bug", "--feature", "f16,17")
+
+    for (const id of [1, 2]) {
+      assert.equal(read(id), `# I-${id} Title ${id}\n\nState: triaged\nDate: 2026-12-01\nFeatures: F-16, F-17\nSize: S\nPriority: 2\nProduct part: Search, find\nKind: bug\nOwner: x\n\n${body}`)
+    }
+    assert.equal(read(3), third)
+    assert.match(out, /^I-1 Title 1 — .*\nI-2 Title 2 — /)
+  })
+
+  test("set gives a new title, and none takes a value away", () => {
+    idea(1, { Priority: "2", Features: "F-1" })
+
+    run("set", "1", "--title", "A new\n title", "--priority", "none", "--feature", "none")
+
+    assert.match(read(1), /^# I-1 A new title\n/)
+    assert.doesNotMatch(read(1), /Priority:|Features:/)
+  })
+
+  test("a value that does not exist is refused before anything is written", () => {
+    idea(1)
+    const before = snapshot()
+    for (const args of [["--size", "XL"], ["--priority", "4"], ["--kind", "idea"], ["--state", "done"], ["--state", "none"], ["--feature", "x"], ["--title", " "], ["--size", "S,M"]]) {
+      assert.equal(run("set", "1", "--part", "x", ...args).status, 2, args.join(" "))
+      assert.deepEqual(snapshot(), before, args.join(" "))
+    }
+    assert.equal(run("set", "1").status, 2)
+    assert.equal(run("set", "--size", "S").status, 2)
+  })
+
+  test("similar ideas link to each other, and a link taken away goes on both sides", () => {
+    for (const id of [1, 2, 3]) idea(id)
+
+    run("set", "1", "--similar", "3,i2")
+    assert.deepEqual([similar(1), similar(2), similar(3)], [[2, 3], [1], [1]])
+
+    run("set", "1", "--similar", "3")
+    assert.deepEqual([similar(1), similar(2), similar(3)], [[3], [], [1]])
+
+    run("set", "1", "2", "3", "--similar", "1,2,3")
+    assert.deepEqual([similar(1), similar(2), similar(3)], [[2, 3], [1, 3], [1, 2]])
+
+    run("set", "2", "--similar", "none")
+    assert.deepEqual([similar(1), similar(2), similar(3)], [[3], [], [1]])
+  })
+})
+
+describe("joining, deleting and moving", () => {
+  test("joining keeps the lowest ID and the whole text of the other", () => {
+    idea(5, { Features: "F-16" })
+    idea(20, { Features: "F-17", Date: "2026-12-20", Owner: "x" }, "## The PM's words\n\nMore.\n\n## Solution hints\n\nLike upstream.\n")
+
+    run("join", "20", "5")
+
+    assert.ok(!existsSync(file(20)))
+    assert.equal(
+      read(5),
+      "# I-5 Title 5\n\nState: triaged\nDate: 2026-12-01\nFeatures: F-16, F-17\n\n## The PM's words\n\nWords of 5.\n\n" +
+        "## Joined from I-20: Title 20\n\nDate: 2026-12-20, from F-17\nOwner: x\n\n### The PM's words\n\nMore.\n\n### Solution hints\n\nLike upstream.\n",
+    )
+  })
+
+  test("a joined idea without a heading keeps its text too", () => {
+    idea(1)
+    put("ideas/I-2.md", "just words")
+
+    run("join", "1", "2")
+
+    assert.match(read(1), /## Joined from I-2: \(no title\)\n\njust words\n$/)
+  })
+
+  test("links to the joined idea now lead to the one that stays, and it does not link to itself", () => {
+    idea(1, { Similar: "I-2" })
+    idea(2, { Similar: "I-1, I-3" })
+    idea(3, { Similar: "I-2" })
+
+    run("join", "1", "2")
+
+    assert.deepEqual([similar(1), similar(3)], [[3], [1]])
+  })
+
+  test("one idea alone cannot be joined", () => {
+    idea(1)
+
+    assert.equal(run("join", "1", "i1").status, 2)
+  })
+
+  test("deleting takes the links to it out of the others", () => {
+    idea(1, { Similar: "I-2, I-3" })
+    idea(2, { Similar: "I-1" })
+    idea(3)
+
+    const { out } = run("delete", "2")
+
+    assert.ok(!existsSync(file(2)))
+    assert.deepEqual(similar(1), [3])
+    assert.match(out, /I-2 Title 2/)
+  })
+
+  test("take copies the idea byte for byte into the feature folder and deletes it from the backlog", () => {
+    put("ideas/I-12.md", SAMPLE.replaceAll("\n", "\r\n"))
+    idea(3, { Similar: "I-12" })
+
+    run("take", join(workspace, "features", "open", "F-1"), "i12")
+
+    assert.equal(readFileSync(join(workspace, "features/open/F-1/ideas/I-12.md"), "utf8"), SAMPLE.replaceAll("\n", "\r\n"))
+    assert.ok(!existsSync(file(12)))
+    assert.deepEqual(similar(3), [])
+  })
+
+  test("take run again after it was cut off between copy and deletion ends the same", () => {
+    idea(1)
+    put("features/open/F-1/ideas/I-1.md", read(1))
+
+    assert.equal(run("take", join(workspace, "features/open/F-1"), "1").status, 0)
+    assert.ok(!existsSync(file(1)))
+    assert.ok(existsSync(join(workspace, "features/open/F-1/ideas/I-1.md")))
+  })
+
+  test("one unknown ID: nothing changes for any of them", () => {
+    idea(12)
+    const before = snapshot()
+    for (const args of [["set", "12", "99", "--size", "S"], ["set", "12", "--similar", "99"], ["join", "12", "99"], ["delete", "12", "99"], ["take", join(workspace, "features/open/F-1"), "12", "99"]]) {
+      const { status, err } = run(...args)
+      assert.deepEqual([status, err.trim()], [1, "Not in the idea backlog: I-99"], args[0])
+      assert.deepEqual(snapshot(), before, args[0])
+    }
   })
 })
