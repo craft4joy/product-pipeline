@@ -295,7 +295,7 @@ test("the closing message exists once, and the build skills point to it", () => 
 })
 
 test("what the choice did is saved per repo before the worktree goes", () => {
-  for (const line of ["`Merged: <repo> — into <base branch> — <before>..<tip>`", "`Merge request: <repo> — <url>`"]) {
+  for (const line of ["`Merged: <repo> — into <base branch> — <before>..<after>`", "`Merge request: <repo> — <url>`"]) {
     assert.ok(section("The build file").includes(line), line)
     assert.ok(finish().includes(line), line)
   }
@@ -324,11 +324,12 @@ test("the build decides alone only until the last review; the choice at the end 
   assert.ok(section("During the build").includes("From the first task to the end of the last review, only the four reasons to stop"))
 })
 
-// Runs the skill's own commands for undoing a merge, as its reader would.
-function undoIn(scenario: (repo: string, git: Git, commit: (file: string) => string) => void): { way: string; files: string[]; mine: string } {
-  const undo = finishSection("### Undoing a merge")
+// Runs the skill's own commands for merging and for undoing a merge, in a real repo.
+type Merged = { before: string; after: string }
+type Undo = { git: Git; commit: (file: string) => string; merge: (earlier?: Merged) => Merged; undo: (merged: Merged) => boolean }
+function mergeIn(scenario: (tools: Undo) => void): void {
   const repo = mkdtempSync(join(tmpdir(), "undo-"))
-  const run = (command: string) => execFileSync("bash", ["-euc", command], { cwd: repo, encoding: "utf8", stdio: "pipe" }).trim()
+  const run = (command: string) => execFileSync("bash", ["-euc", command], { cwd: repo, encoding: "utf8", stdio: "pipe" })
   const git: Git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
   const commit = (file: string) => {
     writeFileSync(join(repo, file), `${file}\n`)
@@ -336,76 +337,136 @@ function undoIn(scenario: (repo: string, git: Git, commit: (file: string) => str
     git("commit", "-qm", file)
     return git("rev-parse", "HEAD")
   }
+  const merge = (earlier?: Merged): Merged => {
+    const block = [...finishSection("### Option 1: Merge Locally").matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1]).find((text) => text.includes("git merge")) ?? "false"
+    const filled = block.replace(/^MAIN_ROOT=.*$/m, `MAIN_ROOT="${repo}"`).replace(/^git pull.*\n/m, "").replaceAll("<base-branch>", "main").replaceAll("<feature-branch>", "feature")
+    const commits = run(filled).match(/^[0-9a-f]{40}$/gm) ?? []
+    assert.equal(commits.length, 2, "the block prints <before> and <after>")
+    const [before, after] = commits
+    return { before: earlier?.after === before ? earlier.before : before, after }
+  }
+  const undo = ({ before, after }: Merged): boolean => {
+    const command = finishSection("### Undoing a merge").match(/```bash\n([\s\S]*?)```/)?.[1] ?? ""
+    assert.ok(command.includes("git reset --keep <before>"))
+    try {
+      run(command.replaceAll("<before>", before).replaceAll("<after>", after))
+      return true
+    } catch {
+      return false
+    }
+  }
   try {
     git("init", "-q", "-b", "main")
     git("config", "user.email", "test@example.com")
     git("config", "user.name", "test")
     git("config", "commit.gpgsign", "false")
     git("config", "core.hooksPath", ".git/hooks")
-    commit("mine")
-    scenario(repo, git, commit)
-    writeFileSync(join(repo, "mine"), "not committed\n")
-
-    const fill = (command: string, before = "") => command.replaceAll("<base-branch>", "main").replaceAll("<feature-branch>", "feature").replaceAll("<tip>", "feature").replaceAll("<before>", before)
-    const [reflog, beyond] = [...undo.matchAll(/^git (?:reflog|rev-list) .*$/gm)].map((match) => match[0])
-    let moves = run(fill(reflog ?? "false")).split("\n")
-    const reset = moves.findIndex((line) => / reset:/.test(line))
-    if (reset !== -1) moves = moves.slice(0, reset + 1)
-    const before = moves[moves.findLastIndex((line) => line.includes(" merge feature:")) + 1].split(" ")[0]
-    const others = run(fill(beyond ?? "false", before)).split("\n").filter((line) => line && !line.includes("Merge branch 'feature'"))
-    const way = others.length ? "revert" : "reset"
-    run(fill(undo.match(new RegExp(`\`(git ${way} [^\`]*)\``))?.[1] ?? "false", before))
-    return { way, files: git("ls-files").split("\n"), mine: readFileSync(join(repo, "mine"), "utf8") }
+    commit("start")
+    git("branch", "feature")
+    scenario({ git, commit, merge, undo })
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }
 }
+const onFeature = ({ git }: Undo, work: () => void) => {
+  git("checkout", "-q", "feature")
+  work()
+  git("checkout", "-q", "main")
+}
 
 for (const kind of ["fast-forward", "merge commit"]) {
-  const own = kind === "merge commit" ? ["own"] : []
-  const merge = (git: Git, commit: (file: string) => string) => {
-    git("checkout", "-qb", "feature")
-    commit("built")
-    commit("built2")
-    git("checkout", "-q", "main")
-    if (own.length) commit("own")
-    git("merge", "-q", "--no-edit", "feature")
+  const prepare = (tools: Undo) => {
+    onFeature(tools, () => tools.commit("built"))
+    if (kind === "merge commit") tools.commit("own")
+    return tools.git("rev-parse", "HEAD")
   }
 
   test(`undoing a merge (${kind}) keeps uncommitted changes`, () => {
-    assert.deepEqual(undoIn((_repo, git, commit) => merge(git, commit)), { way: "reset", files: ["mine", ...own], mine: "not committed\n" })
+    mergeIn((tools) => {
+      const start = prepare(tools)
+      const merged = tools.merge()
+      const file = join(tools.git("rev-parse", "--show-toplevel"), "start")
+      writeFileSync(file, "not committed\n")
+      assert.ok(tools.undo(merged))
+      assert.equal(tools.git("rev-parse", "HEAD"), start)
+      assert.equal(readFileSync(file, "utf8"), "not committed\n")
+    })
   })
 
-  test(`undoing a merge (${kind}) keeps a later commit of the PM`, () => {
-    const undone = undoIn((_repo, git, commit) => {
-      merge(git, commit)
-      commit("later")
+  test(`undoing a merge (${kind}) refuses the reset after a later commit of the PM`, () => {
+    mergeIn((tools) => {
+      prepare(tools)
+      const merged = tools.merge()
+      const later = tools.commit("later")
+      assert.equal(tools.undo(merged), false)
+      assert.equal(tools.git("rev-parse", "HEAD"), later)
     })
-    assert.deepEqual(undone, { way: "revert", files: ["later", "mine", ...own], mine: "not committed\n" })
   })
 
-  test(`undoing a merge (${kind}) after a second attempt takes off both`, () => {
-    const undone = undoIn((_repo, git, commit) => {
-      merge(git, commit)
-      git("checkout", "-q", "feature")
-      commit("fix")
-      git("checkout", "-q", "main")
-      git("merge", "-q", "--no-edit", "feature")
+  test(`undoing two merges in a row (${kind}) goes back to before the first`, () => {
+    mergeIn((tools) => {
+      const start = prepare(tools)
+      const first = tools.merge()
+      onFeature(tools, () => tools.commit("fix"))
+      assert.ok(tools.undo(tools.merge(first)))
+      assert.equal(tools.git("rev-parse", "HEAD"), start)
     })
-    assert.deepEqual(undone, { way: "reset", files: ["mine", ...own], mine: "not committed\n" })
-  })
-
-  test(`undoing a merge (${kind}) again after a reset keeps what came between`, () => {
-    const undone = undoIn((_repo, git, commit) => {
-      const start = git("rev-parse", "HEAD")
-      merge(git, commit)
-      git("reset", "-q", "--keep", start)
-      commit("between")
-      git("merge", "-q", "--no-edit", "feature")
-    })
-    assert.deepEqual(undone, { way: "reset", files: ["between", "mine"], mine: "not committed\n" })
   })
 }
+
+test("undoing the second merge keeps a commit of the PM that came in between and into the feature branch", () => {
+  mergeIn((tools) => {
+    onFeature(tools, () => tools.commit("built"))
+    const first = tools.merge()
+    const mine = tools.commit("mine")
+    onFeature(tools, () => {
+      tools.git("merge", "-q", "--no-edit", "main")
+      tools.commit("fix")
+    })
+    assert.ok(tools.undo(tools.merge(first)))
+    assert.equal(tools.git("rev-parse", "HEAD"), mine)
+  })
+})
+
+test("undoing a merge keeps what came after an earlier build with the same branch name", () => {
+  mergeIn((tools) => {
+    onFeature(tools, () => tools.commit("old build"))
+    tools.merge()
+    tools.git("branch", "-d", "feature")
+    const mine = tools.commit("mine")
+    tools.git("branch", "feature")
+    onFeature(tools, () => tools.commit("built"))
+    assert.ok(tools.undo(tools.merge()))
+    assert.equal(tools.git("rev-parse", "HEAD"), mine)
+  })
+})
+
+test("a merge of the base branch into the feature branch is not reverted: with -m 1 the PM's commit would go", () => {
+  assert.match(finishSection("### Undoing a merge"), /Never revert a merge of the base branch into the feature branch/)
+  mergeIn(({ git, commit, merge, ...rest }) => {
+    const tools = { git, commit, merge, ...rest }
+    let built = ""
+    let mainIntoFeature = ""
+    onFeature(tools, () => (built = commit("built")))
+    commit("mine")
+    onFeature(tools, () => {
+      git("merge", "-q", "--no-edit", "main")
+      mainIntoFeature = git("rev-parse", "HEAD")
+    })
+    const { after } = merge()
+    git("revert", "--no-edit", "-m", "1", mainIntoFeature)
+    assert.ok(!git("ls-files").includes("mine")) // why the rule is there
+    git("reset", "-q", "--keep", after)
+    git("revert", "--no-edit", built)
+    assert.equal(git("ls-files"), "mine\nstart")
+  })
+})
+
+test("everything else is a revert of the build's commits only, with a way out", () => {
+  const undo = finishSection("### Undoing a merge")
+  for (const line of ["never for a commit of the PM", "`git revert --abort`", "not pushed", "does not bring the reverted changes back"]) assert.ok(undo.includes(line), line)
+  assert.doesNotMatch(undo, /reflog|rev-list/)
+})
 
 test("the tests on the merged result do not run in the block that merges", () => {
   const blocks = [...finishSection("### Option 1: Merge Locally").matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1])

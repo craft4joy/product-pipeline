@@ -77,7 +77,7 @@ A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is
 - `Final review: done — <repo> at <commit>`
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
 - `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>`
-- `Merged: <repo> — into <base branch> — <before>..<tip>`
+- `Merged: <repo> — into <base branch> — <before>..<after>`
 - `Merge request: <repo> — <url>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`

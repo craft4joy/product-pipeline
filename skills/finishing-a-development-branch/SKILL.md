@@ -165,8 +165,12 @@ cd "$MAIN_ROOT"
 # Merge first — verify success before removing anything
 git checkout <base-branch> &&
 git pull &&
-git merge <feature-branch>
+git rev-parse HEAD &&  # <before>
+git merge <feature-branch> &&
+git rev-parse HEAD  # <after>
 ```
+
+Keep both printed commits visible. When this is a second attempt and it starts exactly at the first one's `<after>`, the first one's `<before>` counts.
 
 Only when all of these succeeded, in the same folder:
 
@@ -188,9 +192,8 @@ and recoverable.
 - When the PM wants the merge undone, give the PM the command from "Undoing a merge"
 
 Once the merged result is green, save it before anything is removed: append
-`Merged: <repo> — into <base branch> — <before>..<tip>` to `build.md`: `<before>` as in "Undoing a merge", `<tip>` the last
-commit of the feature branch. When no repo is open any
-more, append `merged locally` to `progress.md`.
+`Merged: <repo> — into <base branch> — <before>..<after>` to `build.md`, with the full commits.
+When no repo is open any more, append `merged locally` to `progress.md`.
 
 Then clean up the worktree (Step 6), then
 delete the branch:
@@ -203,20 +206,20 @@ After the last repo, name the next step: the PM starts the release, `/close-feat
 
 ### Undoing a merge
 
-The PM runs the command, in `repos/<name>` with the base branch checked out. `<before>` is the commit of the base branch before this build's first merge, `<tip>` the last commit of the feature branch. A `Merged:` line holds both; else find `<before>` first:
+The PM runs the command, in `repos/<name>` with the base branch checked out. Give the reset only when you know `<before>` and `<after>` from this session or the `Merged:` line, they differ, the tip of the base branch is still `<after>`, and the merge was not pushed. It checks the tip once more and keeps uncommitted changes:
 
 ```bash
-git reflog show --format='%H %gs' <base-branch>
+[ "$(git rev-parse HEAD)" = "<after>" ] && git reset --keep <before>
 ```
 
-Newest is on top. Look only above the newest `reset:` line that undid a merge of this branch, if there is one: `<before>` is the line right below the oldest `merge <feature-branch>:`. Then see what else came onto the base branch since:
+When an earlier merge of this branch lies before `<before>`, say that it stays.
 
-```bash
-git rev-list --first-parent --oneline <before>..<base-branch> ^<tip>
-```
+**Everything else:** never a reset; it would take off the PM's commits. Read `git log` of the base branch, show the PM which commits are the build's, and give a `git revert` for those only, newest first, never for a commit of the PM.
 
-- It shows nothing but merges of `<feature-branch>` and of `git pull`, and the merge was not pushed: `git reset --keep <before>`, which keeps uncommitted changes
-- Anything else, or you cannot find `<before>`: never a reset, it would take off the PM's commits. `git revert --no-edit <before>..<tip>`; without `<before>`, use the commit after `at` in the `Repo:` line. Say that a later merge of this branch does not bring the reverted changes back until the PM reverts these reverts
+- A merge of the feature branch into the base branch needs `-m 1`. Never revert a merge of the base branch into the feature branch: it holds the PM's commits
+- When it stops on a conflict, `git revert --abort` puts everything back
+- When the merge was pushed, the PM pushes the reverts too
+- A later merge of this branch does not bring the reverted changes back until the PM reverts the reverts
 
 ### Option 2: Push and Create PR
 
