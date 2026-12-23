@@ -10,4 +10,4 @@ What is known or minor is settled without a question, and shown so the PM can co
 
 ## Exceptions
 
-- None
+- The build decides open points itself (SOLO-20): the build also decides what only the PM could answer, because the PM can be away for the whole build

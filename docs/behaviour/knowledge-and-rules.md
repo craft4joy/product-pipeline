@@ -5,7 +5,7 @@ Code: KNOW
 Grows knowledge with every feature: reasons and added values in the docs tree lead to rules the PM confirms, and every planning step uses them before it asks anything.
 
 ### KNOW-1 Inside recon before asking
-Before a step that touches the domain suggests or asks anything, it reads in layers: always the product glossary; then the docs tree with its reasons and added values, and the rules; the code only after the PM agrees, except in onboarding, which builds the docs tree from the code. A layer that does not exist is skipped without a word. It does not read past feature folders, because what they decided is in the docs tree.
+Before a step that touches the domain suggests or asks anything, it reads in layers: always the product glossary; then the docs tree with its reasons and added values, and the rules; the code only after the PM agrees, except in onboarding, which builds the docs tree from the code, and in the plan step and the build. A layer that does not exist is skipped without a word. It does not read past feature folders, because what they decided is in the docs tree.
 Added value: the AI does not ask what is already known.
 Follows: The PM is asked only what only the PM can answer
 
@@ -15,7 +15,7 @@ Added value: the AI arrives with precise assumptions, and only the real question
 Follows: The PM is asked only what only the PM can answer
 
 ### KNOW-3 Asked before reading the code
-A planning step does not read the code on its own: a question the docs tree does not answer goes to the PM, with the suggestion to look it up in the code; the code is read only after the PM agrees.
+A step before the plan does not read the code on its own: a question the docs tree does not answer goes to the PM, with the suggestion to look it up in the code; the code is read only after the PM agrees. Onboarding, the plan step and the build read the code without asking.
 Reason: the PM can simply answer when the PM knows, and looking things up in the code can be expensive.
 
 ### KNOW-4 Knowledge scan after each merge
@@ -25,6 +25,7 @@ Added value: the PM does not decide the same thing again and again.
 ### KNOW-5 Candidates shown in words
 Each rule candidate is shown with every behaviour it generalises, each with its statement and its reason or added value, never by ID alone.
 Added value: the PM judges a candidate without looking anything up.
+Follows: The PM does not have to remember or look up anything
 
 ### KNOW-6 A rule only after the PM confirms
 The PM confirms, rewords or rejects each candidate; a rule exists only after the PM confirms it.
@@ -51,5 +52,5 @@ One set of domain rules says how a step reads the product glossary and the produ
 Reason: no separate mechanisms for loading the glossary and the product knowledge.
 
 ### KNOW-13 Reminded in each step that touches the domain
-Each step that touches the domain is told again to use the product glossary's terms and to respect the docs tree and the rules of the capabilities it touches. These steps are `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development`, `spec-generate`, `spec-ai-review`, `close-feature` and `onboard-docs`; not `ask-product-pipeline` and `wait-what`.
+Each step that touches the domain is told again to use the product glossary's terms and to respect the docs tree and the rules of the capabilities it touches. These steps are `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development`, `spec-generate`, `spec-ai-review`, the plan step, the build, `close-feature` and `onboard-docs`; not `ask-product-pipeline` and `wait-what`.
 Reason: it is cheap, makes the AI follow the pointer to the domain rules again and keeps them fresh in context; only these steps need it.

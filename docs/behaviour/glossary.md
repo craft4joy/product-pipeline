@@ -5,7 +5,7 @@ Code: GLOS
 Keeps one vocabulary per product, so every step uses the same terms for the same things.
 
 ### GLOS-1 Read first by every step that touches the domain
-Every step that touches the domain (the broad step, the capability map and module sessions, spec generation, the AI review, the release, the onboarding) reads the product glossary first. `ask-product-pipeline` does not touch the domain and does not read it.
+Every step that touches the domain (the broad step, the capability map and module sessions, spec generation, the AI review, the plan step, the build, the release, the onboarding) reads the product glossary first. `ask-product-pipeline` does not touch the domain and does not read it.
 Added value: specs, one-pagers and docs read consistently.
 
 ### GLOS-2 No product glossary is no blocker
@@ -51,7 +51,7 @@ When the PM uses a word that could name two glossary terms and the context leave
 The AI tests the boundary between two terms with an invented, concrete scenario before the PM confirms a term.
 
 ### GLOS-14 Contradictions with the docs tree are named
-When the PM describes how something works and the docs tree says otherwise, the AI names both in the same reply. It compares with the docs tree, not with the code; the code is read only after the PM agrees, except in onboarding.
+When the PM describes how something works and the docs tree says otherwise, the AI names both in the same reply. It compares with the docs tree, not with the code; the code is read only after the PM agrees, except in onboarding, the plan step and the build.
 
 ### GLOS-15 The habit covers the AI's own text
 The AI uses the product glossary's terms also in its own text: chat, module files and workspace files.
@@ -60,5 +60,5 @@ The AI uses the product glossary's terms also in its own text: chat, module file
 The product glossary holds no implementation details, and only terms specific to the product; for each it picks one term and lists the other words under avoid.
 
 ### GLOS-17 The habit is active where terms are argued
-The active glossary habit (conflicting terms, vague words, scenarios, contradictions with the docs tree) is loaded in the steps that argue terms with the PM in conversation: `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development` and `onboard-docs`. The steps that write from settled inputs (`spec-generate`, `spec-ai-review`, `close-feature`) do not load it.
+The active glossary habit (conflicting terms, vague words, scenarios, contradictions with the docs tree) is loaded in the steps that argue terms with the PM in conversation: `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development` and `onboard-docs`. The steps that write from settled inputs (`spec-generate`, `spec-ai-review`, the plan step, the build, `close-feature`) do not load it.
 Reason: it is relatively cheap, and makes absolutely sure the steps that argue terms with the PM have it loaded.

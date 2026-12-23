@@ -40,7 +40,8 @@ Follows: One source, never a second one kept by hand
 The commands in the block (for example the one that runs the tests) are looked for in the usual places of the code-writing repos and shown in the draft, where the PM can correct them; when none is found, the block has no commands.
 
 ### SETUP-12 Boundaries the PM can edit
-The block holds default boundaries, which the PM edits in the draft and extends with those of this workspace. Always: work on a feature branch in a code repo, run the tests before every commit, use the glossary's terms. Ask first: every merge request, and reading an external source. Never: commit or push on its own, or change a repo in `repos/` that is read-only or an external source.
+The block holds default boundaries, which the PM edits in the draft and extends with those of this workspace. Always: work on a feature branch in a code repo, run the tests before every commit, use the glossary's terms. Ask first: every push, every merge request, and reading an external source; one yes of the PM after a build covers its push and its merge request. Never: change a repo in `repos/` that is read-only or an external source.
+Added value: without the ban on commits and pushes the boundaries are clearer.
 
 ### SETUP-13 What the AI may change
 The AI may change the workspace's own files and every code-writing repo, not only the docs home. The roles are a boundary the AI is told about, not one a hook enforces. The docs tree and the product glossary still change only through their own steps.
@@ -80,8 +81,8 @@ Reason: an earlier hook interpreted the text and blocked too much by mistake.
 Follows: A guard blocks only what is certain
 
 ### SETUP-22 Git guardrails
-A hook blocks push, hard reset, forced clean, forced branch delete, and discarding all changes through checkout or restore, also when the command is aimed at another folder or stands behind other commands. A command that loses nothing or is only a trial run passes. Text that only mentions such a command passes, and so does a command of which it is unclear whether it really runs one; commits are not blocked.
-Reason: the code repos lie in `repos/`, so commands aimed at another folder are common.
+A hook blocks force push, deleting a branch on the remote, `git push --prune`, `git push --mirror`, hard reset, forced clean, forced branch delete, and discarding all changes through checkout or restore, also when the command is aimed at another folder or stands behind other commands. A normal push passes; only the boundary "Ask first" holds it back. A command that loses nothing or is only a trial run passes. Text that only mentions such a command passes, and so does a command of which it is unclear whether it really runs one; commits are not blocked.
+Reason: the code repos lie in `repos/`, so commands aimed at another folder are common; a force push can overwrite work on GitHub that cannot be brought back, and no step needs it.
 
 ### SETUP-23 Secrets guard
 A hook blocks access to an env file (`.env`, `.env.<suffix>` or `<name>.env`): reading, writing, changing, copying, moving or deleting it, by a file tool or by a command that names it as its file. Text that only mentions an env file passes, also inside a command, and so do unclear cases, `.envrc`, and templates that end in `.example`, `.sample` or `.template`.
@@ -110,7 +111,11 @@ When the tools the sandbox needs are missing, or the system has no sandbox, `set
 `setup` ends by naming one next step and stops: `onboard-docs` when the docs home has code but no docs tree, else the broad step. Without a docs home, it adds that the later steps need a code-writing repo. When the docs home could not be cloned, the next step is to solve that and run `setup` again. It writes no line into a progress file, because it belongs to no feature.
 
 ### SETUP-30 Steps that need the code repo
-In a workspace that is not set up, `onboard-docs`, `spec-driven-development`, `spec-generate`, `spec-ai-review` and `close-feature` tell the PM to run `setup` and stop; they do not guess a repo. They stop as well when there is no docs home or its folder is missing, and say what is missing: a code-writing repo, or the folder.
+In a workspace that is not set up, `onboard-docs`, `spec-driven-development`, `spec-generate`, `spec-ai-review`, the plan step, the build and `close-feature` tell the PM to run `setup` and stop; they do not guess a repo. They stop as well when there is no docs home or its folder is missing, and say what is missing: a code-writing repo, or the folder. When a repo named in the plan is missing or its role is not code-writing, the build says so and does not start.
 
 ### SETUP-31 The broad step works without setup
 `interview-me`, `idea-refine` and `brainstorming` work in a workspace that is not set up.
+
+### SETUP-33 No extra permissions for the build
+`setup` writes no list of allowed commands for the build.
+Reason: no permission prompt appeared in the trial, which created a worktree, committed in it and ran the tests in auto mode.

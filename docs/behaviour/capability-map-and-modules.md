@@ -32,7 +32,7 @@ Follows: The why is kept
 The module file also holds specific, testable acceptance criteria, and what stays unresolved as open questions for the PM.
 
 ### MOD-8 Behavioural edge cases only
-Edge cases a user can notice (empty input, duplicate submit, permission denied) are settled as decisions; technical edge cases (concurrency, migration, failure modes, performance) stay out, because they belong to the devs' planning.
+Edge cases a user can notice (empty input, duplicate submit, permission denied) are settled as decisions; technical edge cases (concurrency, migration, failure modes, performance) stay out, because they belong to the planning, whether it happens in the pipeline or with the devs.
 
 ### MOD-9 Self-review after each module
 After saving a module file, the step checks it (every question ended as a decision or an open question, one thing per behaviour, consistent with the glossary, the rules and the docs tree, edge cases stated, testable criteria) and fixes what it finds in the module file, before the PM confirms it.
@@ -43,5 +43,5 @@ A change while the feature is open (review, delivery) is a new or changed decisi
 Added value: the spec stays consistent with the decisions.
 Follows: One source, never a second one kept by hand
 
-### MOD-11 No planning in the pipeline
-The pipeline stops at the spec: the devs' planning, tasks and implementation belong to the devs.
+### MOD-11 Planning in the pipeline or by the devs
+The pipeline does not stop at the spec: planning and building happen in the pipeline or with the devs. The PM decides by starting the plan step or not.
