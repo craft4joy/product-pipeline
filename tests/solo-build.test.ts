@@ -584,3 +584,37 @@ test("every saved decision says what it costs if it is wrong", () => {
 test("a batch has a started and a complete line for each of its tasks", () => {
   assert.match(text("skills/subagent-driven-development/references/batching.md"), /`started` line for each\s+task[\s\S]*same\s+commit[\s\S]*`complete` line for each/)
 })
+
+test("before a worktree goes, ignored files are listed too, by name", () => {
+  const cleanup = finishSection("## Step 6: Cleanup Workspace")
+  const command = cleanup.match(/`(git -C "\$WORKTREE_PATH" status --porcelain --ignored)`/)?.[1] ?? "false"
+  const repo = mkdtempSync(join(tmpdir(), "ignored-"))
+  const git = (...args: string[]) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8" })
+  try {
+    git("init", "-q")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "commit.gpgsign", "false")
+    git("config", "core.hooksPath", ".git/hooks")
+    writeFileSync(join(repo, ".gitignore"), "node_modules/\nlocal.txt\n")
+    git("add", ".gitignore")
+    git("commit", "-qm", "start")
+    mkdirSync(join(repo, "node_modules"))
+    for (const file of ["node_modules/a", "node_modules/b", "local.txt"]) writeFileSync(join(repo, file), "x\n")
+    assert.equal(git("status", "--porcelain", "-uall"), "")
+    const listed = execFileSync("bash", ["-c", command], { env: { ...process.env, WORKTREE_PATH: repo }, encoding: "utf8" })
+    assert.deepEqual(listed.trim().split("\n").sort(), ["!! local.txt", "!! node_modules/"])
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+})
+
+test("an ignored file that nothing makes again counts as never committed, and an env file is the PM's to move or delete", () => {
+  const cleanup = finishSection("## Step 6: Cleanup Workspace")
+  assert.match(cleanup, /install or a build makes again[^\n]*`node_modules\/`/)
+  assert.match(cleanup, /names only[^\n]*never open/i)
+  assert.match(cleanup, /env file[^\n]*never move or delete it[^\n]*the PM does/)
+  assert.match(cleanup, /While it is there, do not remove the worktree/)
+  assert.match(finishSection("## Never-committed files are not yours to delete"), /ignored/)
+  assert.match(finishSection("## Step 2: Detect Environment"), /git status --porcelain --ignored/)
+})

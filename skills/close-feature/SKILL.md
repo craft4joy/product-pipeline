@@ -61,13 +61,26 @@ For the docs home and each code-writing repo the feature changed: with a build t
 ```bash
 git -C "<normal folder>" fetch origin
 if [ "$(git -C "<normal folder>" branch --show-current)" = "<base-branch>" ]; then
-  git -C "<normal folder>" pull --ff-only origin "<base-branch>"
+  git -C "<normal folder>" pull --ff-only --no-rebase --no-autostash origin "<base-branch>"
 else
   echo "<base-branch> is not checked out"
 fi
 ```
 
-Not pulled: say why, give the PM `git pull --ff-only origin <base-branch>` for later, and go on. Do not switch the branch, and do not stash, commit or discard anything there.
+Not pulled: say why, give the PM `git pull --ff-only --no-rebase --no-autostash origin <base-branch>` for later, and go on. Do not switch the branch, and do not stash, commit or discard anything there.
+
+#### Commits the merge left out
+
+A round of changes that ended with "keep" can lie only on the local branch while the PM merged what was pushed before. For each `Repo:` repo with a `Merged:` line, except one whose next merge request waits (Step 1) and the docs home (Step 4), run in its normal folder:
+
+`git log --oneline <branch> --not <commit> origin/<base-branch>`
+
+- `<commit>` stands in the repo's last `Merged:` line; leave it out when the line has none
+- It prints nothing, or an `Answer:` line releases without these commits: go on
+- Else tell the PM which commits these are and what they change, before you go on or record anything, and ask, for all repos in one question:
+  - **The branch still has to be merged:** the row "Finished, a branch not merged"
+  - **It is merged all the same**, as a squash or by hand: append a new `Merged:` line with the branch's tip, `git rev-parse <branch>`, so that no later start asks again
+  - **Release without them:** say plainly that the docs tree then describes something the base branch lacks. Save `Answer: <repo> released without its commits up to <tip>` in `build.md`
 
 ### Step 3: The docs tree
 
@@ -117,12 +130,11 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 
 - Docs tree just committed: ask whether to push. It was there already: ask only when a branch has no open merge request or has commits that were not pushed
 - An open repo or the docs home has no remote: do not ask; the PM merges by hand
+- Commits the merge left out (Step 2) go the same way: ask whether to push; after the yes push that branch too, with a new merge request and its `Merge request:` line
 - After the yes, do Option 1 of `finishing-a-development-branch` from its point 3 on, "After the last repo" included: it writes the `Merge request:` lines and `merge request created`. After a failure do not show its menu
 - Stop here: name each branch that waits, with its merge request or, when it was not pushed, the push command. The next step: the PM merges them, by merge request or by hand, then starts `/close-feature` again
 
-**No build, or merged:** what still has to be merged is what this prints in the docs home:
-
-`git log --oneline <branch> --not <commit> origin/<base-branch>`
+**No build, or merged:** what still has to be merged is what the command in "Commits the merge left out" (Step 2) prints in the docs home:
 
 - `<commit>` stands in the last `Merged:` line of the docs home, or without one in its `Docs home:` line; without a build leave it out
 - The `Merged:` line has no commit: leave it out too. The branch had its `<feature ID> docs tree` commit before this run: first ask the PM whether that one is merged
@@ -145,6 +157,7 @@ In a few lines, by name:
 - Which behaviours the docs tree gained, changed or lost, and which rules are new
 - Behaviours with the same ID, by both names: the PM settles it in a later feature
 - What was not built. Name each wanted change that was not built as a possible new feature, also one that stands in `wanted-changes.md` without a `Round` line
+- Commits the feature was released without, by repo and branch, and that the docs tree describes something the base branch lacks
 - Normal folders that were not pulled, with the command
 - Where the folder is now, and that the PM commits the changes in the workspace
 - Worktrees that were kept, with their files and the question

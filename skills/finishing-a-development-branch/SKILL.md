@@ -38,6 +38,9 @@ history, not recoverable. Do not delete it yourself, by any route: no
 "delete the branch" do not cover these files. Only your human partner's
 answer about these specific files does.
 
+An ignored file counts too, unless an install or a build makes it again:
+Step 6 lists them.
+
 If you ask and get no answer (the question is skipped, the session is
 non-interactive, or they don't reply), the answer is **keep them**: leave
 the files and their worktree in place, finish the rest of the work, and
@@ -95,6 +98,9 @@ git status --porcelain -uall
 If it prints anything, the worktree cannot be cleaned up until your human
 partner decides what happens to those files (see Step 6). Tests and the
 chosen integration can still go ahead.
+
+Ignored files are missing in this list; before a removal, Step 6 looks for them
+with `git status --porcelain --ignored`.
 
 Superpowers' own plan workspaces and persisted brainstorm sessions ignore
 themselves, so `git status` omits them and Step 6's `git worktree remove`
@@ -280,7 +286,13 @@ worktree removal must run from outside the worktree.
 **If `WORKTREE_PATH` is under `.worktrees/` or `worktrees/`, or under the worktree directory your instructions declare:** Superpowers
 created this worktree — we own cleanup:
 
-Run the block below only when both Step 2 checks, re-run against
+First look for ignored files, which `git worktree remove` deletes without refusing: `git -C "$WORKTREE_PATH" status --porcelain --ignored`, the lines with `!!`.
+
+- Leave out what an install or a build makes again, judged by name, such as `node_modules/` or `dist/`, and `.superpowers/`, which has its own check below
+- The rest counts as never committed: show it with the question below, names only, and never open it. Never commit it: (a) is not for these files
+- An env file is only named: never move or delete it, the PM does that. While it is there, do not remove the worktree
+
+Run the block below only when nothing of these is left and both Step 2 checks, re-run against
 `"$WORKTREE_PATH"` (`git -C "$WORKTREE_PATH" status --porcelain -uall` and
 `find "$WORKTREE_PATH/.superpowers/sdd" "$WORKTREE_PATH/.superpowers/brainstorm" -mindepth 1 -maxdepth 1 -type d 2>/dev/null || true`),
 print nothing (`git worktree remove` deletes `.superpowers/` without
@@ -318,7 +330,7 @@ files as recoverable.
 Directories under `.superpowers/` are local scratch and mockups, not
 branch commits — move them into `<main repo root>`, delete them, or leave
 the worktree as it is; never commit or force-add (`git add -f`) them.
-Once both Step 2 checks print nothing, remove the worktree.
+Once both Step 2 checks print nothing and no ignored file from the list is left, remove the worktree.
 
 **Otherwise:** The host environment owns this workspace — leave it in
 place. If your platform provides a workspace-exit tool, use it.

@@ -162,6 +162,24 @@ test("the pull leaves an uncommitted change that is in the way alone", () => {
   })
 })
 
+for (const settings of [["merge.autoStash"], ["pull.rebase", "rebase.autoStash"]])
+  test(`the pull stashes nothing of the PM's with ${settings.join(" and ")}`, () => {
+    pullIn((git, folder) => {
+      for (const setting of settings) git("config", setting, "true")
+      writeFileSync(join(folder, "a"), "the PM's\n")
+    }, ({ git, folder, before, status }) => {
+      assert.notEqual(status, 0)
+      assert.equal(git("rev-parse", "HEAD"), before)
+      assert.equal(readFileSync(join(folder, "a"), "utf8"), "the PM's\n")
+      assert.equal(git("status", "--porcelain"), "M a")
+      assert.equal(git("stash", "list"), "")
+    })
+  })
+
+test("the command for the PM is the one the release runs", () => {
+  assert.equal(step(2).match(/pull --ff-only --no-rebase --no-autostash origin/g)?.length, 2)
+})
+
 test("the pull leaves another branch that is checked out alone, and still fetches", () => {
   pullIn((git) => git("switch", "-qc", "other"), ({ git, before, remote }) => {
     assert.equal(git("branch", "--show-current"), "other")
@@ -179,5 +197,71 @@ test("the pull makes no merge commit when the PM has a commit of their own", () 
   }, ({ git, before, status }) => {
     assert.notEqual(status, 0)
     assert.equal(git("rev-parse", "HEAD"), before)
+  })
+})
+
+const leftOut = section("Commits the merge left out")
+
+test("commits a merge left out in any repo of the build are asked about before anything is recorded", () => {
+  assert.match(leftOut, /each `Repo:` repo with a `Merged:` line/)
+  assert.match(leftOut, /tell the PM[^\n]*before you go on[^\n]*ask/)
+  assert.match(leftOut, /still has to be merged[^\n]*"Finished, a branch not merged"/)
+  assert.match(leftOut, /merged all the same[^\n]*new `Merged:` line[^\n]*tip/)
+  assert.match(leftOut, /Release without[^\n]*docs tree then describes something the base branch lacks[^\n]*`Answer: /)
+  assert.ok(close.indexOf("#### Commits the merge left out") < close.indexOf("### Step 3"))
+  assert.match(step(4), /commits the merge left out[^\n]*new merge request/i)
+  assert.match(step(6), /released without/)
+})
+
+/** A feature branch in the PM's repo; the skill's own command, with or without a commit from the `Merged:` line. */
+function leftOutIn(scenario: (repo: { git: Git; commit: (file: string) => string; left: (merged?: string) => string[] }) => void) {
+  const repo = mkdtempSync(join(tmpdir(), "left-"))
+  const git: Git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
+  const commit = (file: string) => {
+    writeFileSync(join(repo, file), `${file}\n`)
+    git("add", file)
+    git("commit", "-qm", file)
+    return git("rev-parse", "HEAD")
+  }
+  const left = (merged = "") => {
+    const command = leftOut.match(/`(git log [^`]*)`/)?.[1] ?? "false"
+    const filled = command.replace("<branch>", "feature").replace("<commit>", merged).replace("origin/<base-branch>", "main")
+    return execFileSync("bash", ["-c", filled], { cwd: repo, encoding: "utf8" }).split("\n").filter(Boolean).map((line) => line.split(" ")[1])
+  }
+  try {
+    git("init", "-q", "-b", "main")
+    git("config", "user.email", "test@example.com")
+    git("config", "user.name", "test")
+    git("config", "commit.gpgsign", "false")
+    git("config", "core.hooksPath", ".git/hooks")
+    commit("start")
+    git("switch", "-qc", "feature")
+    scenario({ git, commit, left })
+  } finally {
+    rmSync(repo, { recursive: true, force: true })
+  }
+}
+
+test("a kept round's commits are found after the merge, also without a commit in the line", () => {
+  leftOutIn(({ git, commit, left }) => {
+    const pushed = commit("one")
+    commit("kept")
+    git("switch", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "merge", pushed)
+    assert.deepEqual(left(pushed), ["kept"])
+    assert.deepEqual(left(), ["kept"])
+    git("merge", "-q", "--no-ff", "-m", "by hand", "feature")
+    assert.deepEqual(left(pushed), [])
+  })
+})
+
+test("a squash merge brings no question, or none after the answer has its line", () => {
+  leftOutIn(({ git, commit, left }) => {
+    const tip = commit("one")
+    git("switch", "-q", "main")
+    git("merge", "-q", "--squash", "feature")
+    git("commit", "-qm", "squashed")
+    assert.deepEqual(left(), ["one"])
+    assert.deepEqual(left(tip), [])
   })
 })
