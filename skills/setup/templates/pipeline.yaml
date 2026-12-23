@@ -1,4 +1,3 @@
-plugin-version: <version of the installed plugin>
 repos:
   - name: <folder under repos/>
     url: <clone URL; left out for a folder without a git of its own>
@@ -12,3 +11,5 @@ links:
   - name: <name>
     url: <address>
     for: <one line on what it is for>
+# auto-mode: <the choice about auto mode>, written by setup
+# setup: <the checksums of what setup writes>, written by setup

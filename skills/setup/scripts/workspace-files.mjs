@@ -3,30 +3,20 @@
 // Usage: node workspace-files.mjs check <workspace>                          lists what would happen; writes nothing
 //        node workspace-files.mjs write <workspace> [--replace <file> ...]   writes; keeps what the PM changed unless named
 //        node workspace-files.mjs block <workspace> <block file> [--replace] puts the block into CLAUDE.md or AGENTS.md
+//        node workspace-files.mjs checksums <workspace>                      saves the checksums of what setup writes in pipeline.yaml
 //        node workspace-files.mjs mark <file>                                renews the checksum of one file (for tests)
 //
 // Every file and block carries a mark with a checksum of its content. A checksum that no longer fits means: changed by the PM.
-import { createHash } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { delimiter, dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { checksum, domainRules, gitignore, HOOKS, hookText, parts, savedParts, sharedSettings, withParts } from "./parts.mjs"
 
-const SETUP = join(dirname(fileURLToPath(import.meta.url)), "..")
 const MARK = /^(?:\/\/|<!--) product-pipeline setup: ([0-9a-f]+)(?: -->)?\n/m
-
-const SHELL_TOOLS = "Bash|PowerShell|Monitor"
-const FILE_TOOLS = "Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob"
-const HOOKS = [
-  { event: "PreToolUse", matcher: `${FILE_TOOLS}|LSP`, file: "folder-boundary.mjs" },
-  { event: "PreToolUse", matcher: SHELL_TOOLS, file: "git-guardrails.mjs" },
-  { event: "PreToolUse", matcher: `${SHELL_TOOLS}|${FILE_TOOLS}|mcp__.*`, file: "secrets-guard.mjs" },
-  { event: "DirectoryAdded", file: "folder-boundary.mjs" },
-]
 
 // --- marks
 
-const checksum = (text) => createHash("sha256").update(text).digest("hex").slice(0, 12)
 const unmarked = (text) => text.replace(MARK, "")
 
 function marked(path, text) {
@@ -50,8 +40,8 @@ const KEPT = new Set(["changed by the PM", "not from setup"])
 function files() {
   const hooks = ["hook-tools.mjs", ...new Set(HOOKS.map((hook) => hook.file))]
   return [
-    ...hooks.map((name) => ({ path: `.claude/hooks/${name}`, text: readFileSync(join(SETUP, "hooks", name), "utf8") })),
-    { path: "docs/agents/domain.md", text: readFileSync(join(SETUP, "..", "..", "references", "domain.md"), "utf8") },
+    ...hooks.map((name) => ({ path: `.claude/hooks/${name}`, text: hookText(name) })),
+    { path: "docs/agents/domain.md", text: domainRules() },
   ]
 }
 
@@ -76,25 +66,6 @@ function jsonOf(root, path) {
   }
 }
 
-function sharedSettings(settings, notes) {
-  const result = structuredClone(settings)
-  const turnOn = (group, key) => {
-    result[group] ??= {}
-    if (result[group][key] === false) notes.push(`kept: ${group}.${key} is false in .claude/settings.json`)
-    result[group][key] ??= true
-  }
-  turnOn("permissions", "blockReadsOutsideWorkingDirectories")
-  turnOn("sandbox", "enabled")
-  result.hooks ??= {}
-  for (const { event, matcher, file } of HOOKS) {
-    const entries = (result.hooks[event] ??= [])
-    if (entries.some((entry) => entry.hooks?.some((hook) => hook.command?.includes(`/.claude/hooks/${file}`)))) continue
-    const command = `node "$CLAUDE_PROJECT_DIR"/.claude/hooks/${file}`
-    entries.push({ ...(matcher && { matcher }), hooks: [{ type: "command", command }] })
-  }
-  return result
-}
-
 /** The temp folder stands in the local file: Claude Code ignores folders in the shared one for the reading block. */
 function localSettings(settings) {
   const result = structuredClone(settings)
@@ -102,13 +73,6 @@ function localSettings(settings) {
   const folders = (result.permissions.additionalDirectories ??= [])
   if (!folders.includes(tmpdir())) folders.push(tmpdir())
   return result
-}
-
-function gitignore(text = "") {
-  const lines = text.split("\n").map((line) => line.trim())
-  const missing = ["repos/", ".claude/settings.local.json"].filter((line) => !lines.includes(line))
-  if (missing.length === 0) return text
-  return `${text}${text && !text.endsWith("\n") ? "\n" : ""}${missing.join("\n")}\n`
 }
 
 export function missingSandboxTools(platform = process.platform, isThere = onPath) {
@@ -169,17 +133,33 @@ function blockInto(root, block, { replace = false } = {}) {
   return [report]
 }
 
+// --- checksums in pipeline.yaml
+
+/** The plugin's version counts, also where the PM kept their own. The auto mode entries are saved elsewhere, once the PM has them. */
+function saveChecksums(root) {
+  const path = join(root, "pipeline.yaml")
+  const yaml = readIfThere(path)
+  if (yaml === undefined) throw new Error("pipeline.yaml is not there; write it first. Nothing was written.")
+  const saved = Object.fromEntries(Object.entries(parts()).map(([key, part]) => [key, part.checksum]))
+  delete saved["auto-mode"]
+  const autoMode = savedParts(yaml)["auto-mode"]
+  if (autoMode) saved["auto-mode"] = autoMode
+  writeFileSync(path, withParts(yaml, saved))
+  return ["saved: pipeline.yaml, the checksums of what setup writes"]
+}
+
 // --- command line
 
 function main([command, target, ...rest]) {
   if (command === "check") return workspaceFiles(target)
   if (command === "write") return workspaceFiles(target, { write: true, replace: rest.filter((arg) => arg !== "--replace") })
   if (command === "block") return blockInto(target, readFileSync(rest[0], "utf8"), { replace: rest.includes("--replace") })
+  if (command === "checksums") return saveChecksums(target)
   if (command === "mark") {
     writeFileSync(target, marked(target, unmarked(readFileSync(target, "utf8"))))
     return []
   }
-  throw new Error("Usage: node workspace-files.mjs check|write|block|mark <workspace or file> …")
+  throw new Error("Usage: node workspace-files.mjs check|write|block|checksums|mark <workspace or file> …")
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {

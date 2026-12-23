@@ -11,6 +11,8 @@ In the product's docs home, the code repo that holds `docs/`:
 3. **Later:** the tech documentation; it does not exist yet
 4. **The code:** only after the PM agrees. When the docs tree does not answer a question, ask the PM, and suggest looking it up in the code. Only onboarding, the plan step and the build read the code without asking; onboarding builds the docs tree from it
 
+Cloned external sources in `repos/`: read without asking. A link: only after the PM agrees.
+
 If any of these don't exist, **proceed silently**. Don't flag their absence.
 
 The docs home is the repo with `docs-home: true` in `pipeline.yaml`. A step that needs it stops when there is none (say that a code-writing repo is needed) or when its folder is missing (say so), and names `/setup`. It never guesses a repo. The broad step goes on without it.

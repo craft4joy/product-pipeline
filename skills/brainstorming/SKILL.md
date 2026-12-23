@@ -197,8 +197,9 @@ beats a question.
 **Do recon.** Once you have a bit of grounding and looking further
 would help, suggest it: deeper into the docs tree and the rules, or
 outside (other products, patterns, standards on the web). Go look only
-after your human partner agrees. Say what you looked for and what you
-found.
+after your human partner agrees. External sources cloned into `repos/`
+are the exception: read them without asking. Say what you looked for and
+what you found.
 
 **Lay out the approaches.** Once you understand what they want, and
 before you write anything up, put the ways of building it in a message

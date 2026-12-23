@@ -51,7 +51,7 @@ Summarise what's present and what's missing, in a few lines. Then ask the two qu
 
 Show the PM a draft of:
 
-- `pipeline.yaml`, from [the template](./templates/pipeline.yaml). Entries that are there and you do not know stay as they are; bring those you know to the template's format. Leave out what is empty
+- `pipeline.yaml`, from [the template](./templates/pipeline.yaml). Entries that are there and you do not know stay as they are; bring those you know to the template's format. Leave out an old `plugin-version`, and what is empty
 - The block, from [the template](./templates/agent-skills-block.md)
   - **Commands:** read them from the usual places of each code-writing repo, for example `package.json`, a Makefile or the README. When you find none, leave the section out
   - **Boundaries:** the PM can change them, and add those of this workspace only
