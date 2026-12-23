@@ -82,19 +82,23 @@ function isEmptyNewDoc(doc: Doc): boolean {
 /**
  * What a merge works with, for the check and the merge alike: `docs`, the tree without this feature, and `rest`, the change
  * without the `skipped` items: those that are unchanged while another feature changed their behaviour since. `kept` holds their entries.
+ * `replaced` holds the items that are applied although another feature changed their behaviour since.
  */
-export function planMerge(change: Change, tree: Doc[], record?: MergeRecord): { docs: Doc[]; rest: Change; kept: Touched[]; skipped: Item[] } {
+export function planMerge(change: Change, tree: Doc[], record?: MergeRecord): { docs: Doc[]; rest: Change; kept: Touched[]; skipped: Item[]; replaced: Item[] } {
   const kept: Touched[] = []
   const skipped: Item[] = []
+  const replaced: Item[] = []
   for (const entry of record?.touched ?? []) {
-    const item = unchangedItem(change, entry)
-    if (!item || !changedByOthers(tree, entry)) continue
-    kept.push(entry)
-    skipped.push(item)
+    if (!changedByOthers(tree, entry)) continue
+    const unchanged = unchangedItem(change, entry)
+    if (unchanged) {
+      kept.push(entry)
+      skipped.push(unchanged)
+    } else replaced.push(...[...change.added, ...change.modified, ...change.removed].filter((item) => item.id === entry.id))
   }
   const open = (item: Item) => !skipped.includes(item)
   const rest: Change = { added: change.added.filter(open), modified: change.modified.filter(open), removed: change.removed }
-  return { docs: withoutFeature(tree, record), rest, kept, skipped }
+  return { docs: withoutFeature(tree, record), rest, kept, skipped, replaced }
 }
 
 /** The item this entry was recorded for, when the change still holds it with the same text and its ID only once. */

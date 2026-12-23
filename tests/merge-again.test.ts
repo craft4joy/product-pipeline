@@ -241,10 +241,39 @@ describe("merge a feature's change again", () => {
   })
 
   test("the merge returns the items it skipped, and none when it skipped none", () => {
-    assert.deepEqual(mergeChange(CHANGE, dir, feature), [])
+    assert.deepEqual(mergeChange(CHANGE, dir, feature).skipped, [])
     edit("spec-generation.md", SPEC_1, "Text of another feature.")
 
-    assert.deepEqual(mergeChange(CHANGE, dir, feature).map((item) => item.id), ["SPEC-1"])
+    assert.deepEqual(mergeChange(CHANGE, dir, feature).skipped.map((item) => item.id), ["SPEC-1"])
+  })
+
+  test("a changed item that replaces another feature's text is named before 'Merged.'", () => {
+    assert.equal(run("merge-change.ts").stdout, "Merged.\n")
+    edit("spec-generation.md", SPEC_1, "Text of another feature.")
+    writeFileSync(join(feature, "change.md"), TEXT.replace(SPEC_1, "New text."))
+
+    const merge = run("merge-change.ts")
+
+    assert.equal(merge.stdout, "replaced: SPEC-1 Generate from the folder, changed by another feature since\nMerged.\n")
+    assert.equal(behaviour("SPEC-1")?.body[0], "New text.")
+    assert.equal(run("merge-change.ts").stdout, "Merged.\n")
+  })
+
+  test("a removal of a behaviour another feature changed since is named too", () => {
+    mergeChange(CHANGE, dir, feature)
+    edit("spec-generation.md", SPEC_1, "Text of another feature.")
+
+    const result = mergeChange(changed(/## MODIFIED[\s\S]*?## REMOVED\n/, "## REMOVED\n\n### SPEC-1 Generate from the folder\n"), dir, feature)
+
+    assert.deepEqual(result.replaced.map((item) => item.id), ["SPEC-1"])
+    assert.equal(behaviour("SPEC-1"), undefined)
+  })
+
+  test("a normal second merge with a changed text names nothing as replaced", () => {
+    run("merge-change.ts")
+    writeFileSync(join(feature, "change.md"), TEXT.replace(SPEC_1, "New text."))
+
+    assert.equal(run("merge-change.ts").stdout, "Merged.\n")
   })
 
   test("an ID twice in the change is a problem, also when another feature changed the behaviour since", () => {

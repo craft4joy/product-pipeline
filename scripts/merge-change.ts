@@ -5,28 +5,36 @@ import { readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { type Change, changeProblems, codeOf, fileSlug, type Item, newCapabilities, parseChange } from "./change.ts"
 import { findMerged, followsLines, type MergeRecord, newHead, planMerge, readRecord, RECORD_FILE, sameText, type Touched } from "./merge-record.ts"
+import { followRules } from "./rule-lists.ts"
 import { type Behaviour, type Doc, readTree, renderDoc } from "./tree.ts"
 
-/** Merges the change and returns the items it skipped, because another feature changed their behaviour since. */
-export function mergeChange(change: Change, treeDir: string, feature?: string): Item[] {
+/**
+ * Merges the change. Returns the items it skipped because another feature changed their behaviour since, and those
+ * it applied although another feature did.
+ */
+export function mergeChange(change: Change, treeDir: string, feature?: string): { skipped: Item[]; replaced: Item[] } {
   const tree = readTree(treeDir)
   const record = feature ? readRecord(feature) : undefined
   const earlier = record?.touched ?? []
-  const { docs, rest, kept, skipped } = planMerge(change, tree, record)
+  const { docs, rest, kept, skipped, replaced } = planMerge(change, tree, record)
   const problems = changeProblems(rest, docs)
   if (problems.length > 0) throw new Error(`The change was not merged:\n${problems.join("\n")}`)
 
   const touched = applyChange(rest, docs, tree, earlier)
   keepFollowedRules(rest, docs, tree, earlier)
+  const touchedIds = new Set([...earlier, ...touched].map((entry) => entry.id))
+  const rulesDir = join(treeDir, "..", "rules")
+  const rules = followRules(docs, touchedIds, rulesDir, record?.ruleEdits ?? [])
 
   const textBefore = new Map(tree.map((doc) => [doc.file, renderDoc(doc)]))
   for (const doc of docs) if (renderDoc(doc) !== textBefore.get(doc.file)) writeFileSync(join(treeDir, doc.file), renderDoc(doc))
   for (const { file } of tree) if (!docs.some((doc) => doc.file === file)) rmSync(join(treeDir, file))
+  for (const [file, text] of rules.files) writeFileSync(join(rulesDir, file), text)
   if (feature) {
-    const next: MergeRecord = { touched: [...kept, ...touched], ruleEdits: [] }
+    const next: MergeRecord = { touched: [...kept, ...touched], ruleEdits: rules.edits }
     writeFileSync(join(feature, RECORD_FILE), JSON.stringify(next, null, 2) + "\n")
   }
-  return skipped
+  return { skipped, replaced }
 }
 
 /** Applies the change to `docs`, the tree without this feature, and returns what it touched. */
@@ -114,8 +122,9 @@ if (import.meta.main) {
     process.exit(2)
   }
   try {
-    const skipped = mergeChange(parseChange(readFileSync(join(feature, "change.md"), "utf8")), tree, feature)
+    const { skipped, replaced } = mergeChange(parseChange(readFileSync(join(feature, "change.md"), "utf8")), tree, feature)
     for (const { id, name } of skipped) console.log(`kept: ${id} ${name}, changed by another feature since`)
+    for (const { id, name } of replaced) console.log(`replaced: ${id} ${name}, changed by another feature since`)
     console.log("Merged.")
   } catch (error) {
     console.error((error as Error).message)
