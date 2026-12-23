@@ -92,9 +92,9 @@ With a build, first bring the module files and the spec in line with it. Without
 Only when every `Repo:` repo is merged.
 
 - **Tasks:** each task without a `complete` line, begun or never begun, gets its `skipped` line, as "A merged repo" in solo build says; not for a task of a round that is open or ended with `not built`
-- **An open round:** each `Written:` line of the round whose task has no `complete` line, or no task yet, is taken back in its module file, the last one first
+- **An open round:** each `Written:` line of the round whose task has no `complete` line, or no task yet, is taken back in the file it names, a module file or `out-of-scope.md`, the last one first
   - Put the old text with its mark back in place of the new one, also where the line says `deleted`; delete what the line calls `new`, and a module file with its row in `capability-map.md` that held nothing else
-  - The module file holds the old text already: leave it
+  - The file holds the old text already: leave it
   - An `Answer:` of that round needs nothing more: its `Written:` line covers it
   - Then append `Round <n>: not built`
 
@@ -148,10 +148,13 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 ### Step 5: Record, clean up, close
 
 1. **Record:** append `<date> released` to `progress.md`, not twice
-2. **Worktrees:** remove them as "Step 6: Cleanup Workspace" in `finishing-a-development-branch` says: one for each `Repo:` and `Docs home:` line, and without a build the one of the docs branch. The local branch stays
+2. **Out-of-scope list:** add what was not built to `out-of-scope.md` as `not done`, each once, as [the out-of-scope rules](../../references/out-of-scope.md) say; also when `released` stood there already
+   - With a build: the behaviours after `missing:` in `build.md` that are still not built, whether their task was skipped or the PM refused an action. A decision that the AI's own call replaced does not count: it was built in another way
+   - Each change in `wanted-changes.md` that was not built, also one that stands there without a `Round` line
+3. **Worktrees:** remove them as "Step 6: Cleanup Workspace" in `finishing-a-development-branch` says: one for each `Repo:` and `Docs home:` line, and without a build the one of the docs branch. The local branch stays
    - First, for each `Repo:` line with a `Merged:` line, delete the build's own scratch folder, and only this one: `rm -rf "<worktree path>/.superpowers/sdd/plan"`
    - Files that were never committed are shown and kept, with their worktree, unless the PM says otherwise. Do not wait for the answer: close the feature all the same, and ask in the message (Step 6)
-3. **Close:** move the feature folder from `features/open/<ID>/` to `features/closed/<ID>/`, contents unchanged
+4. **Close:** move the feature folder from `features/open/<ID>/` to `features/closed/<ID>/`, contents unchanged
 
 ### Step 6: Message
 
@@ -159,14 +162,16 @@ In a few lines, by name:
 
 - Which behaviours the docs tree gained, changed or lost, and which rules are new
 - Behaviours with the same ID, by both names: the PM settles it in a later feature
-- What was not built. Name each wanted change that was not built as a possible new feature, also one that stands in `wanted-changes.md` without a `Round` line
 - Commits the feature was released without, by repo and branch, and that the docs tree describes something the base branch lacks
 - Normal folders that were not pulled, with the command
 - Where the folder is now, and that the PM commits the changes in the workspace
 - Worktrees that were kept, with their files and the question
+- The `not done` entries of the out-of-scope list, numbered, and that the PM can keep some for later, for example with "defer 2 5". It is not a question, and nothing waits for an answer. No such entry: do not mention the list
 - Last, the merge that is left: the branch with its merge request, or the command to push it, or without a remote that the PM merges it by hand
 
 Then stop your turn.
+
+**The PM answers "defer" with numbers:** only in this session, follow "Defer" in [the out-of-scope rules](../../references/out-of-scope.md) for these entries, in the closed folder. It is the only change made to a closed feature. In a later session the PM notes an idea instead.
 
 ## Red Flags
 
@@ -180,5 +185,6 @@ Then stop your turn.
 
 - [ ] The release line is in `progress.md` once
 - [ ] The docs tree is written, on the base branch or on a branch the message names
+- [ ] What was not built stands in the out-of-scope list
 - [ ] Each worktree is gone, or its files are in the message
 - [ ] The folder is in `features/closed/` with unchanged contents

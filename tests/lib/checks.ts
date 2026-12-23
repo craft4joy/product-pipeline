@@ -17,7 +17,7 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "docs-tree-check.md": ["close-feature", "finishing-a-development-branch"],
   "changes-after-the-build.md": ["spec-driven-development", "writing-plans", "finishing-a-development-branch"],
   "idea-backlog.md": ["ideas"],
-  "out-of-scope.md": ["interview-me", "idea-refine", "brainstorming", "spec-driven-development", "spec-generate", "spec-ai-review", "writing-plans"],
+  "out-of-scope.md": ["interview-me", "idea-refine", "brainstorming", "spec-driven-development", "spec-generate", "spec-ai-review", "writing-plans", "close-feature"],
   "solo-build.md": ["close-feature", "using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
