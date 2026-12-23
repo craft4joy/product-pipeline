@@ -5,22 +5,30 @@
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { basename, join } from "node:path"
-import { type Change, parseChange } from "./change.ts"
-import { followsLines, type MergeRecord, readRecord, sameText, type Touched } from "./merge-record.ts"
+import { type Change, type Item, parseChange } from "./change.ts"
+import { followsLines, type MergeRecord, planMerge, readRecord, sameText, type Touched } from "./merge-record.ts"
 import { type Behaviour, type Doc, parseTree } from "./tree.ts"
 
 const TREE_DIR = "docs/behaviour"
 
 /**
- * Whether the tree holds the change: added and modified behaviours with their text, removed ones gone, and nothing left
- * of what the last merge wrote and the change no longer has. With two behaviours of the same ID, one that fits is enough.
+ * Whether the tree holds the change, as a merge would leave it: an item the merge would keep another feature's text for
+ * counts as held.
  */
 export function holdsChange(change: Change, tree: Doc[], record?: MergeRecord): boolean {
+  return holds(change, tree, record, planMerge(change, tree, record).skipped)
+}
+
+/**
+ * Added and modified behaviours with their text or `skipped`, removed ones gone, and nothing left of what the last merge
+ * wrote and the change no longer has. With two behaviours of the same ID, one that fits is enough.
+ */
+function holds(change: Change, tree: Doc[], record: MergeRecord | undefined, skipped: Item[]): boolean {
   if (tree.length === 0) return false
   const behavioursOf = (id: string) => tree.flatMap((doc) => doc.behaviours).filter((b) => b.id === id)
   const retired = (id: string) => tree.some((doc) => doc.retired.includes(id))
   const items = [...change.added, ...change.modified]
-  const written = items.every((item) => behavioursOf(item.id).some((b) => sameText(b, item) && lacks(b, item.removes)))
+  const written = items.every((item) => skipped.includes(item) || behavioursOf(item.id).some((b) => sameText(b, item) && lacks(b, item.removes)))
   // The retired list, not the absence: before a behaviour was added it was absent too. A second one with the ID stays.
   const gone = change.removed.every(({ id }) => retired(id))
   const named = new Set([...items, ...change.removed].map((item) => item.id))
@@ -30,7 +38,7 @@ export function holdsChange(change: Change, tree: Doc[], record?: MergeRecord): 
     // The change still has the behaviour: only a rule it followed in the last version can be left
     if (named.has(id)) {
       const item = items.find((other) => other.id === id)
-      if (!item) return false
+      if (!item || skipped.includes(item)) return false
       const dropped = withoutLines(followsLines(merged), [...followsLines(item), ...(entry.before ? followsLines(entry.before) : [])])
       return !behavioursOf(id).some((b) => sameText(b, item) && lacks(b, [...item.removes, ...dropped]))
     }
@@ -80,9 +88,10 @@ function docsTreeState(feature: string, repo: string, ref: string, history: bool
   const tipTree = treeAt(repo, tip)
   let written = holdsChange(change, tipTree, record)
   if (!written && history) {
-    // First parents only: a state that a merged branch passed through never was the base branch's
+    // First parents only: a state that a merged branch passed through never was the base branch's.
+    // Nothing counts as skipped here: an older commit holds an older text, which a merge would take for another feature's.
     const commits = git(repo, "log", "--first-parent", "--format=%H", tip, "--", TREE_DIR).split("\n").filter(Boolean)
-    written = commits.some((commit) => holdsChange(change, treeAt(repo, commit), record))
+    written = commits.some((commit) => holds(change, treeAt(repo, commit), record, []))
   }
   return { written, doubles: doubleIds(tipTree) }
 }

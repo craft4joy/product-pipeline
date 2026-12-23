@@ -158,6 +158,9 @@ describe("is the docs tree written", () => {
     edit("spec-generation.md", "also in a new session", "also tomorrow")
     commit("later feature")
 
+    // With the record a merge would keep the later text; without one only the history shows the change
+    assert.equal(state(), WRITTEN)
+    rmSync(join(feature, "merge-record.json"))
     assert.equal(state(), NOT_WRITTEN)
     assert.equal(state("main", "--history"), WRITTEN)
   })
@@ -192,6 +195,59 @@ describe("is the docs tree written", () => {
     commit("no docs tree")
 
     assert.equal(state(), NOT_WRITTEN)
+  })
+
+  /** Runs the merge as a command, as the check does, and returns what it printed. */
+  const mergeCommand = () => execFileSync(process.execPath, [join(SCRIPT, "..", "merge-change.ts"), feature, tree], { encoding: "utf8" })
+
+  test("a branch is written after a merge that kept another feature's text", () => {
+    git("switch", "-q", "-c", "feature")
+    merge()
+    edit("spec-generation.md", "also in a new session", "also tomorrow")
+    edit("spec-generation.md", "each with why.", "each with its reason.")
+    commit("docs tree, then another feature")
+
+    const output = mergeCommand()
+    commit("docs tree again")
+
+    assert.match(output, /^kept: SPEC-1 .*\nkept: SPEC-3 /)
+    assert.equal(state("feature"), WRITTEN)
+  })
+
+  test("a branch is written after a merge that kept another feature's removal", () => {
+    merge()
+    mergeChange(parseChange("# Change: other\n\n## REMOVED\n\n### REV-1 Builder check\n"), tree)
+    commit("docs tree, then another feature")
+
+    assert.match(mergeCommand(), /^kept: REV-1 /)
+    commit("docs tree again")
+
+    assert.equal(state(), WRITTEN)
+  })
+
+  const MODIFY_ONLY = TEXT.replace(/## ADDED[\s\S]*?(?=## MODIFIED)/, "").replace(/## REMOVED[\s\S]*/, "")
+
+  for (const [name, text] of [["a change", TEXT], ["a change that only modifies behaviours", MODIFY_ONLY]])
+    test(`a base branch without the feature is not written with a record in the feature folder: ${name}`, () => {
+      write(text)
+      git("switch", "-q", "-c", "feature")
+      merge()
+      commit("docs tree")
+      git("switch", "-q", "main")
+
+      assert.equal(state(), NOT_WRITTEN)
+      assert.equal(state("main", "--history"), NOT_WRITTEN)
+    })
+
+  test("an older text in the history of a base branch without the feature does not count", () => {
+    write(MODIFY_ONLY)
+    edit("spec-generation.md", "never from the chat.", "never from the chat or memory.")
+    commit("an earlier feature")
+    git("switch", "-q", "-c", "feature")
+    merge()
+    commit("docs tree")
+
+    assert.equal(state("main", "--history"), NOT_WRITTEN)
   })
 
   test("two behaviours with the same ID are both named, and nothing is written to disk", () => {
