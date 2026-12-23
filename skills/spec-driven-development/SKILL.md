@@ -14,7 +14,7 @@ Write a structured specification before writing any code. The spec is the shared
 
 - A feature's broad-step result is saved and it has no capability map yet: Phase 0
 - The capability map is approved and a module has no module file yet: Phase 1 for the next module in build order
-- A decision changes while the feature is open: Phase 1 again for that module, or a new module
+- A decision changes while the feature is open: Phase 1 again for that module, or a new module; after the build: "In a round of changes"
 
 **When NOT to use:** before the broad step (use `interview-me` and `idea-refine`, or `brainstorming`), or to write the spec itself (use `spec-generate`).
 
@@ -145,6 +145,15 @@ Then the PM answers:
 - **The PM asks for a change:** make it in the module file, summarize, and ask again.
 
 The PM can also start the next module in a new session.
+
+## In a round of changes
+
+For a change after the build, as [changes after the build](../../references/changes-after-the-build.md) says. Where this differs from Phase 1, this counts:
+
+- Settle only the points the round leaves open; for a large change, hold a full session or give it a module of its own
+- Save each answer at once as a `Settled:` line in `wanted-changes.md`, not in the module file. This is the exception to saving a decision in the module file
+- The sessions follow each other: no summary to agree to, no stop, no progress line. The PM's one yes covers all of them
+- After the PM's yes the answers go into the module files: reopen the module a change touches, or write a new one and add its row to `capability-map.md`. Then run the self-review
 
 ## Keeping the Spec Alive
 

@@ -139,7 +139,8 @@ a ledger file, not only in todos.
 - If `build.md` holds more than its first line and its `Way:`, `Repo:` and
   `First test run:` lines, read
   [references/resuming.md](references/resuming.md) before anything else: it
-  says where to resume.
+  says where to resume. In a round of changes only its tasks count, and an
+  earlier skipped task waits ("A task's start" in solo build).
 - **Several repos:** a task's `**Repo:**` line names its repo. Run this
   skill's scripts and have the task's subagents work in that repo's worktree
   (its `Repo:` line in `build.md`).

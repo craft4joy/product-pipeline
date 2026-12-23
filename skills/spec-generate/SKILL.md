@@ -92,7 +92,7 @@ Summarize the spec in a few lines, then hand off: append the progress line (`spe
 
 ## Inside the solo build
 
-When `writing-plans` or `finishing-a-development-branch` needs the spec generated again, run only Steps 1 to 4: no progress line, no AI review, no new approval. The feature keeps the next step it had. A decision or an acceptance criterion marked `not built (build)` stays out of the change and the spec.
+When the plan step, the end of a build, a round of changes, the release or a discarded build needs the spec generated again, run only Steps 1 to 4: no progress line, no AI review, no new approval, and no stop. The feature keeps the next step it had. Check against the docs tree in the feature's worktree, when the docs home has one: the script leaves out what this feature itself has merged there. A decision or an acceptance criterion marked `not built (build)` stays out of the change and the spec.
 
 ## Red Flags
 

@@ -16,9 +16,9 @@ In this order, before any worktree, branch or commit:
 5. **Repos:** a repo named in the plan is missing in `repos/`, or its role is not code-writing. Say so, stop
 6. **Auto mode:** when auto mode is visibly off, ask the PM to switch it on, and wait. When you cannot tell, ask, and take the PM's word. The approval and the way still hold afterwards
 7. **Saved question:** `build.md` has a `Stop:` without an `Answer:`. Show the question and wait. After a no, go on without the action and record that as a `Ruling:`
-8. **Open round of changes:** the last `Round <n>:` line in `wanted-changes.md` is neither `built` nor `not built`. The round goes on where it stopped, as `changes-after-the-build.md` says; a wish from a build that has not ended still waits for the choices
+8. **Open round of changes:** the last `Round <n>:` line in `wanted-changes.md` is neither `built` nor `not built`. Once the worktrees are there (below), the round goes on where it stopped, as [changes after the build](changes-after-the-build.md) says; a wish from a build that has not ended still waits for the choices
 
-When all checks pass and there is no `build.md`: create it with the `# SDD ledger` line and the `Way:` line. Then create the worktrees with `using-git-worktrees`.
+When all checks pass and there is no `build.md`: create it with the `# SDD ledger` line and the `Way:` line. Then create the worktrees, or restore them, with `using-git-worktrees`.
 
 ## During the build
 
@@ -26,7 +26,7 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 - From the first task to the end of the last review, only the four reasons to stop named in your skill count. A skill loaded on the way that says "ask" or "stop" for anything else means: decide, and record it. This also holds for a task where a test makes no sense
 - Test failures the PM accepted at the first test run, saved as a `Ruling:`, do not count against a task or a fix pass, only at the last test run; every other failure counts. Where a task's test command would run into one, record the task with a test command that covers the task and leaves them out, and a `Ruling:` with that command. With a new AI per task, name them in every dispatch that runs tests
 - Before you stop, save the `Stop:` line; save the `Answer:` when it comes. After a no, go on without the action and record that as a `Ruling:`
-- The PM names a change while the build runs: write it into `wanted-changes.md` in the feature folder, and take it up when the choices come
+- The PM names a change while the build runs: write it into `wanted-changes.md` in the feature folder, and take it up when the choices come ("A wish while something is built" in `changes-after-the-build.md`)
 - Between equally good answers, take the one that is easiest to reverse
 - Saving in the feature folder, commits on the feature branch and installing what a repo needs are not effects outside the worktree
 - Each task runs in the worktree of its repo. Commit without asking, only there and on the feature branch. The first and the last test run and the commits happen in every repo; the last review covers all of them
@@ -38,6 +38,7 @@ Before a task's first step, append `Task <N>: started — <repo> at <commit>` wi
 - A begun task has a `started` line and no later `complete` or `skipped` line. End it, finished or skipped, before another task starts
 - After a restart in the middle of a task, first look at `git log <BASE>..HEAD` and `git status` in its repo, and go on from there
 - After a restart: first the begun task, then the tasks never begun, then the skipped ones again. A skipped task comes before those that depend on it
+- The last `Round <n>:` line in `wanted-changes.md` is `tasks <first>–<last>`: only these tasks count, also for the scan of the plan. An earlier skipped task waits until the round is over
 
 ## A skipped task
 

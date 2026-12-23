@@ -62,7 +62,7 @@ Tests failing (<N> failures). Must fix before completing:
 - Ask the PM what to do. Fix in the worktree, test-first, commit there, and run Step 1 again
 - When a test cannot be made to pass, name the ways left: solve the cause; the PM merges by hand and then starts `/close-feature`; or throw the build away
 
-**If tests pass:** append `build done` to `progress.md`, unless that is its last line already, or that line is `merge request created` and nothing was committed since that push. Write the closing message, then continue to Step 2.
+**If tests pass:** append `build done` to `progress.md`, unless that is its last line already, or that line is `merge request created` and nothing was committed since that push. Write the closing message, then continue to Step 2. After a round of changes, "The choices again" in `changes-after-the-build.md` says what differs here.
 
 ### The closing message
 
@@ -149,7 +149,7 @@ Implementation complete. <repo> has no remote, so nothing can be pushed and I ca
 Keep it? You can also name something to change first.
 ```
 
-- **Wishes that wait:** `wanted-changes.md` in the feature folder holds changes that are still open: name them with the menu. When the PM pushes or keeps all the same, they no longer count as open, as `changes-after-the-build.md` says
+- **Wishes that wait:** `wanted-changes.md` in the feature folder holds changes that are still open: name them with the menu. When the PM pushes or keeps all the same, first end the round as [changes after the build](../../references/changes-after-the-build.md), step "One yes", says
 - **The PM names a change:** go to "Changing something first"
 - **The PM says that a branch is merged:** append its `Merged:` line. No repo is open any more: name `/close-feature` and stop. Else show the menu again
 

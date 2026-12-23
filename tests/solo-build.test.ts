@@ -26,7 +26,7 @@ test("a worktree lies in the code repo, and nothing is built without one", () =>
 
 test("only a worktree named in the build file is the build's own", () => {
   const skill = text("skills/using-git-worktrees/SKILL.md")
-  assert.ok(skill.includes("Only a worktree that a `Repo:` line names is the build's own"))
+  assert.ok(skill.includes("Only a worktree that a `Repo:` or `Docs home:` line names is the build's own"))
   assert.doesNotMatch(skill, /already in (a )?linked worktree|Do NOT create another|GIT_DIR|GIT_COMMON|submodule/i)
 })
 
@@ -442,7 +442,7 @@ test("only a released build or one with every repo merged stops at the start", (
 
 test("an open round of changes goes on at the start, after the saved question", () => {
   const last = section("Start").split("\n").filter((line) => /^\d+\. /.test(line)).at(-1) ?? ""
-  assert.match(last, /`wanted-changes\.md`[^\n]*neither `built` nor `not built`[^\n]*where it stopped[^\n]*`changes-after-the-build\.md`/)
+  assert.match(last, /`wanted-changes\.md`[^\n]*neither `built` nor `not built`[^\n]*where it stopped[^\n]*\(changes-after-the-build\.md\)/)
 })
 
 test("a wish during the build is written down and waits", () => {

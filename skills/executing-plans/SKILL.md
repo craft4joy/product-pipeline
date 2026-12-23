@@ -162,6 +162,7 @@ and the new one resumes from the same `build.md`.
   task without one. A `Task <N>: skipped` line does not finish a task: it is
   tried again, and a later `complete` line replaces the `skipped` one. A
   `Final review: done` line: see "The last review" there.
+  In a round of changes only its tasks count, and an earlier skipped task waits.
 - The commits `build.md` names exist in git even when your context no longer
   remembers making them: after compaction, trust `build.md` and `git log`
   over your own recollection.

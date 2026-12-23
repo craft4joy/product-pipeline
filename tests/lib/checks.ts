@@ -15,6 +15,7 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "spec-rules.md": ["spec-driven-development", "spec-generate", "spec-ai-review", "finishing-a-development-branch"],
   "self-review.md": ["spec-driven-development", "spec-ai-review"],
   "docs-tree-check.md": ["finishing-a-development-branch"],
+  "changes-after-the-build.md": ["spec-driven-development", "writing-plans", "finishing-a-development-branch"],
   "solo-build.md": ["using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
