@@ -71,16 +71,17 @@ Not pulled: say why, give the PM `git pull --ff-only --no-rebase --no-autostash 
 
 #### Commits the merge left out
 
-A round of changes that ended with "keep" can lie only on the local branch while the PM merged what was pushed before. For each `Repo:` repo with a `Merged:` line, except one whose next merge request waits (Step 1) and the docs home (Step 4), run in its normal folder:
+A round of changes that ended with "keep" can lie only on the local branch while the PM merged what was pushed before. For each `Repo:` repo with a `Merged:` line, the docs home too, except one whose next merge request waits (Step 1), run in its normal folder:
 
-`git log --oneline <branch> --not <commit> origin/<base-branch>`
+`git log --oneline <branch> --not <commit> origin/<base-branch> -- . ':(exclude)docs/behaviour' ':(exclude)docs/rules' ':(exclude)docs/GLOSSARY.md'`
 
 - `<commit>` stands in the repo's last `Merged:` line; leave it out when the line has none
+- Commits that change only the docs tree, the rules or the glossary are not printed: Step 4 takes care of them
 - It prints nothing, or an `Answer:` line releases without these commits: go on
 - Else tell the PM which commits these are and what they change, before you go on or record anything, and ask, for all repos in one question:
   - **The branch still has to be merged:** the row "Finished, a branch not merged"
-  - **It is merged all the same**, as a squash or by hand: append a new `Merged:` line with the branch's tip, `git rev-parse <branch>`, so that no later start asks again
-  - **Release without them:** say plainly that the docs tree then describes something the base branch lacks. Save `Answer: <repo> released without its commits up to <tip>` in `build.md`
+  - **It is merged all the same**, as a squash or by hand: append a new `Merged:` line with the newest of these commits, so that no later start asks again
+  - **Release without them:** say plainly that the docs tree then describes something the base branch lacks. Save `Answer: <repo> released without its commits up to <newest of these commits>` in `build.md`. In the docs home, say also that the merge request of the docs tree carries these commits too, because it is the same branch
 
 ### Step 3: The docs tree
 
@@ -134,7 +135,7 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 - After the yes, do Option 1 of `finishing-a-development-branch` from its point 3 on, "After the last repo" included: it writes the `Merge request:` lines and `merge request created`. After a failure do not show its menu
 - Stop here: name each branch that waits, with its merge request or, when it was not pushed, the push command. The next step: the PM merges them, by merge request or by hand, then starts `/close-feature` again
 
-**No build, or merged:** what still has to be merged is what the command in "Commits the merge left out" (Step 2) prints in the docs home:
+**No build, or merged:** what still has to be merged is what the command in "Commits the merge left out" (Step 2) prints in the docs home without its paths, that is without everything from ` -- ` on:
 
 - `<commit>` stands in the last `Merged:` line of the docs home, or without one in its `Docs home:` line; without a build leave it out
 - The `Merged:` line has no commit: leave it out too. The branch had its `<feature ID> docs tree` commit before this run: first ask the PM whether that one is merged

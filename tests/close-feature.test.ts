@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { test } from "node:test"
 import { frontmatter } from "./lib/frontmatter.ts"
 
@@ -206,7 +206,11 @@ test("commits a merge left out in any repo of the build are asked about before a
   assert.match(leftOut, /each `Repo:` repo with a `Merged:` line/)
   assert.match(leftOut, /tell the PM[^\n]*before you go on[^\n]*ask/)
   assert.match(leftOut, /still has to be merged[^\n]*"Finished, a branch not merged"/)
-  assert.match(leftOut, /merged all the same[^\n]*new `Merged:` line[^\n]*tip/)
+  assert.match(leftOut, /merged all the same[^\n]*new `Merged:` line[^\n]*newest of these commits/)
+  assert.match(leftOut, /docs home too/)
+  assert.match(leftOut, /only the docs tree, the rules or the glossary[^\n]*Step 4/)
+  assert.match(leftOut, /In the docs home[^\n]*merge request of the docs tree carries these commits too/)
+  assert.match(step(4), /without its paths/)
   assert.match(leftOut, /Release without[^\n]*docs tree then describes something the base branch lacks[^\n]*`Answer: /)
   assert.ok(close.indexOf("#### Commits the merge left out") < close.indexOf("### Step 3"))
   assert.match(step(4), /commits the merge left out[^\n]*new merge request/i)
@@ -218,6 +222,7 @@ function leftOutIn(scenario: (repo: { git: Git; commit: (file: string) => string
   const repo = mkdtempSync(join(tmpdir(), "left-"))
   const git: Git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
   const commit = (file: string) => {
+    mkdirSync(dirname(join(repo, file)), { recursive: true })
     writeFileSync(join(repo, file), `${file}\n`)
     git("add", file)
     git("commit", "-qm", file)
@@ -263,5 +268,20 @@ test("a squash merge brings no question, or none after the answer has its line",
     git("commit", "-qm", "squashed")
     assert.deepEqual(left(), ["one"])
     assert.deepEqual(left(tip), [])
+  })
+})
+
+test("in the docs home a docs tree commit alone brings no question, a code commit on top does", () => {
+  leftOutIn(({ git, commit, left }) => {
+    const pushed = commit("one")
+    git("switch", "-q", "main")
+    git("merge", "-q", "--no-ff", "-m", "merge", pushed)
+    git("switch", "-q", "feature")
+    for (const file of ["docs/behaviour/FOLD.md", "docs/rules/one.md", "docs/GLOSSARY.md"]) commit(file)
+    assert.deepEqual(left(pushed), [])
+    commit("code")
+    assert.deepEqual(left(pushed), ["code"])
+    commit("docs/other.md")
+    assert.deepEqual(left(pushed), ["docs/other.md", "code"])
   })
 })
