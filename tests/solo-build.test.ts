@@ -284,9 +284,9 @@ test("nothing of the skill merges into the base branch", () => {
   assert.doesNotMatch(finish(), /merge locally|merged locally|git checkout <base-branch>|git pull/i)
 })
 
-test("a push that failed does not repeat the check when nothing changed", () => {
+test("a push or a merge request that failed does not repeat the check when nothing changed", () => {
   const push = finishSection("### Option 1: Push")
-  assert.match(push, /push failed[^\n]*neither code nor a decision has changed since[^\n]*skip points 1 and 2/)
+  assert.match(push, /A push or a merge request failed in this session[^\n]*neither code nor a decision has changed since[^\n]*skip points 1 and 2/)
   assert.match(push, /at most once per push[^\n]*`not written`/)
 })
 
@@ -325,7 +325,34 @@ test("the docs home of a build that changed only another repo gets a branch of t
 })
 
 test("a docs home that is merged already gets a new merge request from the same branch", () => {
-  assert.match(finishSection("### Option 1: Push"), /docs home is merged[^\n]*same branch[^\n]*new merge request/)
+  assert.match(finishSection("### Option 1: Push"), /docs home is merged[^\n]*\n[^\n]*no `Merge request:` line after the `Merged:` line[^\n]*same branch[^\n]*new merge request/)
+})
+
+test("after a restart a merged docs home still shows the commits that wait for their push or their merge request", () => {
+  const mergedLine = section("The build file").split("\n").find((line) => line.startsWith("- `Merged: ")) ?? ""
+  assert.match(mergedLine, /last `Merged:` line of a repo counts/)
+  const save = mergedLine.match(/`(git rev-parse [^`]*)`/)?.[1] ?? "false"
+  const waiting = finishSection("### Option 1: Push").split("\n").find((line) => line.startsWith("- The docs home is merged")) ?? ""
+  const list = waiting.match(/`(git log [^`]*)`/)?.[1] ?? "false"
+  repoWith(({ git, commit }) => {
+    const repo = toplevel(git)
+    const run = (command: string, at = "") => bash(repo, command.replaceAll("<feature-branch>", "feature").replaceAll("<branch>", "feature").replaceAll("<commit>", at)).trim()
+    const remote = join(repo, ".git", "remote.git")
+    git("init", "-q", "--bare", remote)
+    git("remote", "add", "origin", remote)
+    git("checkout", "-q", "feature")
+    commit("docs tree")
+    assert.equal(run(save), git("rev-parse", "feature")) // never pushed: the tip
+    git("push", "-q", "-u", "origin", "feature")
+    const pushed = git("rev-parse", "feature")
+    assert.equal(run(list, run(save)), "")
+    commit("second docs tree") // the push of this one failed, then the PM said that the branch is merged
+    assert.equal(run(save), pushed)
+    // The new session knows only the saved commit.
+    assert.match(run(list, pushed), /second docs tree/)
+    git("push", "-q", "origin", "feature") // the push worked, the merge request was not created
+    assert.match(run(list, pushed), /second docs tree/)
+  })
 })
 
 test("a failed push forces nothing, and several repos are settled one by one", () => {
@@ -374,7 +401,7 @@ test("the closing message exists once, and the build skills point to it", () => 
 })
 
 test("what the choice did is saved per repo", () => {
-  for (const line of ["`Merged: <repo> — the PM said so`", "`Docs home: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`", "`Merge request: <repo> — <url>`"]) assert.ok(section("The build file").includes(line), line)
+  for (const line of ["`Merged: <repo> — the PM said so — at <commit>`", "`Docs home: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`", "`Merge request: <repo> — <url>`"]) assert.ok(section("The build file").includes(line), line)
   assert.ok(finishSection("### Option 1: Push").includes("`Merge request: <repo> — <url>`"))
 })
 
@@ -402,7 +429,8 @@ test("the build neither looks up nor asks whether a branch is merged", () => {
 })
 
 test("a merged line of an older build still counts", () => {
-  assert.ok(section("The build file").includes("also in the older form `Merged: <repo> — into …`"))
+  assert.ok(section("The build file").includes("older forms without a commit, `Merged: <repo> — into …` and `Merged: <repo> — the PM said so`, still count as merged"))
+  assert.match(finishSection("### Option 1: Push"), /`Merged:` line has no commit[^\n]*cannot tell[^\n]*ask the PM/)
 })
 
 test("only a released build or one with every repo merged stops at the start", () => {

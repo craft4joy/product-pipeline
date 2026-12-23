@@ -97,7 +97,7 @@ A repo is open when it has a `Repo:` line in `build.md` and no `Merged:` line. T
 - `Final review: done — <repo> at <commit>`
 - `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>`
 - `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>`
-- `Merged: <repo> — the PM said so`, also in the older form `Merged: <repo> — into …`
+- `Merged: <repo> — the PM said so — at <commit>`, with the last pushed state of the branch, or its tip when it was never pushed: `git rev-parse -q --verify origin/<branch> || git rev-parse <branch>`. The last `Merged:` line of a repo counts. The older forms without a commit, `Merged: <repo> — into …` and `Merged: <repo> — the PM said so`, still count as merged
 - `Merge request: <repo> — <url>`
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`

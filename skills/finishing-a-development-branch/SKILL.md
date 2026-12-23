@@ -168,14 +168,18 @@ This choice is the PM's yes to every push and merge request below, also in the d
 
 - An open question, a change that does not fit the docs tree, or a check that stops: push nothing in any repo. After the PM's answer go on with this choice, without a new menu
 - The check runs at most once per push, also when `docs-tree-state.ts` still prints `not written`
-- A push failed in this session, and neither code nor a decision has changed since: skip points 1 and 2. When you cannot tell, do them again; without a change they write nothing
+- A push or a merge request failed in this session, and neither code nor a decision has changed since: skip points 1 and 2. When you cannot tell, do them again; without a change they write nothing
 
 **The docs home:**
 
 - It has a `Repo:` line: its worktree is the one named there, and code and docs tree go into one merge request
 - It has no `Repo:` line, because the build did not change it: the check gets a branch of the same name there, with a `Docs home:` line. It is pushed and gets a merge request of its own
 - In that second case, `git log --oneline <commit>..<feature-branch>`, with the commit of the `Docs home:` line, prints nothing after the check: remove the worktree (Step 6), then the branch with `git branch -d <feature-branch>`, and push nothing there. When git refuses, give the PM the command. A `Docs home:` line whose branch is gone no longer counts, and the next check creates both again
-- The docs home is merged already, and the check committed there after that merge: push the same branch; it needs a new merge request, unless one is open already. Without such a commit, push nothing there
+- The docs home is merged already: `git log --oneline <commit>..<feature-branch>`, with the commit of its last `Merged:` line, shows after the check what that merge does not hold
+  - It prints commits, and there is no `Merge request:` line after the `Merged:` line: push the same branch and create a new merge request
+  - It prints commits, and there is such a line: push; that merge request is the open one
+  - It prints nothing: push nothing there
+  - The `Merged:` line has no commit, and you cannot tell what came after the merge: ask the PM
 
 **Push and merge request:** from the worktree of each repo to push:
 
