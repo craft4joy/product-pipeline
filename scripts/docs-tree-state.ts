@@ -21,8 +21,8 @@ export function holdsChange(change: Change, tree: Doc[], record?: MergeRecord): 
   const retired = (id: string) => tree.some((doc) => doc.retired.includes(id))
   const items = [...change.added, ...change.modified]
   const written = items.every((item) => behavioursOf(item.id).some((b) => sameText(b, item) && lacks(b, item.removes)))
-  // A second behaviour with a removed ID stays; the retired list then shows the removal
-  const gone = change.removed.every(({ id }) => behavioursOf(id).length === 0 || retired(id))
+  // The retired list, not the absence: before a behaviour was added it was absent too. A second one with the ID stays.
+  const gone = change.removed.every(({ id }) => retired(id))
   const named = new Set([...items, ...change.removed].map((item) => item.id))
   const leftOver = (record?.touched ?? []).some((entry) => {
     const { id, merged } = entry

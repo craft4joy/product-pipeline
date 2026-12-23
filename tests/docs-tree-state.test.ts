@@ -174,13 +174,24 @@ describe("is the docs tree written", () => {
     assert.equal(state("main", "--history"), NOT_WRITTEN)
   })
 
+  test("a removal does not count in a commit from before the behaviour was added", () => {
+    write("# Change: removal only\n\n## REMOVED\n\n### SPEC-9 Added later\n")
+    edit("spec-generation.md", "### SPEC-2", "### SPEC-9 Added later\nText.\n\n### SPEC-2")
+    commit("the behaviour is added")
+
+    assert.equal(state("main", "--history"), NOT_WRITTEN)
+    merge()
+    commit("docs tree")
+    assert.equal(state(), WRITTEN)
+  })
+
   test("a ref without a docs tree is not written", () => {
-    write("# Change: removal only\n\n## REMOVED\n\n### SPEC-9 Gone\n")
+    write("# Change: nothing\n")
+    assert.equal(state(), WRITTEN)
     rmSync(join(repo, "docs"), { recursive: true })
     commit("no docs tree")
 
     assert.equal(state(), NOT_WRITTEN)
-    assert.equal(state("main", "--history"), WRITTEN)
   })
 
   test("two behaviours with the same ID are both named, and nothing is written to disk", () => {
