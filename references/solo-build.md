@@ -6,7 +6,7 @@ Applies to `subagent-driven-development` and `executing-plans`; `using-git-workt
 
 In this order, before any worktree, branch or commit:
 
-1. **Already finished:** the last line of `progress.md` is `merge request created`, `merged locally` or `released`. Say so, name the next step, stop
+1. **Already finished:** a repo with a `Merged:` line whose worktree still exists gets its cleanup in `finishing-a-development-branch` first. Then: the last line of `progress.md` is `merge request created`, `merged locally` or `released`. Say so, name the next step, stop
 2. **No plan:** there is no `plan.md` in the feature folder. Say so, name `/writing-plans`, stop
 3. **The way to build:** with a `build.md`, the last `Way:` line counts; load the other skill when it names that one. Without one: the way the PM named, or the skill the PM started. A plan approved without a way: the recommended one, and say so. Else ask. Starting the build is the PM's approval of the plan. Do not compare the version of the spec
 4. **Commits:** the workspace's instructions say that the AI never commits or pushes on its own. Say so, name `/setup`, stop
@@ -67,7 +67,7 @@ A `Merged:` or `Merge request:` line in `build.md` means that the PM's choice is
 
 ## The build file
 
-`build.md` in the feature folder. Append only, and save each line at once. The later line counts: a `complete` line replaces an earlier `skipped` one of its task, and a `Ruling:` that names another one, or a missing behaviour, replaces it. Its formats, next to those the skills name:
+`build.md` in the feature folder. Append only, and save each line at once. The later line counts: a `complete` line replaces an earlier `skipped` one of its task, and a `Ruling:` that names another one, or a missing behaviour, replaces it. Every `Ruling:` also ends with what it costs if it is wrong, where a skill's format leaves that out; after an action the PM refused it also names `missing: <behaviours>`, which replaces nothing. The formats, next to those the skills name:
 
 - `# SDD ledger — plan: <plan file path>`
 - `Way: subagent-driven-development` or `Way: executing-plans`

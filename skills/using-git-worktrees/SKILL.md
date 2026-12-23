@@ -27,6 +27,8 @@ printf 'BRANCH=%s\nSTART_HEAD=%s\n' "$BRANCH" "$START_HEAD"
 
 Keep the printed `START_HEAD` (`<START_HEAD>`) visible: it is the commit the new branch starts from, and `BRANCH` is the base branch.
 
+**`BRANCH` is empty** and the repo has no `Repo:` line: say that the repo has no branch checked out, name the folder, stop. No worktree, no build.
+
 **A `Repo:` line for this repo in `build.md`** means the build has begun:
 
 - `build.md` also has a `Merged:` or `Merge request:` line for this repo: it is finished, and a missing worktree is not a lost one. Leave the repo out: restore nothing, skip Steps 1 to 3

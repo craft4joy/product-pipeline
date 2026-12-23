@@ -1,6 +1,6 @@
 ---
 name: finishing-a-development-branch
-description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work, when the PM gives feedback on the merge request of a build, or when the PM asks to throw a build away
+description: Use when implementation is complete, all tests pass, and you need to decide how to integrate the work, when the PM gives feedback on the merge request of a build, or when the PM asks to throw a build away or, once its merge request is merged, to remove its worktree
 ---
 
 # Finishing a Development Branch
@@ -13,7 +13,7 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## In the Product Pipeline
 
-This skill ends the solo build, in the same run as the skill that built the plan. It also runs, in any session, when the PM gives feedback on the merge request ("Changes after the merge request") or asks to throw a build away ("If your human partner asks to discard the work"): go straight there, without Steps 1 to 4. When you cannot tell which feature is meant, ask.
+This skill ends the solo build, in the same run as the skill that built the plan. It also runs, in any session, when the PM gives feedback on the merge request ("Changes after the merge request"), asks to throw a build away ("If your human partner asks to discard the work") or, once the merge request is merged, to remove its worktree ("Step 6: Cleanup Workspace"): go straight there, without Steps 1 to 4. When you cannot tell which feature is meant, ask.
 
 - **The build file:** `build.md` in the feature folder; its lines and the rules for a finished repo: [solo build](../../references/solo-build.md).
 - **The spec:** follow [the spec rules](../../references/spec-rules.md).
@@ -21,8 +21,8 @@ This skill ends the solo build, in the same run as the skill that built the plan
 - **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say: the progress line where a step below names one, the next step in words, then stop.
 - **Repos:** a repo is open when it has a `Repo:` line in `build.md` and no `Merged:` or `Merge request:` line. Do Steps 1 and 2 in the worktree of every open repo. The PM's choice holds for all of them: do Steps 5 and 6 for one open repo after the other.
 - **Values:** `<feature-branch>`, `<base-branch>` and `WORKTREE_PATH` stand in the repo's `Repo:` line. The main repo root is the repo's normal folder, `repos/<name>`.
-- **A merged repo whose worktree is still there** at the start: the cleanup was cut off. Do Step 6 for it and delete its branch, as Option 1 says.
-- **No open repo left** at the start: only the progress line is missing. Append `merged locally` or `merge request created`, whichever fits the lines, and hand off.
+- **A merged repo whose worktree is still there** at the start: the cleanup was cut off. From `repos/<name>`, do Step 6 for it and delete its branch, as Option 1 says.
+- **No open repo left** at the start: only the progress line is missing. Append `merged locally` or `merge request created`, whichever fits the lines, unless that is its last line already, and hand off.
 
 ## Never-committed files are not yours to delete
 
@@ -65,7 +65,7 @@ Tests failing (<N> failures). Must fix before completing:
 Take it from `build.md`, not from what you remember: this is the only place where the PM sees what was decided for them. Every list is complete, also after a restart.
 
 - `Rulings I made`: every line with `Ruling:`, in the order they were made, each with what it costs if it is wrong; leave out a decision that a later line replaces, and name the PM's own as the PM's
-- `Deferred minors`: every `minor (deferred)` line
+- `Deferred minors`: every `minor (deferred)` line. Here and in the decisions, leave out a finding that a later `Final: fixed` line names
 - The last review was a self-review (`Final review: self-review`): say so
 - The skipped tasks: those without a later `complete` line
 - The behaviours of the spec that are missing, because of these tasks or because the PM refused an action; not one that a later `Ruling:` of the PM names as built
@@ -170,7 +170,7 @@ git merge <feature-branch> &&
 git rev-parse HEAD  # <after>
 ```
 
-Keep both printed commits visible. When this is a second attempt and it starts exactly at the first one's `<after>`, the first one's `<before>` counts.
+Keep both printed commits visible. When this is a later attempt and it starts exactly at the previous one's `<after>`, the previous one's `<before>` counts.
 
 Only when all of these succeeded, in the same folder:
 
@@ -214,9 +214,9 @@ The PM runs the command, in `repos/<name>` with the base branch checked out. Giv
 
 When an earlier merge of this branch lies before `<before>`, say that it stays.
 
-**Everything else:** never a reset; it would take off the PM's commits. Read `git log` of the base branch, show the PM which commits are the build's, and give a `git revert` for those only, newest first, never for a commit of the PM.
+**Everything else:** never a reset; it would take off the PM's commits. Read `git log` of the base branch, show the PM which commits are the build's, and give ONE `git revert` that names all of those, newest first, never for a commit of the PM.
 
-- A merge of the feature branch into the base branch needs `-m 1`. Never revert a merge of the base branch into the feature branch: it holds the PM's commits
+- A merge of the feature branch into the base branch needs `-m 1`, which also takes back the commits it brought: do not name them as well. Never revert a merge of the base branch into the feature branch: it holds the PM's commits
 - When it stops on a conflict, `git revert --abort` puts everything back
 - When the merge was pushed, the PM pushes the reverts too
 - A later merge of this branch does not bring the reverted changes back until the PM reverts the reverts
@@ -239,7 +239,7 @@ findings, copy those lines into the PR description under
 "Deferred items": that is where your human partner reviews, and it
 outlives the session.
 
-- Take the "Deferred items" from `build.md`
+- Take the "Deferred items" from `build.md`, without a finding that a later `Final: fixed` line names
 - The branch has a merge request already, from an attempt that was cut off: use that one
 - You can only give the PM a creation URL: the merge request exists once the PM says so
 - Once it exists, append `Merge request: <repo> — <url>` to `build.md`. When no repo is open any more, append `merge request created` to `progress.md`
@@ -265,7 +265,8 @@ Add that starting the build again shows these choices again, and that the decisi
 This also holds when uncommitted changes in the repo's normal folder are in the way.
 
 - Show why. Force nothing: no force push, no stash, no commit and no discarding of the PM's changes
-- A merge or pull that stopped on a conflict: `git merge --abort`, so that the PM's folder is as before
+- A merge or pull that stopped on a conflict: `git merge --abort`, or `git rebase --abort` when the pull rebases
+- `git checkout <base-branch>` had switched the PM's folder: `git checkout -` takes it back to the PM's branch; when git refuses, say so
 - **One repo in this build:** show the menu again (Step 4)
 - **Several repos:** first do the other open repos. Then, for each one still open, the PM can only try the same choice again or leave it as it is. A repo left open keeps `build done` as the feature's last progress line; say that starting the build again offers it again
 
@@ -288,13 +289,14 @@ Wait for that exact confirmation. When it arrives:
 ```bash
 MAIN_ROOT="<full path of repos/<name>>"
 cd "$MAIN_ROOT"
+rm -rf "<worktree path>/.superpowers/sdd/plan"  # this build's own scratch folder
 ```
 
-The list and the steps below cover every repo with a `Repo:` line, also a finished one; leave out what is gone already.
+The list, this block and the steps below cover every repo with a `Repo:` line, also a finished one; leave out what is gone already.
 
 1. Clean up the worktree (Step 6). Files it asks about hold back only their worktree: do the steps below all the same
 2. The git guardrails block deleting the branch: give the PM the command, to run in `repos/<name>` once the worktree is gone: `git branch -D <feature-branch>`
-3. Say what stays: a branch already pushed and its merge request, and a merge into the base branch, with the command from "Undoing a merge"
+3. Say what stays: a branch already pushed and its merge request, and a merge into the base branch, with the command from "Undoing a merge". A merge whose tests failed has no `Merged:` line: the build is in the base branch when this succeeds, with the commit of the `Repo:` line: `git merge-base --is-ancestor "$(git rev-list --reverse --first-parent <commit>..<feature-branch> | head -n 1)" <base-branch>`
 4. Take what this build wrote out of the module files: delete each `AI's call (build)` decision, and a module file and its row in `capability-map.md` that held nothing else; take off each `not built (build)` mark. The PM's own decisions stay. When there was anything to take out, generate the spec as "Inside the solo build" in `spec-generate` says
 5. Rename `build.md` to `build-discarded-<n>.md`, with the next free `<n>` from 1
 6. Append `build discarded` to `progress.md`. Name the next step: start the build again, which begins from zero, or change the plan with `/writing-plans`

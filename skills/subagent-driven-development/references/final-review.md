@@ -41,6 +41,8 @@ from the working tree you're executing in, over the fix range,
 [re-review-prompt.md](../re-review-prompt.md)).
 With several repos, the one fix subagent works in each repo's worktree, and
 the one re-review gets a package for each repo it changed.
+For each deferred or parked finding that is fixed now, append
+`Final: fixed <finding>`, worded as in its own line.
 Adjudicate any residual findings as in the fix loop's breaker
 (references/fix-loop.md): park with rulings, or rule on the load-bearing
 ones and ledger what you decided. Only the four things that stop a running
@@ -56,7 +58,7 @@ Your final message is "The closing message" of
 product-pipeline:finishing-a-development-branch, which takes its lists from
 `build.md`. Do not write them here as well.
 
-When the final whole-branch review is clean and its fixes are merged,
+When the last review has ended, parked findings or not,
 delete this plan's workspace (`rm -rf <workspace>`) in each repo's
 worktree — `build.md` stays. Sibling directories belong to other plans; leave them
 alone.

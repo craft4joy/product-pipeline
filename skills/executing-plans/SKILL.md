@@ -355,7 +355,7 @@ Your final message is "The closing message" of
 product-pipeline:finishing-a-development-branch, which takes its lists from
 `build.md`. Do not write them here as well.
 
-When the final review is clean and its fixes are committed, delete this
+When the last review has ended, parked findings or not, delete this
 plan's workspace directory in each repo's worktree — `build.md` stays. Sibling
 directories belong to other plans; leave them alone.
 
