@@ -23,8 +23,8 @@ A behaviour may carry its reason and its added value; both are optional and neve
 Added value: the why is not lost when the feature is closed.
 Follows: The why is kept
 
-### TREE-6 Changed only by onboarding and release
-The docs tree changes only through onboarding and through the merge at release, never by hand.
+### TREE-6 Changed only by onboarding and the docs tree and rules check
+The docs tree changes only through onboarding and through the docs tree and rules check, which can run before the release; never by hand.
 
 ### TREE-7 Onboarding, once
 Onboarding builds the docs tree of an existing product from its code once: the PM confirms the list of capabilities, then each document one at a time; only a confirmed document enters the tree.
@@ -35,21 +35,56 @@ Follows: Lasting knowledge needs the PM's yes
 Onboarding adds a reason or an added value only where a source states it (docs, commit messages) or the PM gives it, and names the source.
 
 ### TREE-9 Release started by the PM
-Only the PM starts the release of a feature; it records the release, merges the feature's change into the docs tree, runs the knowledge scan and closes the feature folder, in this order, in one run.
+Only the PM starts the release of a feature; it is the last step, whether the pipeline or a dev team built the feature. In one run it brings the normal folder up to date, runs the docs tree and rules check when the docs tree is not written yet, records the release, removes the worktrees and closes the feature folder, in this order.
 
 ### TREE-10 Mechanical merge
-At release the feature's change is merged into the docs tree by behaviour ID: an added behaviour goes into the document of its code, a modified one replaces the old text, a removed one goes and its ID is retired. A behaviour with a code not yet in the tree creates the document of its new capability. Documents the change does not touch stay as they are.
+In the docs tree and rules check the feature's change is merged into the docs tree by behaviour ID: an added behaviour goes into the document of its code, a modified one replaces the old text, a removed one goes and its ID is retired. A behaviour with a code not yet in the tree creates the document of its new capability. Documents the change does not touch stay as they are.
 Reason: an AI rewrite at release loses details and goes stale.
 
 ### TREE-11 No merge when the change does not fit
-If the change does not fit the docs tree, or a modified behaviour lost a followed rule or an exception without the change saying so, nothing is merged; the PM sees the problems and the feature is "released, not merged" until the PM fixes the change and runs the release again. The release stops there: no knowledge scan runs, and the feature folder stays open.
+If the change does not fit the docs tree, or a modified behaviour lost a followed rule or an exception without the change saying so, nothing is merged and no knowledge scan runs. The AI fixes in the module files what the inputs already answer, generates the spec again and tries again; for the rest it shows the PM the problems. At the release nothing is recorded until the change fits, and the feature folder stays open.
 
 ### TREE-12 A re-run records the release once
 Running the release again after a stop does not record the release a second time.
 
-### TREE-13 The docs tree is the truth after release
-While a feature is delivered its spec is the truth; after the release the docs tree takes over.
+### TREE-13 The docs tree is the truth once merged
+Until the branch with the docs tree is merged, the feature's spec is the truth; then the docs tree takes over.
 
-### TREE-14 No release that cannot merge
-Before the release writes anything, it checks that Node is there in the needed version; if not, it names the needed version and stops, and the feature is not recorded as released.
+### TREE-14 Nothing is written without a working merge
+Before the docs tree and rules check or the release writes anything, it checks that Node is there in the needed version; if not, it names the needed version and stops, and the feature is not recorded as released.
 Reason: on Node 24.0 or 24.1 the merge would do nothing and report no error.
+
+### TREE-15 The docs tree and rules check writes on a branch
+The docs tree and rules check merges a feature's change into the docs tree and then runs the knowledge scan. It writes on the feature's branch, or on a branch of its own when the pipeline did not build the feature, and never on the base branch. It works in the worktree of that branch and creates one where there is none, never in the normal folder, from which it only takes the glossary changes that are not committed yet; the build or the release that runs it commits the result. The docs tree, new rules, rejected candidates and the lines that name a followed rule all lie on that branch.
+Added value: the base branch changes only through a merge request or a merge by the PM.
+
+### TREE-16 One check for both paths
+The build's finish and the release run the same docs tree and rules check, always in the same order: first the merge into the docs tree, then the knowledge scan.
+
+### TREE-17 Run again as a whole
+After every later round of changes to the feature, the check runs again as a whole before the next push. The docs tree on the branch then holds the feature's change as it is now, nothing twice and nothing left over from the version before. Each run merges into the docs tree as it was before the feature; rules, rejected candidates and followed rules from an earlier run stay, and so does what other features merged in the meantime. When the docs home's merge request is already merged and another repo still gets a round, the docs tree goes onto the same branch, with a new merge request; the release waits for that merge too.
+
+### TREE-18 The check tells what it did
+After the check the PM sees in a few lines, by name, which behaviours were added, changed or removed and which rules were added. When another feature changed or removed the same behaviour since, the message says by name whether that text stayed or this feature's new text replaced it. Where the new text replaced it, the AI carries over what the other feature added, and asks the PM when the two contradict each other.
+
+### TREE-19 Other open features are not looked up
+The check does not fetch the newest base branch and does not compare with the branches of other features.
+Reason: it costs extra time and a fresh look at the repo, and only adds value when several people work on the same repo.
+
+### TREE-20 The release sees whether the docs tree is written
+The release finds out by itself whether the docs tree already holds the feature's change as it is now; the PM does not say how the feature was built. When it does, the release runs neither the merge into the docs tree nor the knowledge scan again. When the branch holds an older version, for example after a round of changes that ended with "keep", the check runs again.
+
+### TREE-21 A kept branch gets the docs tree at the release
+When the pipeline built the feature and the docs tree is not written yet, the release runs the check on the existing feature branch, never on a second one. A docs home the build did not change has no such branch yet and gets one of the same name. The decisions a user would notice and the marks for what was not built are written down first, as before every check. When that branch is not merged yet, the PM then merges code and docs tree together, by a merge request after the PM's yes to the push or by hand, and starts the release again. When the PM already merged it by hand, the docs tree goes onto the same branch, which then needs one more merge. In this case, with a branch already merged by hand, the release goes on as without a build: it asks whether to push, creates the merge request for the docs tree, and releases and closes the feature in the same run; after a no or a failed push too, and then the message names the branch and the command to push it later. The message names the merge that is left as the last thing to do.
+Reason: the code is already delivered and only the docs tree waits.
+
+### TREE-22 A branch of its own without a build
+When the pipeline did not build the feature, the release creates a branch for the docs tree, runs the check there and creates a merge request after the PM's yes to the push. It does not wait for that merge: the release is recorded, the folder closed, and the message names the merge request as the last thing to merge. When the PM says no to the push, the feature is closed all the same, and the message names the branch and the command to push it later. A push or a merge request that fails is treated the same way: the release shows why and forces nothing. The worktree of the docs branch is removed in the same run, once the docs tree is committed; the branch stays. Without a remote the docs tree stays on its branch, and the message says that the PM merges it by hand.
+Added value: the base branch changes only through merge requests on this path too.
+
+### TREE-23 The normal folder is brought up to date first
+Before it checks or writes anything, the release pulls the merged state into the normal folder of each code-writing repo the feature changed and of the docs home; the normal folder is the repo's folder in `repos/` where the PM works, not a worktree. It does so only when the base branch is checked out and nothing uncommitted is in the way; otherwise it says why not and gives the command. The release then goes on: it looks up on the remote what the docs tree holds, and a branch it creates starts from there. Without a remote it looks in the base branch of the local repo, and a branch it creates starts from there.
+Added value: the next build and the planning start from the current code and docs tree.
+
+### TREE-24 A double behaviour ID is reported
+When two behaviours in the docs tree have the same ID, the release shows both by name, goes on and changes neither; the PM settles it in a later feature. Until then a later change by that ID has two targets.

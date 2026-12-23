@@ -21,7 +21,7 @@ Spec generation asks nothing the inputs already answer; what is missing becomes 
 
 ### SPEC-4 Stored as a change to the docs tree
 The spec is stored as a change: one item per behaviour, added, modified or removed by behaviour ID, each with the reason and/or added value of its decision; a new behaviour gets the next free ID of its capability, never a retired one, and a new capability gets a new code. A modified behaviour keeps the rules it follows (`Follows:`) and its exceptions (`Exception:`); when the PM decides to remove one, the change says so.
-Reason: at release the change is merged into the docs tree mechanically, without rewriting.
+Reason: the change is merged into the docs tree mechanically, without rewriting.
 
 ### SPEC-5 Every decision becomes behaviour
 Every decision of every module file becomes a behaviour in the capability its module names; behavioural edge cases are behaviour like any other, technical edge cases are not in the spec.
@@ -34,7 +34,7 @@ Added value: a dev builds from one readable spec without reading the docs tree.
 Each time the spec is generated again, its version goes up by one.
 
 ### SPEC-8 Checked against the docs tree
-Before the spec is shown, the change is checked against the docs tree, and every problem is fixed first. A missing change, and a followed rule or an exception that a modified behaviour lost without the change saying so, are problems too.
+Before the spec is shown, the change is checked against the docs tree, and every problem is fixed first. A missing change, and a followed rule or an exception that a modified behaviour lost without the change saying so, are problems too. In a round of changes after the build the change is checked against the docs tree without this feature's own change, because the feature's branch already holds it.
 
 ### SPEC-9 No spec without a working check
 When Node is missing or too old for the change check, spec generation says so, names the needed version and stops.

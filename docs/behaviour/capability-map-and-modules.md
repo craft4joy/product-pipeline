@@ -16,7 +16,7 @@ Added value: the spec knows where each change goes.
 The PM approves the capability map before the first module session.
 
 ### MOD-4 One module at a time
-Modules are settled one after the other, in the map's build order. After each module, and after the capability map, the step summarises, asks whether the PM agrees and names the module it will start next; the PM's agreement confirms the result and starts that module in the same session. When the PM asks for changes, the step makes them and asks again. The PM can also start the next module in a new session. After the last module, the step names spec generation, which the PM starts.
+Modules are settled one after the other, in the map's build order. After each module, and after the capability map, the step summarises, asks whether the PM agrees and names the module it will start next; the PM's agreement confirms the result and starts that module in the same session. When the PM asks for changes, the step makes them and asks again. The PM can also start the next module in a new session. After the last module, the step names spec generation, which the PM starts. In a round of changes after the build the module sessions follow each other before the PM's one yes, and that yes starts spec generation.
 Reason: calling the same skill over and over makes no sense.
 
 ### MOD-5 Assumptions first, then one question at a time
@@ -45,3 +45,6 @@ Follows: One source, never a second one kept by hand
 
 ### MOD-11 Planning in the pipeline or by the devs
 The pipeline does not stop at the spec: planning and building happen in the pipeline or with the devs. The PM decides by starting the plan step or not.
+
+### MOD-12 A module can be opened again after the build
+A round of changes after the build reopens the module it touches, or adds a new one to the capability map.

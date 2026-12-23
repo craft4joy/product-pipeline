@@ -18,9 +18,9 @@ Follows: The PM is asked only what only the PM can answer
 A step before the plan does not read the code on its own: a question the docs tree does not answer goes to the PM, with the suggestion to look it up in the code; the code is read only after the PM agrees. Onboarding, the plan step and the build read the code without asking.
 Reason: the PM can simply answer when the PM knows, and looking things up in the code can be expensive.
 
-### KNOW-4 Knowledge scan after each merge
-After each merge at release, a scan reads the reasons and added values of the whole docs tree, not only of the merged feature, and looks for rule candidates; a candidate generalises two or more similar reasons or added values, which need not match word for word.
-Added value: the PM does not decide the same thing again and again.
+### KNOW-4 Knowledge scan with every check
+Each docs tree and rules check runs the knowledge scan after the merge, not only at the release. The scan covers the whole docs tree, not only the merged feature, and looks for rule candidates; a candidate generalises two or more similar reasons or added values, which need not match word for word. It reads the reasons, added values and followed rules, the rules and the rejected candidates, and opens a behaviour's full text only for a candidate it shows. Without a new candidate the PM gets no question.
+Added value: the PM does not decide the same thing again and again, and a reason given in late feedback can still become a rule.
 
 ### KNOW-5 Candidates shown in words
 Each rule candidate is shown with every behaviour it generalises, each with its statement and its reason or added value, never by ID alone.
@@ -33,10 +33,10 @@ Added value: the rules say only what the PM agrees with.
 Follows: Lasting knowledge needs the PM's yes
 
 ### KNOW-7 Rejected candidates are not proposed again
-A rejected candidate is kept with its date and is not proposed again in the same form; a candidate that is already a rule is not proposed either.
+A rejected candidate is kept with its date and is not proposed again in the same form; a candidate that is already a rule is not proposed either. The one exception is a candidate rejected during a build that was thrown away: it was kept on that build's branch and can come up again.
 
 ### KNOW-8 Rules and behaviours name each other
-Each rule names the behaviours it generalises, and each of those behaviours names the rule it follows.
+Each rule names the behaviours it generalises, and each of those behaviours names the rule it follows. When the docs tree and rules check removes a behaviour, or a behaviour no longer follows a rule, it also leaves the list in that rule; the rule itself stays until the PM replaces or removes it.
 
 ### KNOW-9 A rule always applies
 A rule always applies; a behaviour may deviate from it only with the PM's explicit agreement, recorded as an exception with that behaviour.
@@ -54,3 +54,6 @@ Reason: no separate mechanisms for loading the glossary and the product knowledg
 ### KNOW-13 Reminded in each step that touches the domain
 Each step that touches the domain is told again to use the product glossary's terms and to respect the docs tree and the rules of the capabilities it touches. These steps are `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development`, `spec-generate`, `spec-ai-review`, the plan step, the build, `close-feature` and `onboard-docs`; not `ask-product-pipeline` and `wait-what`.
 Reason: it is cheap, makes the AI follow the pointer to the domain rules again and keeps them fresh in context; only these steps need it.
+
+### KNOW-14 An unanswered candidate holds nothing up
+A rule candidate the PM does not answer holds back neither the push nor the release; it is not saved and can come up again at the next check. The step shows the candidates and waits for the PM's next message; then it goes on, also when the message leaves candidates unanswered.

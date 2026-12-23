@@ -57,8 +57,13 @@ When the PM describes how something works and the docs tree says otherwise, the 
 The AI uses the product glossary's terms also in its own text: chat, module files and workspace files.
 
 ### GLOS-16 The product glossary is only a glossary
-The product glossary holds no implementation details, and only terms specific to the product; for each it picks one term and lists the other words under avoid.
+The product glossary holds no implementation details and no process details, and only terms that are specific to the product and not obvious; for each it picks one term and lists the other words under avoid.
+Reason: a definition should not need an update when a process changes.
 
 ### GLOS-17 The habit is active where terms are argued
 The active glossary habit (conflicting terms, vague words, scenarios, contradictions with the docs tree) is loaded in the steps that argue terms with the PM in conversation: `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development` and `onboard-docs`. The steps that write from settled inputs (`spec-generate`, `spec-ai-review`, the plan step, the build, `close-feature`) do not load it.
 Reason: it is relatively cheap, and makes absolutely sure the steps that argue terms with the PM have it loaded.
+
+### GLOS-18 New terms travel with the docs tree
+The docs tree and rules check moves all glossary changes that are not committed yet onto the branch it writes on. With several open features they all go with the feature that finishes first, because the glossary does not record which feature a term came from; until the merge the other features do not see them, and throwing the build away loses them. What the check takes out of the normal folder is kept as a backup, and the message names its path.
+Added value: the base branch changes only through merge requests, and every step can use a term at once.

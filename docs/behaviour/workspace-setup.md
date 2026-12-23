@@ -3,10 +3,10 @@
 Code: SETUP
 
 ### SETUP-1 Started by the PM
-`setup` prepares a workspace for the pipeline. Only the PM starts it; once per workspace is enough.
+`setup` prepares a workspace for the pipeline. Only the PM starts it; once per workspace is enough until the reminder says that it has to run again.
 
 ### SETUP-2 Two questions, the rest has defaults
-`setup` looks at what is there, shows what it found, and asks two questions, each with a suggested answer: which code repos belong to the product and with which role, and which external sources there are. "None" is a valid answer for the external sources, and more can be added later. Everything else has a fixed default.
+`setup` looks at what is there, shows what it found, and asks two questions, each with a suggested answer: which code repos belong to the product and with which role, and which external sources there are. "None" is a valid answer for the external sources, and more can be added later. Everything else has a fixed default, except the choice about auto mode at the end, with its questions when the PM wants a scan.
 
 ### SETUP-3 A draft before anything is written
 `setup` shows the PM a draft of everything it will write; the PM can change it, and nothing is written before the PM agrees. When the PM does not agree, `setup` changes the draft or stops.
@@ -15,7 +15,8 @@ Code: SETUP
 Each code repo is read-only or code-writing.
 
 ### SETUP-5 External sources
-An external source is an upstream repo or a link to documentation, with a name, a location and one line on what it is for. It is always read-only, and a step reads it only after the PM agrees.
+An external source is an upstream repo or a link to documentation, with a name, a location and one line on what it is for. It is always read-only. Every step reads a cloned one in `repos/` without asking; a link is opened only after the PM agrees. The product's own code is not meant: a step before the plan still asks before it reads that.
+Added value: a session no longer asks each time for a repo that already lies in the workspace.
 
 ### SETUP-6 All repos in one folder
 Code repos and the repos of external sources lie together in `repos/`, told apart by their role, and stay out of the workspace's git. A link has no folder and is opened when needed.
@@ -29,7 +30,7 @@ Reason: the release writes into the docs tree, and confirmed terms go into the p
 After the PM agrees to the draft, `setup` clones the repos that are missing. A repo that cannot be cloned is named with the cause, and `setup` goes on with the rest. A folder in `repos/` without a git of its own is listed without a URL, stays as it is and is never cloned. A docs home that cannot be cloned stays the docs home. `setup` finds the repos that are already there and takes each URL from the repo's own git.
 
 ### SETUP-9 Repos and links are listed once
-`pipeline.yaml` is the only place that lists the repos with their roles and the links; it also holds the plugin's version. The instructions for the AI point to it.
+`pipeline.yaml` is the only place that lists the repos with their roles and the links; it also holds the PM's choice about auto mode and the checksums of what `setup` wrote. It does not hold the plugin's version. The instructions for the AI point to it.
 Reason: two lists drift apart.
 Follows: One source, never a second one kept by hand
 
@@ -40,7 +41,7 @@ Follows: One source, never a second one kept by hand
 The commands in the block (for example the one that runs the tests) are looked for in the usual places of the code-writing repos and shown in the draft, where the PM can correct them; when none is found, the block has no commands.
 
 ### SETUP-12 Boundaries the PM can edit
-The block holds default boundaries, which the PM edits in the draft and extends with those of this workspace. Always: work on a feature branch in a code repo, run the tests before every commit, use the glossary's terms. Ask first: every push, every merge request, and reading an external source; one yes of the PM after a build covers its push and its merge request. Never: change a repo in `repos/` that is read-only or an external source.
+The block holds default boundaries, which the PM edits in the draft and extends with those of this workspace. Always: work on a feature branch in a code repo, run the tests before every commit, use the glossary's terms. Ask first: every push, every merge request, and opening a link; one yes of the PM after a build covers its push and its merge request. Never: change a repo in `repos/` that is read-only or an external source.
 Added value: without the ban on commits and pushes the boundaries are clearer.
 
 ### SETUP-13 What the AI may change
@@ -62,7 +63,7 @@ Run again, `setup` updates what it wrote before and leaves the PM's own text alo
 `setup` creates no feature folder and no docs tree; the step that first needs one creates it.
 
 ### SETUP-18 No migration of an old workspace
-`setup` does not migrate an old workspace format; entries of `pipeline.yaml` it does not know stay as they are, and those it knows are brought to its format in the draft.
+`setup` does not migrate an old workspace format; entries of `pipeline.yaml` it does not know stay as they are, and those it knows are brought to its format in the draft. The plugin's version from an earlier `setup` is removed, and the draft shows it.
 Reason: only one workspace is on the old format.
 
 ### SETUP-19 Folder boundary
@@ -119,3 +120,45 @@ In a workspace that is not set up, `onboard-docs`, `spec-driven-development`, `s
 ### SETUP-33 No extra permissions for the build
 `setup` writes no list of allowed commands for the build.
 Reason: no permission prompt appeared in the trial, which created a worktree, committed in it and ran the tests in auto mode.
+
+### SETUP-34 Auto mode learns about pipeline workspaces
+At its end, after everything else is written, `setup` offers entries for Claude Code's auto mode: what the hooks block, what no hook covers, and which repos belong to the product. The hooks stay unchanged. The entries instruct auto mode's own judgement and are not a firm guard. Saying no or stopping there breaks nothing. After the offer `setup` names the next step and stops.
+Added value: auto mode's blocks no longer look arbitrary, and the hooks are not the only guard.
+
+### SETUP-35 An informed choice about auto mode
+`setup` says that the entries go into the PM's user settings, which every project on the machine reads, and that the guards are worded for pipeline workspaces only. The PM chooses between no entries, only the pipeline's, or a scan by Claude Code too. For the scan `setup` asks in words how the PM uses Claude Code, from which projects the entries are drafted and what else is scanned, each with a suggested answer. It says that limiting the scan to one project limits only what is scanned, not where the entries apply. Nothing from the scan is saved in the workspace.
+Reason: the PM decides whether to do this or not.
+
+### SETUP-36 The PM saves the auto mode entries
+`setup` never changes the PM's user settings itself. It gives finished lines of Claude Code's own command to paste: two with the scan, one without; in a terminal it only says which command opens the dialog for the scan. When the command is refused or not available, `setup` shows the entries and says how to add them in Claude Code's permission settings. In a terminal, where the command opens its own dialog, `setup` pauses for a scan: the PM goes through the dialog and says done, and then `setup` shows the pipeline's entries for the permission settings; without a scan it shows them right away.
+
+### SETUP-37 The whole text is shown before it is saved
+The PM sees every auto mode entry before saving and can have it reworded; what is saved is exactly what was shown. The text brings everything it needs, including Claude Code's own lines that would otherwise be lost, so the PM edits nothing by hand. Where the PM adds the entries in the permission settings, the PM copies them as shown.
+
+### SETUP-38 Entries that fit every project
+Entries of the scan that fit only one project are reworded or left out. The main use of Claude Code reads "a product manager who plans and builds software with Claude Code: ideas, specs, documentation and code, in several repos", until the PM words it otherwise.
+
+### SETUP-39 Code-writing repos are named as trusted
+The auto mode entries name each code-writing repo as trusted, with whether it is public or private; external sources are not named.
+Added value: auto mode trusts only the repo a session starts in, and a build pushes to another one.
+
+### SETUP-40 The choice about auto mode is remembered
+`pipeline.yaml` holds the PM's choice. After a no, `setup` does not ask again, and one line says how to change it. A yes counts only once the PM says that the entries are saved; until then the next run offers them again. After a yes, `setup` asks nothing when nothing changed; when the pipeline's entries or the code repos changed, it offers only the new entries and names the outdated ones for the PM to delete. An entry the PM declines counts as answered: it is offered again only when it changes, and an outdated one is named once. In a second workspace `setup` asks again and says that the general entries may already be there.
+
+### SETUP-41 Backstop in the workspace's settings
+`setup` writes rules into the workspace's settings that refuse a force push, a hard reset and access to `.env` and `.env.local`, whatever the PM answers about auto mode. They stand in the draft like everything else. They cover the two env files at the top of the workspace, not those in the code repos, and fewer commands than the hooks.
+Added value: they work when the hooks are off.
+
+### SETUP-42 A reminder when setup has to run again
+When what `setup` writes has changed since it last ran in this workspace, the PM sees one line at the start of every new or resumed session, until `setup` has run; not after a compaction or `/clear`. The line names the changed parts in words and says to run `setup`: the hooks, the settings, the domain rules, the block of instructions for the AI, the format of `pipeline.yaml`, and the auto mode entries when the PM chose to have them.
+Reason: the PM does not want to run `setup` after every update, for example when only a skill was added.
+Added value: the PM can judge how urgent it is.
+
+### SETUP-43 What does not trigger the reminder
+A new plugin version alone, a file the PM changed, and changed auto mode entries after a no do not trigger the reminder.
+
+### SETUP-44 The reminder only informs
+The reminder runs nothing, changes nothing and holds nothing up; it reads neither the docs tree nor the code. It stays silent in a folder that is not a pipeline workspace and when it cannot read what it needs. It comes with the plugin, not through `setup`. What holds for the hooks of the workspace, that they belong to the PM and say what they did, does not hold for the reminder. Without Node the reminder cannot run, and Claude Code may show an error line at the start of a session; the README says so.
+
+### SETUP-45 Setup saves what it wrote
+As soon as everything is written, and before it offers the auto mode entries, `setup` saves checksums of the parts it writes in `pipeline.yaml`, also when the PM kept a version of their own. The checksum of the auto mode entries is saved once the PM says that they are saved. A workspace set up before this has none and gets the reminder until `setup` has run once; when `pipeline.yaml` names neither repos nor a plugin version, no reminder comes, because the file can belong to another tool.
