@@ -265,18 +265,95 @@ test("the fix pass runs the whole suite of each repo it changed", () => {
 const finish = () => text("skills/finishing-a-development-branch/SKILL.md")
 const finishSection = (heading: string): string => finish().split(`\n${heading}\n`)[1]?.split(/\n#{2,3} /)[0] ?? ""
 
-test("the menu is upstream's", () => {
-  const menu = (s: string) => s.match(/Implementation complete\. What would you like to do\?[\s\S]*?Which option\?/)?.[0]
-  assert.ok(menu(finish()))
-  assert.equal(menu(finish()), menu(text("tests/fixtures/upstream/skills/finishing-a-development-branch/SKILL.md")))
+const MENU = `Implementation complete. What would you like to do?
+
+1. Push: create the merge request, or update the open one
+2. Keep the branch as-is (I'll handle it later)
+
+Which option? You can also name something to change first.`
+
+test("the menu has two choices, and one without a remote", () => {
+  assert.ok(finish().includes(MENU))
+  assert.match(finish(), /no remote[^\n]*only[^\n]*keep/i)
+  assert.match(finishSection("## Step 4: Present Options"), /open repo or the docs home has no remote[^\n]*for all repos/)
   assert.doesNotMatch(finish(), /detached HEAD/i)
 })
 
-test("decisions a user would notice reach the module files before a merge or push", () => {
+test("nothing of the skill merges into the base branch", () => {
+  assert.doesNotMatch(finish(), /git merge |Merge back|Merged and tested|merge by hand, or throw/)
+  assert.doesNotMatch(finish(), /merge locally|merged locally|git checkout <base-branch>|git pull/i)
+})
+
+test("a push that failed does not repeat the check when nothing changed", () => {
+  const push = finishSection("### Option 1: Push")
+  assert.match(push, /push failed[^\n]*neither code nor a decision has changed since[^\n]*skip points 1 and 2/)
+  assert.match(push, /at most once per push[^\n]*`not written`/)
+})
+
+test("an open question or a change that does not fit holds the push back", () => {
+  assert.match(finishSection("### Option 1: Push"), /open question[^\n]*does not fit[^\n]*push nothing/)
+})
+
+test("push updates an open merge request and creates no second one", () => {
+  const push = finishSection("### Option 1: Push")
+  assert.match(push, /open merge request[^\n]*the push updates it[^\n]*create no second one/)
+  assert.match(push, /a `Merge request:` line and no later `Merged:` line/)
+  assert.doesNotMatch(finish(), /finished repo/) // a merge request closes no repo
+})
+
+test("keep changes no module file, no spec and no progress line", () => {
+  const keep = finishSection("### Option 2: Keep As-Is")
+  assert.match(keep, /Push nothing, run no check, change no module file and no spec, and append no progress line/)
+  assert.match(keep, /starting the build again shows these choices again[^\n]*`\/close-feature`[^\n]*adds the docs tree to the branch before the PM merges it/)
+})
+
+test("the docs home of a build that changed only another repo gets a branch of the same name, and none when nothing changed there", () => {
+  const push = finishSection("### Option 1: Push")
+  assert.match(push, /no `Repo:` line[^\n]*same name[^\n]*`Docs home:` line/)
+  assert.match(push, /remove the worktree \(Step 6\)[^\n]*`git branch -d <feature-branch>`[^\n]*push nothing there/)
+  // Not "the check committed nothing": a commit of an earlier check may still wait for its push.
+  const command = push.match(/`(git log --oneline <commit>\.\.<feature-branch>)`/)?.[1] ?? "false"
+  repoWith(({ git, commit }) => {
+    const start = git("rev-parse", "HEAD")
+    const own = () => bash(toplevel(git), command.replace("<commit>", start).replace("<feature-branch>", "feature"))
+    commit("mine")
+    assert.equal(own(), "")
+    git("checkout", "-q", "feature")
+    commit("docs tree")
+    assert.match(own(), /docs tree/)
+  })
+})
+
+test("a docs home that is merged already gets a new merge request from the same branch", () => {
+  assert.match(finishSection("### Option 1: Push"), /docs home is merged[^\n]*same branch[^\n]*new merge request/)
+})
+
+test("a failed push forces nothing, and several repos are settled one by one", () => {
+  const failed = finishSection("### When a push or merge request fails")
+  assert.match(failed, /Force nothing: no force push/)
+  assert.match(failed, /\*\*One repo to push:\*\* show the menu again/)
+  assert.match(failed, /\*\*Several, the docs home included:\*\*[^\n]*first do the others[^\n]*same choice again or leave it/)
+})
+
+test("every change goes one way, and a further push is again the PM's choice", () => {
+  const change = finishSection("### Changing something first")
+  assert.match(change, /`changes-after-the-build\.md`[^\n]*spec first[^\n]*Step 1/)
+  assert.match(change, /Each further push is again the PM's choice/)
+  assert.match(change, /worktree stays/)
+  assert.doesNotMatch(finish(), /Changes after the merge request|rejects a decision before choosing/)
+})
+
+test("wishes that wait are named with the choices", () => {
+  assert.match(finishSection("## Step 4: Present Options"), /`wanted-changes\.md`[^\n]*name them with the menu/)
+})
+
+test("decisions a user would notice reach the module files before the check, and both come before a push", () => {
   const rule = section("The spec follows the build")
   assert.ok(rule.includes("AI's call (build)") && rule.includes("not built (build)"))
-  const link = finish().indexOf('"The spec follows the build" in [solo build](../../references/solo-build.md)')
-  assert.ok(link > 0 && link < finish().indexOf("### Option 1"))
+  const push = finishSection("### Option 1: Push")
+  const places = ['"The spec follows the build" in [solo build](../../references/solo-build.md)', "[the docs tree and rules check](../../references/docs-tree-check.md)", "git push"].map((part) => push.indexOf(part))
+  assert.ok(places[0] >= 0)
+  assert.deepEqual(places, [...new Set(places)].toSorted((a, b) => a - b))
 })
 
 test("the AI never force-deletes the branch itself", () => {
@@ -285,7 +362,7 @@ test("the AI never force-deletes the branch itself", () => {
 })
 
 test("each end of a build has its progress line", () => {
-  for (const line of ["build done", "merge request created", "merged locally", "build discarded"]) assert.ok(finish().includes(`\`${line}\``), line)
+  for (const line of ["build done", "merge request created", "build discarded"]) assert.ok(finish().includes(`\`${line}\``), line)
 })
 
 test("the closing message exists once, and the build skills point to it", () => {
@@ -296,11 +373,9 @@ test("the closing message exists once, and the build skills point to it", () => 
   }
 })
 
-test("what the choice did is saved per repo before the worktree goes", () => {
+test("what the choice did is saved per repo", () => {
   for (const line of ["`Merged: <repo> — the PM said so`", "`Docs home: <name> — branch <branch> — worktree <path> — from <base branch> at <commit>`", "`Merge request: <repo> — <url>`"]) assert.ok(section("The build file").includes(line), line)
-  for (const line of ["`Merged: <repo> — into <base branch> — <before>..<after>`", "`Merge request: <repo> — <url>`"]) assert.ok(finish().includes(line), line)
-  const merge = finishSection("### Option 1: Merge Locally")
-  assert.ok(merge.indexOf("`Merged: ") > 0 && merge.indexOf("`Merged: ") < merge.indexOf("(Step 6)"))
+  assert.ok(finishSection("### Option 1: Push").includes("`Merge request: <repo> — <url>`"))
 })
 
 test("a restart leaves a merged repo alone", () => {
@@ -365,45 +440,18 @@ test("a replaced decision and a finished skipped task no longer count", () => {
   assert.ok(finishSection("### The closing message").includes("leave out a decision that a later line replaces"))
 })
 
-test("the merge runs in the repo's normal folder, wherever the shell stands", () => {
-  assert.doesNotMatch(finish(), /MAIN_ROOT=\$\(git/)
-  assert.equal(finish().match(/MAIN_ROOT="<full path of repos\/<name>>"/g)?.length, 2)
-})
-
 test("the build decides alone only until the last review; the choice at the end is the PM's", () => {
   assert.ok(section("During the build").includes("From the first task to the end of the last review, only the four reasons to stop"))
 })
 
-// Runs the skill's own commands for merging and for undoing a merge, in a real repo.
-type Merged = { before: string; after: string }
-type Undo = { git: Git; commit: (file: string) => string; merge: (earlier?: Merged) => Merged; undo: (merged: Merged) => boolean }
-function mergeIn(scenario: (tools: Undo) => void): void {
-  const repo = mkdtempSync(join(tmpdir(), "undo-"))
-  const run = (command: string) => execFileSync("bash", ["-euc", command], { cwd: repo, encoding: "utf8", stdio: "pipe" })
+// A repo on `main` with one commit and a branch `feature` at the same commit.
+function repoWith(scenario: (tools: { git: Git; commit: (file: string) => void }) => void): void {
+  const repo = mkdtempSync(join(tmpdir(), "finish-"))
   const git: Git = (...args) => execFileSync("git", ["-C", repo, ...args], { encoding: "utf8", stdio: "pipe" }).trim()
   const commit = (file: string) => {
     writeFileSync(join(repo, file), `${file}\n`)
     git("add", file)
     git("commit", "-qm", file)
-    return git("rev-parse", "HEAD")
-  }
-  const merge = (earlier?: Merged): Merged => {
-    const block = [...finishSection("### Option 1: Merge Locally").matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1]).find((text) => text.includes("git merge")) ?? "false"
-    const filled = block.replace(/^MAIN_ROOT=.*$/m, `MAIN_ROOT="${repo}"`).replace(/^git pull.*\n/m, "").replaceAll("<base-branch>", "main").replaceAll("<feature-branch>", "feature")
-    const commits = run(filled).match(/^[0-9a-f]{40}$/gm) ?? []
-    assert.equal(commits.length, 2, "the block prints <before> and <after>")
-    const [before, after] = commits
-    return { before: earlier?.after === before ? earlier.before : before, after }
-  }
-  const undo = ({ before, after }: Merged): boolean => {
-    const command = finishSection("### Undoing a merge").match(/```bash\n([\s\S]*?)```/)?.[1] ?? ""
-    assert.ok(command.includes("git reset --keep <before>"))
-    try {
-      run(command.replaceAll("<before>", before).replaceAll("<after>", after))
-      return true
-    } catch {
-      return false
-    }
   }
   try {
     git("init", "-q", "-b", "main")
@@ -413,122 +461,13 @@ function mergeIn(scenario: (tools: Undo) => void): void {
     git("config", "core.hooksPath", ".git/hooks")
     commit("start")
     git("branch", "feature")
-    scenario({ git, commit, merge, undo })
+    scenario({ git, commit })
   } finally {
     rmSync(repo, { recursive: true, force: true })
   }
 }
-const onFeature = ({ git }: Undo, work: () => void) => {
-  git("checkout", "-q", "feature")
-  work()
-  git("checkout", "-q", "main")
-}
 
-for (const kind of ["fast-forward", "merge commit"]) {
-  const prepare = (tools: Undo) => {
-    onFeature(tools, () => tools.commit("built"))
-    if (kind === "merge commit") tools.commit("own")
-    return tools.git("rev-parse", "HEAD")
-  }
-
-  test(`undoing a merge (${kind}) keeps uncommitted changes`, () => {
-    mergeIn((tools) => {
-      const start = prepare(tools)
-      const merged = tools.merge()
-      const file = join(tools.git("rev-parse", "--show-toplevel"), "start")
-      writeFileSync(file, "not committed\n")
-      assert.ok(tools.undo(merged))
-      assert.equal(tools.git("rev-parse", "HEAD"), start)
-      assert.equal(readFileSync(file, "utf8"), "not committed\n")
-    })
-  })
-
-  test(`undoing a merge (${kind}) refuses the reset after a later commit of the PM`, () => {
-    mergeIn((tools) => {
-      prepare(tools)
-      const merged = tools.merge()
-      const later = tools.commit("later")
-      assert.equal(tools.undo(merged), false)
-      assert.equal(tools.git("rev-parse", "HEAD"), later)
-    })
-  })
-
-  test(`undoing two merges in a row (${kind}) goes back to before the first`, () => {
-    mergeIn((tools) => {
-      const start = prepare(tools)
-      const first = tools.merge()
-      onFeature(tools, () => tools.commit("fix"))
-      assert.ok(tools.undo(tools.merge(first)))
-      assert.equal(tools.git("rev-parse", "HEAD"), start)
-    })
-  })
-}
-
-test("undoing the second merge keeps a commit of the PM that came in between and into the feature branch", () => {
-  mergeIn((tools) => {
-    onFeature(tools, () => tools.commit("built"))
-    const first = tools.merge()
-    const mine = tools.commit("mine")
-    onFeature(tools, () => {
-      tools.git("merge", "-q", "--no-edit", "main")
-      tools.commit("fix")
-    })
-    assert.ok(tools.undo(tools.merge(first)))
-    assert.equal(tools.git("rev-parse", "HEAD"), mine)
-  })
-})
-
-test("undoing a merge keeps what came after an earlier build with the same branch name", () => {
-  mergeIn((tools) => {
-    onFeature(tools, () => tools.commit("old build"))
-    tools.merge()
-    tools.git("branch", "-d", "feature")
-    const mine = tools.commit("mine")
-    tools.git("branch", "feature")
-    onFeature(tools, () => tools.commit("built"))
-    assert.ok(tools.undo(tools.merge()))
-    assert.equal(tools.git("rev-parse", "HEAD"), mine)
-  })
-})
-
-test("a merge of the base branch into the feature branch is not reverted: with -m 1 the PM's commit would go", () => {
-  assert.match(finishSection("### Undoing a merge"), /Never revert a merge of the base branch into the feature branch/)
-  mergeIn(({ git, commit, merge, ...rest }) => {
-    const tools = { git, commit, merge, ...rest }
-    let built = ""
-    let mainIntoFeature = ""
-    onFeature(tools, () => (built = commit("built")))
-    commit("mine")
-    onFeature(tools, () => {
-      git("merge", "-q", "--no-edit", "main")
-      mainIntoFeature = git("rev-parse", "HEAD")
-    })
-    const { after } = merge()
-    git("revert", "--no-edit", "-m", "1", mainIntoFeature)
-    assert.ok(!git("ls-files").includes("mine")) // why the rule is there
-    git("reset", "-q", "--keep", after)
-    git("revert", "--no-edit", built)
-    assert.equal(git("ls-files"), "mine\nstart")
-  })
-})
-
-test("everything else is a revert of the build's commits only, with a way out", () => {
-  const undo = finishSection("### Undoing a merge")
-  for (const line of ["never for a commit of the PM", "`git revert --abort`", "not pushed", "does not bring the reverted changes back"]) assert.ok(undo.includes(line), line)
-  assert.doesNotMatch(undo, /reflog|rev-list/)
-})
-
-test("the tests on the merged result do not run in the block that merges", () => {
-  const blocks = [...finishSection("### Option 1: Merge Locally").matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1])
-  assert.ok(blocks.some((block) => block.includes("git merge")))
-  assert.ok(blocks.some((block) => block.includes("<test command>")))
-  assert.ok(!blocks.some((block) => block.includes("git merge") && block.includes("<test command>")))
-})
-
-test("feedback on the merge request is saved in the build file, so a later try does not write the old call back", () => {
-  const feedback = finish().split("**Changes after the merge request:**")[1].split("\n### ")[0]
-  assert.ok(feedback.includes("`Ruling: <the PM's decision> — by the PM, instead of: "))
-  assert.ok(feedback.includes("take the `not built (build)` mark off"))
+test("a decision of the PM replaces the AI's in the build file, so a later try does not write the old call back", () => {
   assert.ok(section("The build file").includes("a `Ruling:` that names another one, or a missing behaviour, replaces it"))
 })
 
@@ -538,20 +477,20 @@ test("feedback and a discard in a new session lead to the finishing skill", () =
   assert.ok(description.includes("throw a build away"))
 })
 
-test("merging by hand is offered with its consequence", () => {
-  assert.match(finish(), /merge by hand[^\n]*do not reach the spec/)
+test("after failing tests the PM can merge by hand and release", () => {
+  assert.match(finishSection("## Step 1: Verify Tests"), /ways left: solve the cause[^\n]*the PM merges by hand and then starts `\/close-feature`[^\n]*throw the build away/)
 })
 
 test("the cleanup does not need Step 2 for a worktree of the build file", () => {
-  assert.match(finish().split("## Step 6")[1], /worktree of a `Repo:` line is always the second case/)
+  assert.match(finish().split("## Step 6")[1], /worktree of a `Repo:` or `Docs home:` line is always the second case/)
 })
 
 const bash = (repo: string, command: string): string => execFileSync("bash", ["-euc", command], { cwd: repo, encoding: "utf8", stdio: "pipe" })
 const toplevel = (git: Git): string => git("rev-parse", "--show-toplevel")
 
-test("a folder without a checked-out branch gets no worktree: the merge would have no branch to land on", () => {
+test("a folder without a checked-out branch gets no worktree: the build would have no base branch", () => {
   const step = worktrees().split("## Step 0")[1].split("## Step 1")[0]
-  mergeIn(({ git }) => {
+  repoWith(({ git }) => {
     const command = step.match(/```bash\n([\s\S]*?)```/)?.[1] ?? "false"
     assert.match(bash(toplevel(git), command), /^BRANCH=main$/m)
     git("checkout", "-q", "--detach")
@@ -560,9 +499,17 @@ test("a folder without a checked-out branch gets no worktree: the merge would ha
   assert.match(step, /`BRANCH` is empty[^\n]*no branch checked out[^\n]*name the folder[^\n]*No worktree, no build/)
 })
 
-test("the request to remove the worktree of a merged merge request leads to the finishing skill", () => {
-  assert.ok((finish().match(/^description: (.*)$/m)?.[1] ?? "").includes("remove its worktree"))
-  assert.match(finish(), /remove its worktree \("Step 6: Cleanup Workspace"\)/)
+test("the release can use the cleanup alone, and the local branch stays", () => {
+  const cleanup = finish().split("## Step 6")[1]
+  assert.match(cleanup, /`close-feature`[^\n]*`Repo:` and `Docs home:` line[^\n]*without Steps 1 to 5[^\n]*local branch stays/)
+  assert.ok(cleanup.includes("\nI stopped before removing the worktree, because these\n"))
+})
+
+test("a discard keeps the build's files apart under one number and names what stays", () => {
+  const discard = finishSection("### If your human partner asks to discard the work")
+  for (const name of ["build-discarded-<n>.md", "wanted-changes-discarded-<n>.md", "merge-record-discarded-<n>.json"]) assert.ok(discard.includes(`\`${name}\``), name)
+  assert.match(discard, /Say what stays:[^\n]*pushed[^\n]*merge request[^\n]*a merge the PM made/)
+  assert.match(discard, /docs tree changes, new rules, rejected candidates[^\n]*go with the branch/i)
 })
 
 test("a confirmed discard in the middle of a build removes the worktree; another plan's folder still holds it back", () => {
@@ -571,7 +518,7 @@ test("a confirmed discard in the middle of a build removes the worktree; another
   const find = cleanup.match(/`(find "\$WORKTREE_PATH[^`]*)`/)?.[1] ?? "false"
   const remove = cleanup.match(/```bash\n([\s\S]*?)```/)?.[1] ?? "false"
   for (const sibling of [false, true]) {
-    mergeIn(({ git }) => {
+    repoWith(({ git }) => {
       const repo = toplevel(git)
       const worktree = join(repo, ".worktrees", "feature")
       git("worktree", "add", "-q", worktree, "feature")
@@ -599,7 +546,7 @@ test("the last review deletes the plan's scratch folder, parked findings or not"
 test("a deferred point that the last review fixed is no longer reported as open", () => {
   assert.ok(text("skills/subagent-driven-development/references/final-review.md").includes("`Final: fixed <finding>`"))
   assert.match(finishSection("### The closing message"), /`minor \(deferred\)` line[^\n]*`Final: fixed` line/)
-  assert.match(finishSection("### Option 2: Push and Create PR"), /"Deferred items" from `build\.md`[^\n]*`Final: fixed` line/)
+  assert.match(finishSection("### Option 1: Push"), /"Deferred items" from `build\.md`[^\n]*`Final: fixed` line/)
 })
 
 test("every saved decision says what it costs if it is wrong", () => {
@@ -608,76 +555,4 @@ test("every saved decision says what it costs if it is wrong", () => {
 
 test("a batch has a started and a complete line for each of its tasks", () => {
   assert.match(text("skills/subagent-driven-development/references/batching.md"), /`started` line for each\s+task[\s\S]*same\s+commit[\s\S]*`complete` line for each/)
-})
-
-test("a discard finds a merge that left no line, and takes no build without a commit for merged", () => {
-  const command = finishSection("### If your human partner asks to discard the work").match(/`(git merge-base --is-ancestor [^`]*)`/)?.[1] ?? "false"
-  const merged = (tools: Undo, start: string): boolean => {
-    try {
-      bash(toplevel(tools.git), command.replaceAll("<commit>", start).replaceAll("<feature-branch>", "feature").replaceAll("<base-branch>", "main"))
-      return true
-    } catch {
-      return false
-    }
-  }
-  mergeIn((tools) => {
-    const start = tools.git("rev-parse", "HEAD")
-    assert.equal(merged(tools, start), false) // no commit of its own
-    onFeature(tools, () => tools.commit("built"))
-    assert.equal(merged(tools, start), false)
-    tools.commit("own")
-    tools.merge()
-    assert.equal(merged(tools, start), true)
-    onFeature(tools, () => tools.commit("fix after the red merge")) // the tip is no ancestor any more
-    assert.equal(merged(tools, start), true)
-  })
-})
-
-test("one revert takes back a merge and the build's other commits, and its abort puts everything back", () => {
-  const undo = finishSection("### Undoing a merge")
-  assert.match(undo, /ONE `git revert`/)
-  assert.match(undo, /`-m 1`[^\n]*do not name them as well/)
-  mergeIn((tools) => {
-    const { git, commit } = tools
-    onFeature(tools, () => commit("built"))
-    const built = tools.merge().after
-    commit("mine")
-    onFeature(tools, () => commit("fix"))
-    const merge = tools.merge().after
-    git("revert", "--no-edit", "-m", "1", merge, built)
-    assert.equal(git("ls-files"), "mine\nstart")
-    git("reset", "-q", "--keep", merge)
-    writeFileSync(join(toplevel(git), "built"), "changed later\n")
-    git("commit", "-qam", "later")
-    const later = git("rev-parse", "HEAD")
-    assert.throws(() => git("revert", "--no-edit", "-m", "1", merge, built))
-    git("revert", "--abort")
-    assert.equal(git("rev-parse", "HEAD"), later)
-  })
-})
-
-test("a failed pull or merge leaves the PM's folder on the PM's branch", () => {
-  const failed = finishSection("### When a merge, push or merge request fails")
-  for (const line of ["`git merge --abort`", "`git rebase --abort`", "`git checkout -`"]) assert.ok(failed.includes(line), line)
-  mergeIn((tools) => {
-    const { git, commit } = tools
-    const change = (content: string) => {
-      writeFileSync(join(toplevel(git), "start"), content)
-      git("commit", "-qam", content)
-    }
-    // The remote's main and the PM's main changed the same line; the PM works on another branch.
-    git("branch", "remote-main")
-    git("checkout", "-q", "remote-main")
-    change("theirs")
-    git("checkout", "-q", "main")
-    change("mine")
-    git("checkout", "-q", "-b", "pm-work")
-    commit("work")
-    git("checkout", "-q", "main")
-    assert.throws(() => git("pull", "-q", "--rebase", ".", "remote-main"))
-    assert.throws(() => git("merge", "--abort"))
-    git("rebase", "--abort")
-    git("checkout", "-q", "-")
-    assert.equal(git("branch", "--show-current"), "pm-work")
-  })
 })
