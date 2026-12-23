@@ -1,7 +1,8 @@
 // Usage: node scripts/merge-change.ts <feature folder> <docs tree folder>
 // Merges the feature's change.md into the docs tree mechanically (spec R10). Writes nothing if the change has problems.
+// A missing docs tree folder counts as an empty docs tree and is created with the first document.
 // A merge record in the feature folder lets the next merge undo this one first, so nothing is merged twice or left over.
-import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { type Change, changeProblems, codeOf, fileSlug, type Item, newCapabilities, parseChange, ruleLines } from "./change.ts"
 import { findMerged, followsLines, type MergeRecord, newHead, ownTexts, planMerge, readRecord, RECORD_FILE, sameText, type Touched, withHistory } from "./merge-record.ts"
@@ -13,7 +14,7 @@ import { type Behaviour, type Doc, readTree, renderDoc } from "./tree.ts"
  * it applied although another feature did.
  */
 export function mergeChange(change: Change, treeDir: string, feature?: string): { skipped: Item[]; replaced: Item[] } {
-  const tree = readTree(treeDir)
+  const tree = existsSync(treeDir) ? readTree(treeDir) : []
   const record = feature ? readRecord(feature) : undefined
   const earlier = record?.touched ?? []
   const { docs, rest, kept, skipped, replaced } = planMerge(change, tree, record)
@@ -27,7 +28,9 @@ export function mergeChange(change: Change, treeDir: string, feature?: string): 
   const rules = followRules(docs, touchedIds, rulesDir, record?.ruleEdits ?? [])
 
   const textBefore = new Map(tree.map((doc) => [doc.file, renderDoc(doc)]))
-  for (const doc of docs) if (renderDoc(doc) !== textBefore.get(doc.file)) writeFileSync(join(treeDir, doc.file), renderDoc(doc))
+  const changed = docs.filter((doc) => renderDoc(doc) !== textBefore.get(doc.file))
+  if (changed.length > 0) mkdirSync(treeDir, { recursive: true })
+  for (const doc of changed) writeFileSync(join(treeDir, doc.file), renderDoc(doc))
   for (const { file } of tree) if (!docs.some((doc) => doc.file === file)) rmSync(join(treeDir, file))
   for (const [file, text] of rules.files) writeFileSync(join(rulesDir, file), text)
   if (feature) {

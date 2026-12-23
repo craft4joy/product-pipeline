@@ -29,6 +29,19 @@ test("a change that does not fit merges nothing and leaves the glossary alone", 
   assert.ok(section("When the change does not fit").includes("Nothing was merged: no scan runs, and the glossary stays as it is"))
 })
 
+test("only a change that was not merged counts as not fitting; any other error stops the check", () => {
+  assert.match(section("The check"), /starts with `The change was not merged:`: go to "When the change does not fit"/)
+  assert.match(section("The check"), /Any other error: show it to the PM and stop/)
+})
+
+test("on a glossary conflict the whole printed diff is carried over, also outside the terms", () => {
+  const conflict = section("Commit and message").split("\n").find((line) => line.includes("`conflict:`")) ?? ""
+  assert.match(conflict, /everything in the printed diff/)
+  assert.match(conflict, /delete removed terms/)
+  assert.match(conflict, /changes outside the terms/)
+  assert.match(conflict, /`clear` does not notice when a change outside a term is missing/)
+})
+
 test("the check runs once and does not look up other features", () => {
   assert.ok(check().includes("at most once per push or release"))
   assert.ok(check().includes("Do not fetch the base branch, and do not compare with the branches of other features"))

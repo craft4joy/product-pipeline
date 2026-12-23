@@ -14,7 +14,10 @@ Applies to the end of a build before a push, and to `close-feature` at the relea
 
 ## The check
 
-1. **Merge:** run `node <plugin>/scripts/merge-change.ts <feature folder> <worktree>/docs/behaviour`. It ends with "Merged."; anything else: "When the change does not fit". Never edit the docs tree by hand instead
+1. **Merge:** run `node <plugin>/scripts/merge-change.ts <feature folder> <worktree>/docs/behaviour`. It creates a missing docs tree. Never edit the docs tree by hand instead
+   - It ends with "Merged.": go on
+   - Its output starts with `The change was not merged:`: go to "When the change does not fit"
+   - Any other error: show it to the PM and stop. The caller neither pushes nor releases
 2. **Lines before "Merged.":** name each of these behaviours to the PM
    - `kept:` another feature changed the behaviour since, and its text stays. Nothing to do
    - `replaced:` this feature's text replaced another feature's. Compare it with the text before, in `git diff` of the worktree. Carry over in the module file what the other feature added, generate the spec as "Inside the solo build" in `spec-generate` says, and run the merge again. The two contradict each other: ask the PM first
@@ -47,7 +50,7 @@ No rule is written without the PM's confirmation.
 
 1. Run `node <plugin>/scripts/move-glossary.ts copy <normal folder> <worktree>`, with the docs home's normal folder
    - `copied`, or `nothing to move`: go on
-   - `conflict:` write the printed terms into the worktree's glossary by hand and go on; do not run `copy` again. Only the wording differs and the PM's is not clearly the newer one: ask the PM
+   - `conflict:` carry over everything in the printed diff into the worktree's glossary by hand: write added and changed terms, delete removed terms, and make the changes outside the terms. `clear` does not notice when a change outside a term is missing, and it would be lost. Then go on; do not run `copy` again. Only the wording differs and the PM's is not clearly the newer one: ask the PM
    - Anything else: tell the PM why the terms stay in the normal folder, and go on without them
 2. Commit in the worktree. `<paths>` are only `docs/behaviour`, `docs/rules` and `docs/GLOSSARY.md`, each by name, without one that does not exist. Nothing staged means no commit:
 
@@ -56,7 +59,7 @@ No rule is written without the PM's confirmation.
    git diff --cached --quiet -- <paths> || git commit -m "<feature ID> docs tree" -- <paths>
    ```
 
-3. When terms were copied or written by hand, run `node <plugin>/scripts/move-glossary.ts clear <normal folder> <worktree>`
+3. When changes were copied or carried over by hand, run `node <plugin>/scripts/move-glossary.ts clear <normal folder> <worktree>`
    - `cleared`: the terms are now only on the branch; the printed path is a backup
    - Anything else: the change stays in the normal folder. Tell the PM why and go on
 4. `copy` or `clear` names a leftover in `docs/.move-glossary-*`: show the PM the message with its path
