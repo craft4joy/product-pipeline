@@ -1,0 +1,242 @@
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { beforeEach, describe, test } from "node:test"
+
+const SCRIPT = join(import.meta.dirname, "..", "scripts", "move-glossary.ts")
+const FILE = join("docs", "GLOSSARY.md")
+
+const entry = (term: string): string => `**${term}**:\nWhat ${term} means.\n`
+const glossary = (...terms: string[]): string => ["# Product\n", "## Language\n", ...terms.map(entry)].join("\n")
+const START = glossary("Order", "Invoice", "Customer")
+/** START with a new term at its end. */
+const ADDED = glossary("Order", "Invoice", "Customer", "Refund")
+
+let normal: string
+let worktree: string
+
+const git = (dir: string, ...args: string[]): string => execFileSync("git", ["-C", dir, ...args], { encoding: "utf8" })
+const read = (dir: string, file = FILE): string => readFileSync(join(dir, file), "utf8")
+const write = (dir: string, text: string, file = FILE): void => writeFileSync(join(dir, file), text)
+const status = (dir: string): string => git(dir, "status", "--porcelain", "--untracked-files=all")
+
+function commit(dir: string): void {
+  git(dir, "add", "-A")
+  git(dir, "commit", "-q", "--allow-empty", "-m", "change")
+}
+
+/** A normal folder on `main` and a worktree on the feature's branch; without `start`, no glossary was ever committed. */
+function setup(start: string | null = START): void {
+  const root = mkdtempSync(join(tmpdir(), "pp-glossary-"))
+  normal = join(root, "normal")
+  worktree = join(root, "worktree")
+  mkdirSync(join(normal, "docs"), { recursive: true })
+  git(normal, "init", "-q", "-b", "main")
+  for (const [key, value] of [["user.name", "Test"], ["user.email", "test@example.com"], ["commit.gpgsign", "false"], ["core.hooksPath", ".git/hooks"]])
+    git(normal, "config", key, value)
+  write(normal, "other\n", "other.md")
+  if (start !== null) write(normal, start)
+  commit(normal)
+  git(normal, "worktree", "add", "-q", "-b", "feature/f1", worktree)
+  mkdirSync(join(worktree, "docs"), { recursive: true })
+}
+
+const run = (command: string) => spawnSync(process.execPath, [SCRIPT, command, normal, worktree], { encoding: "utf8" })
+
+function succeeds(command: string, output: string): void {
+  const { status, stdout, stderr } = run(command)
+  assert.equal(status, 0, stderr + stdout)
+  assert.equal(stdout, `${output}\n`)
+}
+
+/** The command exits 1, says why, and leaves both folders as they were. */
+function refuses(command: string, why: RegExp): string {
+  const state = () => [normal, worktree].map((dir) => [status(dir), existsSync(join(dir, FILE)) ? read(dir) : null, git(dir, "ls-files", "-s")])
+  const before = state()
+  const { status: code, stdout } = run(command)
+  assert.equal(code, 1, stdout)
+  assert.match(stdout, why)
+  assert.deepEqual(state(), before)
+  return stdout
+}
+
+describe("move the glossary's uncommitted changes", () => {
+  beforeEach(() => setup())
+
+  test("a new term is on the branch after copy, and no longer uncommitted in the normal folder after the commit and clear", () => {
+    write(normal, ADDED)
+
+    succeeds("copy", "copied")
+    assert.equal(read(worktree), ADDED)
+    assert.equal(read(normal), ADDED)
+    commit(worktree)
+    succeeds("clear", "cleared")
+
+    assert.equal(read(normal), START)
+    assert.equal(status(normal), "")
+    assert.equal(git(worktree, "show", "HEAD:docs/GLOSSARY.md"), ADDED)
+  })
+
+  test("staged changes move too", () => {
+    write(normal, ADDED)
+    git(normal, "add", FILE)
+
+    succeeds("copy", "copied")
+    commit(worktree)
+    succeeds("clear", "cleared")
+
+    assert.equal(read(worktree), ADDED)
+    assert.equal(status(normal), "")
+  })
+
+  test("a glossary that was never committed moves too", () => {
+    for (const staged of [false, true]) {
+      setup(null)
+      write(normal, ADDED)
+      if (staged) git(normal, "add", FILE)
+
+      succeeds("copy", "copied")
+      assert.equal(read(worktree), ADDED)
+      commit(worktree)
+      succeeds("clear", "cleared")
+
+      assert.equal(existsSync(join(normal, FILE)), false)
+      assert.equal(status(normal), "")
+    }
+  })
+
+  test("the branch keeps its own glossary changes, also when the two folders are on different commits", () => {
+    const onBranch = START.replace("What Order means.", "What an order is on the branch.")
+    write(worktree, onBranch)
+    commit(worktree)
+    write(normal, "newer\n", "other.md")
+    commit(normal)
+    write(normal, ADDED)
+
+    succeeds("copy", "copied")
+
+    assert.equal(read(worktree), `${onBranch}\n${entry("Refund")}`)
+  })
+
+  test("clear does nothing while the worktree's glossary is not committed", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+
+    refuses("clear", /not committed/)
+  })
+
+  test("clear does nothing when the copied terms were taken out of the worktree again", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    write(worktree, START)
+
+    refuses("clear", /not committed/)
+  })
+
+  test("clear before any copy changes nothing and says so", () => {
+    write(normal, ADDED)
+
+    refuses("clear", /copy has not run/)
+  })
+
+  test("an edit made after copy keeps everything uncommitted in the normal folder, and clear says so", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    commit(worktree)
+    write(normal, `${ADDED}\n${entry("Voucher")}`)
+
+    refuses("clear", /changed since copy/)
+  })
+
+  test("a staged version that differs from the file and from HEAD stays", () => {
+    write(normal, `${ADDED}\n${entry("Voucher")}`)
+    git(normal, "add", FILE)
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    commit(worktree)
+
+    refuses("clear", /staged/)
+  })
+
+  test("copy run a second time doubles nothing, before and after the commit, and clear still works", () => {
+    write(normal, ADDED)
+    succeeds("copy", "copied")
+    succeeds("copy", "copied")
+    assert.equal(read(worktree), ADDED)
+    commit(worktree)
+    succeeds("copy", "copied")
+    assert.equal(read(worktree), ADDED)
+    assert.equal(status(worktree), "")
+
+    succeeds("clear", "cleared")
+    assert.equal(status(normal), "")
+  })
+
+  test("terms the branch holds before the first copy are cleared without a commit", () => {
+    write(worktree, ADDED)
+    commit(worktree)
+    write(normal, ADDED)
+
+    succeeds("copy", "copied")
+    succeeds("clear", "cleared")
+
+    assert.equal(status(normal), "")
+  })
+
+  test("nothing to move", () => {
+    succeeds("copy", "nothing to move")
+    refuses("clear", /copy has not run/)
+  })
+
+  test("a deleted glossary is not moved", () => {
+    rmSync(join(normal, FILE))
+
+    refuses("copy", /deleted/)
+  })
+
+  test("a conflict leaves both glossaries as they were and exits 1", () => {
+    write(worktree, START.replace("What Customer means.", "A buyer, says the branch."))
+    commit(worktree)
+    write(normal, ADDED.replace("What Customer means.", "A buyer, says the PM.").replace(entry("Invoice") + "\n", ""))
+
+    const output = refuses("copy", /conflict/)
+
+    assert.ok(output.includes("**Customer**:\nA buyer, says the PM."), output)
+    assert.ok(output.includes(entry("Refund")), output)
+    assert.ok(output.includes("removed: Invoice"), output)
+    assert.doesNotMatch(output, /Order/)
+  })
+
+  test("after a conflict, clear waits for the terms written by hand and committed", () => {
+    write(worktree, START.replace("What Customer means.", "A buyer, says the branch."))
+    commit(worktree)
+    write(normal, START.replace("What Customer means.", "A buyer, says the PM."))
+    refuses("copy", /conflict/)
+    refuses("clear", /not committed/)
+
+    write(worktree, START.replace("What Customer means.", "A buyer, says both."))
+    commit(worktree)
+    refuses("copy", /conflict/)
+    succeeds("clear", "cleared")
+
+    assert.equal(status(normal), "")
+  })
+
+  test("other uncommitted files of the normal folder stay as they are", () => {
+    write(normal, ADDED)
+    write(normal, "edited\n", "other.md")
+    write(normal, "staged\n", "staged.md")
+    git(normal, "add", "staged.md")
+    write(normal, "new\n", join("docs", "new.md"))
+    const others = status(normal).replace(" M docs/GLOSSARY.md\n", "")
+
+    succeeds("copy", "copied")
+    commit(worktree)
+    succeeds("clear", "cleared")
+
+    assert.equal(status(normal), others)
+    assert.equal(read(normal, "other.md"), "edited\n")
+  })
+})
