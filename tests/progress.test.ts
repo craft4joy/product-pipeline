@@ -28,11 +28,31 @@ describe("ask-product-pipeline reads the state from progress.md", () => {
   })
 
   test("every progress line of the hand-off rules is named in the helper's table", () => {
-    const lines = ["intent saved", "broad step done", "capability map written", 'module "…" done', "all modules done", "spec generated, version <n>", "spec reviewed", "plan written", "build done", "merge request created", "build discarded", "released"]
+    const lines = ["intent saved", "broad step done", "capability map written", 'module "…" done', "all modules done", "spec generated, version <n>", "spec reviewed", "answers saved, spec not generated again", "plan written", "build done", "merge request created", "build discarded", "released"]
     for (const line of lines) {
       assert.ok(HAND_OFF.includes(line.replace("…", "<name>")) || HAND_OFF.includes(line.replace(", version <n>", "")), `hand-off.md lacks: ${line}`)
       assert.ok(HELPER.includes(line), `ask-product-pipeline lacks: ${line}`)
     }
+  })
+
+  test("states 4 and 6 show the choices of the hand-off rules", () => {
+    assert.match(HELPER, /^\| 4 \|.*the first choices/m)
+    assert.match(HELPER, /^\| 6 \|.*the second choices/m)
+    assert.ok(HELPER.includes('"Choices" in [the hand-off rules](../../references/hand-off.md)'))
+    assert.match(HELPER, /A number the PM gives then starts these steps/)
+  })
+
+  test("a spec generated after a review is up for approval, a first one for the AI review", () => {
+    assert.match(HELPER, /^\| 5 \|.*no `spec reviewed` line before it \| `\/spec-ai-review`/m)
+    assert.match(HELPER, /^\| 7 \|.*`spec generated, version <n>` with a `spec reviewed` line before it \| the PM's approval/m)
+  })
+
+  test("an idea for later, or not knowing what to do next, leads to `/ideas`", () => {
+    assert.match(HELPER, /^- [^\n]*idea for later[^\n]*not know what to do next[^\n]*`\/ideas`/m)
+  })
+
+  test("without an open feature the idea backlog is named next to the broad step, only when it holds ideas", () => {
+    assert.match(HELPER, /[Nn]o open feature[^\n]*scripts\/ideas\.ts list [^\n]*shows ideas[^\n]*`\/ideas` next to the broad step/)
   })
 
   test("states 8 to 11 belong to the phase Build", () => {

@@ -18,7 +18,7 @@ test("the choices stand once, in the hand-off rules, and only the two places and
     assert.equal(choices.split(line).length, 2, line)
     assert.deepEqual(skills.filter((name) => skill(name).includes(line)), [])
   }
-  assert.deepEqual(skills.filter((name) => skill(name).includes('"Choices" in [the hand-off rules]')).sort(), ["spec-ai-review", "spec-driven-development", "writing-plans"])
+  assert.deepEqual(skills.filter((name) => skill(name).includes('"Choices" in [the hand-off rules]')).sort(), ["ask-product-pipeline", "spec-ai-review", "spec-driven-development", "writing-plans"])
   assert.match(choices, /No other step offers choices for several steps/)
 })
 
