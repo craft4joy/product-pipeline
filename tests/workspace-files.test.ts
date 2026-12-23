@@ -220,6 +220,17 @@ describe("checksums of setup in pipeline.yaml", () => {
     assert.equal(saved["domain-rules"], current["domain-rules"])
   })
 
+  test("a one-line setup entry becomes a section, and a second run changes nothing", () => {
+    const root = workspaceWith({ "pipeline.yaml": `setup: {block: aaa111}\n${YAML}` })
+
+    run("checksums", root)
+    const once = read(root, "pipeline.yaml")
+    run("checksums", root)
+
+    assert.equal(once, section + YAML.replace("plugin-version: 0.6.0 # old\n", ""))
+    assert.equal(read(root, "pipeline.yaml"), once)
+  })
+
   test("without pipeline.yaml nothing is written and the reason is named", () => {
     const root = workspaceWith()
 

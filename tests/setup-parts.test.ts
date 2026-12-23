@@ -113,6 +113,30 @@ describe("the saved checksums in pipeline.yaml", () => {
     assert.equal(withParts("repos: []", { block: "ccc333" }), "repos: []\nsetup:\n  block: ccc333\n")
   })
 
+  const ONE_LINE = {
+    "setup: {}": "setup:",
+    "setup: null": "setup:",
+    "setup: {block: aaa111, auto-mode: bbb222}": "setup:",
+    "setup: {} # by setup": "setup: # by setup",
+    "setup: # by setup": "setup: # by setup",
+    "setup: {\n  block: aaa111,\n  auto-mode: bbb222\n}": "setup:",
+    "setup: {\n  block: aaa111,\n  auto-mode: bbb222 }": "setup:",
+    "setup: { # by setup\n  block: aaa111,\n\n  # keep\n  }": "setup: # by setup\n  # keep",
+  }
+  for (const [form, header] of Object.entries(ONE_LINE)) {
+    test(`a section written as ${JSON.stringify(form)} becomes a section with one line per part`, () => {
+      for (const end of ["\n", "\r\n"]) {
+        const lines = (text: string) => text.replaceAll("\n", end)
+        const yaml = lines(`links: []\n${form}\n\n# about the repos\nrepos: []\n`)
+
+        assert.deepEqual(savedParts(yaml), {})
+        const once = withParts(yaml, { block: "ccc333" })
+        assert.equal(once, lines(`links: []\n${header}\n  block: ccc333\n\n# about the repos\nrepos: []\n`))
+        assert.equal(withParts(once, { block: "ccc333" }), once)
+      }
+    })
+  }
+
   test("Windows line ends are read and kept", () => {
     const crlf = (text: string) => text.replaceAll("\n", "\r\n")
 

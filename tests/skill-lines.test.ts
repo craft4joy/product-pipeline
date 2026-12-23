@@ -153,6 +153,7 @@ describe("setup", () => {
 
     assert.doesNotMatch(yaml, /plugin-version/)
     for (const key of ["auto-mode", "setup"]) assert.match(yaml, new RegExp(`^# ${key}: .*written by setup`, "m"))
+    assert.match(yaml, /^# setup:[^\n]*\n#   <part>: <checksum>$/m) // a section, not one line
     assert.ok(text.includes("Leave out an old `plugin-version`"))
   })
 

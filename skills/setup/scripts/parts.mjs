@@ -84,20 +84,20 @@ export function parts() {
 
 // --- the setup section of pipeline.yaml, read line by line so that the PM's lines and line ends stay
 
-/** The lines of the section: from `setup:` to its last indented line. Undefined when there is none. */
+/** The lines of the section: from `setup:` to its last indented line or closing bracket. Undefined when there is none. */
 function sectionOf(lines) {
   const start = lines.findIndex((line) => /^setup:(\s|$)/.test(line))
   if (start === -1) return undefined
   let end = start + 1
-  for (let i = end; i < lines.length && !/^[^\s#]/.test(lines[i]); i++) if (/^\s+\S/.test(lines[i])) end = i + 1
+  for (let i = end; i < lines.length && !/^[^\s#}\]]/.test(lines[i]); i++) if (/^(\s+\S|[}\]])/.test(lines[i])) end = i + 1
   return { start, end }
 }
 
-/** The checksums saved in pipeline.yaml, by part. */
+/** The checksums saved in pipeline.yaml, by part. A one-line form (`setup: {…}`) is not read. */
 export function savedParts(yaml) {
   const lines = yaml.split("\n")
   const section = sectionOf(lines)
-  if (!section) return {}
+  if (!section || !/^setup:(\s+#.*)?$/.test(lines[section.start].trimEnd())) return {}
   const entries = lines.slice(section.start + 1, section.end).map((line) => line.match(/^\s+([\w-]+):\s*["']?([0-9a-f]+)/))
   return Object.fromEntries(entries.filter(Boolean).map(([, key, value]) => [key, value]))
 }
@@ -110,8 +110,9 @@ export function withParts(yaml, saved) {
   const entries = Object.entries(saved).map(([key, value]) => `  ${key}: ${value}${end}`)
   const section = sectionOf(lines)
   if (section) {
+    const comment = lines[section.start].trimEnd().match(/\s+#.*$/)?.[0] ?? ""
     const comments = lines.slice(section.start + 1, section.end).filter((line) => /^\s*#/.test(line))
-    lines.splice(section.start + 1, section.end - section.start - 1, ...comments, ...entries)
+    lines.splice(section.start, section.end - section.start, `setup:${comment}${end}`, ...comments, ...entries)
   } else lines.splice(-1, 0, `setup:${end}`, ...entries)
   return lines.join("\n")
 }

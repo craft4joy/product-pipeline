@@ -12,4 +12,5 @@ links:
     url: <address>
     for: <one line on what it is for>
 # auto-mode: <the choice about auto mode>, written by setup
-# setup: <the checksums of what setup writes>, written by setup
+# setup: # checksums, written by setup
+#   <part>: <checksum>
