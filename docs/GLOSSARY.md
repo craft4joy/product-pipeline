@@ -43,7 +43,7 @@ The result of the **Broad step** made by `brainstorming`, holding the same secti
 _Avoid_: design spec, concept
 
 **Recon**:
-Reading what is already known before asking: inside recon reads the **Docs tree**, the **Rules** and the **Product glossary**; outside recon looks at other products, patterns and standards, and runs only after the PM agrees.
+Reading what is already known before asking: inside recon reads the **Docs tree**, the **Rules** and the **Product glossary**; outside recon looks at other products, patterns and standards, and runs only after the PM agrees, except for external sources cloned into `repos/`.
 _Avoid_: research, discovery
 
 ## Spec
@@ -77,12 +77,8 @@ A point a **Module** session or the **AI review** could not settle, saved in a *
 _Avoid_: ticket, issue, TODO
 
 **Spec**:
-The description of a **Feature**'s behaviour, generated from its **Broad step** result and all **Module files**, stored as a **Change** and shown as a **Rendered spec**; never edited by hand.
+The description of a **Feature**'s behaviour, generated from its **Broad step** result and all **Module files**, stored as a change to the **Docs tree** and shown as a **Rendered spec**; never edited by hand.
 _Avoid_: PRD, requirements document, ticket
-
-**Change**:
-A **Spec** stored as one item per **Behaviour** — added, modified or removed by **Behaviour ID** — which is merged into the **Docs tree** at **Release**.
-_Avoid_: delta spec, amendment
 
 **Rendered spec**:
 The full, readable form of a **Spec**, in which each changed **Behaviour** sits inside its **Capability** document, for devs and reviewers who do not know the **Docs tree**.
@@ -115,7 +111,7 @@ _Avoid_: implementation plan, roadmap, task list
 ## Docs tree and knowledge
 
 **Docs tree**:
-The layer above the code that describes what the product does and why, one document per **Capability**; the product's truth after a **Release**.
+The layer above the code that describes what the product does and why, one document per **Capability**.
 _Avoid_: wiki, baseline, tech documentation
 
 **Capability**:
@@ -149,7 +145,7 @@ _Avoid_: import, migration, baseline
 ## Release
 
 **Release**:
-The moment a **Feature** is shipped, recorded by `close-feature` in the **Progress file**; then the **Change** is merged and the **Feature folder** is closed.
+The moment a **Feature** is shipped, recorded by `close-feature` in the **Progress file**.
 _Avoid_: launch, deploy, handover
 
 ## Glossaries
