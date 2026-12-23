@@ -12,6 +12,7 @@ const USAGE = `Usage: node scripts/ideas.ts <command> <workspace> …
   Several values with commas, except in --part: one of them has to fit.
   set <workspace> <ids> [--title "<title>"] [--state new|triaged] [--size S|M|L|none] [--priority 1|2|3|none] [--part "<name>"|none]
        [--kind bug|enhancement|none] [--feature F-1,F-2|none] [--similar 3,4|none]
+       --similar adds links on both sides; none takes all links of the idea away
   join <workspace> <ids>   the lowest ID stays
   delete <workspace> <ids>
   take <workspace> <feature folder> <ids>`
@@ -179,11 +180,13 @@ function set(workspace: string, args: string[]): string {
     Object.assign(idea, values)
     backlog.changed.add(idea.id)
     if (options.similar === undefined) continue
-    backlog.link(idea, similar)
+    // New links are added: the ones that are there may come from the other idea. Only `none` takes them all away
+    const linked = none("similar") ? [] : [...idea.similar, ...similar]
+    backlog.link(idea, linked)
     for (const other of backlog.ideas.values()) {
       if (other === idea) continue
       const rest = other.similar.filter((id) => id !== idea.id)
-      backlog.link(other, similar.includes(other.id) ? [...rest, idea.id] : rest)
+      backlog.link(other, linked.includes(other.id) ? [...rest, idea.id] : rest)
     }
   }
   backlog.save()

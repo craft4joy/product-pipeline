@@ -257,20 +257,36 @@ describe("changing an idea", () => {
     assert.equal(run("set", "--size", "S").status, 2)
   })
 
-  test("similar ideas link to each other, and a link taken away goes on both sides", () => {
+  test("similar ideas link to each other, a link that is there stays, and none takes them away on both sides", () => {
     for (const id of [1, 2, 3]) idea(id)
 
     run("set", "1", "--similar", "3,i2")
     assert.deepEqual([similar(1), similar(2), similar(3)], [[2, 3], [1], [1]])
 
-    run("set", "1", "--similar", "3")
-    assert.deepEqual([similar(1), similar(2), similar(3)], [[3], [], [1]])
+    run("set", "2", "--similar", "3")
+    assert.deepEqual([similar(1), similar(2), similar(3)], [[2, 3], [1, 3], [1, 2]])
 
     run("set", "1", "2", "3", "--similar", "1,2,3")
     assert.deepEqual([similar(1), similar(2), similar(3)], [[2, 3], [1, 3], [1, 2]])
 
     run("set", "2", "--similar", "none")
     assert.deepEqual([similar(1), similar(2), similar(3)], [[3], [], [1]])
+  })
+})
+
+describe("a change to an idea edited by hand", () => {
+  test("words in the Similar line stay, and the links in it count", () => {
+    put("ideas/I-1.md", "# I-1 By hand\n\nSimilar: I-2 (same screen), ask about the login\n\n## The PM's words\n\nx\n")
+    idea(2)
+
+    run("set", "1", "--size", "S")
+    run("set", "1", "--size", "M")
+
+    assert.deepEqual(similar(1), [2])
+    assert.equal(read(1).split("I-2 (same screen), ask about the login").length, 2)
+    run("delete", "2")
+    assert.deepEqual(similar(1), [])
+    assert.match(read(1), /ask about the login/)
   })
 })
 

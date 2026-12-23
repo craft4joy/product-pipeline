@@ -52,6 +52,17 @@ test("questions are Q1, Q2; a bare number is a choice", () => {
   assert.match(answer, /bare number is always a choice, never the answer to a question/)
 })
 
+test("the questions and their Q numbers are saved, so that a new session knows them", () => {
+  assert.match(section(skill("spec-ai-review"), "Step 6: Summary"), /every open question for the PM[^\n]*Q1, Q2[^\n]*generation/)
+  assert.match(answer, /`review\/summary\.md` says which question is Q1/)
+  assert.match(skill("ask-product-pipeline"), /^\| 6 \|.*`review\/summary\.md`/m)
+})
+
+test("ok approves a spec generated again, also with a question the PM left open", () => {
+  assert.match(answer, /"ok" alone approves nothing while answers are due or were saved since the last generation/)
+  assert.match(answer, /generated again, "ok" gives the approval, also with a question the PM left open/)
+})
+
 test("answers are checked before any module file changes, then saved, then the chosen steps run", () => {
   const places = ["Check the answers against the module files, the docs tree and the rules", "before any file changes", "module session first", "**Save:**", "**With a number:**"].map((part) => answer.indexOf(part))
   assert.ok(places.every((place) => place >= 0), places.join(" "))

@@ -43,6 +43,14 @@ export function parseIdeaId(text: string): number | undefined {
   return Number(digits) || undefined
 }
 
+const KEPT = "Similar, as written"
+
+/** The links in a `Similar:` line; `complete` is false when it also holds other words. */
+function readLinks(text: string): { ids: number[]; complete: boolean } {
+  const found = words(text).map((word) => ({ id: parseIdeaId(word) ?? parseIdeaId(word.match(/^i(?:dea)?[\s-]*\d+(?=\s)/i)?.[0] ?? ""), whole: parseIdeaId(word) !== undefined }))
+  return { ids: [...new Set(found.flatMap(({ id }) => id ?? []))], complete: found.every(({ whole }) => whole) }
+}
+
 /** Tolerant, because the PM may edit the file: a line it does not know stays, and no line is required. */
 export function parseIdea(text: string, id: number): Idea {
   const lines = text.replace(/\r\n/g, "\n").split("\n")
@@ -61,6 +69,8 @@ export function parseIdea(text: string, id: number): Idea {
     if (field && values[field] === undefined) values[field] = value.trim()
     else other.push(line)
   }
+  const links = readLinks(values.similar ?? "")
+  if (!links.complete) other.push(`${KEPT}: ${values.similar}`)
   return {
     id,
     title: title ?? "",
@@ -71,7 +81,7 @@ export function parseIdea(text: string, id: number): Idea {
     priority: values.priority ?? "",
     part: values.part ?? "",
     kind: values.kind ?? "",
-    similar: words(values.similar ?? "").flatMap((word) => parseIdeaId(word) ?? []),
+    similar: links.ids,
     other,
     body: end < 0 ? "" : lines.slice(end).join("\n"),
   }

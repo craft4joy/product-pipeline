@@ -88,7 +88,7 @@ Write `review/summary.md`, by name throughout:
 
 - every correction, with its source
 - every call the AI made; for an accepted trade-off, with what fixing it would cost and why it was accepted
-- every question for the PM
+- every open question for the PM, called Q1, Q2, …, most important first, also those the generation found
 - every dismissed finding, with its reason
 - what is still open
 
@@ -96,12 +96,12 @@ Write `review/summary.md`, by name throughout:
 
 Append the progress line (`spec reviewed, version <n>, <k> open questions`), where `<k>` counts all open questions of the module files, also those the generation found. Then send one message and stop your turn:
 
-- **With questions:** all of them, called Q1, Q2, …, each with your suggestion, then the second choices of "Choices" in [the hand-off rules](../../references/hand-off.md). The next step is the PM's answers together with a number
+- **With questions:** all of them, with the same Q1, Q2, … as in the summary, each with your suggestion, then the second choices of "Choices" in [the hand-off rules](../../references/hand-off.md). The next step is the PM's answers together with a number
 - **Without questions:** the PM's approval of the spec is next, then the plan step (`writing-plans`) or handing the spec to the devs. Add in one line that the PM can name a veto or a wish instead, with 1 or 2 of the same choices
 
 ## The PM's answer
 
-The PM's answers, a veto of one of your calls and a new wish take the same way, also in a new session. A bare number is always a choice, never the answer to a question; an answer to Q1 names it or says what it means.
+The PM's answers, a veto of one of your calls and a new wish take the same way, also in a new session. A bare number is always a choice, never the answer to a question; an answer to Q1 names it or says what it means. In a new session `review/summary.md` says which question is Q1.
 
 1. **Check:** Check the answers against the module files, the docs tree and the rules. Ask only where something contradicts them or is missing, before any file changes
 2. **A large new wish** gets a module session first, as `spec-driven-development` says. Once the PM agrees to the module, the number already given holds
@@ -109,7 +109,7 @@ The PM's answers, a veto of one of your calls and a new wish take the same way, 
 4. **With a number:** run the chosen steps: 1 is `spec-generate`, 2 is `spec-generate` and then this skill again
 5. **Without a number:** append `<date> answers saved, spec not generated again` and show the choices again. No step runs, and the spec is not up for approval before it was generated again
 
-An "ok" without anything else gives the approval when no question is open and nothing was saved since.
+An "ok" alone approves nothing while answers are due or were saved since the last generation: show the choices again. After a review without questions, and once the spec was generated again, "ok" gives the approval, also with a question the PM left open.
 
 ## Red Flags
 

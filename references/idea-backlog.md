@@ -52,7 +52,7 @@ Similar: <IDs of similar ideas, for example I-3, I-7>
 |---|---|
 | `node <plugin>/scripts/ideas.ts next <workspace>` | gives the next ID |
 | `node <plugin>/scripts/ideas.ts list <workspace> [options]` | lists ideas, selected and in order |
-| `node <plugin>/scripts/ideas.ts set <workspace> <ids> [options]` | sets title, state, size, priority, product part, kind, features or similar ideas; `none` empties one |
+| `node <plugin>/scripts/ideas.ts set <workspace> <ids> [options]` | sets title, state, size, priority, product part, kind, features or similar ideas; `none` empties one. `--similar` adds to the links that are there |
 | `node <plugin>/scripts/ideas.ts join <workspace> <ids>` | joins duplicates into the oldest one, with their whole text and their features |
 | `node <plugin>/scripts/ideas.ts delete <workspace> <ids>` | deletes ideas |
 | `node <plugin>/scripts/ideas.ts take <workspace> <feature folder> <ids>` | moves ideas into the feature folder |
