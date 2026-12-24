@@ -362,3 +362,5 @@ place. If your platform provides a workspace-exit tool, use it.
 | "They're only scratch notes" | You can't know what they're worth. Only your human partner can. |
 | "They can be restored from git history" | Never-committed files are not in git history. Once deleted, they are gone. |
 | "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |
+
+(Adapted from superpowers `finishing-a-development-branch`.)

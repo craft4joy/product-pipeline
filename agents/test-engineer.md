@@ -24,3 +24,5 @@ Technical edge cases (concurrency, moving old data, failure modes, performance) 
 ## Output Format
 
 For each finding: the acceptance criterion or behaviour by name, what is missing or untestable, and a suggested wording. Rank by how likely a user would hit it. End with "nothing important left" if there is nothing.
+
+(Adapted from agent-skills `test-engineer`.)

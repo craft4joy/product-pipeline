@@ -36,3 +36,5 @@ Do not read past feature folders; what they decided is in the docs tree.
 - What the knowledge cannot answer is the AI's call, a call that matters most or a question, as the step says
 - A rule always applies. A behaviour may deviate from it only with the PM's explicit agreement, recorded as an exception with that behaviour
 - When the PM describes how something works and the docs tree says otherwise, name both in the same reply
+
+(Adapted from mattpocock `domain`.)

@@ -173,3 +173,5 @@ Ready to implement <feature-name>
 | "Any directory name works" | `.worktrees/` in the code repo, always. |
 | "The worktree failed, the normal folder will do" | No worktree, no build. |
 | "The workspace is fresh — baseline tests can wait" | A dirty baseline makes every later failure ambiguous. Run the tests now; proceeding past failures is your human partner's call. |
+
+(Adapted from superpowers `using-git-worktrees`.)

@@ -33,3 +33,5 @@ Label every finding:
 - **Nit:** wording
 
 For each finding: the label, the place in the spec by name (never by ID alone), what is wrong, and why it matters. End with "nothing important left" if there are no Critical or Required findings.
+
+(Adapted from agent-skills `code-reviewer`.)

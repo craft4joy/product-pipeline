@@ -36,3 +36,5 @@ Reason: <why it goes>
   - The behaviour keeps its `Follows:` and `Exception:` lines; carry them over from the docs tree.
   - When the PM decides to remove one, say so with a line `Removes: Follows: <rule name>` or `Removes: Exception: <text>`; the line itself is not merged.
 - **REMOVED:** an existing ID.
+
+Check a change before showing it: `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>`. What this feature's own earlier merge wrote into the docs tree does not count as a problem.

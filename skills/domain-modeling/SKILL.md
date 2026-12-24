@@ -44,3 +44,5 @@ When the PM confirms a term, write it into the feature folder right there, as [a
 The onboarding has no feature: it writes its terms into `docs/GLOSSARY.md`. In any other case without a feature, say that a term needs one, and offer to note it as an idea.
 
 The product glossary is totally devoid of implementation and process details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+
+(Adapted from mattpocock `domain-modeling`.)

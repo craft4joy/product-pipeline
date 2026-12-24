@@ -67,3 +67,5 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 - Request clarification
 
 See template at: [code-reviewer.md](code-reviewer.md)
+
+(Adapted from superpowers `requesting-code-review`.)

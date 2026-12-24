@@ -112,3 +112,5 @@ Setup belongs to no feature, so it writes no progress line. Do not commit; the P
 - [ ] The files of the script are "unchanged" when `check` runs again, apart from those the PM kept
 - [ ] `pipeline.yaml` holds the checksums, and the choice about auto mode when the PM made one
 - [ ] One next step was named, and the turn ended
+
+(Adapted from mattpocock `setup-matt-pocock-skills`; its hooks from mattpocock `git-guardrails-claude-code`.)

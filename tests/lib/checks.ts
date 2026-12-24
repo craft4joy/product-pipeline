@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { dirname, join, relative } from "node:path"
+import { basename, dirname, join, relative } from "node:path"
 import { parseEntries } from "./glossary.ts"
 
 /**
@@ -132,15 +132,23 @@ export function unlistedSkills(root: string, required: Record<string, string[]>,
     .map((skill) => `skills/${skill}: on no list of required links; add it to REQUIRED_LINKS or to NO_REQUIRED_LINKS`)
 }
 
-/** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
-export function upstreamNames(root: string, kind: "verbatim" | "adapted"): Set<string> {
+/** The cells of each table row of UPSTREAM.md, counted from 1: name, upstream, upstream path, kind, changes. */
+function upstreamRows(root: string): string[][] {
   const path = join(root, "UPSTREAM.md")
-  if (!existsSync(path)) return new Set()
-  const rows = readFileSync(path, "utf8")
+  if (!existsSync(path)) return []
+  return readFileSync(path, "utf8")
     .split("\n")
     .filter((line) => line.startsWith("|"))
     .map((line) => line.split("|").map((cell) => cell.trim()))
-  return new Set(rows.filter((cells) => cells[4] === kind).map((cells) => cells[1].replace(/`/g, "")))
+}
+
+function rowName(cells: string[]): string {
+  return cells[1].replace(/`/g, "")
+}
+
+/** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
+export function upstreamNames(root: string, kind: "verbatim" | "adapted"): Set<string> {
+  return new Set(upstreamRows(root).filter((cells) => cells[4] === kind).map(rowName))
 }
 
 function nameOf(root: string, file: string): string {
@@ -216,4 +224,30 @@ export function requirementProblems(readme: string, pkg: { engines?: { node?: st
   const inReadme = section.match(/Node (\d+(?:\.\d+)*) or later/)?.[1] ?? "nothing"
   const inPackage = pkg.engines?.node?.replace(/^>=\s*/, "") ?? "nothing"
   return inReadme === inPackage ? [] : [`Node: README says ${inReadme}, package.json says ${inPackage}`]
+}
+
+/** A source note: `Adapted from superpowers `, then a name in inline code, up to the end of its sentence. */
+const SOURCE_NOTE = /(?:Adapted|Translated) from ([\w-]+) (`[^`\n]+`(?:`[^`\n]+`|[^`.\n])*)/g
+
+const codeSpans = (text: string): string[] => [...text.matchAll(/`([^`\n]+)`/g)].map((match) => match[1])
+
+/** An adapted text names in its own words what it was adapted from, so that a later upstream change can be ported. */
+export function missingSourceNotes(root: string): string[] {
+  return upstreamRows(root)
+    .filter((cells) => cells[4] === "adapted")
+    .flatMap((cells) => {
+      const name = rowName(cells)
+      const file = [`skills/${name}/SKILL.md`, `agents/${name}.md`, `references/${name}.md`].find((path) => existsSync(join(root, path)))
+      if (!file) return [`UPSTREAM.md: \`${name}\` has no file in skills/, agents/ or references/`]
+      const notes = [...readFileSync(join(root, file), "utf8").matchAll(SOURCE_NOTE)]
+      if (!notes.length) return [`${file}: no source note`]
+      const upstream = cells[2].split("/")[0]
+      const fromUpstream = notes.filter((note) => note[1] === upstream)
+      if (!fromUpstream.length) return [`${file}: the source note does not name ${upstream}`]
+      const named = new Set(fromUpstream.flatMap((note) => codeSpans(note[2])).map((span) => span.replace(/\.md$/, "")))
+      return codeSpans(cells[3])
+        .map((path) => basename(path.replace(/\/SKILL\.md$/, ""), ".md"))
+        .filter((part) => !named.has(part))
+        .map((part) => `${file}: the source note does not name \`${part}\``)
+    })
 }

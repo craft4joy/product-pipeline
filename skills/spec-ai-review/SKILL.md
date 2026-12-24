@@ -8,7 +8,7 @@ argument-hint: "[feature ID, for example F-14]"
 
 ## Overview
 
-Checks a generated spec before it is built. Reviewers only read; one writer applies the fixes, in the module files, never in the spec.
+Checks a generated spec before it is built, the way agent-skills `/ship` fans out to specialist personas and merges their reports. Reviewers only read; one writer applies the fixes, in the module files, never in the spec.
 
 ## Rules
 

@@ -17,6 +17,7 @@ Applies to every adapted file, so it is not repeated in the table:
 - Each step that works on a feature takes a feature ID as its argument and links `which-feature` and `session-context` (reason: the PM names the feature as the PM says it, and a step in the same session has its inputs already; benefit: faster and cheaper, never the wrong feature folder)
 - Each step that touches the domain carries one line on the domain rules, and the steps that argue terms with the PM load `domain-modeling` (reason: it keeps the rules fresh in context; benefit: the glossary is used everywhere)
 - Each step that needs the docs home stops without it and names `/setup`, in upstream's words (mattpocock/skills `to-spec`) (reason: a guessed repo is worse than a stop; benefit: the PM knows what to do)
+- Each skill, agent and reference in the table names in its own text the upstream and the part it was adapted from (reason: who changes the text sees where it comes from; benefit: a later upstream change is easy to port, and the text easy to maintain). `npm test` compares these notes with the table
 - The plugin's own wording follows the best practices of `writing-for-agents`; upstream's own lines stay as they are (reason: one standard for every text of ours; benefit: steps that run reliably and read less)
 
 ## Skills, agents and references

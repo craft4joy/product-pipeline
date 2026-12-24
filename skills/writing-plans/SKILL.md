@@ -257,3 +257,5 @@ Once the PM approves the plan and the way is known, load the chosen skill and st
 
 **If Native chosen:**
 - **REQUIRED SUB-SKILL:** Use product-pipeline:executing-plans
+
+(Adapted from superpowers `writing-plans`.)

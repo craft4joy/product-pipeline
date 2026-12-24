@@ -195,3 +195,5 @@ Before handing off, confirm:
 - [ ] Phase 1: no question was asked that the docs tree, the rules or the earlier files already answer
 - [ ] The progress line is appended, the next step is named, and the turn ended
 - [ ] Every module file traces to a module id in the approved map
+
+(Adapted from agent-skills `spec-driven-development`.)
