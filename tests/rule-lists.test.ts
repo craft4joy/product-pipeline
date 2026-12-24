@@ -183,4 +183,45 @@ describe("the lists of the rules follow the docs tree", () => {
     assert.deepEqual(readRecord(feature)?.ruleEdits, [])
     assert.doesNotMatch(readFileSync(join(tree, "feature-folders.md"), "utf8"), /### FOLD-2/)
   })
+
+  describe("a behaviour joins the list of the rule it follows", () => {
+    const SIMPLE_FILE = "keep-it-simple.md"
+    const HEAD = '# Keep it simple\n\nThe simpler one is taken.\n\n## Comes from\n\n- "just overkill" (F-1)\n\n## Generalises\n\n'
+    const TAIL = "\n## Exceptions\n\n- None\n"
+    const SIMPLE = `${HEAD}- None\n${TAIL}`
+    const added = (id: string, name: string, lines: string) => `### ${id} ${name}\nText.\n${lines}Follows: Keep it simple\n\n`
+    const TWO = `## ADDED\n\n${added("SPEC-7", "One click", "Reason: two are slow.\nAdded value: it is quick.\n")}${added("SPEC-8", "No menu", "Reason: it hides things.\n")}`
+
+    beforeEach(() => writeFileSync(join(rules, SIMPLE_FILE), SIMPLE))
+
+    test("with its added value or else its reason, in place of None", () => {
+      merge(TWO)
+
+      assert.equal(rule(SIMPLE_FILE), `${HEAD}- One click (SPEC-7): it is quick\n- No menu (SPEC-8): it hides things\n${TAIL}`)
+      assertSettled(TWO)
+    })
+
+    test("at the end of a list that is there, without a colon when neither is given", () => {
+      merge(`## ADDED\n\n### SPEC-7 One click\nText.\n${FOLLOWS}\n`)
+
+      assert.equal(rule(), RULE.replace(FOLD_1_LINE, `${FOLD_1_LINE}- One click (SPEC-7)\n`))
+    })
+
+    test("one that no longer follows leaves again, and None comes back", () => {
+      merge(TWO)
+      const none = TWO.replaceAll("Follows: Keep it simple\n", "")
+      merge(none)
+
+      assert.equal(rule(SIMPLE_FILE), SIMPLE)
+      assertSettled(none)
+    })
+
+    test("a behaviour outside the change joins no list", () => {
+      follow("spec-generation.md", "Reason: hand edits drift from the decisions they came from.", "Follows: Keep it simple")
+
+      merge(REMOVAL)
+
+      assert.equal(rule(SIMPLE_FILE), SIMPLE)
+    })
+  })
 })

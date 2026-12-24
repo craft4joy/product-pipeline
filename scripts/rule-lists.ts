@@ -7,8 +7,9 @@ const LISTED = /^- (.+?) \(([A-Z]+-\d+)\)([\s\S]*)$/
 
 /**
  * Keeps the `## Generalises` lists of the rules (references/rules-format.md) in line with the merged tree. It puts the lines
- * taken out `earlier` back, then takes out each touched behaviour that is gone or no longer follows the rule, and gives the
- * others their name in the tree. `files` holds only the rules whose text differs, `edits` the lines that are taken out now.
+ * taken out `earlier` back, then takes out each touched behaviour that is gone or no longer follows the rule, gives the
+ * others their name in the tree, and adds those that are missing. `files` holds only the rules whose text differs, `edits` the
+ * lines that are taken out now.
  */
 export function followRules(tree: Doc[], touchedIds: Set<string>, rulesDir: string, earlier: RuleEdit[]): { files: Map<string, string>; edits: RuleEdit[] } {
   const files = new Map<string, string>()
@@ -32,6 +33,7 @@ export function followRules(tree: Doc[], touchedIds: Set<string>, rulesDir: stri
       edits.push({ file, index, line })
       return []
     })
+    addFollowing(next, behaviours.filter((b) => judged.has(b.id) && follows(b, title)))
     if (next.join("\n") !== text) files.set(file, next.join("\n"))
   }
   return { files, edits }
@@ -42,6 +44,27 @@ function generalises(lines: string[]): { start: number; end: number } {
   const start = lines.findIndex((line) => line.trimEnd() === "## Generalises")
   const next = lines.findIndex((line, index) => index > start && line.startsWith("## "))
   return start < 0 ? { start: 0, end: 0 } : { start, end: next < 0 ? lines.length : next }
+}
+
+/** Adds the behaviours the list lacks at its end. A rule made on the spot can have no behaviour: its list is `- None` then. */
+function addFollowing(lines: string[], following: Behaviour[]): void {
+  const { start, end } = generalises(lines)
+  if (end === 0) return
+  const section = lines.slice(start + 1, end).filter((line) => line.trim() !== "- None")
+  const listed = section.map((line) => line.match(LISTED)?.[2])
+  const added = following.filter((b) => !listed.includes(b.id)).map(listLine)
+  const last = section.findLastIndex((line) => line.startsWith("- "))
+  const onTheSpot = lines.some((line) => line.trimEnd() === "## Comes from")
+  if (last < 0 && added.length === 0 && onTheSpot) added.push("- None")
+  // Without a list its place is after the empty line under the heading
+  section.splice(last < 0 ? 1 : last + 1, 0, ...added)
+  lines.splice(start + 1, end - start - 1, ...section)
+}
+
+/** A behaviour's line with its added value, or else its reason. */
+function listLine({ id, name, body }: Behaviour): string {
+  const why = ["Added value: ", "Reason: "].flatMap((start) => body.filter((line) => line.startsWith(start)).map((line) => line.slice(start.length)))[0]
+  return `- ${name} (${id})${why ? `: ${why.replace(/\.$/, "")}` : ""}`
 }
 
 /** Puts each line back at its old place, unless the list names its behaviour again already. */
