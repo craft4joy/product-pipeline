@@ -45,6 +45,7 @@ This skill is the first half of way 2 of the broad step; `idea-refine` is the se
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them first. The hypothesis and the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
+- **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
 - **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the confirmed intent and hand off as in Step 6.

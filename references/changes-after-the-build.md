@@ -12,8 +12,8 @@ Applies to every change the PM wants after a build, whatever the reason: into th
 3. **Check:** first "Start" in [solo build](solo-build.md), unless this session has done it, then "The spec follows the build" there
    - Compare the changes with the spec, the module files, the docs tree, the rules and the product glossary. Read the last three in the feature's worktree in the docs home, restored when only its branch is left; without a branch, in the normal folder. Terms and rules that are not on the branch yet stand in the feature folder
    - Look for contradictions, gaps and side effects on other behaviours
-4. **Ask:** only what these do not answer, in a module session, as `spec-driven-development`, "In a round of changes", says. Ask now also what generating the spec or the docs tree would bring up, and for auto mode when it is off
-5. **One yes:** say in a few lines what changes and which behaviours it touches, and ask. After the yes: `Round <n>: yes`
+4. **Ask:** sort what these do not answer as [the four kinds](four-kinds.md) say, and ask only the questions, in a module session, as `spec-driven-development`, "In a round of changes", says. Ask now also what generating the spec or the docs tree would bring up, and for auto mode when it is off
+5. **One yes:** say in a few lines what changes and which behaviours it touches, list the calls that matter most, and ask. After the yes: `Round <n>: yes`
    - Before it, only the build's own decisions reach the module files and the spec; the plan and the code stay as they are
    - A no changes nothing: the round stays open, and the choices come again ("Present Options" in `finishing-a-development-branch`)
    - The PM then chooses push or keep: first append `Round <n>: not built`, also for a wish that waited. It is all that "keep" writes: no module file and no spec changes

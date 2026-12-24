@@ -27,6 +27,7 @@ This skill runs after the broad step and before `spec-generate`. It runs Phase 0
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
+- **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
 - **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Out of scope:** Read the out-of-scope list first and suggest nothing that stands on it. What the capability map or a module session leaves out goes into it, as [the out-of-scope rules](../../references/out-of-scope.md) say.
 - **While writing:** follow [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md).
@@ -77,11 +78,13 @@ Build order: identity → billing, notifications → reporting
 
 **The map is gated like every phase.** The human reviews module boundaries, dependency direction, and build order before any module spec is written. Getting the map wrong is expensive; reviewing ten lines is not.
 
+Show the calls that matter most with the map.
+
 **Then one module session after the other.** Save the approved map as `capability-map.md` in the feature folder; each module's decisions go into `modules/<module-id>.md` in the same folder. The map, not filename guessing, is the index of what exists. After saving the map, hand off: summarize it, ask whether the PM agrees, and name the first module as what you start then. Stop and wait. The PM's agreement approves the map and starts that module in this session.
 
 ### Phase 1: Module session
 
-One module at a time, in the map's build order. Start with your assumptions and the first question; do not list what you read. Ask the PM one question at a time, each with your suggested answer, until the module's behaviour is concrete.
+One module at a time, in the map's build order. Start with your assumptions and the first question; do not list what you read. Sort the open points into the four kinds, then ask the PM the questions one at a time, each with your suggested answer, until the module's behaviour is concrete. No question is left: go straight to the module file, show your assumptions with the summary, and still ask for the PM's agreement.
 
 What the PM already decided in the broad-step result or the capability map is not an assumption; do not repeat it.
 
@@ -115,7 +118,7 @@ Changes: [the docs-tree capability or capabilities, or "new: <name>"]
 - [What stays unresolved, for the PM]
 ```
 
-- **A decision** is the PM's answer, with its reason and/or added value when the PM gave one; never guessed.
+- **A decision** is the PM's answer, with its reason and/or added value when the PM gave one; never guessed. What you settle yourself is a decision too, and ends with ` — AI's call`.
 - **An exception:** a decision the PM keeps although it goes against a rule ends with ` · Exception: <rule name>: <why>`.
 - **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, moving old data, failure modes, performance) stay out; they belong to the planning, in the pipeline or with the devs.
 - **Behaviour only:** what the product does, in the product glossary's terms; no implementation details.
@@ -138,7 +141,7 @@ This lets you loop, retry, and problem-solve toward a clear goal rather than gue
 
 **Stop after writing the module file (CRITICAL).** Once it is saved and self-reviewed:
 
-1. Summarize it, name the new entries of the out-of-scope list, so that the PM can defer one at once, and list any Open Questions.
+1. Summarize it with the calls that matter most, name the new entries of the out-of-scope list, so that the PM can defer one at once, and list any Open Questions.
 2. Hand off: append the progress line. Ask in your own words whether the PM agrees, and name the module you start then; after the last module, show the first choices of "Choices" in [the hand-off rules](../../references/hand-off.md) instead.
 3. **STOP YOUR TURN IMMEDIATELY.** Do NOT start the next module or `spec-generate` in this turn.
 

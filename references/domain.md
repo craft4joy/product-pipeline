@@ -32,8 +32,8 @@ Do not read past feature folders; what they decided is in the docs tree.
 
 ## Use what is known
 
-- A question the knowledge answers with confidence is not asked. State it as an assumption; the PM can correct it
+- A question the knowledge answers with confidence is not asked. State it as an assumption; the PM can correct it. What the PM already decided in this feature is not repeated as one
 - An assumption names its source in words only when it comes from a rule or from the reason of an existing behaviour; state every other one plainly
-- Only what the knowledge cannot answer stays a question
+- What the knowledge cannot answer is the AI's call, a call that matters most or a question, as the step says
 - A rule always applies. A behaviour may deviate from it only with the PM's explicit agreement, recorded as an exception with that behaviour
 - When the PM describes how something works and the docs tree says otherwise, name both in the same reply
