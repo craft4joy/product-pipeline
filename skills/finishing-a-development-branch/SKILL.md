@@ -125,6 +125,7 @@ This determines which menu to show and how cleanup works:
 ## Step 3: Determine Base Branch
 
 The base branch stands after `from` in the repo's `Repo:` line. Do not ask.
+A merge request against the wrong base shows and merges the wrong changes.
 With several repos, each merge request goes against its own.
 
 ## Step 4: Present Options
@@ -224,7 +225,7 @@ Say that starting the build again shows these choices again, and that the releas
 
 ### Changing something first
 
-- Every change goes the way of `changes-after-the-build.md`, whatever the reason, also a decision of the build the PM rejects: into the spec first, then a round of changes in the build, then back to Step 1 here
+- Every change goes the way of [changes after the build](../../references/changes-after-the-build.md), whatever the reason, also a decision of the build the PM rejects: into the spec first, then a round of changes in the build, then back to Step 1 here
 - The worktree stays after the push, and the changes are made there
 - Each further push is again the PM's choice; an earlier yes does not cover it
 

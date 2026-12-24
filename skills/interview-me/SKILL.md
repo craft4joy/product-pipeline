@@ -156,7 +156,7 @@ When the user confirms the statement of intent with an explicit "yes":
 1. **Deliver the confirmed Statement of Intent.**
 2. **Save it** as `intent.md` in the feature folder. What is out of scope goes into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say; the saved intent holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in its place.
 3. **Hand off** as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name `idea-refine` as the next step.
-4. **STOP YOUR TURN IMMEDIATELY.** After the yes, saving and the hand-off are the only tool calls; this counts also where a line below says none. Start no downstream work in this turn. Hand control back to the user to choose the next step.
+4. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. The exception is points 2 and 3: saving and the hand-off are the only tool calls after the yes, also where a line below says none. Hand control back to the user to choose the next step.
 
 ### The 95% Confidence Stop
 

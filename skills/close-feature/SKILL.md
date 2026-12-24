@@ -1,6 +1,6 @@
 ---
 name: close-feature
-description: "Ends a feature, whether the pipeline or a dev team built it, without leftovers such as worktrees or a missing docs tree. Use when the PM says a feature is released, or its branches are merged."
+description: "Ends a feature, whether the pipeline or a dev team built it: writes the docs tree when it is still missing, records the release and removes the worktrees. Use when the PM says a feature is released, or its branches are merged."
 disable-model-invocation: true
 argument-hint: "[feature ID, for example F-14]"
 ---

@@ -13,7 +13,7 @@ Offer the PM entries that tell Claude Code's auto mode about pipeline workspaces
 2. Write the repos of `pipeline.yaml` to a repos file, a JSON list of `{ "name", "url", "role", "visibility" }`. `visibility` is `public` or `private`: take it from the repo's "Trusted repo" line under `auto-mode:`. Leave it out when there is none, or when that line says "visibility unknown"
 3. Run `node <script> entries . <repos file> > <entries file>` and read the entries file
 4. Go on by what it holds:
-   - `choice` is `null`: step 2
+   - `choice` is `null`: go on with "2. Let the PM choose"
    - A choice, and every list in `new` and `outdated` is empty: ask nothing and go back to `setup`
    - A choice, and something in `new` or `outdated`: "Changed entries" below
 

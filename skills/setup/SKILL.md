@@ -56,9 +56,13 @@ Show the PM a draft of:
   - **Commands:** read them from the usual places of each code-writing repo, for example `package.json`, a Makefile or the README. When you find none, leave the section out
   - **Boundaries:** the PM can change them, and add those of this workspace only
   - **An "Agent skills" section that is there already,** with or without a mark: compare it with the filled-in template line by line. The script does not report what the PM changed in an earlier draft
-    - Keep in the draft, without asking, what the section holds beyond the template: boundaries, commands and other lines the PM added
-    - A line that holds "How to read them: `docs/agents/domain.md`", "reading an external source" or "commit or push on your own" comes from an older template: take the template's line without asking, with what the PM had added to it
-    - Where any other line differs from the template's, or is missing: show both versions, and the PM chooses
+    - Keep in the draft, without asking, what the section holds beyond the template: boundaries, commands and other lines the PM added, and what the PM added to a line of the template
+    - A line that holds one of these, word for word, comes from an older template: take the template's line without asking, with what the PM had added to it
+      - "How to read them: `docs/agents/domain.md`."
+      - "Ask first: every merge request; reading an external source"
+      - "Ask first: every push; every merge request; reading an external source. One yes of the PM after a build covers its push and its merge request"
+      - "Never: commit or push on your own; change a repo in `repos/` whose role is read-only or external-source"
+    - Where any other line of the template is worded differently, or is missing: show both versions, and the PM chooses
 - The files of the `check` above, with the repos to clone
 - In words, what the PM would not see from the files' names:
   - The rules that the settings get: no force push, no hard reset, no access to `.env` and `.env.local` at the top of the workspace. They work without the hooks

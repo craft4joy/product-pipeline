@@ -17,9 +17,9 @@ hundred decisions they never mention the way they would have made them.
 
 ## In the Product Pipeline
 
-Every feature gets a design doc, also a small one, and nothing is built here. Exceptions: a spike, and a PM who skips the questions or says "just build it". Where "First: What Do You Actually Know?" says to do or build it, take its ordered steps instead. For "go on to the plan", follow the hard gate.
+Every feature gets a design doc, also a small one; nothing is built here. Exceptions: a spike, until it is kept, and a PM who skips the questions or says "just build it". Where "First: What Do You Actually Know?" says to do or build it, take its ordered steps instead. For "go on to the plan", follow the hard gate.
 
-- **Feature folder.** Follow [which feature](../../references/which-feature.md). A new one is `features/open/F-<n>/`, `<n>` being one more than the highest under `features/open/` and `features/closed/`; tell the PM its ID.
+- **Feature folder.** Follow [which feature](../../references/which-feature.md). A new one is `features/open/F-<n>/`, `<n>` being one more than the highest in `features/open/` and `features/closed/`; tell the PM its ID.
 - **Input:** what the PM said, as [the session context](../../references/session-context.md) says.
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them first; the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption. Weigh each hint with the other directions: it goes into the chosen direction, or is rejected with why.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
@@ -297,7 +297,7 @@ builder check.
 **Where it goes:** `design.md` in the feature folder. Do not commit it;
 your human partner commits.
 
-**Non-goals:** once your human partner has approved the design doc with its non-goals, they go into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say, and `design.md` holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in their place.
+**Non-goals:** once your human partner has approved the design doc, its non-goals go into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say, and `design.md` holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in their place.
 
 **Builder check** (for a project): dispatch a fresh subagent with
 `builder-check-prompt.md` in this directory. When you tell your human

@@ -86,7 +86,7 @@ Show the calls that matter most with the map.
 
 One module at a time, in the map's build order. Start with your assumptions and the first question; do not list what you read. Sort the open points into the four kinds, then ask the PM the questions one at a time, each with your suggested answer, until the module's behaviour is concrete. No question is left: go straight to the module file, show your assumptions with the summary, and still ask for the PM's agreement.
 
-The list below shows only the form: your assumptions are about behaviour, and something already answers them.
+The list below shows only the form: your assumptions are about behaviour, and a rule, the docs tree or an earlier result answers each one. What the PM already decided in this feature is not an assumption.
 
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
