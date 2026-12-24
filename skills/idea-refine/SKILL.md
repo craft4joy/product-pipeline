@@ -35,6 +35,8 @@ This skill is the second half of way 2 of the broad step, after `interview-me`.
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** the feature folder's `intent.md`, as [the session context](../../references/session-context.md) says.
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them too. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption. Weigh each hint with the other directions: it goes into the chosen direction, or is rejected with why.
+- **Hints:** the hints in `intent.md` count like those in the ideas, also those that came up only in the interview. The one-pager names every hint, in the chosen direction or as rejected with why.
+- **The intent:** Ask nothing about the problem, the user or the success that the intent already answers. It shows that the intent is wrong or has a gap: ask, and correct `intent.md` with the PM's answer; it needs no second yes to the whole intent.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
@@ -84,7 +86,7 @@ When the user invokes this skill with an idea (`$ARGUMENTS`), guide them through
    - What's been tried before?
    - Why now?
 
-   Use the `AskUserQuestion` tool to gather this input. Do NOT proceed until you understand who this is for and what success looks like.
+   Use the `AskUserQuestion` tool to gather this input. Do NOT proceed until you understand who this is for and what success looks like; the intent mostly says both already.
 
 3. **Generate 5-8 idea variations** using these lenses:
    - **Inversion:** "What if we did the opposite?"
@@ -170,7 +172,7 @@ Show the calls that matter most with the one-pager. When the user confirms it, s
 
 - **Don't generate 20+ ideas.** Quality over quantity. 5-8 well-considered variations beat 20 shallow ones.
 - **Don't be a yes-machine.** Push back on weak ideas with specificity and kindness.
-- **Don't skip "who is this for."** Every good idea starts with a person and their problem.
+- **Don't lose "who is this for."** Every good idea starts with a person and their problem. The intent names them.
 - **Don't produce a plan without surfacing assumptions.** Untested assumptions are the #1 killer of good ideas.
 - **Don't over-engineer the process.** Three phases, each doing one thing well. Resist adding steps.
 - **Don't just list ideas — tell a story.** Each variation should have a reason it exists, not just be a bullet point.
@@ -188,14 +190,14 @@ Read `examples.md` in this skill directory for examples of what great ideation s
 |---|---|
 | I'll generate 20+ ideas to cover all bases | 5-8 well-considered variations beat 20 shallow ones. Quality over quantity. |
 | The user just needs encouragement, not critique | A yes-machine produces weak ideas. Push back with specificity and kindness. |
-| Who this is for is obvious — no need to ask | Every good idea starts with a person and their problem. Skipping it means designing for nobody. |
+| Who this is for is obvious — no need to look | Every good idea starts with a person and their problem. Read it in the intent, and ask when it is missing there. |
 | We'll surface assumptions once we start building | Untested assumptions are the #1 killer of good ideas. Surface them before committing. |
 | A plan without a Not Doing list is fine | The Not Doing list is arguably the most valuable part. Make trade-offs explicit. |
 
 ## Red Flags
 
 - Generating 20+ shallow variations instead of 5-8 considered ones
-- Skipping the "who is this for" question
+- Asking again who it is for or what success looks like, when the intent says it
 - No assumptions surfaced before committing to a direction
 - Yes-machining weak ideas instead of pushing back with specificity
 - Producing a plan without a "Not Doing" list

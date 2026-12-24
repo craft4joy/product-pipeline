@@ -146,6 +146,9 @@ That's the whole message.
 
 ## The Conversation
 
+The problem comes first: ask about what they want, also when you are
+sure of your guess. The ways to solve it come after.
+
 Ask a question only when the answer would change what gets built and
 neither the request nor the project answers it. Otherwise, state your
 call and your reason as a proposal they can correct, and move the work

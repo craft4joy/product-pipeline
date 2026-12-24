@@ -58,5 +58,47 @@ test("idea-refine and brainstorming name a rejected hint with why", () => {
 
 test("the intent keeps the solution hints apart", () => {
   assert.match(skill("interview-me"), /^- Solution hints: /m)
-  assert.match(skill("interview-me"), /"Solution hints" line only when the feature has ideas with hints/)
+  assert.match(skill("interview-me"), /"Solution hints" line only when there are hints, from the ideas or named in the interview/)
+})
+
+const scope = (): string => skill("interview-me").split("### Only the problem and the intent\n")[1]?.split("\n### ")[0] ?? ""
+
+test("no question, guess, hypothesis or assumption of the interview is about a solution", () => {
+  assert.match(scope(), /Every question about the feature, from the first to the last/)
+  assert.match(scope(), /how something should work, who or what does the work, when it happens, or where it is kept/)
+  assert.match(scope(), /guess, a hypothesis or an assumption holds no solution either/)
+  assert.ok(skill("interview-me").indexOf("### Only the problem and the intent") < skill("interview-me").indexOf("### Step 1: "))
+})
+
+test("the test for a question: would its answer matter before a way to solve the problem is chosen", () => {
+  assert.match(scope(), /only matters once a way to solve the problem is chosen[^\n]*`idea-refine`/)
+  assert.match(skill("interview-me").split("## Red Flags")[1], /question whose answer only matters once a solution is chosen/)
+  assert.match(skill("interview-me").split("## Red Flags")[1], /guess that holds a solution/)
+})
+
+test("a solution the PM names is kept as a hint, also without ideas, and the next question is about the problem", () => {
+  assert.match(scope(), /PM names a solution[^\n]*hint, also when the feature has no ideas[^\n]*problem behind it[^\n]*do not discuss the solution/)
+})
+
+test("a solution the PM calls fixed is a constraint", () => {
+  assert.match(scope(), /solution is fixed[^\n]*"Constraint"[^\n]*not a hint/)
+})
+
+test("the interview ends when the intent is clear, also with the solution fully open", () => {
+  assert.match(scope(), /ends when the intent is clear, also when the solution is still fully open/)
+})
+
+test("the refinement asks nothing the intent answers, and corrects a wrong intent without a second yes to all of it", () => {
+  const text = skill("idea-refine")
+  assert.match(text, /Ask nothing about the problem, the user or the success that the intent already answers/)
+  assert.match(text, /intent is wrong or has a gap: ask, and correct `intent\.md`[^\n]*no second yes to the whole intent/)
+  assert.match(text, /- Asking again who it is for or what success looks like, when the intent says it/)
+})
+
+test("the one-pager names every hint, chosen or rejected with why", () => {
+  assert.match(skill("idea-refine"), /hints in `intent\.md`[^\n]*also those that came up only in the interview[^\n]*The one-pager names every hint/)
+})
+
+test("brainstorming settles the problem before the approaches", () => {
+  assert.match(skill("brainstorming").replace(/\s+/g, " "), /The problem comes first: ask about what they want, also when you are sure of your guess/)
 })
