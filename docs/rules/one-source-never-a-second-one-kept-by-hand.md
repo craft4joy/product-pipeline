@@ -12,6 +12,7 @@ Each fact is changed in one place, the most general text it holds for; more spec
 - Never edited by hand (SPEC-2): hand edits drift from the decisions they came from
 - Changes go through the module files (MOD-10): the spec stays consistent with the decisions
 - Repos and links are listed once (SETUP-9): two lists drift apart
+- General information stands in the general text (SKILL-8)
 
 ## Exceptions
 

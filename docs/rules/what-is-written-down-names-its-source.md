@@ -9,7 +9,7 @@ What is taken over, assumed or derived says in the same place where it comes fro
 
 ## Generalises
 
-- None
+- An adapted text names its source (SKILL-7): very important for future changes and for maintaining the skills
 
 ## Exceptions
 
