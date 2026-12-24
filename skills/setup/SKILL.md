@@ -55,12 +55,16 @@ Show the PM a draft of:
 - The block, in the form [its template](./templates/agent-skills-block.md) gives: fill it in, and change its wording only for the PM
   - **Commands:** read them from the usual places of each code-writing repo, for example `package.json`, a Makefile or the README. When you find none, leave the section out
   - **Boundaries:** the PM can change them, and add those of this workspace only
+  - **An "Agent skills" section that is there already,** with or without a mark: compare it with the filled-in template line by line. The script does not report what the PM changed in an earlier draft
+    - Keep in the draft, without asking, what the section holds beyond the template: boundaries, commands and other lines the PM added
+    - A line that holds "How to read them: `docs/agents/domain.md`", "reading an external source" or "commit or push on your own" comes from an older template: take the template's line without asking, with what the PM had added to it
+    - Where any other line differs from the template's, or is missing: show both versions, and the PM chooses
 - The files of the `check` above, with the repos to clone
 - In words, what the PM would not see from the files' names:
   - The rules that the settings get: no force push, no hard reset, no access to `.env` and `.env.local` at the top of the workspace. They work without the hooks
   - The boundary on links: opening one is asked first, reading a cloned external source is not
   - An old `plugin-version` that goes
-- For each file marked "changed by the PM" or "not from setup", and for a block the PM changed: both versions, or their difference. The PM chooses which one stays
+- For each file marked "changed by the PM" or "not from setup": both versions, or their difference. The PM chooses which one stays
 
 Let them edit before writing. When the PM does not agree, change the draft or stop; nothing is written.
 
@@ -68,7 +72,7 @@ Let them edit before writing. When the PM does not agree, change the draft or st
 
 1. Write `pipeline.yaml`
 2. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs write .`; add `--replace <file> …` for each file the PM chose to replace
-3. Write the block, in the form its template gives and filled in as in the draft the PM agreed to, to a temporary file. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the PM chose to replace a changed block. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
+3. Write the block, in the form its template gives and filled in as in the draft the PM agreed to, to a temporary file. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the section was there already, because the agreed draft holds what the PM keeps. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
 4. Clone each repo that is missing: `git clone <url> repos/<name>`. When one cannot be cloned, name it with the cause and go on with the rest; it stays in `pipeline.yaml`
 5. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs checksums .`. Do it also when the PM kept a version of their own: it saves in `pipeline.yaml` the checksums of what `setup` writes, for the reminder
 

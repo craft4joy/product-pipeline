@@ -169,6 +169,12 @@ describe("setup", () => {
     }
   })
 
+  test("the draft keeps what the PM changed in a block that is there already", () => {
+    const draft = text.slice(text.indexOf("### 3. Show the draft"), text.indexOf("### 4. Write"))
+
+    assert.ok(draft.includes("Keep in the draft, without asking, what the section holds beyond the template"))
+  })
+
   test("setup runs again when the reminder says so, not after each plugin version", () => {
     assert.match(frontmatter(text).description, /until the reminder says that it has to run again/)
     assert.doesNotMatch(text, /once per workspace|after a new plugin version/i)
