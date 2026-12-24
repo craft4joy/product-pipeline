@@ -171,3 +171,49 @@ describe("the guide on the practices", () => {
     assert.match(text, /for product managers/)
   })
 })
+
+describe("the README", () => {
+  const section = (heading: string) => read("README.md").split(/^## /m).find((text) => text.startsWith(`${heading}\n`)) ?? ""
+
+  test("its first paragraph says for whom it is, what it does and who builds", () => {
+    const first = read("README.md").split("\n\n")[1]
+    for (const words of [/product managers/, /think a feature through/, /devs/, /AI/]) assert.match(first, words)
+  })
+
+  test("purpose, growing knowledge and the reasons to take it come before the first command", () => {
+    const text = read("README.md")
+    inOrder(text, [/^# Product Pipeline/m, /```mermaid/, /^## Why this and not another tool/m, /^## What you can do with it/m, /^## Install/m, /^## Guides/m, /^## Requirements/m, /^## Tests/m, /^## Upstreams/m])
+    assert.doesNotMatch(text.slice(0, text.search(/^## Install/m)), /`\//)
+  })
+
+  test("the reasons to take it are five", () => {
+    assert.equal(section("Why this and not another tool").match(/^- \*\*/gm)?.length, 5)
+  })
+
+  test("what you can do with it is a table of at most eight rows", () => {
+    const rows = section("What you can do with it").split("\n").filter((line) => line.startsWith("| ")).length - 1
+    assert.ok(rows >= 5 && rows <= 8, String(rows))
+  })
+
+  test("the install commands are complete and stand once", () => {
+    const install = section("Install")
+    for (const command of ["/plugin marketplace add craft4joy/product-pipeline", "/plugin install product-pipeline@product-pipeline"]) assert.ok(install.includes(command), command)
+    for (const next of ["`/setup`", "`/interview-me`"]) assert.ok(install.includes(next), next)
+  })
+
+  test("each guide is linked with its question, and every link leads somewhere", () => {
+    for (const [name, question] of Object.entries(GUIDES)) {
+      const line = section("Guides").split("\n").find((text) => text.includes(`docs/guides/${name}`)) ?? ""
+      assert.ok(line.includes(question), name)
+    }
+    assert.deepEqual(brokenLinks(join(ROOT, "README.md")), [])
+  })
+
+  test("it is shorter than the 1379 words it had", () => {
+    assert.ok(read("README.md").split(/\s+/).filter(Boolean).length < 1379)
+  })
+
+  test("it names the error line Claude Code may show without Node", () => {
+    assert.match(section("Requirements"), /Node 24\.2 or later:[^\n]*error line at the start of a session/)
+  })
+})

@@ -24,9 +24,9 @@ describe("writing-for-agents", () => {
     assert.doesNotMatch(skill("writing-for-agents"), /\/setup|progress\.md|features\/open/)
   })
 
-  test("ask-product-pipeline and the README name it", () => {
+  test("ask-product-pipeline and the guide on the steps name it", () => {
     assert.match(skill("ask-product-pipeline"), /^- The PM wants to write or change a skill of their own: `\/writing-for-agents`$/m)
-    assert.match(readFileSync(join(ROOT, "README.md"), "utf8"), /^- `\/writing-for-agents`: /m)
+    assert.match(readFileSync(join(ROOT, "docs", "guides", "the-steps-in-detail.md"), "utf8"), /^\| `\/writing-for-agents` \|/m)
   })
 
   test("setup does not use it for its block", () => {
