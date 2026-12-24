@@ -36,13 +36,15 @@ Start the three agents at the same time, on the same version of the spec. Give e
 | `spec-reviewer` | `spec.md`, the broad-step result, the rules, the product glossary, the docs tree |
 | `test-engineer` | `spec.md`, the docs tree |
 
+All three also get the feature's own `terms.md` and each file in its `rules/`, where they exist.
+
 Each prompt names the exact files, by full path:
 
 ```
 Check the feature spec of <ID>, version <n>.
 
 Read only these files:
-- <each file of the table above, by full path>
+- <each file of the table above, and the feature's own terms and rules, by full path>
 
 Do not open any other file, and nothing in `modules/`. Do not call another reviewer or agent. Change nothing.
 Report your findings, each with the place in the spec it comes from.
