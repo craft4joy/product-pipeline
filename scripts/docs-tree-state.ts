@@ -1,11 +1,13 @@
 // Usage: node scripts/docs-tree-state.ts <feature folder> <repo folder> <ref> [--history]
-// Prints `written` or `not written`: does the docs tree of the ref hold the feature's change as it is now (spec TREE-20)?
+// Prints `written` or `not written`: does the docs tree of the ref hold the feature's change as it is now, and
+// its glossary and rules the terms, rules and rejected candidates of the feature folder (spec TREE-20)?
 // With --history, for a base branch, an earlier state of its first-parent history counts too.
-// Then one `double:` line per behaviour ID that stands twice at the ref's tip (spec TREE-24). Reads with git, writes nothing.
+// Then one `missing:` line per term, rule and rejected candidate the ref lacks, and one `double:` line per behaviour ID that stands twice at the ref's tip (spec TREE-24). Reads with git, writes nothing.
 import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { type Change, type Item, parseChange } from "./change.ts"
+import { GLOSSARY, holdsItem, type Item as KnowledgeItem, keyOf, knowledgeAt, LABEL, readItems, readKnown, RULES, textIn } from "./knowledge-items.ts"
 import { followsLines, type MergeRecord, ownTexts, planMerge, readRecord, removedByFeature, sameText } from "./merge-record.ts"
 import { type Behaviour, type Doc, parseTree } from "./tree.ts"
 
@@ -87,19 +89,40 @@ function treeAt(repo: string, commit: string): Doc[] {
   return parseTree(Object.fromEntries(paths.map((path) => [basename(path), git(repo, "show", `${commit}:${path}`)])))
 }
 
-function docsTreeState(feature: string, repo: string, ref: string, history: boolean): { written: boolean; doubles: string[] } {
+/** The first-parent commits up to `tip` that change the paths, the newest first: a state that only a merged branch passed through never was the base branch's. */
+function commitsOf(repo: string, tip: string, ...paths: string[]): string[] {
+  return git(repo, "log", "--first-parent", "--format=%H", tip, "--", ...paths).split("\n").filter(Boolean)
+}
+
+/** The items of the feature folder that the ref does not hold. */
+function missingItems(feature: string, repo: string, tip: string, history: boolean): KnowledgeItem[] {
+  const now = knowledgeAt(repo, tip)
+  const missing = readItems(feature).filter((item) => !holdsItem(now, item))
+  if (missing.length === 0 || !history) return missing
+  const known = readKnown(feature)
+  const earlier = commitsOf(repo, tip, GLOSSARY, RULES).map((commit) => knowledgeAt(repo, commit))
+  return missing.filter((item) => {
+    // The ref still has a text this feature wrote before: its newer one is missing, also when that is the text from before the feature
+    if (item.text !== null && known[keyOf(item)]?.slice(1).includes(textIn(now, item))) return true
+    const held = earlier.findIndex((knowledge) => holdsItem(knowledge, item))
+    // Before it was ever there it was absent too: a removal needs an older commit that has it
+    const written = held >= 0 && (item.text !== null || earlier.slice(held).some((knowledge) => !holdsItem(knowledge, item)))
+    return !written
+  })
+}
+
+function docsTreeState(feature: string, repo: string, ref: string, history: boolean): { written: boolean; missing: KnowledgeItem[]; doubles: string[] } {
   const change = parseChange(readFileSync(join(feature, "change.md"), "utf8"))
   const record = readRecord(feature)
   const tip = git(repo, "rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`).trim()
   const tipTree = treeAt(repo, tip)
   let written = holdsChange(change, tipTree, record)
   if (!written && history) {
-    // First parents only: a state that a merged branch passed through never was the base branch's.
     // Nothing counts as skipped here: an older commit holds an older text, which a merge would take for another feature's.
-    const commits = git(repo, "log", "--first-parent", "--format=%H", tip, "--", TREE_DIR).split("\n").filter(Boolean)
-    written = commits.some((commit) => holds(change, treeAt(repo, commit), record, []))
+    written = commitsOf(repo, tip, TREE_DIR).some((commit) => holds(change, treeAt(repo, commit), record, []))
   }
-  return { written, doubles: doubleIds(tipTree) }
+  const missing = missingItems(feature, repo, tip, history)
+  return { written: written && missing.length === 0, missing, doubles: doubleIds(tipTree) }
 }
 
 if (import.meta.main) {
@@ -110,8 +133,9 @@ if (import.meta.main) {
     process.exit(2)
   }
   try {
-    const { written, doubles } = docsTreeState(feature, repo, ref, flag === "--history")
+    const { written, missing, doubles } = docsTreeState(feature, repo, ref, flag === "--history")
     console.log(written ? "written" : "not written")
+    for (const { kind, name } of missing) console.log(`missing: ${LABEL[kind]} ${name}`)
     for (const double of doubles) console.log(`double: ${double}`)
   } catch (error) {
     console.error((error as Error).message)

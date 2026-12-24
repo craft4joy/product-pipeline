@@ -133,7 +133,7 @@ The identifier of a **Behaviour**, the same for its whole life and never reused.
 _Avoid_: key, number
 
 **Rule**:
-A generalisation of several similar **Reasons** or **Added values**, confirmed by the PM, that every step follows.
+A statement about how the product should be, confirmed by the PM, that every step follows beyond a single **Feature**.
 _Avoid_: guideline, policy, principle, convention
 
 **Exception**:

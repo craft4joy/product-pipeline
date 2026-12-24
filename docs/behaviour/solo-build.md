@@ -15,7 +15,7 @@ The plan holds the goal, the approach, the spec it was written from, what applie
 The plan settles technical edge cases, such as moving old data or two things happening at once; the spec leaves them out.
 
 ### SOLO-5 Gaps in the spec are asked before the plan is approved
-A gap or contradiction in the spec that the plan step finds becomes a question to the PM before the PM is asked to approve the plan. The answer goes into the module file, the AI generates the spec again at once, and the plan step goes on, without a new AI review and without a new approval of the spec.
+A gap or contradiction in the spec that the plan step finds is sorted into the four kinds of points; one of the kind "Questions" is put to the PM before the PM is asked to approve the plan. The answer, or the AI's call, goes into the module file, the AI generates the spec again at once, and the plan step goes on, without a new AI review and without a new approval of the spec. A technical point a user would not notice is an AI's call that stands in the plan.
 
 ### SOLO-6 Several code-writing repos
 A plan can hold changes in more than one code-writing repo and says for each task which repo it changes. The build then creates a worktree in each, with the same branch name; the first and the last test run and the commits happen in every one, and the review of the whole change covers all of them. The PM's choice at the end holds for all; with "push" each gets its own merge request.
@@ -119,7 +119,7 @@ Added value: the same behaviour for every change, so the PM knows what to do and
 Follows: Taken over as it is, unless a deviation adds value
 
 ### SOLO-36 Thrown away only on request
-The work of a build is thrown away only when the PM asks for it in the conversation. The AI lists the branch, its commits and the worktree, and removes the work only after the PM typed "discard". Before it removes the worktree, it shows files that were never committed, also the names of those git ignores, unless an install or a build makes them again. The AI then removes the worktree and gives the PM the command that deletes the branch, because the git guardrails block it for the AI. The docs tree changes, new rules and rejected candidates of the build go with the branch, so such a candidate can come up again at a later check, as the one exception to "Rejected candidates are not proposed again". A branch already pushed and its merge request stay, and so does a merge the PM made; the AI says so. The AI's calls of this build and the marks for what was not built leave the module files, and the spec is generated again when there were any; the next build starts from zero, with all tasks open, the way to build asked again and an empty list of decisions; the old list is kept apart. When the old branch still exists, the next build takes a new branch name.
+The work of a build is thrown away only when the PM asks for it in the conversation. The AI lists the branch, its commits and the worktree, and removes the work only after the PM typed "discard". Before it removes the worktree, it shows files that were never committed, also the names of those git ignores, unless an install or a build makes them again. The AI then removes the worktree and gives the PM the command that deletes the branch, because the git guardrails block it for the AI. The docs tree changes, and the rules and rejected candidates from the knowledge scan, go with the branch, so such a candidate can come up again at a later check, as the one exception to "Rejected candidates are not proposed again". The terms, rules and rejected candidates from the steps of the feature stay in the feature folder, and the next build writes them again. A branch already pushed and its merge request stay, and so does a merge the PM made; the AI says so. The AI's calls of this build and the marks for what was not built leave the module files, and the spec is generated again when there were any; the next build starts from zero, with all tasks open, the way to build asked again and an empty list of decisions; the old list is kept apart. When the old branch still exists, the next build takes a new branch name.
 
 ### SOLO-37 No version step
 The pipeline does not raise a product's version; a workspace that needs this has it as a boundary in its instructions for the AI.
@@ -166,10 +166,10 @@ The merge request holds the code and the docs tree together. When the build chan
 All changes the PM wants after the build are saved in the feature folder before anything else happens. Further ones the PM names before the yes that starts the round join the same round.
 
 ### SOLO-52 Changes are checked before they are built
-The AI checks the wanted changes against the spec, the module files, the docs tree and the rules, and looks for contradictions, gaps and side effects on other behaviours. It reads the docs tree, the rules and the product glossary on the feature's branch, so a rule just confirmed already applies; terms not committed yet it reads in the normal folder.
+The AI checks the wanted changes against the spec, the module files, the docs tree and the rules, and looks for contradictions, gaps and side effects on other behaviours. It reads the docs tree, the rules and the product glossary on the feature's branch, so a rule just confirmed already applies; terms and rules that are not on the branch yet it reads in the feature folder.
 
 ### SOLO-53 Questions only where a change needs them
-What the spec, the module files, the docs tree and the rules already answer is not asked. A contradiction, a gap or a side effect becomes a module session on just those points; a large change gets a full session or a module of its own. The AI judges whether a change is large and says so; the PM can decide otherwise.
+What the spec, the module files, the docs tree and the rules already answer is not asked. A contradiction, a gap or a side effect becomes a module session on just those points, sorted into the four kinds of points; a large change gets a full session or a module of its own. The AI judges whether a change is large and says so; the PM can decide otherwise.
 Added value: a small change stays quick, a big one gets the same quality as the feature itself.
 
 ### SOLO-54 One yes starts a round of changes
@@ -204,5 +204,8 @@ Added value: nothing is left to remember.
 
 ### SOLO-63 The local feature branch stays
 The release does not delete the local feature branch. The branch on GitHub can be deleted by GitHub itself on merging, which the PM sets there.
+
+### SOLO-64 The build writes the feature's terms and rules first
+Before the first task the build writes the feature's terms, rules and rejected candidates from the feature folder into its worktree and commits them; a round of changes does the same with what came later, before its first task. A running build or round of changes keeps the terms and rules it started with. When it has no worktree in the docs home, the docs tree and rules check writes them.
 
 Retired: SOLO-42

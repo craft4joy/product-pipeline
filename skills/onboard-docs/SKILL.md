@@ -33,7 +33,7 @@ For each capability, in the order the PM agreed:
 3. Show the PM the document. The PM confirms or corrects it, and may add reasons and added values.
 4. Only a confirmed document goes into `docs/behaviour/` in the product's code repo.
 
-New or ambiguous terms you meet are proposed to the PM for the product glossary, as the domain rules say.
+New or ambiguous terms you meet are proposed to the PM for the product glossary, as the domain rules say. A confirmed term goes straight into `docs/GLOSSARY.md`, next to the docs tree; the PM commits both.
 
 ### Step 3: Close
 

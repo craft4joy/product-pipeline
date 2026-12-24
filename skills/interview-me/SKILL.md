@@ -45,10 +45,23 @@ This skill is the first half of way 2 of the broad step; `idea-refine` is the se
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them first. The hypothesis and the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
+- **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the confirmed intent and hand off as in Step 6.
 
 ## The Process
+
+### Only the problem and the intent
+
+Every question about the feature, from the first to the last, is about the underlying problem or what the PM wants: who has the problem, why now, what success looks like, what limits it, what is out of scope.
+
+- Do not ask how something should work, who or what does the work, when it happens, or where it is kept. A question whose answer only matters once a way to solve the problem is chosen belongs to `idea-refine`
+- A guess, a hypothesis or an assumption holds no solution either
+- The PM names a solution: keep it as a hint, also when the feature has no ideas. Go on with the problem behind it, and do not discuss the solution
+- The PM says that a solution is fixed, for example because of a contract: it stands under "Constraint" and is not a hint
+- Questions about a permanent rule, a term or similar ideas stay possible
+- The interview ends when the intent is clear, also when the solution is still fully open
 
 ### Step 1: Hypothesize, with a confidence number
 
@@ -117,12 +130,12 @@ Here's what I now think you want:
 - Success:      <one line — how we know it worked>
 - Constraint:   <one line — the binding limit>
 - Out of scope: <one line — what we're explicitly not doing>
-- Solution hints: <from the ideas, not decided — one line each>
+- Solution hints: <from the ideas or the interview, not decided — one line each>
 
 Yes / no / refine?
 ```
 
-Add the "Solution hints" line only when the feature has ideas with hints: they stay apart from what the user wants, and a yes to the restate does not decide them.
+Add the "Solution hints" line only when there are hints, from the ideas or named in the interview: they stay apart from what the user wants, and a yes to the restate does not decide them.
 
 Including "Out of scope" is non-negotiable. Half of misalignment is silent disagreement about what is *not* being built.
 
@@ -223,6 +236,7 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 ## Red Flags
 
 - Three or more questions in a single message: that's batching, not interviewing
+- A question whose answer only matters once a solution is chosen, or a guess that holds a solution
 - A question without your hypothesis attached: that's surveying, not committing
 - Accepting "whatever you think is best" as a terminal answer
 - Producing a spec, plan, or task list before the user has explicitly confirmed your restate

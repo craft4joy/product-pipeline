@@ -23,6 +23,7 @@ Turns a feature's broad-step result and all its module files into its spec. The 
 - Follow [which feature](../../references/which-feature.md)
 - Before writing: Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - While writing: follow [the spec rules](../../references/spec-rules.md), [the change format](../../references/change-format.md), [the docs tree format](../../references/docs-tree.md) and [refer-by-name](../../references/refer-by-name.md)
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
 
 ## Process
@@ -47,6 +48,8 @@ One item per changed behaviour, under ADDED, MODIFIED or REMOVED (the change for
 - Every decision of every module file becomes behaviour, in the module's capability, except one marked `not built (build)`
 - Each behaviour carries the reason and/or added value of its decision, where the module file has one
 - A modified behaviour keeps its `Follows:` and `Exception:` lines; when the PM decided to remove one, say so as the change format describes
+- A decision that ends with `Exception: <rule name>: <why>` gives its behaviour this `Exception:` line
+- A `Follows:` or `Exception:` line that names a rule the feature replaced or removed: name the new one where it still applies, else leave the line out; a modified behaviour gets a `Removes:` line for the old one
 - An accepted trade-off that changes nothing is not a behaviour
 - Behavioural edge cases are behaviour like any other; technical edge cases are not in the spec
 - A new behaviour gets the next free ID of its capability's code (never a retired one); a new capability gets a new code and a `New capability:` line

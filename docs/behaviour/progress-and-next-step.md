@@ -59,7 +59,9 @@ Where several steps can follow each other without the PM, the step that ends off
 Reason: writing out steps that are in the order of the flow is annoying, above all when one takes some time; the PM chooses each time, because some steps, such as the AI review, take time and cost a lot; a menu after every step is soon no longer read.
 Added value: the PM does not have to remember which steps can run together.
 Follows: What takes long or costs a lot runs only when the PM chooses it
+Follows: The PM types as little as possible
 
 ### NEXT-16 An "ok" starts the next step
 Where only one step can follow, the PM's "ok" starts it, without a command. An "ok" to an approval that is due gives that approval. It does not start the release, and not a step where the PM has to choose between two ways, such as the plan step or the devs after the approved spec; there the PM says which. What the build asks before it starts stays as it is.
 Reason: the PM knows the next step and does not want to write it out; the release is left out because it closes the feature.
+Follows: The PM types as little as possible

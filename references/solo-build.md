@@ -20,6 +20,18 @@ In this order, before any worktree, branch or commit:
 
 When all checks pass and there is no `build.md`: create it with the `# SDD ledger` line and the `Way:` line. Then create the worktrees, or restore them, with `using-git-worktrees`.
 
+### The feature's terms and rules
+
+After the first test run and before the first task, when the docs home has a `Repo:` line: run `write` in its worktree, as [a feature's own terms and rules](feature-knowledge.md) says, conflicts included. Then commit there; `<paths>` are only `docs/rules` and `docs/GLOSSARY.md`, each by name, without one that does not exist:
+
+```bash
+git add -- <paths>
+git diff --cached --quiet -- <paths> || git commit -m "<feature ID> terms and rules" -- <paths>
+```
+
+- A build in which a task has a `started` line keeps the terms and rules it started with, also after a restart: do not run it again. A round of changes runs it once more, before its first task
+- Without a `Repo:` line for the docs home, the docs tree and rules check writes them
+
 ## During the build
 
 - The spec and the module files stay unchanged until the last review has ended
@@ -27,6 +39,7 @@ When all checks pass and there is no `build.md`: create it with the `# SDD ledge
 - Test failures the PM accepted at the first test run, saved as a `Ruling:`, do not count against a task or a fix pass, only at the last test run; every other failure counts. Where a task's test command would run into one, record the task with a test command that covers the task and leaves them out, and a `Ruling:` with that command. With a new AI per task, name them in every dispatch that runs tests
 - Before you stop, save the `Stop:` line; save the `Answer:` when it comes. After a no, go on without the action and record that as a `Ruling:`
 - The PM names a change while the build runs: write it into `wanted-changes.md` in the feature folder, and take it up when the choices come ("A wish while something is built" in `changes-after-the-build.md`)
+- The PM says something general about the product: ask nothing about it before the choices. The PM asks for a rule: show it and save it after the yes, while the build goes on. For both, follow "While a build or a round of changes runs" in [rules on the spot](rules-on-the-spot.md)
 - Between equally good answers, take the one that is easiest to reverse
 - Saving in the feature folder, commits on the feature branch and installing what a repo needs are not effects outside the worktree
 - Each task runs in the worktree of its repo. Commit without asking, only there and on the feature branch. The first and the last test run and the commits happen in every repo; the last review covers all of them
@@ -101,6 +114,7 @@ A repo is open when it has a `Repo:` line in `build.md` and no `Merged:` line. T
 - `Ruling: <the PM's decision> — by the PM, instead of: <the decision it replaces, or the missing behaviour it builds>`
 - `Merged: <repo> — the PM said so — at <commit>`, with the last pushed state of the branch, or its tip when it was never pushed: `git rev-parse -q --verify origin/<branch> || git rev-parse <branch>`. The last `Merged:` line of a repo counts. The older forms without a commit, `Merged: <repo> — into …` and `Merged: <repo> — the PM said so`, still count as merged
 - `Merge request: <repo> — <url>`
+- `Rule waits: ask — "<the PM's words>"`, `Rule waits: compare — <rule name>`, and `Rule waits: done` once the lines before it were taken up with the choices
 - `Stop: <reason> — <question to the PM>`
 - `Answer: <the PM's answer>`
 

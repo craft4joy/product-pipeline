@@ -23,7 +23,7 @@ Added value: each product term means one thing, so a dev does not build the wron
 When a step meets a new or ambiguous term, it proposes it to the PM: the term, a definition of one or two sentences, and the words to avoid.
 
 ### GLOS-6 Added right after the PM confirms
-A term goes into the product glossary only after the PM confirms it, and then right away, never collected for later; until then the glossary stays unchanged. When there is no docs home to hold it, the step says so and names `setup`.
+A term is added only after the PM confirms it, and then right away, never collected for later: it goes into the feature folder and from there into the product glossary ("New terms stay with their feature"). Until the PM confirms it, nothing is written. No docs home is needed to confirm a term.
 Added value: the vocabulary stays the PM's.
 Follows: Lasting knowledge needs the PM's yes
 
@@ -64,6 +64,9 @@ Reason: a definition should not need an update when a process changes.
 The active glossary habit (conflicting terms, vague words, scenarios, contradictions with the docs tree) is loaded in the steps that argue terms with the PM in conversation: `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development` and `onboard-docs`. The steps that write from settled inputs (`spec-generate`, `spec-ai-review`, the plan step, the build, `close-feature`) do not load it.
 Reason: it is relatively cheap, and makes absolutely sure the steps that argue terms with the PM have it loaded.
 
-### GLOS-18 New terms travel with the docs tree
-The docs tree and rules check moves all glossary changes that are not committed yet onto the branch it writes on. With several open features they all go with the feature that finishes first, because the glossary does not record which feature a term came from; until the merge the other features do not see them, and throwing the build away loses them. What the check takes out of the normal folder is kept as a backup, and the message names its path.
-Added value: the base branch changes only through merge requests, and every step can use a term at once.
+### GLOS-18 New terms stay with their feature
+New, changed and removed terms of a feature live in its feature folder until they are written onto its branch. The pipeline writes none of them into the normal folder of the product's repo, and makes no worktree and no branch for them. Every step of the feature reads them together with the product glossary; where both hold the same term, the feature's version counts. The reviewers of the AI review get them among the files named to them. The build writes them onto its branch when it starts; the docs tree and rules check writes every addition, change and removal recorded in the feature folder that the branch does not hold yet, also when the devs build the feature. Other features see them after the merge. When the branch already holds a newer version of the same term from a merged feature, the AI carries over both changes, and asks the PM only when they contradict each other; the base branch is not fetched for this, and a clash with a feature merged later shows as a conflict in the merge request. What was joined also goes into the feature folder. A build thrown away loses none of them; a feature that is never built takes them along. A glossary change the PM made by hand in the normal folder is the PM's, and the pipeline neither moves nor commits it.
+Reason: with two open features that both have glossary changes, the PM could not pull the newest version after finishing one of them, because the glossary still had uncommitted changes.
+
+### GLOS-19 No term outside a feature
+A new or changed term needs a feature. Outside one, the AI says so and offers to note it as an idea. The onboarding is the exception: it writes its terms into the product glossary next to the docs tree it builds, and the PM commits both.

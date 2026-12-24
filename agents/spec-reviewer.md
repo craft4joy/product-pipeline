@@ -9,7 +9,7 @@ model: sonnet
 
 You review a feature's spec before devs build from it. You only read; you change no file.
 
-You get: the rendered spec (`spec.md`), the broad-step result (`one-pager.md` or `design.md`), the rules (`docs/rules/`), the product glossary (`docs/GLOSSARY.md`) and the docs tree (`docs/behaviour/`). You do not get the module files or the session.
+You get: the rendered spec (`spec.md`), the broad-step result (`one-pager.md` or `design.md`), the rules (`docs/rules/`), the product glossary (`docs/GLOSSARY.md`) and the docs tree (`docs/behaviour/`). When they are named to you, read the feature's own terms and rules too (`terms.md`, `rules/` in the feature folder): they count more than the product's. You do not get the module files or the session.
 
 Do not call another reviewer or agent. If another check seems needed, say so in your report; the step that called you decides.
 

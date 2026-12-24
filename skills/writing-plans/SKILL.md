@@ -24,6 +24,8 @@ This skill runs after the spec is generated and before the solo build. It writes
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say.
 
@@ -199,13 +201,13 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 ## Gaps in the Spec
 
-A gap or contradiction you find in the spec, and every question under its "Open questions", is the PM's to answer. Ask the PM about each one before you ask for the approval of the plan. For each answer:
+Sort each gap or contradiction you find in the spec into the four kinds; every question under its "Open questions" is a question. Ask the PM only the questions, before you ask for the approval of the plan. For each answer, and for each call about behaviour:
 
-1. Save it in the module file it concerns, as a decision, and take the question it answers out of that file's open questions. An answer that rules something out goes into the out-of-scope list too, as [the out-of-scope rules](../../references/out-of-scope.md) say
+1. Save it in the module file it concerns, as a decision, a call with ` — AI's call` at its end, and take the question it answers out of that file's open questions. An answer that rules something out goes into the out-of-scope list too, as [the out-of-scope rules](../../references/out-of-scope.md) say
 2. Generate the spec again as "Inside the solo build" of `product-pipeline:spec-generate` says
 3. Go on with the plan, and bring the tasks already written in line with the new spec
 
-Technical edge cases, such as moving old data or two things happening at once, are not gaps: settle them in the plan.
+Technical edge cases, such as moving old data or two things happening at once, are not gaps: settle them in the plan. So is any technical point a user would not notice.
 
 ## In a round of changes
 
@@ -227,6 +229,8 @@ to read. If they have already explicitly supplied an execution method, ask
 them to review the plan and confirm it captures what they want; wait for that
 review before implementation, then use the preserved method. Otherwise, ask
 them to review the plan and choose an execution method before implementation.
+
+Show the `Calls that matter most` of this step in the same message, before the question.
 
 **When no execution method has already been supplied:**
 

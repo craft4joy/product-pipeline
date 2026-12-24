@@ -16,6 +16,8 @@ Checks a generated spec before devs build from it, the way agent-skills `/ship` 
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop
 - Follow [which feature](../../references/which-feature.md)
+- **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - At the end: hand off as [the hand-off rules](../../references/hand-off.md) say
 
 ## Process
@@ -36,13 +38,15 @@ Start the three agents at the same time, on the same version of the spec. Give e
 | `spec-reviewer` | `spec.md`, the broad-step result, the rules, the product glossary, the docs tree |
 | `test-engineer` | `spec.md`, the docs tree |
 
+All three also get the feature's own `terms.md` and each file in its `rules/`, where they exist.
+
 Each prompt names the exact files, by full path:
 
 ```
 Check the feature spec of <ID>, version <n>.
 
 Read only these files:
-- <each file of the table above, by full path>
+- <each file of the table above, and the feature's own terms and rules, by full path>
 
 Do not open any other file, and nothing in `modules/`. Do not call another reviewer or agent. Change nothing.
 Report your findings, each with the place in the spec it comes from.
@@ -60,8 +64,8 @@ Then put every finding into the first pile that fits:
 
 1. **Dismissed:** it is wrong, it asks for something out of scope, or it is a technical edge case, which belongs to the planning. Push back with a reason; there is no discussion with the reviewer
 2. **Answered already:** the inputs, the rules or the reasons and added values of the tree answer it, also when the spec is unclear about it or leaves it out
-3. **For the PM:** only the PM can answer it, and the answer changes what gets built; or you are unsure whether the finding is wrong
-4. **Minor:** a builder could settle it without changing what gets built, or fixing it costs more than accepting it
+3. **For the PM:** it changes what gets built, more than one answer makes sense and you have no clear favourite; or you are unsure whether the finding is wrong
+4. **Minor:** it does not change what gets built, or you have a clear favourite, or fixing it costs more than accepting it
 
 A finding that an earlier review already settled has its mark in a module file: it is answered already, and the PM is not asked again.
 
@@ -72,7 +76,7 @@ A finding that an earlier review already settled has its mark in a module file: 
   - Something out of scope: add it to the out-of-scope list as `not done`, unless it stands there already, as [the out-of-scope rules](../../references/out-of-scope.md) say
 - Answered already: a correction in the right module file, with its source in words
 - For the PM: an open question in the right module file
-- Minor: settle it yourself, write it into the right module file, and mark it as your call. A real finding that costs more to fix than to accept is an accepted trade-off: mark it with what the fix would cost and why you accept it. One that changes nothing is not a behaviour and stays out of the spec
+- Minor: settle it yourself, write it into the right module file, and mark it with ` — AI's call`. It changes what gets built, a user would notice it, it deletes or closes something, or it differs from what the PM once said: it is also one of the calls that matter most. A real finding that costs more to fix than to accept is an accepted trade-off: mark it with what the fix would cost and why you accept it. One that changes nothing is not a behaviour and stays out of the spec
 
 Send the PM all "for the PM" questions in one message, most important first, in Step 7.
 
@@ -87,14 +91,15 @@ Run `spec-generate`'s steps again (a new version). Then one scoped re-review on 
 Write `review/summary.md`, by name throughout:
 
 - every correction, with its source
-- every call the AI made; for an accepted trade-off, with what fixing it would cost and why it was accepted
+- `Calls that matter most`, apart from the other calls
+- every other call the AI made; for an accepted trade-off, with what fixing it would cost and why it was accepted
 - every open question for the PM, called Q1, Q2, …, most important first, also those the generation found
 - every dismissed finding, with its reason
 - what is still open
 
 ### Step 7: Hand off
 
-Append the progress line (`spec reviewed, version <n>, <k> open questions`), where `<k>` counts all open questions of the module files, also those the generation found. Then send one message and stop your turn:
+Append the progress line (`spec reviewed, version <n>, <k> open questions`), where `<k>` counts all open questions of the module files, also those the generation found. Then send one message with the `Calls that matter most`, only these and not the other calls, and stop your turn:
 
 - **With questions:** all of them, with the same Q1, Q2, … as in the summary, each with your suggestion, then the second choices of "Choices" in [the hand-off rules](../../references/hand-off.md). The next step is the PM's answers together with a number
 - **Without questions:** the PM's approval of the spec is next, then the plan step (`writing-plans`) or handing the spec to the devs. Add in one line that the PM can name a veto or a wish instead, with 1 or 2 of the same choices

@@ -36,6 +36,15 @@ test("the file's line formats exist once, in the reference", () => {
   }
 })
 
+test("a round writes what came since before its first task", () => {
+  assert.match(step("Build"), /"The feature's terms and rules" in \[solo build\][^\n]*before the round's first task/)
+})
+
+test("a round is checked against the rules of the branch and those in the feature folder", () => {
+  assert.match(step("Check"), /Terms and rules that are not on the branch yet stand in the feature folder/)
+  assert.doesNotMatch(step("Check"), /Terms not committed yet stand in the normal folder/)
+})
+
 test("every wanted change is written down before anything else", () => {
   assert.match(step("Write down"), /before anything else[^\n]*`Round <n>: open`/)
   assert.match(step("Write down"), /before the yes[^\n]*join/)

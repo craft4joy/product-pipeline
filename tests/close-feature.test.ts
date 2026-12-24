@@ -73,6 +73,17 @@ test("a check that ran already is not repeated because the state stays not writt
   assert.match(step(3) + section("Is the docs tree written?"), /`not written`, but [^\n]*`<feature ID> docs tree`[^\n]*change\.md[^\n]*do not run it again/)
 })
 
+test("a commit of the check older than the last change of a term or a rule does not count as written", () => {
+  assert.match(section("Is the docs tree written?"), /`not written`, but [^\n]*not older than the last change of `change\.md`, of `terms\.md` and of each file in `rules\/`/)
+  assert.match(section("Is the docs tree written?"), /`missing:`/)
+})
+
+test("a glossary change the PM made by hand stays where it is", () => {
+  const files = ["references/docs-tree-check.md", "references/solo-build.md", "references/feature-knowledge.md"].map((path) => readFileSync(join(import.meta.dirname, "..", path), "utf8"))
+  for (const text of [close, ...files]) assert.doesNotMatch(text, /move-glossary/)
+  assert.match(files[2], /glossary change the PM made by hand in the normal folder is the PM's: neither move nor commit it/)
+})
+
 test("a change that does not fit leaves no released line and the folder open", () => {
   assert.match(section("The check"), /does not fit[^\n]*no `released` line[^\n]*`features\/open\/`/)
 })

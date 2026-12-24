@@ -43,6 +43,17 @@ flowchart LR
 - **"ok":** where only one step can follow, "ok" starts it, and it gives an approval that is due. It never starts the release
 - **Out of scope:** everything a feature leaves out stands in `out-of-scope.md` in its feature folder and in the spec. Say "defer that" to keep a point as an idea; the last message of the release lists what was not done, so you can still defer it
 
+## What you are asked, and what holds from then on
+
+- **Rules:** say something general about the product, for example "keep it simple wherever possible", and you are asked right away whether it should be a permanent rule. Or say "make this a rule". After your yes every later step follows it
+- **Each step asks its own kind of question:** `/interview-me` asks only about the problem and what you want, `/idea-refine` finds the solution, a module session settles the overall behaviour
+- **What you see of the open points:**
+  - **Assumptions**: something already answers it; correct it if it is wrong
+  - **AI's call**: hardly anyone would notice a different answer; it is only marked in the file
+  - **Calls that matter most**: the AI has a clear favourite, but you may want to know; a short list with the result
+  - **Questions**: only you can decide; one at a time, each with a suggestion
+- **Terms and rules of a feature** stay in its feature folder until its branch is merged. Your folder of the code repo stays clean, so you can always pull the newest version, also with several open features
+
 ## Building it yourself
 
 You can have the AI build the feature instead of handing the spec to the devs:
@@ -61,7 +72,7 @@ An interrupted build goes on when you start it again. In a workspace set up with
 
 ## Requirements
 
-- Node 24.2 or later: the change check, the merge in the docs tree and rules check, the hooks, the idea backlog, the reminder to run `/setup` again (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
+- Node 24.2 or later: the change check, the merge in the docs tree and rules check, writing a feature's terms and rules onto its branch, the hooks, the idea backlog, the reminder to run `/setup` again (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
 - git: cloning the repos of a workspace, and the build
 - `bubblewrap` and `socat`, on Linux and WSL2: Claude Code's sandbox, which `/setup` turns on; without them, the guards still work. macOS needs no extra tool; Windows without WSL2 has no sandbox
 - bash: the build, which does not work without it, and the visual companion; without bash, `/brainstorming` works without visuals

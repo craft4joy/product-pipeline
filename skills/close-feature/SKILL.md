@@ -15,6 +15,7 @@ The last step of a feature, whether the pipeline or a dev team built it. Only th
 
 - Follow [the hand-off rules](../../references/hand-off.md) for the progress line and [refer-by-name](../../references/refer-by-name.md) for everything the PM reads
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - `build.md`, its lines and the rules for a merged repo: [solo build](../../references/solo-build.md)
 - The release commits only what the check wrote, on a branch; the changes in the workspace stay with the PM
 - Merge nothing: every merge is the PM's
@@ -110,8 +111,8 @@ Run `node <plugin>/scripts/docs-tree-state.ts <feature folder> <normal folder of
 What it prints:
 
 - `written`: no check
-- `not written`, but the branch holds a commit `<feature ID> docs tree` that is not older than the last change of the file `change.md`: the check ran already, and other features changed the same behaviours since. It counts as written: do not run it again
-- `not written` otherwise: the docs tree is missing or older; run the check
+- `not written`, but the branch holds a commit `<feature ID> docs tree` that is not older than the last change of `change.md`, of `terms.md` and of each file in `rules/`: the check ran already, and other features changed the same behaviours since. It counts as written: do not run it again
+- `not written` otherwise: the docs tree is missing or older, or a `missing:` line names a term, a rule or a rejected candidate of the feature that the branch lacks; run the check
 - `double:` two behaviours have the same ID. Keep both names for the message, change neither, go on
 
 #### The check
@@ -160,7 +161,7 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 
 In a few lines, by name:
 
-- Which behaviours the docs tree gained, changed or lost, and which rules are new
+- Which behaviours the docs tree gained, changed or lost, and which rules and terms were added, changed or removed
 - Behaviours with the same ID, by both names: the PM settles it in a later feature
 - Commits the feature was released without, by repo and branch, and that the docs tree describes something the base branch lacks
 - Normal folders that were not pulled, with the command

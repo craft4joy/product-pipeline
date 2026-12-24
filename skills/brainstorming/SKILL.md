@@ -24,6 +24,8 @@ This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them first; the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption. Weigh each hint with the other directions: it goes into the chosen direction, or is rejected with why.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
+- **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** save the design doc and hand off as the hard gate below says.
 
@@ -144,7 +146,10 @@ That's the whole message.
 
 ## The Conversation
 
-Ask a question only when the answer would change what gets built and
+The problem comes first: ask about what they want, also when you are
+sure of your guess. The ways to solve it come after.
+
+About everything else, ask a question only when the answer would change what gets built and
 neither the request nor the project answers it. Otherwise, state your
 call and your reason as a proposal they can correct, and move the work
 forward. Process steps are always your calls: writing things up, where
@@ -158,11 +163,12 @@ report what you found, give them the most important findings and offer
 the rest.
 
 **Get them describing.** Until you know why they want it, ask open
-questions, with no example answers attached. Their own words carry
-intent that your options can't. Once you know why, when a decision has
+questions, each with your guess for them to correct, and no list of
+example answers. Their own words carry intent that your options can't. Once you know why, when a decision has
 choices you can name, sketch each concretely, with what it trades off
-and which you'd pick. When they say "just guess" or "what do you think?",
-propose something concrete.
+and which you'd pick. When they say "just guess" or "what do you think?"
+about what they want, ask again with two concrete answers to choose from;
+about anything else, propose something concrete.
 
 **How it gets made.** Every project rests on choices about medium, tools,
 materials, and resources: the platform, programming language, and
@@ -209,8 +215,8 @@ ones, including any that work against why they want it and any the
 existing work rules out. Sketch the two or three that remain concretely
 enough to picture, grounded in what the project actually does, with what
 each trades off. Recommend one and say why, then ask which way they want
-to go; if they've handed you the how, say you'll go with your pick
-instead. When there's genuinely one sensible way, say so in that
+to go and wait for their choice, also when they've handed you the how;
+"you decide" takes your pick. When there's genuinely one sensible way, say so in that
 message and explain why the others don't fit; the design comes in the
 next one. This is for how it gets built; for what they want, get them
 describing first.
@@ -305,14 +311,14 @@ until the check is back. Sort what the builder asks into three piles:
 
 - **Answered already** by the conversation or the project: put the answer
   in the document.
-- **Minor:** a sensible builder could settle it without changing what gets
-  built. Settle it yourself and mark it in the document as your call.
-- **Theirs:** only your human partner can answer it, and the answer changes
-  what gets built.
+- **Minor:** it doesn't change what gets built, or you have a clear
+  favourite. Settle it yourself and mark it in the document as your call.
+- **Theirs:** it changes what gets built, more than one answer makes sense,
+  and you have no clear favourite; or it is about what they want.
 
 Bring the "theirs" pile in one message, most important first. Update the
 document with their answers, then hand it over with a short list of the
-calls you made so they can check those while reading. That's the only
+calls that matter most, so they can check those while reading. That's the only
 round of questions the check produces. Without a subagent tool, read the
 document as that builder yourself.
 

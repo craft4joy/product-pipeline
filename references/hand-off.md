@@ -35,6 +35,7 @@ After an AI review with questions, and whenever answers, a veto or a wish wait f
 
 - When only one step can follow, the PM's "ok" starts it, without a command
 - When an approval is due, "ok" gives that approval
+- A question about a rule in the same message is not answered by it, as [rules on the spot](rules-on-the-spot.md) says
 - It never starts `close-feature`: the release closes the feature
 - After the approved spec it starts neither the plan step nor the handing over to the devs: ask which way
 - Where choices are due it starts nothing: show them again

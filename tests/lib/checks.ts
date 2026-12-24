@@ -17,13 +17,15 @@ export const REQUIRED_LINKS: Record<string, string[]> = {
   "docs-tree-check.md": ["close-feature", "finishing-a-development-branch"],
   "changes-after-the-build.md": ["spec-driven-development", "writing-plans", "finishing-a-development-branch"],
   "idea-backlog.md": ["ideas"],
+  "four-kinds.md": ["interview-me", "idea-refine", "brainstorming", "spec-driven-development", "spec-ai-review", "writing-plans"],
+  "rules-on-the-spot.md": ["interview-me", "idea-refine", "brainstorming", "spec-driven-development", "spec-generate", "spec-ai-review", "writing-plans", "finishing-a-development-branch", "close-feature"],
+  "feature-knowledge.md": ["domain-modeling"],
   "out-of-scope.md": ["interview-me", "idea-refine", "brainstorming", "spec-driven-development", "spec-generate", "spec-ai-review", "writing-plans", "close-feature"],
   "solo-build.md": ["close-feature", "using-git-worktrees", "writing-plans", "subagent-driven-development", "executing-plans", "finishing-a-development-branch"],
 }
 
 /** Own or adapted skills that need no shared reference; say why next to the name. */
 export const NO_REQUIRED_LINKS = new Set<string>([
-  "domain-modeling", // loaded by the steps that argue terms; it holds the habit itself
   // loaded by the build, as upstream
   "systematic-debugging",
   "requesting-code-review",

@@ -39,12 +39,18 @@ describe("plugin skeleton", () => {
     const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
     for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("README.md").includes(skill), skill)
     assert.doesNotMatch(read(".claude-plugin/marketplace.json"), /No code is written/)
-    assert.equal(JSON.parse(read("package.json")).version, "0.8.0")
+    assert.equal(JSON.parse(read("package.json")).version, "0.9.0")
   })
 
   test("the README knows the idea backlog, the choices and the out-of-scope list", () => {
     const readme = readFileSync(join(ROOT, "README.md"), "utf8")
     for (const words of ["- `/ideas`:", "out-of-scope.md", "Generate the spec + AI review", "Generate again + AI review"]) assert.ok(readme.includes(words), words)
+  })
+
+  test("the README says how a statement becomes a rule, what the PM is asked, and where terms wait", () => {
+    const readme = readFileSync(join(ROOT, "README.md"), "utf8")
+    for (const words of ['"make this a rule"', "**Assumptions**", "**AI's call**", "**Calls that matter most**", "**Questions**", "stay in its feature folder until", "`/setup`"]) assert.ok(readme.includes(words), words)
+    assert.match(readme, /Node 24\.2 or later:[^\n]*a feature's terms and rules/)
   })
 
   test("no text still speaks of merging locally, a plugin version in the workspace or setup after each update", () => {
