@@ -36,7 +36,7 @@ At any time, for example "make this a rule". Show it as it would be written; the
 - A no: a line in the feature's `rules/REJECTED.md`
 - No answer: save nothing, hold nothing up, and do not ask about it again in this session
 
-Save the answer as "Save" in [a feature's own terms and rules](feature-knowledge.md) says. A rule made on the spot has the section `## Comes from` and needs no behaviour.
+Save the answer as "Save" in [a feature's own terms and rules](feature-knowledge.md) says.
 
 ## A contradiction
 

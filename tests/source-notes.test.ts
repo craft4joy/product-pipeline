@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from
 import { tmpdir } from "node:os"
 import { dirname, join, relative } from "node:path"
 import { describe, test } from "node:test"
-import { missingSourceNotes, OWN_TEXT_DIRS } from "./lib/checks.ts"
+import { missingSourceNotes, OWN_TEXT_DIRS, upstreamNames } from "./lib/checks.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 const HEAD = "| Skill | Upstream | Path | Kind | Changes |\n|---|---|---|---|---|\n"
@@ -19,6 +19,7 @@ function pluginWith(rows: string, files: Record<string, string>): string {
 
 describe("source notes", () => {
   test("every adapted text of the plugin names its upstream and the part it was adapted from", () => {
+    assert.ok(upstreamNames(ROOT, "adapted").size > 0) // an unreadable table would have nothing to check
     assert.deepEqual(missingSourceNotes(ROOT), [])
   })
 
