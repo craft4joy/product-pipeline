@@ -1,6 +1,6 @@
 ---
 name: close-feature
-description: "Ends a feature without leftovers, whether the pipeline or a dev team built it: writes the docs tree on a branch when it is still missing, records the release, removes the worktrees and moves the folder to features/closed/. Use when the PM says a feature is released, or its branches are merged."
+description: "Ends a feature, whether the pipeline or a dev team built it, without leftovers such as worktrees or a missing docs tree. Use when the PM says a feature is released, or its branches are merged."
 disable-model-invocation: true
 argument-hint: "[feature ID, for example F-14]"
 ---
@@ -9,7 +9,7 @@ argument-hint: "[feature ID, for example F-14]"
 
 ## Overview
 
-The last step of a feature, whether the pipeline or a dev team built it. Only the PM starts it. The feature's spec is the truth until the branch with the docs tree is merged; then the docs tree takes over.
+The last step of a feature, whether the pipeline or a dev team built it. The feature's spec is the truth until the branch with the docs tree is merged; then the docs tree takes over.
 
 ## Rules
 
@@ -32,9 +32,9 @@ Then run `node <plugin>/scripts/check-node.mjs` (the plugin's `scripts/` folder)
 
 ### Step 1: Which case
 
-- **Cut off:** the folder is still in `features/open/` and the last line of `progress.md` is `released`. "Is the docs tree written?" (Step 3) says that no check is needed: go to Step 5, also in the session that wrote the line, and ask nothing again; the list in Step 4 still tells what is left to merge. Else an older version stopped there: go on here, with the progress line before it as the last one
+- **Cut off:** the folder is still in `features/open/` and the last line of `progress.md` is `released`. Go through "Is the docs tree written?" (Step 3) now. When it says that no check is needed, go to Step 5, also in the session that wrote the line, and ask nothing again; "No build, or merged" in Step 4 still tells what is left to merge. When a check is needed, an older version stopped there: go on here, with the progress line before it as the last one
 - **Build or no build:** a `Repo:` line in `build.md` means that the pipeline built the feature. Without one there is no build, also after `build discarded` or with a plan that was never begun: skip the rest of this list
-- **Merged?** Unless the PM has said so, ask the PM once whether the branches are merged: all of the `Repo:` and `Docs home:` lines in one question. Take the PM's word, and append the `Merged:` lines now, before Step 2 fetches
+- **Merged?** Unless the PM has said so, ask the PM once whether the branches are merged: all of the `Repo:` and `Docs home:` lines in one question. Do not look it up: take the PM's word, and append the `Merged:` lines now, before Step 2 fetches
   - A `Merged:` line answers it. A `Merge request:` line after its last `Merged:` line means that one more merge waits: ask about that one
   - A `Docs home:` line whose branch is gone does not count
 - **Finished:** the last progress line is `build done` or `merge request created`, and no round is open. A round of changes is open when its last `Round <n>:` line is neither `built` nor `not built`
@@ -177,10 +177,7 @@ Then stop your turn.
 ## Red Flags
 
 - A `released` line while a branch of the build waits for its merge, other than for its docs tree, or while the change does not fit
-- Looking up whether a branch is merged instead of asking the PM
-- Running the check a second time because the state is still `not written`
 - A commit on the base branch or in a normal folder
-- Changing a file inside the feature folder during the move
 
 ## Verification
 

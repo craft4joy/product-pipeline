@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 ## Overview
 
-The docs tree describes what the product does and why, so planning reads it instead of the code. For an existing product it is built once from the code; after that it changes only through the docs tree and rules check.
+The docs tree of an existing product is built once from the code, so that planning reads it instead of the code.
 
 ## Rules
 
@@ -31,19 +31,13 @@ For each capability, in the order the PM agreed:
 1. Write the document in the docs tree format: one behaviour per thing the product does, with an ID; behaviour only, no implementation details.
 2. Add a reason or an added value only where a source states it (docs, commit messages); name the source. Never guess one.
 3. Show the PM the document. The PM confirms or corrects it, and may add reasons and added values.
-4. Only a confirmed document goes into `docs/behaviour/` in the product's code repo.
+4. Only a confirmed document goes into `docs/behaviour/` in the docs home.
 
 New or ambiguous terms you meet are proposed to the PM for the product glossary, as the domain rules say. A confirmed term goes straight into `docs/GLOSSARY.md`, next to the docs tree; the PM commits both.
 
 ### Step 3: Close
 
 Check the tree: every document names one capability, every behaviour has an ID, IDs are unique. Tell the PM which documents the tree now holds, by name, and stop your turn.
-
-## Red Flags
-
-- A document written into the tree before the PM confirmed it
-- A reason or added value without a source or the PM's word
-- Implementation details in a behaviour
 
 ## Verification
 
