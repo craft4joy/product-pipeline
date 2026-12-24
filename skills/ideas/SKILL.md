@@ -1,6 +1,6 @@
 ---
 name: ideas
-description: "The PM's idea backlog: notes an idea in one sentence, sorts new ideas in a triage, lists them in any selection and order, changes and deletes them. Use in any step when the PM says \"note this as an idea\", has something for later, or wants to see, sort, change or delete ideas."
+description: "The PM's idea backlog. Use in any step when the PM says \"note this as an idea\", has something for later, or wants to see, sort (triage), change or delete ideas."
 argument-hint: "[an idea in one sentence | triage 12 14 | show, sorted by size | delete 12]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[an idea in one sentence | triage 12 14 | show, sorted by size |
 
 ## Overview
 
-Ideas are noted in seconds and sorted later. This skill never works out an idea: the broad step of a feature does that, and it begins with the problem.
+This skill never works out an idea: the broad step of a feature does that, and it begins with the problem.
 
 ## Rules
 
@@ -59,6 +59,4 @@ Always from `node <plugin>/scripts/ideas.ts list <workspace>`, with the PM's sel
 
 - An idea noted that the PM did not ask for
 - A question to the PM before an idea is noted, other than for its missing text
-- A file changed before the PM answered the table
-- An overview put in order by hand
 - An idea named by its ID alone

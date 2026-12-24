@@ -8,6 +8,7 @@ A part or concept taken over from an upstream stays as it is there; the pipeline
 - A newer spec version is not checked (SOLO-10): the risk is minimal, so a check of our own adds nothing
 - All tests run before the first task (SOLO-17): the step already tells the PM something, and the PM can ask what went wrong
 - One flow for every change after the build (SOLO-35): a flow of our own adds value, because every change behaves the same, so the PM knows what to do and what follows
+- A skill with best practices for skills (SKILL-1): PMs have an out-of-the-box way to create their own skills in their workspace
 
 ## Exceptions
 

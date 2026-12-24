@@ -65,7 +65,7 @@ Similar: <IDs of similar ideas, for example I-3, I-7>
 
 When the PM says so, in any step, for example "note this as an idea":
 
-1. No text: ask what the idea is, and create nothing. Else go on. Ask nothing
+1. No text: ask what the idea is, and create nothing before the answer. Ask nothing else
 2. Get the ID with `node <plugin>/scripts/ideas.ts next <workspace>`
 3. Write the file: a title, `State: new`, today's date, the session's feature, unless the idea clearly has nothing to do with it, and the PM's words unchanged. What you add so that they can be understood later goes under "Added by the AI", a way to solve it that the PM named under "Solution hints"
 4. Say it in one line, `Noted: I-13 <title>`, and go on with the interrupted work

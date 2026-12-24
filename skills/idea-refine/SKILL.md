@@ -36,14 +36,13 @@ This skill is the second half of way 2 of the broad step, after `interview-me`.
 - **Input:** the feature folder's `intent.md`, as [the session context](../../references/session-context.md) says.
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them too. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption. Weigh each hint with the other directions: it goes into the chosen direction, or is rejected with why.
 - **Hints:** the hints in `intent.md` count like those in the ideas, also those that came up only in the interview. The one-pager names every hint, in the chosen direction or as rejected with why.
-- **The intent:** Ask nothing about the problem, the user or the success that the intent already answers. It shows that the intent is wrong or has a gap: ask, and correct `intent.md` with the PM's answer; it needs no second yes to the whole intent.
+- **The intent:** Ask nothing about the problem, the user or the success that the intent already answers. When the refinement shows that the intent is wrong or has a gap: ask, and correct `intent.md` with the PM's answer; it needs no second yes to the whole intent.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
 - **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
 - **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Outside recon** (other products, patterns, standards; the Analogous Inspiration lens of `frameworks.md`): suggest it when it makes sense, for example for a common or generic problem, and run it only after the PM agrees. External sources cloned into `repos/` are the exception: read them without asking.
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
-- **At the end:** save the one-pager and hand off as in Phase 3.
 
 ## Output
 
@@ -201,7 +200,6 @@ Read `examples.md` in this skill directory for examples of what great ideation s
 - No assumptions surfaced before committing to a direction
 - Yes-machining weak ideas instead of pushing back with specificity
 - Producing a plan without a "Not Doing" list
-- Ignoring the docs tree when ideating on an existing product
 - Jumping straight to Phase 3 output without running Phases 1 and 2
 
 ## Verification
@@ -216,3 +214,5 @@ After completing an ideation session:
 - [ ] A "Not Doing" list makes trade-offs explicit
 - [ ] The output is a concrete artifact (markdown one-pager), not just conversation
 - [ ] The user confirmed the final direction before any implementation work
+
+(Adapted from agent-skills `idea-refine`.)

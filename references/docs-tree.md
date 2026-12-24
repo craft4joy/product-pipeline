@@ -32,4 +32,4 @@ Exception: <the agreed deviation from a rule>
 
 ## Changes
 
-The tree changes only through onboarding and through the [docs tree and rules check](docs-tree-check.md); never by hand.
+The tree changes only through onboarding and through the [docs tree and rules check](docs-tree-check.md); outside these two never by hand.

@@ -366,7 +366,7 @@ test("a failed push forces nothing, and several repos are settled one by one", (
 
 test("every change goes one way, and a further push is again the PM's choice", () => {
   const change = finishSection("### Changing something first")
-  assert.match(change, /`changes-after-the-build\.md`[^\n]*spec first[^\n]*Step 1/)
+  assert.match(change, /\]\(\.\.\/\.\.\/references\/changes-after-the-build\.md\)[^\n]*spec first[^\n]*Step 1/)
   assert.match(change, /Each further push is again the PM's choice/)
   assert.match(change, /worktree stays/)
   assert.doesNotMatch(finish(), /Changes after the merge request|rejects a decision before choosing/)

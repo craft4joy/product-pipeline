@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
-import { brokenReferenceLinks, brokenSkillReferences, missingReferenceLinks, REQUIRED_LINKS, unlistedSkills } from "./lib/checks.ts"
+import { brokenReferenceLinks, brokenSectionPointers, brokenSkillReferences, missingReferenceLinks, REQUIRED_LINKS, unlistedSkills } from "./lib/checks.ts"
 
 const ROOT = join(import.meta.dirname, "..")
 
@@ -76,6 +76,22 @@ describe("shared references", () => {
 
     assert.deepEqual(unlistedSkills(root, { "glossary.md": ["listed"] }, new Set(["exempt"])), [
       "skills/new: on no list of required links; add it to REQUIRED_LINKS or to NO_REQUIRED_LINKS",
+    ])
+  })
+
+  test("every section named next to a link to its text exists there", () => {
+    assert.deepEqual(brokenSectionPointers(ROOT), [])
+  })
+
+  test("a renamed section is reported; a bold step counts as a section; a text of a feature folder is left out", () => {
+    const root = pluginWith({
+      "references/a.md": "## Choices\n\n1. **The choices again:** x\n\n## A task's start\n",
+      "skills/s/SKILL.md": 'See "Choices" in [a](../../references/a.md), "The choices again" in [a](../../references/a.md) and "Gone" in [a](../../references/a.md).\nFrom "Not Doing" in `one-pager.md`.\nAs "A task\'s\n  start" in [a](../../references/a.md) and "Gone\nwrapped"\nin [a](../../references/a.md) say.\nThe "Choices" and "the rest" of it, with "x" in\n\nthe next paragraph.\n',
+    })
+
+    assert.deepEqual(brokenSectionPointers(root), [
+      'skills/s/SKILL.md: "Gone" is no section of references/a.md',
+      'skills/s/SKILL.md: "Gone wrapped" is no section of references/a.md',
     ])
   })
 })

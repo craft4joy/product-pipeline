@@ -8,12 +8,7 @@ argument-hint: "[feature ID, for example F-14]"
 
 ## Overview
 
-Turns a feature's broad-step result and all its module files into its spec. The spec is stored as a change to the docs tree (`change.md`) and shown as a rendered spec (`spec.md`) that devs and reviewers read without knowing the tree. The spec is generated, never edited by hand.
-
-## When to Use
-
-- Every module of the capability map has a module file
-- A module file changed (a review correction, a new decision during delivery): generate again
+Turns a feature's broad-step result and all its module files into its spec. The spec is stored as a change to the docs tree (`change.md`) and shown as a rendered spec (`spec.md`) that devs and reviewers read without knowing the tree.
 
 **When NOT to use:** a module has no module file yet (use `spec-driven-development`); to change a decision (change the module file instead).
 
@@ -94,7 +89,7 @@ The version goes up by one each time the spec is generated again.
 
 ### Step 4: Check
 
-Run `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>` (the plugin's `scripts/` folder). Fix every problem it prints before going on.
+Run `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>`. Fix every problem it prints before going on.
 
 ### Step 5: Hand off
 
@@ -115,8 +110,6 @@ When the plan step, the end of a build, a round of changes, the release or a dis
 
 - A sentence in the spec that no module file or broad-step result supports
 - A decision of a module file missing from the spec, except one marked `not built (build)`
-- The rejected alternatives missing from the spec
-- A reason or added value that no input gives
 - Editing `spec.md` or `change.md` by hand instead of the module file
 
 ## Verification

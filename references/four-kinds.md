@@ -17,7 +17,7 @@ Sort every open point by whether something already answers it, and by how much a
 - A clear favourite is a call and never a question, also when it differs from what the PM decided in this feature
 - **In doubt the PM sees more:** a call you are not sure is small goes into "Calls that matter most"; a favourite you are not sure of becomes a question
 - What the PM already decided in this feature is neither an assumption nor a question
-- How the product works today is not such a point: when the docs tree does not say it, ask the PM and suggest looking it up in the code
+- How the product works today is not such a point: when the docs tree does not say it, "Before exploring, read these" in [the domain rules](domain.md) says whether to ask the PM or to read the code
 
 ## Always the PM's
 

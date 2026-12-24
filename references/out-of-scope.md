@@ -26,7 +26,7 @@ Read the list before you suggest something: what stands on it is not suggested a
 
 ## Defer
 
-Only when the PM says so, for example "defer that". It never waits for that yes, also not after the build.
+Only when the PM says so, for example "defer that". It never waits for the PM's yes that starts a round of changes.
 
 1. Note the idea right away, as "Note an idea" in [the idea backlog](idea-backlog.md) says: with the entry's text and reason, under "Added by the AI" where you wrote them; it names this feature
 2. The entry becomes `deferred, I-<n>`

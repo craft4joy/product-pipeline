@@ -18,8 +18,6 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 ## In the Product Pipeline
 
-This skill runs after the spec is generated and before the solo build. It writes the feature's one plan.
-
 - **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says.
@@ -207,7 +205,7 @@ Sort each gap or contradiction you find in the spec into the four kinds; every q
 2. Generate the spec again as "Inside the solo build" of `product-pipeline:spec-generate` says
 3. Go on with the plan, and bring the tasks already written in line with the new spec
 
-Technical edge cases, such as moving old data or two things happening at once, are not gaps: settle them in the plan. So is any technical point a user would not notice.
+Technical edge cases, such as moving old data or two things happening at once, are not gaps: settle them in the plan. The same goes for any technical point a user would not notice.
 
 ## In a round of changes
 
@@ -218,7 +216,7 @@ The build has begun, and the plan only grows by the round's tasks, as [changes a
 3. Run Self-Review on the new tasks only
 4. Append the round's `tasks` line to `wanted-changes.md`, then `<date> plan written` to `progress.md`
 
-Ask nothing: not whether to add the tasks, whether the plan is right, or which way to build. A gap only the PM can answer is a question after the yes. Then go on with the round, without the Execution Handoff.
+Ask nothing: not whether to add the tasks, whether the plan is right, or which way to build. A gap only the PM can answer: follow "A question after the yes" in [changes after the build](../../references/changes-after-the-build.md). Then go on with the round, without the Execution Handoff.
 
 ## Execution Handoff
 
@@ -252,10 +250,12 @@ Show the `Calls that matter most` of this step in the same message, before the q
 - Before the PM's answer there is no worktree, no branch and no code change
 - A `build.md` that is already there holds a `Way:` line: when the chosen way differs from the last one, append a new `Way:` line; the last `Way:` line counts
 
-Once the PM approves the plan and the way is known, load the chosen skill and start the build in this same session. The PM's approval is that start, so this is the exception to "do not start the next skill" in the hand-off rules.
+Once the PM approves the plan and the way is known, load the chosen skill and start the build in this same session.
 
 **If Subagent-driven chosen:**
 - **REQUIRED SUB-SKILL:** Use product-pipeline:subagent-driven-development
 
 **If Native chosen:**
 - **REQUIRED SUB-SKILL:** Use product-pipeline:executing-plans
+
+(Adapted from superpowers `writing-plans`.)

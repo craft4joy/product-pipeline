@@ -7,7 +7,7 @@ description: Sharpen the product glossary while you talk with the PM. Use when a
 
 Actively sharpen the product's terms as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing a term down the moment the PM confirms it. (Merely *reading* the product glossary is not this skill: that's a one-line habit any skill can do. This skill is for when you argue terms with the PM.)
 
-The product glossary is `docs/GLOSSARY.md` in the product's docs home. In a feature, its new, changed and removed terms stand in `terms.md` in the feature folder; read both together, and the feature's term counts. Create the file lazily: only when the first term is confirmed.
+The product glossary is `docs/GLOSSARY.md` in the product's docs home. In a feature, its new, changed and removed terms stand in `terms.md` in the feature folder; read both together, and the feature's term counts. Create `terms.md` lazily: only when the first term is confirmed.
 
 ## During the session
 
@@ -44,3 +44,5 @@ When the PM confirms a term, write it into the feature folder right there, as [a
 The onboarding has no feature: it writes its terms into `docs/GLOSSARY.md`. In any other case without a feature, say that a term needs one, and offer to note it as an idea.
 
 The product glossary is totally devoid of implementation and process details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
+
+(Adapted from mattpocock `domain-modeling`.)

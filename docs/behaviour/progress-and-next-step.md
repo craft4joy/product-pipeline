@@ -29,7 +29,7 @@ Asked for all features, it lists every open feature with ID, name, phase, state 
 Added value: the PM sees the work at a glance.
 
 ### NEXT-7 Which skill fits
-When the PM describes a situation instead of naming a feature, it names the skill that fits and why. It names the idea backlog and its skill `ideas` when the PM describes having an idea or not knowing what to do next. Asked what comes next without an open feature, it names the idea backlog next to the broad step, when there are ideas.
+When the PM describes a situation instead of naming a feature, it names the skill that fits and why. It names the idea backlog and its skill `ideas` when the PM describes having an idea or not knowing what to do next. It names `writing-for-agents` when the PM describes wanting to write or change a skill of their own; in a workspace that is not set up it names `setup`. Asked what comes next without an open feature, it names the idea backlog next to the broad step, when there are ideas.
 Added value: the PM does not have to know all skills.
 Follows: The PM does not have to remember or look up anything
 

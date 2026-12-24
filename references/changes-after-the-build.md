@@ -44,7 +44,7 @@ Applies to every change the PM wants after a build, whatever the reason: into th
 
 The build has ended when the last line of `progress.md` is `build done` or `merge request created`, and no task is being built. Until then, and after the yes of a round, a new change waits for the choices.
 
-- No round has its yes: save it as in step 1, with `Round <n>: open`, and stop there. A restart that finds this line and a build that has not ended goes on with the build; the change waits
+- No round has its yes: save it as in step 1, with `Round <n>: open`, and leave the steps after it for the choices; a running build goes on. A restart that finds this line and a build that has not ended goes on with the build; the change waits
 - Round `<n>` has its yes: save it under `## Round <n+1>`, with no `Round` line yet, so that the last line still belongs to the round being built
 
 ## Cut off

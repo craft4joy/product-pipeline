@@ -2,6 +2,8 @@
 
 Applies to every step in which the PM talks with you about a feature, from the interview to the changes after the build. A [rule](rules-format.md) the PM confirms once holds from then on, so the PM does not have to say it again.
 
+**Before you show a rule, or confirm, replace or remove one:** read [the rules format](rules-format.md). It says how a rule is written, from when on it exists, and when it can change.
+
 Outside a feature a rule is not made, replaced or removed: say so, and offer to note it as an idea.
 
 ## When to ask
@@ -23,11 +25,9 @@ At any time, for example "make this a rule". Show it as it would be written; the
 
 - It counts more than an earlier no: write the rejected line as removed
 - The statement cannot become a rule, or already is one: say so in one line, with why
-- The PM can also replace or remove a rule at any time. Asking for a removal is the yes to it
+- Asking for a removal is the yes to it
 
 ## The answer
-
-A rule exists only after the PM's yes.
 
 - **The same message asks something else, or names a next step:** an "ok", a plain "yes" or a number answers only the other question. The rule needs a yes that names it; say in one line that the rule was not saved
 - The rule is the only question: "ok" or "yes" confirms it
@@ -36,7 +36,7 @@ A rule exists only after the PM's yes.
 - A no: a line in the feature's `rules/REJECTED.md`
 - No answer: save nothing, hold nothing up, and do not ask about it again in this session
 
-Save the answer as "Save" in [a feature's own terms and rules](feature-knowledge.md) says. A rule made on the spot has the section `## Comes from` and needs no behaviour.
+Save the answer as "Save" in [a feature's own terms and rules](feature-knowledge.md) says.
 
 ## A contradiction
 

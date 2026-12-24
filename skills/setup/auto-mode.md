@@ -13,7 +13,7 @@ Offer the PM entries that tell Claude Code's auto mode about pipeline workspaces
 2. Write the repos of `pipeline.yaml` to a repos file, a JSON list of `{ "name", "url", "role", "visibility" }`. `visibility` is `public` or `private`: take it from the repo's "Trusted repo" line under `auto-mode:`. Leave it out when there is none, or when that line says "visibility unknown"
 3. Run `node <script> entries . <repos file> > <entries file>` and read the entries file
 4. Go on by what it holds:
-   - `choice` is `null`: step 2
+   - `choice` is `null`: go on with "2. Let the PM choose"
    - A choice, and every list in `new` and `outdated` is empty: ask nothing and go back to `setup`
    - A choice, and something in `new` or `outdated`: "Changed entries" below
 
@@ -108,9 +108,9 @@ The PM said yes on an earlier run, and the pipeline's entries or the code repos 
 1. Ask for the `visibility` of new code-writing repos that have none, and run `entries` again
 2. Show what is in `new`, say that it goes into the user settings, which every project reads, and ask whether the PM wants it
 3. Name what is in `outdated`, for the PM to delete in `/permissions`, tab "Auto mode". The PM may have reworded it there
-4. For what the PM accepts: in the editor, make "The proposal" from it alone, without built-in lines, then do step 4. In a terminal, go on with "As text"
+4. For what the PM accepts: in the editor, make "The proposal" from it alone, without built-in lines, then go on with "4. Show it and give the line". In a terminal, go on with "As text"
 5. Remember it:
-   - **Accepted, all or some:** do step 5 only when the PM says that these are saved
-   - **All declined, or only outdated ones named:** that counts as answered. Do step 5 at once with the `choice` that is there
+   - **Accepted, all or some:** go on with "5. Remember the choice" only when the PM says that these are saved
+   - **All declined, or only outdated ones named:** that counts as answered. Go on with "5. Remember the choice" at once with the `choice` that is there
    - Say in one line that a declined entry will not be offered again until it changes, and an outdated one will not be named again
    - **No entries any more:** save `no`, and say that those saved before stay until the PM deletes them

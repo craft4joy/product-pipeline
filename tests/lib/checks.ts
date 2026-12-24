@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { join, relative } from "node:path"
+import { basename, dirname, join, relative } from "node:path"
 import { parseEntries } from "./glossary.ts"
 
 /**
@@ -34,6 +34,19 @@ export const NO_REQUIRED_LINKS = new Set<string>([
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
 const SKILL_REFERENCE = /(product-pipeline|superpowers):([a-z0-9-]+)/g
+/** Between two words of a pointer: blanks or one line break, never a blank line. */
+const GAP = String.raw`(?:[ \t]+|[ \t]*\r?\n[ \t]*)`
+/**
+ * `"Name" in [text](file.md)`, also `of`, `, in` and a bare file name in inline code, also wrapped over lines.
+ * The opening quote stands where a word can start, so that a closing quote never pairs with the next opening one.
+ */
+const SECTION_POINTER = new RegExp(
+  String.raw`(?<![^\s(\[*>])"(?!\s)((?:(?!\r?\n[ \t]*\r?\n)[^"])+)(?<!\s)"(?:${GAP}of|,?${GAP}in)${GAP}` +
+    String.raw`(?:\[(?:(?!\r?\n[ \t]*\r?\n)[^\]])+\]\(([^)\n]+\.md)\)|` + "`([\\w-]+\\.md)`)",
+  "g",
+)
+/** A heading, or the bold start of a line or list item: a step that a pointer can name. */
+const SECTION = /^(?:#{1,6}[ \t]+(.+)|[ \t]*(?:(?:[-*]|\d+\.)[ \t]+)?\*\*(.+?)\*\*)/gm
 
 function markdownFilesUnder(dir: string): string[] {
   if (!existsSync(dir)) return []
@@ -61,6 +74,28 @@ export function brokenReferenceLinks(root: string): string[] {
       .map((match) => match[1])
       .filter((name) => !referenceDirs(root, file).some((dir) => existsSync(join(dir, name))))
       .map((name) => `${relative(root, file)}: references/${name} does not exist`),
+  )
+}
+
+function sectionName(text: string): string {
+  return text.replace(/\s+/g, " ").trim().replace(/:$/, "")
+}
+
+function sectionsOf(file: string): Set<string> {
+  if (!existsSync(file)) return new Set()
+  return new Set([...readFileSync(file, "utf8").matchAll(SECTION)].map(([, heading, bold]) => sectionName(heading ?? bold)))
+}
+
+/** A renamed section leaves a pointer that leads nowhere, and the step would guess. */
+export function brokenSectionPointers(root: string): string[] {
+  return ownTextFiles(root).flatMap((file) =>
+    [...readFileSync(file, "utf8").matchAll(SECTION_POINTER)].flatMap(([, section, link, bare]) => {
+      const target = link ? join(dirname(file), link) : join(root, "references", bare)
+      // a bare name that is no reference means a file of a feature folder
+      if (bare && !existsSync(target)) return []
+      if (sectionsOf(target).has(sectionName(section))) return []
+      return [`${relative(root, file)}: "${sectionName(section)}" is no section of ${relative(root, target)}`]
+    }),
   )
 }
 
@@ -97,15 +132,23 @@ export function unlistedSkills(root: string, required: Record<string, string[]>,
     .map((skill) => `skills/${skill}: on no list of required links; add it to REQUIRED_LINKS or to NO_REQUIRED_LINKS`)
 }
 
-/** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
-export function upstreamNames(root: string, kind: "verbatim" | "adapted"): Set<string> {
+/** The cells of each table row of UPSTREAM.md, counted from 1: name, upstream, upstream path, kind, changes. */
+function upstreamRows(root: string): string[][] {
   const path = join(root, "UPSTREAM.md")
-  if (!existsSync(path)) return new Set()
-  const rows = readFileSync(path, "utf8")
+  if (!existsSync(path)) return []
+  return readFileSync(path, "utf8")
     .split("\n")
     .filter((line) => line.startsWith("|"))
     .map((line) => line.split("|").map((cell) => cell.trim()))
-  return new Set(rows.filter((cells) => cells[4] === kind).map((cells) => cells[1].replace(/`/g, "")))
+}
+
+function rowName(cells: string[]): string {
+  return cells[1].replace(/`/g, "")
+}
+
+/** Skills, agents and references of UPSTREAM.md by kind: `verbatim` or `adapted`. */
+export function upstreamNames(root: string, kind: "verbatim" | "adapted"): Set<string> {
+  return new Set(upstreamRows(root).filter((cells) => cells[4] === kind).map(rowName))
 }
 
 function nameOf(root: string, file: string): string {
@@ -181,4 +224,30 @@ export function requirementProblems(readme: string, pkg: { engines?: { node?: st
   const inReadme = section.match(/Node (\d+(?:\.\d+)*) or later/)?.[1] ?? "nothing"
   const inPackage = pkg.engines?.node?.replace(/^>=\s*/, "") ?? "nothing"
   return inReadme === inPackage ? [] : [`Node: README says ${inReadme}, package.json says ${inPackage}`]
+}
+
+/** A source note: `Adapted from superpowers `, then a name in inline code, up to the end of its sentence. */
+const SOURCE_NOTE = /(?:Adapted|Translated) from ([\w-]+) (`[^`\n]+`(?:`[^`\n]+`|[^`.\n])*)/g
+
+const codeSpans = (text: string): string[] => [...text.matchAll(/`([^`\n]+)`/g)].map((match) => match[1])
+
+/** An adapted text names in its own words what it was adapted from, so that a later upstream change can be ported. */
+export function missingSourceNotes(root: string): string[] {
+  return upstreamRows(root)
+    .filter((cells) => cells[4] === "adapted")
+    .flatMap((cells) => {
+      const name = rowName(cells)
+      const file = [`skills/${name}/SKILL.md`, `agents/${name}.md`, `references/${name}.md`].find((path) => existsSync(join(root, path)))
+      if (!file) return [`UPSTREAM.md: \`${name}\` has no file in skills/, agents/ or references/`]
+      const notes = [...readFileSync(join(root, file), "utf8").matchAll(SOURCE_NOTE)]
+      if (!notes.length) return [`${file}: no source note`]
+      const upstream = cells[2].split("/")[0]
+      const fromUpstream = notes.filter((note) => note[1] === upstream)
+      if (!fromUpstream.length) return [`${file}: the source note does not name ${upstream}`]
+      const named = new Set(fromUpstream.flatMap((note) => codeSpans(note[2])).map((span) => span.replace(/\.md$/, "")))
+      return codeSpans(cells[3])
+        .map((path) => basename(path.replace(/\/SKILL\.md$/, ""), ".md"))
+        .filter((part) => !named.has(part))
+        .map((part) => `${file}: the source note does not name \`${part}\``)
+    })
 }

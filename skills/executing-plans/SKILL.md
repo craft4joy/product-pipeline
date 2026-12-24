@@ -49,8 +49,6 @@ those, stop and ask.
 
 ## In the Product Pipeline
 
-This skill runs after the PM approved the feature's plan. It is one of the two ways to build it.
-
 - **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** `plan.md` and `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says. `PLAN_FILE` is the full path of that `plan.md`.
@@ -124,7 +122,6 @@ digraph process {
 Only after "Start" has passed, also when the PM starts the build again:
 Ensure the work happens in an isolated workspace: use
 product-pipeline:using-git-worktrees to create one or verify the existing one.
-Never start implementation on a main/master branch.
 
 **Branch before your first edit.** Run `git branch --show-current` in the
 worktree of the task's repo. It must print the branch of that repo's `Repo:`
@@ -152,25 +149,18 @@ and the new one resumes from the same `build.md`.
   scratch file for THIS plan: task texts and review packages. Another plan's
   directory is never yours to read or write.
 - This plan's record is `build.md` in the feature folder, not a file in the
-  workspace. Where this skill says `ledger`, it means it. "Start" creates it
-  and using-git-worktrees adds the `Repo:` lines: do not create it again.
-  Append only.
+  workspace. Where this skill says `ledger`, it means it.
 - If `build.md` holds more than its first line and its `Way:`, `Repo:` and
   `First test run:` lines, the build has begun. Tasks with a
   `Task <N>: complete` line are DONE — do not redo them; take the others in
   the order of "A task's start" in [solo build](../../references/solo-build.md), not simply the first
-  task without one. A `Task <N>: skipped` line does not finish a task: it is
-  tried again, unless it is built by now, and a later `complete` line replaces the `skipped` one. A
-  `Final review: done` line: see "The last review" there.
-  In a round of changes only its tasks count, and an earlier skipped task waits.
+  task without one. In a round of changes only its tasks count.
 - The commits `build.md` names exist in git even when your context no longer
   remembers making them: after compaction, trust `build.md` and `git log`
   over your own recollection.
 - **Several repos:** a task's `**Repo:**` line names its repo. Run this
   skill's scripts, do the task's steps and commit in that repo's worktree
   (its `Repo:` line in `build.md`).
-- BASE is the commit in the task's `started` line, as "A task's start" in
-  [solo build](../../references/solo-build.md) says.
 - `git clean -fdx` will destroy the workspace (it's git-ignored scratch);
   if that happens, recover the completed tasks from `git log`.
 
@@ -242,9 +232,9 @@ read its output, and compare. Three outcomes:
 
 A task that still cannot be finished, for example because an access is
 missing, is skipped: undo its work as "A skipped task" in [solo build](../../references/solo-build.md)
-says, then append `Task <N>: skipped — <what was tried, and why it failed> —
-missing: <behaviours of the spec>` to `build.md`, one such line for this task
-and one for each task that depends on it, and go on with the rest.
+says, then append to `build.md` a `skipped` line in the format of "The build
+file" there, one for this task and one for each task that depends on it, and
+go on with the rest.
 
 Commit as the plan's commit steps say. A task that spans several commits
 is fine; BASE is what the review range is cut from, never `HEAD~1`.
@@ -379,3 +369,5 @@ Use product-pipeline:finishing-a-development-branch.
 | "The reviewer said Minor, so it's Minor" | The label graded the spec's silence. Grade what the person gets. Re-grade, then gate. |
 | "The fix is obvious, no need for a failing test first" | The failing test is the only proof the finding was real and is now gone. Without it you have a diff and a hope. |
 | "I'll fix the minors too while I'm in there" | Every minor you fix is a test, a fix, and a suite run your partner did not ask for. Ledger them; your partner decides. |
+
+(Adapted from superpowers `executing-plans`.)

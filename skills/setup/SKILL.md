@@ -52,9 +52,17 @@ Summarise what's present and what's missing, in a few lines. Then ask the two qu
 Show the PM a draft of:
 
 - `pipeline.yaml`, from [the template](./templates/pipeline.yaml). Entries that are there and you do not know stay as they are; bring those you know to the template's format. Leave out an old `plugin-version`, and what is empty. Scripts write the sections `auto-mode:` and `setup:`: keep those that are there exactly as they are, and leave out the template's commented lines for them
-- The block, from [the template](./templates/agent-skills-block.md)
+- The block, in the form [its template](./templates/agent-skills-block.md) gives: fill it in, and change its wording only for the PM
   - **Commands:** read them from the usual places of each code-writing repo, for example `package.json`, a Makefile or the README. When you find none, leave the section out
   - **Boundaries:** the PM can change them, and add those of this workspace only
+  - **An "Agent skills" section that is there already,** with or without a mark: compare it with the filled-in template line by line. The script does not report what the PM changed in an earlier draft
+    - Keep in the draft, without asking, what the section holds beyond the template: boundaries, commands and other lines the PM added, and what the PM added to a line of the template
+    - A line that holds one of these, word for word, comes from an older template: take the template's line without asking, with what the PM had added to it
+      - "How to read them: `docs/agents/domain.md`."
+      - "Ask first: every merge request; reading an external source"
+      - "Ask first: every push; every merge request; reading an external source. One yes of the PM after a build covers its push and its merge request"
+      - "Never: commit or push on your own; change a repo in `repos/` whose role is read-only or external-source"
+    - Where any other line of the template is worded differently, or is missing: show both versions, and the PM chooses
 - The files of the `check` above, with the repos to clone
 - In words, what the PM would not see from the files' names:
   - The rules that the settings get: no force push, no hard reset, no access to `.env` and `.env.local` at the top of the workspace. They work without the hooks
@@ -68,9 +76,9 @@ Let them edit before writing. When the PM does not agree, change the draft or st
 
 1. Write `pipeline.yaml`
 2. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs write .`; add `--replace <file> …` for each file the PM chose to replace
-3. Write the block to a temporary file and run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the PM chose to replace a changed block. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
+3. Write the block, in the form its template gives and filled in as in the draft the PM agreed to, to a temporary file. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the section was there already, because the agreed draft holds what the PM keeps. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
 4. Clone each repo that is missing: `git clone <url> repos/<name>`. When one cannot be cloned, name it with the cause and go on with the rest; it stays in `pipeline.yaml`
-5. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs checksums .`. It saves in `pipeline.yaml` what was written, for the reminder; also when the PM kept a version of their own
+5. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs checksums .`. Do it also when the PM kept a version of their own: it saves in `pipeline.yaml` the checksums of what `setup` writes, for the reminder
 
 ### 5. Offer the entries for auto mode
 
@@ -92,15 +100,10 @@ Then name one next step and stop:
 
 Setup belongs to no feature, so it writes no progress line. Do not commit; the PM commits.
 
-Once is enough until the reminder at the start of a session says that `/setup` has to run again. Running it again is always safe: it brings its own files up to date and keeps what the PM changed.
-
 ## Red Flags
 
-- Writing before the PM agreed to the draft
-- Replacing a file or a block the PM changed without asking
 - A repo listed anywhere but in `pipeline.yaml`
 - Writing the PM's user settings
-- Naming more than one next step
 
 ## Verification
 
@@ -109,3 +112,5 @@ Once is enough until the reminder at the start of a session says that `/setup` h
 - [ ] The files of the script are "unchanged" when `check` runs again, apart from those the PM kept
 - [ ] `pipeline.yaml` holds the checksums, and the choice about auto mode when the PM made one
 - [ ] One next step was named, and the turn ended
+
+(Adapted from mattpocock `setup-matt-pocock-skills`; its hooks from mattpocock `git-guardrails-claude-code`.)

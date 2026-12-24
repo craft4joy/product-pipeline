@@ -19,7 +19,7 @@ You only read; you write no file. Everything the PM reads follows [refer-by-name
 
 ## Where a feature stands
 
-Read only `progress.md` of the feature (`features/open/<ID>/`) and the `Round` lines of its `wanted-changes.md`, no other file. The progress lines are listed in [the hand-off rules](../../references/hand-off.md). The last relevant line gives the state; only for a generated spec it also counts whether a `spec reviewed` line stands before it:
+Read only `progress.md` of the feature (`features/open/<ID>/`) and the `Round` lines of its `wanted-changes.md`, no other file. The progress lines are listed in [the hand-off rules](../../references/hand-off.md). The last line that the table names gives the state; only for a generated spec it also counts whether a `spec reviewed` line stands before it:
 
 | # | Phase | State | Last line in the progress file | Next step |
 |---|---|---|---|---|
@@ -62,6 +62,7 @@ When the PM describes a situation instead of naming a feature, name the skill an
 - An approved spec the PM wants to build alone: `/writing-plans`
 - An approved plan, an interrupted build or a round of changes that was cut off: `/subagent-driven-development` or `/executing-plans`
 - A message that did not land: `/wait-what`
+- The PM wants to write or change a skill of their own: `/writing-for-agents`
 - A change wanted after a build, feedback on its merge request, or a build to throw away: `/finishing-a-development-branch`
 - The feature is released, or its branches are merged: `/close-feature`
 - The product has no docs tree yet: `/onboard-docs`

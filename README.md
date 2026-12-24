@@ -33,6 +33,7 @@ flowchart LR
 - `/close-feature`: the last step of every feature, whoever built it
 - `/ask-product-pipeline`: where a feature stands, what comes next, which skill fits
 - `/wait-what`: re-pitch the last message
+- `/writing-for-agents`: best practices for writing a skill of your own, or your `CLAUDE.md`; the AI also uses it by itself when you ask for one
 - `/onboard-docs`: build the docs tree of an existing product, once
 
 ## Ideas, choices and what is out of scope

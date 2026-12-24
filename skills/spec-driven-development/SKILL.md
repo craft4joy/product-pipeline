@@ -1,6 +1,6 @@
 ---
 name: spec-driven-development
-description: Splits a feature into the modules of a capability map after the broad step, then settles one module after the other with the PM and saves its decisions in a module file. Use when a feature's broad-step result (one-pager or design doc) is in its feature folder and no capability map exists yet, or when the next module of an approved capability map is due.
+description: Capability map and module sessions of a feature. Use when a feature's broad-step result (one-pager or design doc) is in its feature folder and no capability map exists yet, or when the next module of an approved capability map is due.
 argument-hint: "[feature ID, for example F-14]"
 ---
 
@@ -80,13 +80,13 @@ Build order: identity → billing, notifications → reporting
 
 Show the calls that matter most with the map.
 
-**Then one module session after the other.** Save the approved map as `capability-map.md` in the feature folder; each module's decisions go into `modules/<module-id>.md` in the same folder. The map, not filename guessing, is the index of what exists. After saving the map, hand off: summarize it, ask whether the PM agrees, and name the first module as what you start then. Stop and wait. The PM's agreement approves the map and starts that module in this session.
+**Then one module session after the other.** Save the map as `capability-map.md` in the feature folder; each module's decisions go into `modules/<module-id>.md` in the same folder. The map, not filename guessing, is the index of what exists. After saving the map, hand off: summarize it, ask whether the PM agrees, and name the first module as what you start then. Stop and wait. The PM's agreement approves the map and starts that module in this session.
 
 ### Phase 1: Module session
 
 One module at a time, in the map's build order. Start with your assumptions and the first question; do not list what you read. Sort the open points into the four kinds, then ask the PM the questions one at a time, each with your suggested answer, until the module's behaviour is concrete. No question is left: go straight to the module file, show your assumptions with the summary, and still ask for the PM's agreement.
 
-What the PM already decided in the broad-step result or the capability map is not an assumption; do not repeat it.
+The list below shows only the form: your assumptions are about behaviour, and a rule, the docs tree or an earlier result answers each one. What the PM already decided in this feature is not an assumption.
 
 **Surface assumptions immediately.** Before writing any spec content, list what you're assuming:
 
@@ -163,7 +163,7 @@ For a change after the build, as [changes after the build](../../references/chan
 
 ## Keeping the Spec Alive
 
-The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version. Every spec is a change against the docs tree; the docs tree and rules check merges it into the tree.
+The spec is generated, never edited by hand. A change while the feature is open (review, delivery) goes into a module file as a new or changed decision, or into a new module; then `spec-generate` runs again and makes a new version.
 
 ## Common Rationalizations
 
@@ -180,13 +180,8 @@ The spec is generated, never edited by hand. A change while the feature is open 
 ## Red Flags
 
 - Skipping the spec because "it's obvious what to build"
-- Editing the generated spec by hand instead of the module file
 - Writing a module file and starting the next module before the PM agreed, or starting `spec-generate` without a number from the PM
-- A module session that opens with a list of what you read
-- Asking a question the docs tree or the rules already answer
-- A reason or added value the PM did not give
 - One spec whose requirements span several independently testable capabilities
-- Module sessions started before the PM approved the capability map
 
 ## Verification
 
@@ -200,3 +195,5 @@ Before handing off, confirm:
 - [ ] Phase 1: no question was asked that the docs tree, the rules or the earlier files already answer
 - [ ] The progress line is appended, the next step is named, and the turn ended
 - [ ] Every module file traces to a module id in the approved map
+
+(Adapted from agent-skills `spec-driven-development`.)

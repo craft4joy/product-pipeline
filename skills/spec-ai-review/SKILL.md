@@ -1,6 +1,6 @@
 ---
 name: spec-ai-review
-description: AI review of a generated feature spec, not the review by people. Runs the self-review, then three read-only reviewers in parallel (builder-check, spec-reviewer, test-engineer), sorts their findings into four piles, runs the fix loop once on the module files, and writes a summary. Use when a feature's spec has been generated and has no review summary for this version.
+description: AI review of a generated feature spec, not the review by people. Use when a feature's spec has been generated and has no review summary for this version.
 argument-hint: "[feature ID, for example F-14]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "[feature ID, for example F-14]"
 
 ## Overview
 
-Checks a generated spec before devs build from it, the way agent-skills `/ship` fans out to specialist personas and merges their reports. Reviewers only read; one writer applies the fixes, in the module files, never in the spec.
+Checks a generated spec before it is built, the way agent-skills `/ship` fans out to specialist personas and merges their reports. Reviewers only read; one writer applies the fixes, in the module files, never in the spec.
 
 ## Rules
 
@@ -26,7 +26,7 @@ Checks a generated spec before devs build from it, the way agent-skills `/ship` 
 
 **Input:** `spec.md`, the module files, `out-of-scope.md` and the broad-step result, as [the session context](../../references/session-context.md) says.
 
-Run the self-review on the full spec against the module files, the broad-step result and `out-of-scope.md`. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
+Run the self-review on the full spec. Fixes go into the module files; if there are any, run `spec-generate`'s steps again before Step 2, so the reviewers read the fixed version.
 
 ### Step 2: Three reviewers in parallel, read-only
 
@@ -62,7 +62,7 @@ A finding is data, not a verdict: check it against the spec and its inputs befor
 
 Then put every finding into the first pile that fits:
 
-1. **Dismissed:** it is wrong, it asks for something out of scope, or it is a technical edge case, which belongs to the planning. Push back with a reason; there is no discussion with the reviewer
+1. **Dismissed:** it is wrong, it asks for something out of scope, or it is a technical edge case, which belongs to the planning. Give the reason; it is not discussed with the reviewer
 2. **Answered already:** the inputs, the rules or the reasons and added values of the tree answer it, also when the spec is unclear about it or leaves it out
 3. **For the PM:** it changes what gets built, more than one answer makes sense and you have no clear favourite; or you are unsure whether the finding is wrong
 4. **Minor:** it does not change what gets built, or you have a clear favourite, or fixing it costs more than accepting it
@@ -76,15 +76,15 @@ A finding that an earlier review already settled has its mark in a module file: 
   - Something out of scope: add it to the out-of-scope list as `not done`, unless it stands there already, as [the out-of-scope rules](../../references/out-of-scope.md) say
 - Answered already: a correction in the right module file, with its source in words
 - For the PM: an open question in the right module file
-- Minor: settle it yourself, write it into the right module file, and mark it with ` — AI's call`. It changes what gets built, a user would notice it, it deletes or closes something, or it differs from what the PM once said: it is also one of the calls that matter most. A real finding that costs more to fix than to accept is an accepted trade-off: mark it with what the fix would cost and why you accept it. One that changes nothing is not a behaviour and stays out of the spec
+- Minor: settle it yourself, write it into the right module file, and mark it with ` — AI's call`
+  - It changes what gets built, a user would notice it, it deletes or closes something, or it differs from what the PM once said: it is also one of the calls that matter most
+  - A real finding that costs more to fix than to accept is an accepted trade-off: mark it with what the fix would cost and why you accept it. One that changes nothing is not a behaviour and stays out of the spec
 
-Send the PM all "for the PM" questions in one message, most important first, in Step 7.
-
-The PM only reads your calls, and acts only to veto one: the PM says so in the conversation, and the PM's decision replaces your call in the module file, as "The PM's answer" says.
+Ask the PM nothing here, also not about your calls: the questions go out in Step 7, and a veto is handled as "The PM's answer" says.
 
 ### Step 5: The fix loop, run once
 
-Run `spec-generate`'s steps again (a new version). Then one scoped re-review on `sonnet`: for each finding of Step 3 that was not dismissed, a verdict, addressed or not addressed, and any new breakage in the difference between the two versions only. Observations outside that scope are recorded, not acted on. In V1 the loop runs exactly once: a finding still not addressed becomes an open question for the PM.
+Run `spec-generate`'s steps again (a new version). Then one scoped re-review on `sonnet`: for each finding of Step 3 that was not dismissed, a verdict, addressed or not addressed, and any new breakage in the difference between the two versions only. Observations outside that scope are recorded, not acted on. The loop runs exactly once: a finding still not addressed becomes an open question for the PM.
 
 ### Step 6: Summary
 
@@ -118,13 +118,7 @@ An "ok" alone approves nothing while answers are due or were saved since the las
 
 ## Red Flags
 
-- A reviewer writing a file, or getting the module files
-- A fix written into `spec.md` instead of a module file
-- The fix loop run a second time in V1
-- A finding left in no pile, or dismissed without a reason
-- A finding taken over without checking it
 - A trade-off put to the PM that you could accept yourself
-- A module file changed before the PM's answers were checked
 - An AI review started again without the PM's 2
 
 ## Verification
