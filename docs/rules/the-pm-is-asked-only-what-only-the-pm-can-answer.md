@@ -7,6 +7,7 @@ What is known, what is minor, and what has one clearly best answer is settled wi
 - Inside recon before asking (KNOW-1): the AI does not ask what is already known
 - Known answers become assumptions (KNOW-2): only the real questions are left for the PM
 - Fixed without the PM where possible (REV-5): the PM is not forced to answer many small things
+- Four kinds of points (KNOW-20)
 
 ## Exceptions
 

@@ -20,11 +20,11 @@ Modules are settled one after the other, in the map's build order. After each mo
 Reason: calling the same skill over and over makes no sense.
 
 ### MOD-5 Assumptions first, then one question at a time
-A module session starts with its assumptions, under them "→ Correct me now or I'll proceed with these.", then asks the PM one question at a time, each with a suggested answer, until the module's behaviour is concrete. It does not list what it read, and does not repeat as an assumption what the PM already decided in the broad-step result or the capability map.
+A module session starts with its assumptions, under them "→ Correct me now or I'll proceed with these.", then asks the PM its questions one at a time, each with a suggested answer, until the module's behaviour is concrete. A session without a question goes straight to the module file, shows its assumptions with the summary and still asks for the PM's agreement. It does not list what it read, and does not repeat as an assumption what the PM already decided in the broad-step result or the capability map.
 Reason: a list of what was read is overhead.
 
 ### MOD-6 Decisions with their why
-Each answer of the PM is saved in the module file as a decision, with its reason and/or added value when the PM gave one; never guessed.
+Each answer of the PM is saved in the module file as a decision, with its reason and/or added value when the PM gave one; never guessed. What the AI settles itself is saved as a decision too, marked as the AI's call.
 Added value: the why survives into the docs tree.
 Follows: The why is kept
 

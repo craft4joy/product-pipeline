@@ -17,10 +17,10 @@ The step suggests looking at other products, patterns and standards when it make
 Added value: the PM does not reinvent a common solution.
 
 ### BRD-4 Intent first on way 2
-`interview-me` asks one question at a time, each with its guess, until it can predict the PM's answers, then writes back the intent and shows with it what is out of scope; it saves the intent only after the PM's explicit yes. When the feature started from ideas, the intent keeps their solution hints apart from what the PM wants.
+`interview-me` asks one question at a time, each with its guess, until it can predict the PM's answers, then writes back the intent and shows with it what is out of scope; it saves the intent only after the PM's explicit yes. The intent keeps solution hints apart from what the PM wants, those from ideas and those the PM named in the interview; the PM's yes to the intent does not decide them.
 
 ### BRD-5 One-pager on way 2
-`idea-refine` reads the intent first, expands it into variations grounded in the docs tree, narrows them to a few directions, and saves the one-pager after the PM confirms it.
+`idea-refine` reads the intent first, picks up its hints, expands it into variations grounded in the docs tree, narrows them to a few directions, and saves the one-pager after the PM confirms it.
 
 ### BRD-6 Design doc on way 1
 `brainstorming` lays out the approaches in a message of their own, lets the PM pick one, sizes the work, and saves the design doc after the PM approves it; a project gets a builder check of the design first.
@@ -38,8 +38,17 @@ A broad step that starts from ideas begins with the problem behind them and what
 Reason: an idea means "I want to do something in this general area", not a finished solution.
 
 ### BRD-10 A solution in an idea is a hint
-The broad step does not call a solution from an idea settled, does not ask the PM to confirm it as a decision and does not list it as an assumption. `idea-refine` and `brainstorming` weigh it with the other directions and may reject it; a rejected hint is named with why, like every rejected direction.
+The broad step does not call a solution from an idea settled, does not ask the PM to confirm it as a decision and does not list it as an assumption. `idea-refine` and `brainstorming` weigh it with the other directions and may reject it; a rejected hint is named with why, like every rejected direction. `idea-refine` does the same with a hint that came up only in the interview.
 Added value: a hint such as "like upstream mattpocock" is valuable input.
 
 ### BRD-11 The broad step starts the out-of-scope list
 What the PM rules out while the intent, the one-pager or the design doc is made goes into the feature's out-of-scope list, once the PM confirms that document. What the PM is shown to confirm still says what is out of scope; the saved intent, one-pager or design doc points to the list and holds none of its own.
+
+### BRD-12 The interview asks only about problem and intent
+Every question `interview-me` asks about the feature, from the first to the last, is about the underlying problem or what the PM wants: who has the problem, why now, what success looks like, what limits it, what is out of scope. It does not ask how something should work, who or what does the work, when it happens or where it is kept: a question whose answer would only matter once a way to solve the problem is chosen belongs to `idea-refine`. A guess, a hypothesis or an assumption of the interview holds no solution either. Questions about a permanent rule, a term or similar ideas stay possible. The interview ends when the intent is clear, also when the solution is still fully open. `brainstorming` covers problem and solution in one step, with the problem first.
+
+### BRD-13 A solution named in the interview is kept as a hint
+When the PM mentions a solution during `interview-me`, it is kept as a hint, also when the feature did not start from ideas; the interview goes on with the problem behind it and does not discuss the solution. When the PM says that a solution is fixed, for example because of a contract, it is a constraint of the intent and not a hint.
+
+### BRD-14 The refinement builds on the intent
+`idea-refine` asks nothing about the problem, the user or the success that the saved intent already answers. When it shows that the intent is wrong or has a gap, it asks the PM and corrects the saved intent; the PM's answer is enough, without a second yes to the whole intent.

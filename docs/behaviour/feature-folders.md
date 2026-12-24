@@ -15,7 +15,7 @@ When the PM starts a broad step without naming a feature, with or without naming
 The PM can start either way of the broad step from one or more ideas, named by their IDs, for example `interview-me i12 i14`; a number without "I" or "idea" stays a feature ID there. An idea can be picked in both states. An idea ID that is not in the backlog is a question: the step says so and asks before it opens a feature folder. A feature without an idea stays possible.
 
 ### FOLD-4 What the folder holds
-The folder holds the ideas the feature started from or took in later, the broad-step result (intent and one-pager, or design doc), the out-of-scope list, the capability map, one module file per module, the review results, the generated spec (change and rendered spec), and the progress file. When the feature is planned and built in the pipeline, it also holds the plan, the decisions and deferred points of the build, and the changes the PM wanted after it.
+The folder holds the ideas the feature started from or took in later, the broad-step result (intent and one-pager, or design doc), the out-of-scope list, the capability map, one module file per module, the glossary terms, rules and rejected candidates the PM confirmed or rejected in the steps of the feature (those newly found by the knowledge scan lie on the branch), the review results, the generated spec (change and rendered spec), and the progress file. When the feature is planned and built in the pipeline, it also holds the plan, the decisions and deferred points of the build, and the changes the PM wanted after it.
 
 ### FOLD-5 Every feature has a broad-step result
 Every feature has a broad-step result; for a small change it may be short.
@@ -38,6 +38,7 @@ Added value: a step that follows the previous one in the same session starts wit
 ### FOLD-9 The feature ID can be passed
 Every step that works on a feature accepts the feature ID when the PM starts it: "F" or "feature" in any case, an optional hyphen, then the number; or the number alone, with or without leading zeros. The step's command hint shows this. `ask-product-pipeline` accepts it too; `wait-what` and `setup` take no feature ID.
 Reason: the PM types the ID as the PM says it.
+Follows: The PM types as little as possible
 
 ### FOLD-10 Which feature a step works on
 A feature ID that is passed wins. Without one, the step works on the feature this session worked on last. Starting a broad step without a feature ID opens a new feature folder instead, also when the session worked on another feature; `idea-refine` continues a broad step and works on the feature of the session. The release without a passed feature ID names the feature and waits for the PM's yes before it records anything.

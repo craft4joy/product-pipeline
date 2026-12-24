@@ -13,6 +13,7 @@ An idea is something the PM may want to do later, still open in how. A solution 
 Each idea has an ID, `I-<n>`, which it keeps and which is never used again, also after the idea is deleted. The PM can type "I" or "idea" in any case with the number, for example `i12` or `idea 12`. In the skill `ideas` the number alone is enough, also several at once. An ID that is not in the backlog is a question: the AI says so and asks, and changes nothing for it.
 Reason: typing numbers is faster and more accurate than typing titles; what is done again and again and can be done deterministically, such as finding the next ID, should be a script.
 Follows: What is done again and again is a script
+Follows: The PM types as little as possible
 
 ### IDEA-4 What an idea holds
 An idea holds a title, the PM's words, its state, its date and, when it came up during a feature, that feature. After triage it also holds size, priority, product part, kind and links to similar ideas. It can hold hints for the solution.
