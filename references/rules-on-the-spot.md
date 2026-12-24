@@ -54,7 +54,7 @@ The rule holds from your next message on, in every step of this feature; in othe
 
 ## While a build or a round of changes runs
 
-From the first task to the choices, and in a round from the PM's yes to the choices, ask nothing about rules.
+From the first task to the choices, and in a round from the PM's yes to the choices, ask nothing about a general statement.
 
 - A general statement of the PM: append `Rule waits: ask — "<the PM's words>"` to `build.md`
 - The PM asks for a rule: show it and save it after the yes, as always. The build goes on without waiting, no task changes, and the running build does not follow it. Append `Rule waits: compare — <rule name>`

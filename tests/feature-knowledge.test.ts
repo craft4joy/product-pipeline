@@ -106,6 +106,24 @@ describe("terms", () => {
     assert.equal(read(worktree, GLOSSARY), START.replace(`${ORDER}\n`, ""))
   })
 
+  test("a definition whose line starts with a bold term is written whole, new and changed", () => {
+    terms("## Sales\n\n**Draft order**:\n**Order** that is not sent yet.\n_Avoid_: cart\n")
+    put()
+    assert.ok(read(worktree, GLOSSARY).includes("**Draft order**:\n**Order** that is not sent yet.\n_Avoid_: cart\n"))
+
+    terms("## Sales\n\n**Draft order**:\n**Order** that waits.\n")
+    assert.equal(put(), "changed term: Draft order\nWritten.\n")
+    assert.ok(read(worktree, GLOSSARY).includes("**Draft order**:\n**Order** that waits.\n\n## People"))
+  })
+
+  test("a `removed:` line right under an entry is not part of its text", () => {
+    terms("## Sales\n\n**Refund**:\nMoney back.\nremoved: **Invoice**\n")
+    note()
+
+    assert.equal(put(), "added term: Refund\nremoved term: Invoice\nWritten.\n")
+    assert.doesNotMatch(read(worktree, GLOSSARY), /removed:/)
+  })
+
   test("without a glossary and without a rules folder both are created", () => {
     setup({})
     terms("## Sales\n\n**Refund**:\nMoney back.\n")

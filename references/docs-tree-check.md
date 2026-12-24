@@ -26,6 +26,7 @@ Applies to the end of a build before a push, and to `close-feature` at the relea
    - The new rule still applies: name it; else the line goes
    - The behaviour is in this feature's `change.md`: change it by its module file and "Inside the solo build", with a `Removes:` line for the old one, and merge again
    - Any other behaviour: change only this line in the worktree
+   - The new rule still applies to such a behaviour: add it to the new rule's `## Generalises` or `## Exceptions` in the worktree too, with its line from the old rule, which the deleted file in `git diff` still shows
 5. **Knowledge scan:** read the reasons, added values and `Follows:` lines of the whole docs tree, not only of this feature, and the rules in `docs/rules/` with `docs/rules/REJECTED.md`. Open a behaviour's full text only for a candidate you show
    - A candidate generalises two or more similar reasons or added values; they need not match word for word
    - Leave out a candidate that is already a rule, or is in `REJECTED.md` in the same form

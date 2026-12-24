@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { basename, join } from "node:path"
 import { type Change, type Item, parseChange } from "./change.ts"
-import { GLOSSARY, holdsItem, type Item as KnowledgeItem, knowledgeAt, LABEL, readItems, RULES } from "./knowledge-items.ts"
+import { GLOSSARY, holdsItem, type Item as KnowledgeItem, keyOf, knowledgeAt, LABEL, readItems, readKnown, RULES, textIn } from "./knowledge-items.ts"
 import { followsLines, type MergeRecord, ownTexts, planMerge, readRecord, removedByFeature, sameText } from "./merge-record.ts"
 import { type Behaviour, type Doc, parseTree } from "./tree.ts"
 
@@ -99,8 +99,11 @@ function missingItems(feature: string, repo: string, tip: string, history: boole
   const now = knowledgeAt(repo, tip)
   const missing = readItems(feature).filter((item) => !holdsItem(now, item))
   if (missing.length === 0 || !history) return missing
+  const known = readKnown(feature)
   const earlier = commitsOf(repo, tip, GLOSSARY, RULES).map((commit) => knowledgeAt(repo, commit))
   return missing.filter((item) => {
+    // The ref still has a text this feature wrote before: its newer one is missing, also when that is the text from before the feature
+    if (item.text !== null && known[keyOf(item)]?.slice(1).includes(textIn(now, item))) return true
     const held = earlier.findIndex((knowledge) => holdsItem(knowledge, item))
     // Before it was ever there it was absent too: a removal needs an older commit that has it
     const written = held >= 0 && (item.text !== null || earlier.slice(held).some((knowledge) => !holdsItem(knowledge, item)))

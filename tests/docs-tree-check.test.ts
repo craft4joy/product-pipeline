@@ -32,6 +32,10 @@ test("a behaviour that names a replaced or removed rule gets the new one where i
   assert.match(lines, /in this feature's `change\.md`[^\n]*`Removes:`/)
 })
 
+test("the rule that replaces another takes over its behaviours and exceptions", () => {
+  assert.match(point("Rule lines"), /Any other behaviour:[^\n]*\n[^\n]*new rule's `## Generalises` or `## Exceptions`[^\n]*deleted file in `git diff`/)
+})
+
 test("the scan also compares the rules with each other, and asks nothing when nothing contradicts", () => {
   assert.match(point("Knowledge scan"), /Compare the rules with each other[^\n]*both in words[^\n]*which one stays/)
   assert.match(section("Rule candidates"), /No candidate and no contradiction: ask nothing/)

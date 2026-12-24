@@ -394,6 +394,18 @@ describe("terms and rules", () => {
     assert.equal(state(), "not written\nmissing: term Order\n")
   })
 
+  test("with --history a term reworded back to its text from before the feature is missing while the base has the feature's own", () => {
+    const NEW = "**Order**:\nWhat a customer pays for.\n"
+    writeFileSync(join(feature, "knowledge-record.json"), JSON.stringify({ "term Order": [ORDER.trim(), NEW.trim()] }))
+    glossary(ORDER)
+    glossary(NEW, "the feature")
+    terms(ORDER)
+    assert.equal(state("main", "--history"), "not written\nmissing: term Order\n")
+
+    glossary("**Order**:\nWhat they say.\n", "another feature")
+    assert.equal(state("main", "--history"), WRITTEN)
+  })
+
   test("with --history a removed term counts only when it was there and went", () => {
     terms("removed: **Order**\n")
     assert.equal(state("main", "--history"), WRITTEN)

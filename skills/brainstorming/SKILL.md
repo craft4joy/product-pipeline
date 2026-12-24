@@ -149,7 +149,7 @@ That's the whole message.
 The problem comes first: ask about what they want, also when you are
 sure of your guess. The ways to solve it come after.
 
-Ask a question only when the answer would change what gets built and
+About everything else, ask a question only when the answer would change what gets built and
 neither the request nor the project answers it. Otherwise, state your
 call and your reason as a proposal they can correct, and move the work
 forward. Process steps are always your calls: writing things up, where
@@ -163,8 +163,8 @@ report what you found, give them the most important findings and offer
 the rest.
 
 **Get them describing.** Until you know why they want it, ask open
-questions, with no example answers attached. Their own words carry
-intent that your options can't. Once you know why, when a decision has
+questions, each with your guess for them to correct, and no list of
+example answers. Their own words carry intent that your options can't. Once you know why, when a decision has
 choices you can name, sketch each concretely, with what it trades off
 and which you'd pick. When they say "just guess" or "what do you think?"
 about what they want, ask again with two concrete answers to choose from;

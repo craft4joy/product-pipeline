@@ -20,6 +20,17 @@ export const LABEL = { term: "term", rule: "rule", rejected: "rejected candidate
 /** The product's glossary, and each file of its rules folder by name. */
 export type Knowledge = { glossary: string | null; rules: Map<string, string> }
 
+/** Per term and rule the texts the feature knows: the product's before its change, and those it wrote; null for none. */
+export type Known = Record<string, (string | null)[]>
+
+export const RECORD_FILE = "knowledge-record.json"
+export const keyOf = ({ kind, name, file }: Item): string => `${kind} ${file ?? name}`
+
+export function readKnown(feature: string): Known {
+  const file = join(feature, RECORD_FILE)
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
+}
+
 const REMOVED_TERM = /^removed: \*\*(.+)\*\*$/
 const CANDIDATE = /^- (.+?)(?: \(\d{4}-\d{2}-\d{2}\))?$/
 const REMOVED_CANDIDATE = /^removed: (.+)$/
@@ -30,9 +41,9 @@ const settled = (text: string): string => plain(text).split("\n").map((line) => 
 
 type Entry = { term: string; text: string; start: number; end: number }
 
-/** The entries of a glossary: from the bold term to the next empty line, heading or term. */
+/** The entries of a glossary: from the bold term to the next empty line, heading, term or `removed:` line. */
 function entries(glossary: string): Entry[] {
-  const found = glossary.matchAll(/^\*\*(.+?)\*\*:.*(?:\n(?!\s*$|#|\*\*).*)*/gm)
+  const found = glossary.matchAll(/^\*\*(.+?)\*\*:.*(?:\n(?!\s*$|#|\*\*.+?\*\*:|removed: \*\*).*)*/gm)
   return [...found].map((match) => ({ term: match[1], text: settled(match[0]), start: match.index, end: match.index + match[0].length }))
 }
 

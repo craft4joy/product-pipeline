@@ -7,18 +7,7 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { GLOSSARY, holdsItem, type Item, type Knowledge, knowledgeAt, LABEL, readItems, readKnowledge, RULES, textIn, withItem } from "./knowledge-items.ts"
-
-/** Per term and rule the texts the feature knows: the product's before its change, and those it wrote; null for none. */
-type Known = Record<string, (string | null)[]>
-
-const RECORD_FILE = "knowledge-record.json"
-const keyOf = ({ kind, name, file }: Item): string => `${kind} ${file ?? name}`
-
-function readKnown(feature: string): Known {
-  const file = join(feature, RECORD_FILE)
-  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {}
-}
+import { GLOSSARY, holdsItem, type Item, type Knowledge, type Known, keyOf, knowledgeAt, LABEL, readItems, readKnowledge, readKnown, RECORD_FILE, RULES, textIn, withItem } from "./knowledge-items.ts"
 
 function saveKnown(feature: string, known: Known): void {
   if (Object.keys(known).length > 0) writeFileSync(join(feature, RECORD_FILE), JSON.stringify(known, null, 2) + "\n")

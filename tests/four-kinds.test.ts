@@ -42,6 +42,13 @@ test("what the PM wants and the choice of the direction are always asked", () =>
   assert.doesNotMatch(flat(skill("brainstorming")), /say you'll go with your pick instead/)
 })
 
+test("brainstorming asks about what the PM wants with a guess, and states calls only about the rest", () => {
+  const talk = flat(part(skill("brainstorming"), "## The Conversation", "## Play It Back"))
+  assert.match(talk, /open questions, each with your guess/)
+  assert.doesNotMatch(talk, /no example answers attached/)
+  assert.match(talk, /About everything else, ask a question only when[^.]*\. Otherwise, state your call/)
+})
+
 test("in doubt the PM sees more", () => {
   assert.match(kinds, /not sure is small[^\n]*"Calls that matter most"/)
   assert.match(kinds, /favourite you are not sure of[^\n]*question/)

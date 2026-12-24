@@ -39,7 +39,7 @@ git diff --cached --quiet -- <paths> || git commit -m "<feature ID> terms and ru
 - Test failures the PM accepted at the first test run, saved as a `Ruling:`, do not count against a task or a fix pass, only at the last test run; every other failure counts. Where a task's test command would run into one, record the task with a test command that covers the task and leaves them out, and a `Ruling:` with that command. With a new AI per task, name them in every dispatch that runs tests
 - Before you stop, save the `Stop:` line; save the `Answer:` when it comes. After a no, go on without the action and record that as a `Ruling:`
 - The PM names a change while the build runs: write it into `wanted-changes.md` in the feature folder, and take it up when the choices come ("A wish while something is built" in `changes-after-the-build.md`)
-- The PM says something general about the product, or asks for a rule: follow "While a build or a round of changes runs" in [rules on the spot](rules-on-the-spot.md); ask nothing about it before the choices
+- The PM says something general about the product: ask nothing about it before the choices. The PM asks for a rule: show it and save it after the yes, while the build goes on. For both, follow "While a build or a round of changes runs" in [rules on the spot](rules-on-the-spot.md)
 - Between equally good answers, take the one that is easiest to reverse
 - Saving in the feature folder, commits on the feature branch and installing what a repo needs are not effects outside the worktree
 - Each task runs in the worktree of its repo. Commit without asking, only there and on the feature branch. The first and the last test run and the commits happen in every repo; the last review covers all of them

@@ -72,10 +72,17 @@ test("a rule the feature replaced is not named in the spec any more", () => {
 test("the running build asks nothing about rules; what waits comes with the choices", () => {
   const build = read("references/solo-build.md")
   for (const line of ['`Rule waits: ask — "<the PM\'s words>"`', "`Rule waits: compare — <rule name>`", "`Rule waits: done`"]) assert.ok(section("The build file", build).includes(line), line)
-  assert.match(section("During the build", build), /general about the product[^\n]*rules-on-the-spot\.md[^\n]*ask nothing/)
+  assert.match(section("During the build", build), /general about the product: ask nothing[^\n]*rules-on-the-spot\.md/)
   assert.match(section("While a build or a round of changes runs"), /after the last `Rule waits: done`/)
   assert.match(skill("finishing-a-development-branch").split("## Step 4")[1].split("## Step 5")[0], /`Rule waits:`/)
   assert.match(read("references/changes-after-the-build.md"), /Between the yes and the choices[^\n]*rules-on-the-spot\.md/)
+})
+
+test("a rule the PM asks for during a build is shown at once, only a general statement waits", () => {
+  const during = section("During the build", read("references/solo-build.md"))
+  assert.match(during, /general about the product: [^\n]*ask nothing about it before the choices/)
+  assert.match(during, /asks for a rule: show it and save it after the yes/)
+  assert.doesNotMatch(during, /or asks for a rule: follow/)
 })
 
 test("outside a feature the AI offers an idea instead of a rule", () => {
