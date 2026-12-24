@@ -35,26 +35,26 @@ describe("plugin skeleton", () => {
     assert.deepEqual([marketplace.version, marketplace.plugins[0].version], [version, version])
   })
 
-  test("the README and the marketplace know the solo build", () => {
+  test("the guide on the steps and the marketplace know the solo build", () => {
     const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
-    for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("README.md").includes(skill), skill)
+    for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("docs/guides/the-steps-in-detail.md").includes(skill), skill)
     assert.doesNotMatch(read(".claude-plugin/marketplace.json"), /No code is written/)
-    assert.equal(JSON.parse(read("package.json")).version, "0.10.0")
+    assert.equal(JSON.parse(read("package.json")).version, "0.11.0")
   })
 
-  test("the README knows the idea backlog, the choices and the out-of-scope list", () => {
-    const readme = readFileSync(join(ROOT, "README.md"), "utf8")
-    for (const words of ["- `/ideas`:", "out-of-scope.md", "Generate the spec + AI review", "Generate again + AI review"]) assert.ok(readme.includes(words), words)
+  test("the guide on the steps knows the idea backlog, the choices and the out-of-scope list", () => {
+    const guide = readFileSync(join(ROOT, "docs", "guides", "the-steps-in-detail.md"), "utf8")
+    for (const words of ["| `/ideas` |", "out-of-scope.md", "Generate the spec + AI review", "Generate again + AI review"]) assert.ok(guide.includes(words), words)
   })
 
-  test("the README says how a statement becomes a rule, what the PM is asked, and where terms wait", () => {
-    const readme = readFileSync(join(ROOT, "README.md"), "utf8")
-    for (const words of ['"make this a rule"', "**Assumptions**", "**AI's call**", "**Calls that matter most**", "**Questions**", "stay in its feature folder until", "`/setup`"]) assert.ok(readme.includes(words), words)
-    assert.match(readme, /Node 24\.2 or later:[^\n]*a feature's terms and rules/)
+  test("the guide on the steps says how a statement becomes a rule, what the PM is asked, and where terms wait", () => {
+    const guide = readFileSync(join(ROOT, "docs", "guides", "the-steps-in-detail.md"), "utf8")
+    for (const words of ['"make this a rule"', "**Assumptions**", "**AI's call**", "**Calls that matter most**", "**Questions**", "stay in its feature folder until", "`/setup`"]) assert.ok(guide.includes(words), words)
+    assert.match(readFileSync(join(ROOT, "README.md"), "utf8"), /Node 24\.2 or later:[^\n]*a feature's terms and rules/)
   })
 
   test("no text still speaks of merging locally, a plugin version in the workspace or setup after each update", () => {
-    const files = [join(ROOT, "README.md"), ...["skills", "references", "agents"].flatMap((dir) => filesUnder(join(ROOT, dir)))]
+    const files = [join(ROOT, "README.md"), ...["skills", "references", "agents", "docs/guides"].flatMap((dir) => filesUnder(join(ROOT, dir)))]
     const setup = join(ROOT, "skills", "setup")
     const stale = files.flatMap((file) =>
       readFileSync(file, "utf8")
