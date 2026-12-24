@@ -344,9 +344,9 @@ describe("the texts of setup", () => {
   test("a changed entry that the PM declines or leaves is not offered again; an accepted one waits for the PM's word", () => {
     const changed = section("## Changed entries")
 
-    assert.ok(changed.includes("**All declined, or only outdated ones named:** that counts as answered. Do step 5 at once with the `choice` that is there"))
+    assert.ok(changed.includes("**All declined, or only outdated ones named:** that counts as answered. Go on with \"5. Remember the choice\" at once with the `choice` that is there"))
     assert.ok(changed.includes("not be offered again until it changes"))
-    assert.ok(changed.includes("**Accepted, all or some:** do step 5 only when the PM says that these are saved"))
+    assert.ok(changed.includes("**Accepted, all or some:** go on with \"5. Remember the choice\" only when the PM says that these are saved"))
   })
 
   test("with and without a scan, the built-in lines are filled in after the dropping, from one list", () => {

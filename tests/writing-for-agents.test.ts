@@ -9,7 +9,7 @@ const ROOT = join(import.meta.dirname, "..")
 const skill = (name: string) => readFileSync(join(ROOT, "skills", name, "SKILL.md"), "utf8")
 
 describe("writing-for-agents", () => {
-  test("it is taken over unchanged", () => {
+  test("UPSTREAM.md marks it verbatim", () => {
     assert.ok(upstreamNames(ROOT, "verbatim").has("writing-for-agents"))
   })
 
