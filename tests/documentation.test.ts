@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join, relative } from "node:path"
+import { dirname, join } from "node:path"
 import { describe, test } from "node:test"
 
 const ROOT = join(import.meta.dirname, "..")
@@ -141,5 +141,33 @@ describe("the guide on why it is built this way", () => {
   test("about domain.md it names what it holds, why it is a copy, and the reminder", () => {
     const domain = section(/`domain\.md`/)
     for (const word of [/glossary/, /copy/, /every (new )?version/, /reminder/]) assert.match(domain, word)
+  })
+})
+
+describe("the guide on the practices", () => {
+  const NAME = "practices.md"
+
+  test("it answers its question first, and its links lead somewhere", () => {
+    answersItsQuestion(NAME)
+    assert.deepEqual(brokenLinks(join(ROOT, "docs", "guides", NAME)), [])
+  })
+
+  test("each practice has our name, the established name, a linked source, its use for the PM, and a capability that exists", () => {
+    const tree = join(ROOT, "docs", "behaviour")
+    const capabilities = readdirSync(tree).map((file) => readFileSync(join(tree, file), "utf8").match(/^# (.+)$/m)?.[1])
+    const rows = guide(NAME).split("\n").filter((line) => line.startsWith("| ")).slice(1).map((line) => line.split("|").slice(1, -1).map((cell) => cell.trim()))
+    assert.ok(rows.length >= 10)
+    for (const row of rows) {
+      assert.equal(row.length, 5, row[0])
+      assert.ok(row.every((cell) => cell !== ""), row[0])
+      assert.match(row[2], /\]\(https:\/\/[^)]+\)/, row[0])
+      assert.ok(capabilities.includes(row[4].replace(/^\[|\]\(.*$/g, "")), `${row[0]}: ${row[4]}`)
+    }
+  })
+
+  test("it says what is our own, and names the three upstreams", () => {
+    const text = guide(NAME)
+    for (const upstream of ["https://github.com/addyosmani/agent-skills", "https://github.com/obra/superpowers", "https://github.com/mattpocock/skills"]) assert.ok(text.includes(upstream), upstream)
+    assert.match(text, /for product managers/)
   })
 })
