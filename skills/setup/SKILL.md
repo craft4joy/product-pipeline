@@ -52,7 +52,7 @@ Summarise what's present and what's missing, in a few lines. Then ask the two qu
 Show the PM a draft of:
 
 - `pipeline.yaml`, from [the template](./templates/pipeline.yaml). Entries that are there and you do not know stay as they are; bring those you know to the template's format. Leave out an old `plugin-version`, and what is empty. Scripts write the sections `auto-mode:` and `setup:`: keep those that are there exactly as they are, and leave out the template's commented lines for them
-- The block, from [the template](./templates/agent-skills-block.md)
+- The block, in the form [its template](./templates/agent-skills-block.md) gives: fill it in, and change its wording only for the PM
   - **Commands:** read them from the usual places of each code-writing repo, for example `package.json`, a Makefile or the README. When you find none, leave the section out
   - **Boundaries:** the PM can change them, and add those of this workspace only
 - The files of the `check` above, with the repos to clone
@@ -60,7 +60,7 @@ Show the PM a draft of:
   - The rules that the settings get: no force push, no hard reset, no access to `.env` and `.env.local` at the top of the workspace. They work without the hooks
   - The boundary on links: opening one is asked first, reading a cloned external source is not
   - An old `plugin-version` that goes
-- For each file marked "changed by the PM" or "not from setup": both versions, or their difference. The PM chooses which one stays
+- For each file marked "changed by the PM" or "not from setup", and for a block the PM changed: both versions, or their difference. The PM chooses which one stays
 
 Let them edit before writing. When the PM does not agree, change the draft or stop; nothing is written.
 
@@ -68,9 +68,9 @@ Let them edit before writing. When the PM does not agree, change the draft or st
 
 1. Write `pipeline.yaml`
 2. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs write .`; add `--replace <file> …` for each file the PM chose to replace
-3. Write the block to a temporary file and run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the PM chose to replace a changed block. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
+3. Write the block, in the form its template gives and filled in as in the draft the PM agreed to, to a temporary file. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs block . <that file>`; add `--replace` when the PM chose to replace a changed block. It goes into `CLAUDE.md`, or into `AGENTS.md` when only that exists; Claude Code reads `AGENTS.md` when there is no `CLAUDE.md`. The text around the block stays
 4. Clone each repo that is missing: `git clone <url> repos/<name>`. When one cannot be cloned, name it with the cause and go on with the rest; it stays in `pipeline.yaml`
-5. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs checksums .`. It saves in `pipeline.yaml` what was written, for the reminder; also when the PM kept a version of their own
+5. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs checksums .`. Do it also when the PM kept a version of their own: it saves in `pipeline.yaml` the checksums of what `setup` writes, for the reminder
 
 ### 5. Offer the entries for auto mode
 
@@ -92,15 +92,10 @@ Then name one next step and stop:
 
 Setup belongs to no feature, so it writes no progress line. Do not commit; the PM commits.
 
-Once is enough until the reminder at the start of a session says that `/setup` has to run again. Running it again is always safe: it brings its own files up to date and keeps what the PM changed.
-
 ## Red Flags
 
-- Writing before the PM agreed to the draft
-- Replacing a file or a block the PM changed without asking
 - A repo listed anywhere but in `pipeline.yaml`
 - Writing the PM's user settings
-- Naming more than one next step
 
 ## Verification
 

@@ -31,5 +31,6 @@ describe("writing-for-agents", () => {
 
   test("setup does not use it for its block", () => {
     assert.doesNotMatch(skill("setup"), /writing-for-agents/)
+    assert.ok(skill("setup").includes("Write the block, in the form its template gives and filled in as in the draft the PM agreed to"))
   })
 })

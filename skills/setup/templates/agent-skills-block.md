@@ -4,7 +4,7 @@
 Code repos and external sources, with their roles: see `pipeline.yaml`. You may change this workspace's own files and every repo with the role code-writing.
 
 ### Domain docs
-Product glossary, docs tree and rules: `repos/<docs home>/docs/`. How to read them: `docs/agents/domain.md`.
+Product glossary, docs tree and rules: `repos/<docs home>/docs/`. Before you read or use them, read `docs/agents/domain.md`: it says how.
 
 ### Commands
 - <code-writing repo>: `<command that runs the tests>`
