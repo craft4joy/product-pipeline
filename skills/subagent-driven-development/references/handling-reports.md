@@ -11,6 +11,6 @@ Part of product-pipeline:subagent-driven-development.
 2. If the task requires more reasoning, re-dispatch with a more capable model
 3. If the task is too large, break it into smaller pieces
 4. If the plan itself is wrong, rule on the correction, ledger it, and re-dispatch with the ruling carried in the dispatch
-5. If it still cannot be finished, for example because an access is missing, skip it: undo its work as "A skipped task" in [solo build](../../../references/solo-build.md) says, then append `Task <N>: skipped — <what was tried, and why it failed> — missing: <behaviours of the spec>` to `build.md`, one such line for this task and one for each task that depends on it, and go on with the rest
+5. If it still cannot be finished, for example because an access is missing, skip it: undo its work as "A skipped task" in [solo build](../../../references/solo-build.md) says, then append to `build.md` a `Task <N>: skipped` line in the format of "The build file" there, one for this task and one for each task that depends on it, and go on with the rest
 
 **Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.

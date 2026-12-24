@@ -33,8 +33,6 @@ stop and ask.
 
 ## In the Product Pipeline
 
-This skill runs after the PM approved the feature's plan. It is one of the two ways to build it.
-
 - **Setup:** The code repos and the docs home should have been provided to you. If not, tell the PM to run `/setup`. Then stop.
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** `plan.md` and `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says. `PLAN_FILE` is the full path of that `plan.md`.
@@ -116,7 +114,6 @@ digraph process {
 Only after "Start" has passed, also when the PM starts the build again:
 Ensure the work happens in an isolated workspace: use
 product-pipeline:using-git-worktrees to create one or verify the existing one.
-Never start implementation on a main/master branch.
 
 Before you dispatch Task 1, read
 [references/branch-guard.md](references/branch-guard.md) and follow it.
@@ -134,18 +131,14 @@ a ledger file, not only in todos.
   Another plan's directory is never yours to read or write.
 - This plan's record is `build.md` in the feature folder, not a file in the
   workspace. Where this skill and its files say `ledger`, they mean it.
-  "Start" creates it and using-git-worktrees adds the `Repo:` lines: do
-  not create it again. Append only.
 - If `build.md` holds more than its first line and its `Way:`, `Repo:` and
   `First test run:` lines, read
   [references/resuming.md](references/resuming.md) before anything else: it
-  says where to resume. In a round of changes only its tasks count, and an
-  earlier skipped task waits ("A task's start" in solo build).
+  says where to resume. In a round of changes only its tasks count
+  ("A task's start" in solo build).
 - **Several repos:** a task's `**Repo:**` line names its repo. Run this
   skill's scripts and have the task's subagents work in that repo's worktree
   (its `Repo:` line in `build.md`).
-- BASE is the commit in the task's `started`
-  line, as "A task's start" in [solo build](../../references/solo-build.md) says.
 - The ledger is your recovery map: the commits it names exist in git even
   when your context no longer remembers creating them. After compaction,
   trust the ledger and `git log` over your own recollection.

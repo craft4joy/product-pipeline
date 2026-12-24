@@ -9,8 +9,6 @@ description: Use when starting feature work that needs isolation from current wo
 
 Ensure work happens in an isolated workspace: a git worktree in each code repo of the plan. The build file, `build.md`, and its lines: [../../references/solo-build.md](../../references/solo-build.md).
 
-**Order:** Detect existing isolation first. Then use git. Never fight the harness.
-
 **Announce at start:** "I'm using the using-git-worktrees skill to set up an isolated workspace."
 
 ## Step 0: Detect Existing Isolation

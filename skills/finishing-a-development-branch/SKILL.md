@@ -7,8 +7,6 @@ description: Use when implementation is complete, all tests pass, and you need t
 
 ## Overview
 
-**In order:** Verify tests → Detect environment → Present options → Execute choice.
-
 **Announce at start:** "I'm using the finishing-a-development-branch skill to complete this work."
 
 ## In the Product Pipeline
@@ -25,7 +23,7 @@ What holds for all steps:
 - **The spec:** follow [the spec rules](../../references/spec-rules.md).
 - **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
-- **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say: the progress line where a step below names one, the next step in words, then stop.
+- **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say, with a progress line only where a step below names one.
 - **Repos:** "A merged repo" in solo build says when a repo is open; a merge request does not close it. Do Steps 1 and 2 in the worktree of every open repo. The PM's choice holds for all of them.
 - **Values:** `<feature-branch>`, `<base-branch>` and `WORKTREE_PATH` stand in the repo's `Repo:` line; for a docs home the build did not change, in its `Docs home:` line. The main repo root is the repo's normal folder, `repos/<name>`.
 
@@ -180,7 +178,7 @@ This choice is the PM's yes to every push and merge request below, also in the d
 
 **The docs home:**
 
-- It has a `Repo:` line: its worktree is the one named there, and code and docs tree go into one merge request
+- It has a `Repo:` line: code and docs tree go into one merge request
 - It has no `Repo:` line, because the build did not change it: the check gets a branch of the same name there, with a `Docs home:` line. It is pushed and gets a merge request of its own
 - In that second case, `git log --oneline <commit>..<feature-branch>`, with the commit of the `Docs home:` line, prints nothing after the check: remove the worktree (Step 6), then the branch with `git branch -d <feature-branch>`, and push nothing there. When git refuses, the branch can hold commits: keep it and say so. A `Docs home:` line whose branch is gone no longer counts, and the next check creates both again
 - The docs home is merged already: `git log --oneline <commit>..<feature-branch>`, with the commit of its last `Merged:` line, shows after the check what that merge does not hold
@@ -226,9 +224,7 @@ Say that starting the build again shows these choices again, and that the releas
 
 ### Changing something first
 
-The PM can name a change with the choices, after "keep", or after the push: a decision of the build the PM rejects, feedback on the merge request, or something new that came up while trying it out.
-
-- Every change goes the way of `changes-after-the-build.md`, whatever the reason: into the spec first, then a round of changes in the build, then back to Step 1 here
+- Every change goes the way of `changes-after-the-build.md`, whatever the reason, also a decision of the build the PM rejects: into the spec first, then a round of changes in the build, then back to Step 1 here
 - The worktree stays after the push, and the changes are made there
 - Each further push is again the PM's choice; an earlier yes does not cover it
 
@@ -364,5 +360,4 @@ place. If your platform provides a workspace-exit tool, use it.
 | "I asked, the question was skipped, so I'll use my judgment" | A skipped question is not a yes. Keep the files, leave the worktree, ask in your final message. |
 | "They're only scratch notes" | You can't know what they're worth. Only your human partner can. |
 | "They can be restored from git history" | Never-committed files are not in git history. Once deleted, they are gone. |
-| "The base branch is obviously main" | Read it in the `Repo:` line. A merge request against the wrong base shows and merges the wrong changes. |
 | "The push was rejected — force-push will fix it" | A rejected push means the remote moved. Investigate; force-push only on your human partner's explicit request. |
