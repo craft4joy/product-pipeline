@@ -39,7 +39,7 @@ test("the deferred points of the build do not belong in the list", () => {
 
 test("after the build the list waits for the round's yes, deferring does not", () => {
   assert.match(section("When it is written"), /[Aa]fter the build[^\n]*wait for the PM's yes that starts the round of changes/)
-  assert.match(section("Defer"), /never waits for that yes/)
+  assert.match(section("Defer"), /never waits for the PM's yes that starts a round of changes/)
   assert.match(read("references/changes-after-the-build.md"), /out-of-scope list[^\n]*`Written: out-of-scope\.md — /)
 })
 

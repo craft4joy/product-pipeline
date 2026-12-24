@@ -1,6 +1,6 @@
 # Self-review
 
-Applies after a module session (on the module file) and at the start of `spec-ai-review` (on the full spec). Translated from superpowers `writing-plans` Self-Review: the spec is checked against the module files and the broad-step result.
+Applies after a module session (on the module file) and at the start of `spec-ai-review` (on the full spec). The spec is checked against the module files and the broad-step result.
 
 Check, then fix what you find in the module file (never in the spec; the spec is generated again):
 

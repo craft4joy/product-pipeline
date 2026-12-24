@@ -35,7 +35,4 @@ Reason: <why it goes>
 - **MODIFIED:** an existing ID, with the full new text of the behaviour; it replaces the old text.
   - The behaviour keeps its `Follows:` and `Exception:` lines; carry them over from the docs tree.
   - When the PM decides to remove one, say so with a line `Removes: Follows: <rule name>` or `Removes: Exception: <text>`; the line itself is not merged.
-- **REMOVED:** an existing ID; the ID is retired and never used again.
-- Reason and added value: as in the docs tree; optional, never guessed.
-
-Check a change before showing it: `node <plugin>/scripts/check-change.ts <feature folder> <docs tree folder>`. What this feature's own earlier merge wrote into the docs tree does not count as a problem.
+- **REMOVED:** an existing ID.
