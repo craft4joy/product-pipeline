@@ -74,3 +74,40 @@ describe("the guide on the steps in detail", () => {
     for (const phrase of words) assert.ok(guide(NAME).includes(phrase), phrase)
   })
 })
+
+/** The headings must stand in the text in this order. */
+function inOrder(text: string, headings: RegExp[]) {
+  const places = headings.map((heading) => text.search(heading))
+  assert.ok(places.every((place) => place >= 0), `missing: ${headings.filter((_, i) => places[i] < 0)}`)
+  assert.deepEqual(places, [...places].sort((a, b) => a - b))
+}
+
+describe("the guide on starting", () => {
+  const NAME = "getting-started.md"
+
+  test("it answers its question first, and its links lead somewhere", () => {
+    answersItsQuestion(NAME)
+    assert.deepEqual(brokenLinks(join(ROOT, "docs", "guides", NAME)), [])
+  })
+
+  test("it goes from what is needed to the first feature, in this order", () => {
+    inOrder(guide(NAME), [/^## What you need/m, /^## 1\. Install/m, /^## 2\. .*workspace/m, /^## 3\. .*`\/setup`/m, /^## 4\. .*first feature/m])
+  })
+
+  test("each step says how the PM sees that it worked", () => {
+    const steps = guide(NAME).split(/^## /m).filter((section) => /^\d\. /.test(section))
+    assert.ok(steps.length >= 4)
+    for (const step of steps) assert.equal(step.match(/^\*\*It worked when\*\*/gm)?.length, 1, step.split("\n")[0])
+  })
+
+  test("it explains the words, the draft, the offer, both ways in and what works without a code repo", () => {
+    const text = guide(NAME)
+    for (const word of ["Plugin", "Workspace", "Code repo", "Skill"]) assert.match(text, new RegExp(`^\\| \\*\\*${word}\\*\\* \\|`, "m"), word)
+    for (const phrase of ["draft", "auto mode", "Only the pipeline's entries", "/onboard-docs", "/brainstorming", "/close-feature"]) assert.ok(text.includes(phrase), phrase)
+    assert.match(text, /^### .*no code repo/im)
+  })
+
+  test("the install commands stand only in the README", () => {
+    assert.doesNotMatch(guide(NAME), /plugin (marketplace add|install)/)
+  })
+})
