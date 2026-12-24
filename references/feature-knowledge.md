@@ -50,6 +50,7 @@ Right after the PM's answer, never collected for later:
 `node <plugin>/scripts/feature-knowledge.ts write <feature folder> <worktree>`, with the worktree of the branch in the docs home. Only the start of a build, a round of changes and the docs tree and rules check run it.
 
 - It writes what the branch does not hold yet into `docs/GLOSSARY.md` and `docs/rules/`, and leaves the rest
+- A glossary change the PM made by hand in the normal folder is the PM's: neither move nor commit it
 - A rule's lists "Generalises" and "Exceptions" on the branch stay
 - It ends with `Written.` or `Nothing to write.`; the lines before say what was added, changed or removed
 - `conflict:` it wrote nothing at all; go to "Conflict"

@@ -539,7 +539,27 @@ test("a discard keeps the build's files apart under one number and names what st
   const discard = finishSection("### If your human partner asks to discard the work")
   for (const name of ["build-discarded-<n>.md", "wanted-changes-discarded-<n>.md", "merge-record-discarded-<n>.json"]) assert.ok(discard.includes(`\`${name}\``), name)
   assert.match(discard, /Say what stays:[^\n]*pushed[^\n]*merge request[^\n]*a merge the PM made/)
-  assert.match(discard, /docs tree changes, new rules, rejected candidates[^\n]*go with the branch/i)
+})
+
+test("a discard says that the scan's rules go with the branch and the feature's own stay", () => {
+  const discard = finishSection("### If your human partner asks to discard the work")
+  assert.match(discard, /docs tree changes, and the rules and rejected candidates from the knowledge scan[^\n]*go with the branch/i)
+  assert.match(discard, /such a candidate can come up again/)
+  assert.match(discard, /terms, rules and rejected candidates of the feature folder stay there, and the next build writes them again/)
+})
+
+test("before the first task the feature's terms and rules are committed in the docs home's worktree", () => {
+  const start = text("references/solo-build.md").split("## During the build")[0]
+  const terms = start.split("\n### The feature's terms and rules\n")[1] ?? ""
+  assert.match(terms, /docs home has a `Repo:` line/)
+  assert.match(terms, /first test run[^\n]*before the first task/)
+  assert.match(terms, /git commit -m "<feature ID> terms and rules" -- <paths>/)
+  assert.match(terms, /`<paths>` are only `docs\/rules` and `docs\/GLOSSARY\.md`/)
+  assert.doesNotMatch(terms, /git add -A|git add \./)
+})
+
+test("a build that has begun keeps the terms and rules it started with, also after a restart", () => {
+  assert.match(text("references/solo-build.md"), /a `started` line[^\n]*keeps the terms and rules it started with, also after a restart/)
 })
 
 test("a confirmed discard in the middle of a build removes the worktree; another plan's folder still holds it back", () => {

@@ -110,8 +110,8 @@ Run `node <plugin>/scripts/docs-tree-state.ts <feature folder> <normal folder of
 What it prints:
 
 - `written`: no check
-- `not written`, but the branch holds a commit `<feature ID> docs tree` that is not older than the last change of the file `change.md`: the check ran already, and other features changed the same behaviours since. It counts as written: do not run it again
-- `not written` otherwise: the docs tree is missing or older; run the check
+- `not written`, but the branch holds a commit `<feature ID> docs tree` that is not older than the last change of `change.md`, of `terms.md` and of each file in `rules/`: the check ran already, and other features changed the same behaviours since. It counts as written: do not run it again
+- `not written` otherwise: the docs tree is missing or older, or a `missing:` line names a term, a rule or a rejected candidate of the feature that the branch lacks; run the check
 - `double:` two behaviours have the same ID. Keep both names for the message, change neither, go on
 
 #### The check
@@ -160,7 +160,7 @@ Push only after the PM's yes; one yes covers the push and its merge request. For
 
 In a few lines, by name:
 
-- Which behaviours the docs tree gained, changed or lost, and which rules are new
+- Which behaviours the docs tree gained, changed or lost, and which rules and terms were added, changed or removed
 - Behaviours with the same ID, by both names: the PM settles it in a later feature
 - Commits the feature was released without, by repo and branch, and that the docs tree describes something the base branch lacks
 - Normal folders that were not pulled, with the command

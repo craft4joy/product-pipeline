@@ -20,6 +20,18 @@ In this order, before any worktree, branch or commit:
 
 When all checks pass and there is no `build.md`: create it with the `# SDD ledger` line and the `Way:` line. Then create the worktrees, or restore them, with `using-git-worktrees`.
 
+### The feature's terms and rules
+
+After the first test run and before the first task, when the docs home has a `Repo:` line: run `write` in its worktree, as [a feature's own terms and rules](feature-knowledge.md) says, conflicts included. Then commit there; `<paths>` are only `docs/rules` and `docs/GLOSSARY.md`, each by name, without one that does not exist:
+
+```bash
+git add -- <paths>
+git diff --cached --quiet -- <paths> || git commit -m "<feature ID> terms and rules" -- <paths>
+```
+
+- A build in which a task has a `started` line keeps the terms and rules it started with, also after a restart: do not run it again. A round of changes runs it once more, before its first task
+- Without a `Repo:` line for the docs home, the docs tree and rules check writes them
+
 ## During the build
 
 - The spec and the module files stay unchanged until the last review has ended

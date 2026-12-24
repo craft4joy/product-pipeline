@@ -10,7 +10,7 @@ Applies to every change the PM wants after a build, whatever the reason: into th
    - The PM wants it here all the same: go on, as a large change
    - Nothing else is left in the round: `Round <n>: not built`, then show the choices again; with every repo merged, name `/close-feature` instead
 3. **Check:** first "Start" in [solo build](solo-build.md), unless this session has done it, then "The spec follows the build" there
-   - Compare the changes with the spec, the module files, the docs tree, the rules and the product glossary. Read the last three in the feature's worktree in the docs home, restored when only its branch is left; without a branch, in the normal folder. Terms not committed yet stand in the normal folder
+   - Compare the changes with the spec, the module files, the docs tree, the rules and the product glossary. Read the last three in the feature's worktree in the docs home, restored when only its branch is left; without a branch, in the normal folder. Terms and rules that are not on the branch yet stand in the feature folder
    - Look for contradictions, gaps and side effects on other behaviours
 4. **Ask:** only what these do not answer, in a module session, as `spec-driven-development`, "In a round of changes", says. Ask now also what generating the spec or the docs tree would bring up, and for auto mode when it is off
 5. **One yes:** say in a few lines what changes and which behaviours it touches, and ask. After the yes: `Round <n>: yes`
@@ -26,6 +26,7 @@ Applies to every change the PM wants after a build, whatever the reason: into th
 7. **Tasks:** `writing-plans` adds them to the plan and writes the `tasks` line
 8. **Build:** with the skill of the last `Way:` line, only the round's tasks, in the same worktree and on the same branch
    - `using-git-worktrees` first: it says what a repo needs that gets its first task
+   - Then "The feature's terms and rules" in [solo build](solo-build.md), before the round's first task
    - The `complete` line of a task that replaces a decision in `build.md`, or builds a missing behaviour, is followed by `Ruling: … — by the PM, instead of: …`
    - At the end one review of the new commits with one fix pass
 9. **The choices again:** `finishing-a-development-branch` from Step 1. When all tests pass, append `Round <n>: built`, then `build done`

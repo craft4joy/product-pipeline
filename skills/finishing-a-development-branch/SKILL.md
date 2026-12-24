@@ -251,7 +251,7 @@ This will permanently delete:
 Type 'discard' to confirm.
 ```
 
-Docs tree changes, new rules, rejected candidates and glossary terms the check has written go with the branch; say so when there are any.
+Docs tree changes, and the rules and rejected candidates from the knowledge scan, go with the branch; such a candidate can come up again. Say so when there are any. The terms, rules and rejected candidates of the feature folder stay there, and the next build writes them again: keep `terms.md`, `rules/` and `knowledge-record.json` as they are.
 
 Wait for that exact confirmation. When it arrives:
 
