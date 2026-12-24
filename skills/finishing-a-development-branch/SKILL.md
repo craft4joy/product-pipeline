@@ -23,6 +23,7 @@ What holds for all steps:
 
 - **The build file:** `build.md` in the feature folder; its lines and the rules for a merged repo: [solo build](../../references/solo-build.md).
 - **The spec:** follow [the spec rules](../../references/spec-rules.md).
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say: the progress line where a step below names one, the next step in words, then stop.
 - **Repos:** "A merged repo" in solo build says when a repo is open; a merge request does not close it. Do Steps 1 and 2 in the worktree of every open repo. The PM's choice holds for all of them.
@@ -156,6 +157,7 @@ Keep it? You can also name something to change first.
 ```
 
 - **Wishes that wait:** `wanted-changes.md` in the feature folder holds changes that are still open: name them with the menu. When the PM pushes or keeps all the same, first end the round as [changes after the build](../../references/changes-after-the-build.md), step "One yes", says
+- **Rules that wait:** `build.md` holds `Rule waits:` lines: take them up with the menu, as "While a build or a round of changes runs" in [rules on the spot](../../references/rules-on-the-spot.md) says. A number answers only the menu
 - **The PM names a change:** go to "Changing something first"
 - **The PM says that a branch is merged:** append its `Merged:` line. No repo is open any more: name `/close-feature` and stop. Else show the menu again
 

@@ -27,6 +27,7 @@ This skill runs after the broad step and before `spec-generate`. It runs Phase 0
 - **Input:** the broad-step result in the feature folder (`one-pager.md`, or `design.md`), and the module files already written, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
 - **Terms:** load the `domain-modeling` skill now, and use it whenever you argue a term with the PM.
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Out of scope:** Read the out-of-scope list first and suggest nothing that stands on it. What the capability map or a module session leaves out goes into it, as [the out-of-scope rules](../../references/out-of-scope.md) say.
 - **While writing:** follow [the spec rules](../../references/spec-rules.md) and [refer-by-name](../../references/refer-by-name.md).
 - **At the end of each phase:** hand off as [the hand-off rules](../../references/hand-off.md) say.
@@ -115,6 +116,7 @@ Changes: [the docs-tree capability or capabilities, or "new: <name>"]
 ```
 
 - **A decision** is the PM's answer, with its reason and/or added value when the PM gave one; never guessed.
+- **An exception:** a decision the PM keeps although it goes against a rule ends with ` · Exception: <rule name>: <why>`.
 - **Behavioural edge cases** a user can notice (empty input, duplicate submit, permission denied) are decisions like any other. Technical edge cases (concurrency, moving old data, failure modes, performance) stay out; they belong to the planning, in the pipeline or with the devs.
 - **Behaviour only:** what the product does, in the product glossary's terms; no implementation details.
 

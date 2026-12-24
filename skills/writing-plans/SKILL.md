@@ -24,6 +24,7 @@ This skill runs after the spec is generated and before the solo build. It writes
 - **Feature:** follow [which feature](../../references/which-feature.md).
 - **Input:** `spec.md` in the feature folder, as [the session context](../../references/session-context.md) says.
 - **Before suggesting or asking anything:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **While writing:** follow [refer-by-name](../../references/refer-by-name.md).
 - **At the end:** hand off as [the hand-off rules](../../references/hand-off.md) say.
 

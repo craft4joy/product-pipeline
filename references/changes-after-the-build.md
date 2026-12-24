@@ -38,6 +38,7 @@ Applies to every change the PM wants after a build, whatever the reason: into th
 - In steps 6 and 7: save it as `Stop:` in `build.md`, ask, save the `Answer:`, go on
 - After an answer about behaviour, repeat step 6 for it: module file, spec and a new `spec, version <n>` line, before you go on. Bring tasks already in the plan for this round in line with it
 - While tasks are built, only the four reasons stop
+- Between the yes and the choices nothing is asked about rules: see "While a build or a round of changes runs" in [rules on the spot](rules-on-the-spot.md)
 
 ## A wish while something is built
 

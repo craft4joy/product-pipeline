@@ -15,6 +15,7 @@ The last step of a feature, whether the pipeline or a dev team built it. Only th
 
 - Follow [the hand-off rules](../../references/hand-off.md) for the progress line and [refer-by-name](../../references/refer-by-name.md) for everything the PM reads
 - Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
+- **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - `build.md`, its lines and the rules for a merged repo: [solo build](../../references/solo-build.md)
 - The release commits only what the check wrote, on a branch; the changes in the workspace stay with the PM
 - Merge nothing: every merge is the PM's
