@@ -111,3 +111,35 @@ describe("the guide on starting", () => {
     assert.doesNotMatch(guide(NAME), /plugin (marketplace add|install)/)
   })
 })
+
+describe("the guide on why it is built this way", () => {
+  const NAME = "why-it-is-built-this-way.md"
+  const section = (heading: RegExp) => guide(NAME).split(/^#{2,3} /m).find((text) => heading.test(text.split("\n")[0])) ?? ""
+
+  test("it answers its question first, and its links lead somewhere", () => {
+    answersItsQuestion(NAME)
+    assert.deepEqual(brokenLinks(join(ROOT, "docs", "guides", NAME)), [])
+  })
+
+  test("it says what lies in the workspace, in the code repo and in the plugin", () => {
+    const where = section(/^Where everything lives/)
+    for (const place of ["Workspace", "Code repo", "Plugin"]) assert.match(where, new RegExp(`^\\| \\*\\*${place}\\*\\*`, "m"), place)
+  })
+
+  test("its example goes from two decisions to a rule to a question that is not asked", () => {
+    const grows = section(/^How the knowledge grows/)
+    assert.match(grows, /```mermaid/)
+    inOrder(grows, [/first feature/i, /second feature/i, /as a rule\?/i, /later feature/i])
+  })
+
+  test("it explains each of the seven things that look odd", () => {
+    for (const heading of [/`domain\.md`/, /edit the spec/, /description.*in the code repo/, /each step stop/, /terms and rules/, /separate copy/, /guards/]) {
+      assert.notEqual(section(heading), "", String(heading))
+    }
+  })
+
+  test("about domain.md it names what it holds, why it is a copy, and the reminder", () => {
+    const domain = section(/`domain\.md`/)
+    for (const word of [/glossary/, /copy/, /every (new )?version/, /reminder/]) assert.match(domain, word)
+  })
+})

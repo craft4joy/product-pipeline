@@ -47,7 +47,7 @@ Type `/setup`. This is what comes:
    - You can also decline; nothing breaks
    - You need auto mode itself only when the AI builds a feature for you
 
-**It worked when** there is a file `pipeline.yaml` in your workspace, and `/setup` ends by naming your next step. Then start a new session, because the guards it wrote apply only from the next session on.
+**It worked when** there is a file `pipeline.yaml` in your workspace, and `/setup` ends by naming your next step. Then start a new session, because the guards it wrote apply only from the next session on. What all these files are for: [Why it is built this way](why-it-is-built-this-way.md).
 
 ### My product already exists
 
