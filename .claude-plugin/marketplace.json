@@ -22,6 +22,7 @@
         "./skills/spec-ai-review",
         "./skills/brainstorming",
         "./skills/wait-what",
+        "./skills/writing-for-agents",
         "./skills/ask-product-pipeline",
         "./skills/onboard-docs",
         "./skills/domain-modeling",

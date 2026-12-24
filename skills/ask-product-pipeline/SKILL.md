@@ -62,6 +62,7 @@ When the PM describes a situation instead of naming a feature, name the skill an
 - An approved spec the PM wants to build alone: `/writing-plans`
 - An approved plan, an interrupted build or a round of changes that was cut off: `/subagent-driven-development` or `/executing-plans`
 - A message that did not land: `/wait-what`
+- The PM wants to write or change a skill of their own: `/writing-for-agents`
 - A change wanted after a build, feedback on its merge request, or a build to throw away: `/finishing-a-development-branch`
 - The feature is released, or its branches are merged: `/close-feature`
 - The product has no docs tree yet: `/onboard-docs`
