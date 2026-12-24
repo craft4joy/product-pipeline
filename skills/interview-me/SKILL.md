@@ -40,7 +40,7 @@ This skill needs a live, responsive user. **Do not invoke in non-interactive con
 
 This skill is the first half of way 2 of the broad step; `idea-refine` is the second half.
 
-- **Feature folder.** Follow [which feature](../../references/which-feature.md). If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
+- **Feature folder.** Follow [which feature](../../references/which-feature.md). A new one is `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`; tell the PM its ID.
 - **Input:** what the PM said, as [the session context](../../references/session-context.md) says.
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them first. The hypothesis and the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
@@ -48,7 +48,6 @@ This skill is the first half of way 2 of the broad step; `idea-refine` is the se
 - **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
 - **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
-- **At the end:** save the confirmed intent and hand off as in Step 6.
 
 ## The Process
 
@@ -157,7 +156,7 @@ When the user confirms the statement of intent with an explicit "yes":
 1. **Deliver the confirmed Statement of Intent.**
 2. **Save it** as `intent.md` in the feature folder. What is out of scope goes into the feature's out-of-scope list, as [the out-of-scope rules](../../references/out-of-scope.md) say; the saved intent holds `Out of scope: see [out-of-scope.md](out-of-scope.md)` in its place.
 3. **Hand off** as [the hand-off rules](../../references/hand-off.md) say: append the progress line, name `idea-refine` as the next step.
-4. **STOP YOUR TURN IMMEDIATELY.** Do NOT invoke tools or start downstream work in this turn. Hand control back to the user to choose the next step.
+4. **STOP YOUR TURN IMMEDIATELY.** After the yes, saving and the hand-off are the only tool calls; this counts also where a line below says none. Start no downstream work in this turn. Hand control back to the user to choose the next step.
 
 ### The 95% Confidence Stop
 
@@ -172,8 +171,6 @@ This is a checkable test, not a vibe. It also has a floor: if you've gone severa
 ## Output
 
 The output of this skill is a **confirmed statement of intent**: the restate from Step 4, with an explicit yes from Step 5. That's the deliverable. Specs, plans, and task lists are downstream; they consume the intent this skill produces.
-
-The intent is saved as `intent.md` in the feature folder, so `idea-refine` and every later step read it from there, also in a new session.
 
 ## Example
 

@@ -18,5 +18,3 @@ Report only the questions you'd still need answered before you could build this 
 Skip anything the spec explicitly leaves to the builder, and anything you could reasonably decide yourself. Skip nitpicks about wording.
 
 If nothing important is left, say "nothing important left".
-
-(Adapted from superpowers `brainstorming` `builder-check-prompt.md`; see UPSTREAM.md.)

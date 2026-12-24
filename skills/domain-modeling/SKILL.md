@@ -7,7 +7,7 @@ description: Sharpen the product glossary while you talk with the PM. Use when a
 
 Actively sharpen the product's terms as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing a term down the moment the PM confirms it. (Merely *reading* the product glossary is not this skill: that's a one-line habit any skill can do. This skill is for when you argue terms with the PM.)
 
-The product glossary is `docs/GLOSSARY.md` in the product's docs home. In a feature, its new, changed and removed terms stand in `terms.md` in the feature folder; read both together, and the feature's term counts. Create the file lazily: only when the first term is confirmed.
+The product glossary is `docs/GLOSSARY.md` in the product's docs home. In a feature, its new, changed and removed terms stand in `terms.md` in the feature folder; read both together, and the feature's term counts. Create `terms.md` lazily: only when the first term is confirmed.
 
 ## During the session
 

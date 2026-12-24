@@ -1,6 +1,6 @@
 ---
 name: brainstorming
-description: "Way 1 of the Product Pipeline's broad step: finds out what the PM actually wants from a feature, lays out the approaches, and writes the design doc into the feature folder. Use when the PM starts a feature with brainstorming."
+description: "Way 1 of the Product Pipeline's broad step, up to the design doc. Use when the PM starts a feature with brainstorming."
 argument-hint: "[feature ID, for example F-14, or ideas, for example i12 i14]"
 ---
 
@@ -17,9 +17,9 @@ hundred decisions they never mention the way they would have made them.
 
 ## In the Product Pipeline
 
-This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine`. Nothing is built here: the result is the design doc.
+Every feature gets a design doc, also a small one, and apart from a spike nothing is built here. Where "First: What Do You Actually Know?" says to do or build it, write the short design doc and get it approved instead. Where a line says to go on to the plan, follow the hard gate.
 
-- **Feature folder.** Follow [which feature](../../references/which-feature.md). If the PM names no feature, open a new one: `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`. Tell the PM the feature's ID.
+- **Feature folder.** Follow [which feature](../../references/which-feature.md). A new one is `features/open/F-<n>/`, where `<n>` is one more than the highest `<n>` under `features/open/` and `features/closed/`; tell the PM its ID.
 - **Input:** what the PM said, as [the session context](../../references/session-context.md) says.
 - **Ideas:** when the feature folder holds ideas (`ideas/`), read them first; the first question is about the problem behind them and what the PM wants, also when an idea describes a solution in detail. A solution in an idea is a hint: do not call it settled, do not ask the PM to confirm it, and do not list it as an assumption. Weigh each hint with the other directions: it goes into the chosen direction, or is rejected with why.
 - **Before the first question:** Use the product glossary's terms, and respect the docs tree and the rules of the capabilities you're touching (see [the domain rules](../../references/domain.md)).
@@ -27,7 +27,6 @@ This skill is way 1 of the broad step; way 2 is `interview-me` then `idea-refine
 - **What to ask:** sort every open point as [the four kinds](../../references/four-kinds.md) say.
 - **Rules:** when the PM says something general about the product, follow [rules on the spot](../../references/rules-on-the-spot.md).
 - **Refer by name:** follow [refer-by-name](../../references/refer-by-name.md).
-- **At the end:** save the design doc and hand off as the hard gate below says.
 
 ## First: What Do You Actually Know?
 
@@ -53,9 +52,6 @@ Before you start implementing, you must, in order:
 If nothing is open when you write your first message and there's one
 sensible way, steps 1 to 3 happen in that message (see Your First
 Message).
-
-In the pipeline every feature gets a design doc, also a small one (see
-Size the Work), so the later steps always find it in the feature folder.
 
 Two things aren't implementing: a spike they said yes to (see Spike to
 feel things out), and doing what they asked once they've opted out of
