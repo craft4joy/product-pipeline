@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { beforeEach, describe, test } from "node:test"
@@ -333,5 +333,77 @@ describe("is the docs tree written", () => {
       assert.equal(stdout, "")
       assert.notEqual(stderr, "")
     }
+  })
+})
+
+describe("terms and rules", () => {
+  const ORDER = "**Order**:\nWhat a customer buys.\n"
+  const RULE = "# Keep it simple\n\nThe simpler one is taken.\n"
+  const file = (name: string) => join(repo, "docs", name)
+  const terms = (text: string) => writeFileSync(join(feature, "terms.md"), `# Terms\n\n## Sales\n\n${text}`)
+  function rule(name: string, text: string): void {
+    mkdirSync(join(feature, "rules"), { recursive: true })
+    writeFileSync(join(feature, "rules", name), text)
+  }
+  function glossary(text: string, message = "glossary"): void {
+    writeFileSync(file("GLOSSARY.md"), `# Shop\n\n## Sales\n\n${text}`)
+    commit(message)
+  }
+  beforeEach(() => {
+    mkdirSync(file("rules"))
+    merge()
+    commit("docs tree")
+  })
+
+  test("a feature folder without terms and rules gives the same output as before", () => {
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("a term, a rule or a rejected candidate the branch lacks makes it not written, and is named", () => {
+    terms(ORDER)
+    rule("keep-it-simple.md", RULE)
+    rule("REJECTED.md", "- Sell more. (2026-12-24)\n")
+    assert.equal(state(), "not written\nmissing: term Order\nmissing: rejected candidate Sell more.\nmissing: rule Keep it simple\n")
+
+    writeFileSync(file("rules/keep-it-simple.md"), RULE)
+    writeFileSync(file("rules/REJECTED.md"), "# Rejected rule candidates\n\n- Sell more. (2026-12-24)\n")
+    glossary(ORDER)
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("a reworded and a removed rule count only once the branch has them so", () => {
+    writeFileSync(file("rules/keep-it-simple.md"), RULE)
+    writeFileSync(file("rules/old.md"), "# Old\n\nText.\n")
+    commit("rules")
+    rule("keep-it-simple.md", RULE.replace("simpler", "simplest"))
+    rule("old.md", "# Old\n\nRemoved.\n")
+    assert.equal(state(), "not written\nmissing: rule Keep it simple\nmissing: rule Old\n")
+
+    writeFileSync(file("rules/keep-it-simple.md"), RULE.replace("simpler", "simplest") + "\n## Generalises\n\n- None\n")
+    rmSync(file("rules/old.md"))
+    commit("reworded")
+    assert.equal(state(), WRITTEN)
+  })
+
+  test("with --history a text another feature changed later still counts as written", () => {
+    terms(ORDER)
+    glossary(ORDER)
+    glossary("**Order**:\nWhat they say.\n", "another feature")
+
+    assert.equal(state("main", "--history"), WRITTEN)
+    assert.equal(state(), "not written\nmissing: term Order\n")
+  })
+
+  test("with --history a removed term counts only when it was there and went", () => {
+    terms("removed: **Order**\n")
+    assert.equal(state("main", "--history"), WRITTEN)
+
+    glossary("")
+    glossary(ORDER)
+    assert.equal(state("main", "--history"), "not written\nmissing: term Order\n")
+
+    glossary("", "removed")
+    glossary(ORDER, "added again by another feature")
+    assert.equal(state("main", "--history"), WRITTEN)
   })
 })

@@ -15,6 +15,8 @@ const REJECTED = "REJECTED.md"
  */
 export type Item = { kind: "term" | "rule" | "rejected"; name: string; file?: string; text: string | null; section?: string; whole?: string }
 
+export const LABEL = { term: "term", rule: "rule", rejected: "rejected candidate" }
+
 /** The product's glossary, and each file of its rules folder by name. */
 export type Knowledge = { glossary: string | null; rules: Map<string, string> }
 

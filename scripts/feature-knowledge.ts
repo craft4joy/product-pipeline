@@ -7,13 +7,12 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { GLOSSARY, holdsItem, type Item, type Knowledge, knowledgeAt, readItems, readKnowledge, RULES, textIn, withItem } from "./knowledge-items.ts"
+import { GLOSSARY, holdsItem, type Item, type Knowledge, knowledgeAt, LABEL, readItems, readKnowledge, RULES, textIn, withItem } from "./knowledge-items.ts"
 
 /** Per term and rule the texts the feature knows: the product's before its change, and those it wrote; null for none. */
 type Known = Record<string, (string | null)[]>
 
 const RECORD_FILE = "knowledge-record.json"
-const LABEL = { term: "term", rule: "rule", rejected: "rejected candidate" }
 const keyOf = ({ kind, name, file }: Item): string => `${kind} ${file ?? name}`
 
 function readKnown(feature: string): Known {
