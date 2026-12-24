@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
-import { join, relative } from "node:path"
+import { dirname, join, relative } from "node:path"
 import { parseEntries } from "./glossary.ts"
 
 /**
@@ -34,6 +34,10 @@ export const NO_REQUIRED_LINKS = new Set<string>([
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
 const SKILL_REFERENCE = /(product-pipeline|superpowers):([a-z0-9-]+)/g
+/** `"Name" in [text](file.md)`, also `of`, `, in` and a bare file name in inline code. */
+const SECTION_POINTER = /"([^"\n]+)"(?: of|,? in) (?:\[[^\]\n]+\]\(([^)\n]+\.md)\)|`([\w-]+\.md)`)/g
+/** A heading, or the bold start of a line or list item: a step that a pointer can name. */
+const SECTION = /^(?:#{1,6}[ \t]+(.+)|[ \t]*(?:(?:[-*]|\d+\.)[ \t]+)?\*\*(.+?)\*\*)/gm
 
 function markdownFilesUnder(dir: string): string[] {
   if (!existsSync(dir)) return []
@@ -61,6 +65,28 @@ export function brokenReferenceLinks(root: string): string[] {
       .map((match) => match[1])
       .filter((name) => !referenceDirs(root, file).some((dir) => existsSync(join(dir, name))))
       .map((name) => `${relative(root, file)}: references/${name} does not exist`),
+  )
+}
+
+function sectionName(text: string): string {
+  return text.trim().replace(/:$/, "")
+}
+
+function sectionsOf(file: string): Set<string> {
+  if (!existsSync(file)) return new Set()
+  return new Set([...readFileSync(file, "utf8").matchAll(SECTION)].map(([, heading, bold]) => sectionName(heading ?? bold)))
+}
+
+/** A renamed section leaves a pointer that leads nowhere, and the step would guess. */
+export function brokenSectionPointers(root: string): string[] {
+  return ownTextFiles(root).flatMap((file) =>
+    [...readFileSync(file, "utf8").matchAll(SECTION_POINTER)].flatMap(([, section, link, bare]) => {
+      const target = link ? join(dirname(file), link) : join(root, "references", bare)
+      // a bare name that is no reference means a file of a feature folder
+      if (bare && !existsSync(target)) return []
+      if (sectionsOf(target).has(sectionName(section))) return []
+      return [`${relative(root, file)}: "${section}" is no section of ${relative(root, target)}`]
+    }),
   )
 }
 
