@@ -85,10 +85,13 @@ describe("shared references", () => {
 
   test("a renamed section is reported; a bold step counts as a section; a text of a feature folder is left out", () => {
     const root = pluginWith({
-      "references/a.md": "## Choices\n\n1. **The choices again:** x\n",
-      "skills/s/SKILL.md": 'See "Choices" in [a](../../references/a.md), "The choices again" in [a](../../references/a.md) and "Gone" in [a](../../references/a.md).\nFrom "Not Doing" in `one-pager.md`.\n',
+      "references/a.md": "## Choices\n\n1. **The choices again:** x\n\n## A task's start\n",
+      "skills/s/SKILL.md": 'See "Choices" in [a](../../references/a.md), "The choices again" in [a](../../references/a.md) and "Gone" in [a](../../references/a.md).\nFrom "Not Doing" in `one-pager.md`.\nAs "A task\'s\n  start" in [a](../../references/a.md) and "Gone\nwrapped"\nin [a](../../references/a.md) say.\nThe "Choices" and "the rest" of it, with "x" in\n\nthe next paragraph.\n',
     })
 
-    assert.deepEqual(brokenSectionPointers(root), ['skills/s/SKILL.md: "Gone" is no section of references/a.md'])
+    assert.deepEqual(brokenSectionPointers(root), [
+      'skills/s/SKILL.md: "Gone" is no section of references/a.md',
+      'skills/s/SKILL.md: "Gone wrapped" is no section of references/a.md',
+    ])
   })
 })

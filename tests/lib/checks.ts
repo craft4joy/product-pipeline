@@ -34,8 +34,17 @@ export const NO_REQUIRED_LINKS = new Set<string>([
 export const OWN_TEXT_DIRS = ["skills", "agents", "references"]
 const REFERENCE_LINK = /(?:\.\.\/)*references\/([A-Za-z0-9._-]+\.md)/g
 const SKILL_REFERENCE = /(product-pipeline|superpowers):([a-z0-9-]+)/g
-/** `"Name" in [text](file.md)`, also `of`, `, in` and a bare file name in inline code. */
-const SECTION_POINTER = /"([^"\n]+)"(?: of|,? in) (?:\[[^\]\n]+\]\(([^)\n]+\.md)\)|`([\w-]+\.md)`)/g
+/** Between two words of a pointer: blanks or one line break, never a blank line. */
+const GAP = String.raw`(?:[ \t]+|[ \t]*\r?\n[ \t]*)`
+/**
+ * `"Name" in [text](file.md)`, also `of`, `, in` and a bare file name in inline code, also wrapped over lines.
+ * The opening quote stands where a word can start, so that a closing quote never pairs with the next opening one.
+ */
+const SECTION_POINTER = new RegExp(
+  String.raw`(?<![^\s(\[*>])"(?!\s)((?:(?!\r?\n[ \t]*\r?\n)[^"])+)(?<!\s)"(?:${GAP}of|,?${GAP}in)${GAP}` +
+    String.raw`(?:\[(?:(?!\r?\n[ \t]*\r?\n)[^\]])+\]\(([^)\n]+\.md)\)|` + "`([\\w-]+\\.md)`)",
+  "g",
+)
 /** A heading, or the bold start of a line or list item: a step that a pointer can name. */
 const SECTION = /^(?:#{1,6}[ \t]+(.+)|[ \t]*(?:(?:[-*]|\d+\.)[ \t]+)?\*\*(.+?)\*\*)/gm
 
@@ -69,7 +78,7 @@ export function brokenReferenceLinks(root: string): string[] {
 }
 
 function sectionName(text: string): string {
-  return text.trim().replace(/:$/, "")
+  return text.replace(/\s+/g, " ").trim().replace(/:$/, "")
 }
 
 function sectionsOf(file: string): Set<string> {
@@ -85,7 +94,7 @@ export function brokenSectionPointers(root: string): string[] {
       // a bare name that is no reference means a file of a feature folder
       if (bare && !existsSync(target)) return []
       if (sectionsOf(target).has(sectionName(section))) return []
-      return [`${relative(root, file)}: "${section}" is no section of ${relative(root, target)}`]
+      return [`${relative(root, file)}: "${sectionName(section)}" is no section of ${relative(root, target)}`]
     }),
   )
 }
