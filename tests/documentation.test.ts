@@ -217,3 +217,43 @@ describe("the README", () => {
     assert.match(section("Requirements"), /Node 24\.2 or later:[^\n]*error line at the start of a session/)
   })
 })
+
+describe("what a new reader would stumble over", () => {
+  const start = () => guide("getting-started.md")
+  const subsection = (heading: string) => start().split(/^#{2,3} /m).find((text) => text.startsWith(heading)) ?? ""
+
+  test("the promise about branches leaves out onboarding, which writes into the PM's own copy", () => {
+    assert.doesNotMatch(start(), /The AI changes the repo only on branches of its own/)
+    assert.match(subsection("I have no code repo"), /`\/onboard-docs` [^\n]*your own copy/)
+  })
+
+  test("onboarding ends with the merge request for the new description", () => {
+    assert.match(subsection("My product already exists"), /commit[^\n]*merge request/)
+  })
+
+  test("it says how to start Claude Code in the folder, in a terminal and in an editor", () => {
+    const step = subsection("2. ")
+    assert.match(step, /terminal[^\n]*`cd [^`]*`[^\n]*`claude`/i)
+    assert.match(step, /VS Code[^\n]*Open Folder/)
+  })
+
+  test("setup without a repo has an answer, and the auto mode offer says where its entries go", () => {
+    const step = subsection("3. ")
+    assert.match(step, /No repo yet\?/)
+    assert.match(step, /every project on your computer/)
+  })
+
+  test("the practices say which ones are newer, and who only describes one", () => {
+    const text = guide("practices.md")
+    assert.match(text.split("\n\n")[1], /newer/)
+    for (const name of ["Spec-driven development", "Human in the loop", "Context engineering"]) assert.match(text, new RegExp(`\\| ${name} \\| Described by `), name)
+  })
+
+  test("the README does not deny what the practices call our own", () => {
+    assert.doesNotMatch(read("README.md"), /home-made/)
+  })
+
+  test("the guide on the steps leads to the explained words", () => {
+    assert.match(guide("the-steps-in-detail.md").split("## ")[0], /getting-started\.md#a-few-words-first/)
+  })
+})

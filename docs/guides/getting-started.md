@@ -12,6 +12,7 @@
 | **Skill** | One ability the plugin brings, for example "interview me". You start it by typing `/` and its name, such as `/interview-me` |
 | **Workspace** | A folder on your computer in which you plan one product. You always start Claude Code there. Your ideas and features live in it |
 | **Code repo** | The folder with your product's code and its whole history, usually on GitHub or GitLab. "Repo" is short for repository |
+| **Auto mode** | A way to run Claude Code in which a second check, instead of you, decides about most of the AI's actions. The AI can then work for longer on its own |
 | **Branch, merge request** | A branch is a separate line of changes in a repo, which touches nobody else's work. A merge request (GitHub says pull request) asks to take it over |
 
 ## What you need
@@ -29,22 +30,25 @@ Start Claude Code and type the two commands under [Install](../../README.md#inst
 ## 2. Create your workspace
 
 1. Create an empty folder, for example `my-product`. One workspace per product
-2. Start Claude Code in this folder
+2. Start Claude Code in this folder:
+   - In a terminal: type `cd ` and the path of the folder, for example `cd ~/my-product`, press Enter, then type `claude`
+   - In VS Code: choose File > Open Folder, pick the folder, then open Claude Code
 
 Don't use the folder of the code repo for this: the pipeline fetches its own copy into your workspace.
 
-**It worked when** Claude Code shows your new folder as the one it works in. If you are not sure, ask it: "Which folder are you in?"
+**It worked when** Claude Code shows your new folder as the one it works in. If you are not sure, ask it: "Which folder are you in?" If it is the wrong one, close Claude Code and do point 2 again.
 
 ## 3. Prepare it with `/setup`
 
 Type `/setup`. This is what comes:
 
-1. **Which code repos belong to the product?** Give the address. For each one you say whether the AI may change it (code-writing) or only read it. The pipeline keeps its description of your product in one of those it may change
+1. **Which code repos belong to the product?** Give the address. For each one you say whether the AI may change it (code-writing) or only read it. The pipeline keeps its description of your product in one of those it may change. No repo yet? Say so: `/setup` finishes without one, and you run it again when you have one
 2. **Are there external sources?** For example the documentation of a system you connect to. "None" is a good answer; you can add some later
 3. **A draft** of everything it will write. Nothing has been written until now. Read it, change what you want, then agree
-4. **An offer about auto mode.** Normally Claude Code asks you before many of its actions. In auto mode a second check decides instead, so that the AI can work for longer on its own. The offer gives this check some knowledge about your workspace
+4. **An offer about auto mode.** The offer gives auto mode's check some knowledge about your workspace
    - If you are unsure, take what `/setup` suggests: "Only the pipeline's entries"
    - You can also decline; nothing breaks
+   - `/setup` doesn't save this itself: it asks what it needs to know and gives you a line to paste. What you save lies in your personal settings, which every project on your computer reads; the guards in it are worded for workspaces like this one only
    - You need auto mode itself only when the AI builds a feature for you
 
 **It worked when** there is a file `pipeline.yaml` in your workspace, and `/setup` ends by naming your next step. Then start a new session, because the guards it wrote apply only from the next session on. What all these files are for: [Why it is built this way](why-it-is-built-this-way.md).
@@ -53,6 +57,8 @@ Type `/setup`. This is what comes:
 
 When there is code but no description of the product yet, `/setup` names `/onboard-docs` as the next step. Follow it: the AI reads the code and writes down what your product can do, one document at a time, and you confirm each one. After that the pipeline knows your product and asks you less.
 
+At the end the new files lie only in your own copy of the repo, under `docs/`. Before you build or release a feature, commit them and bring them into the repo's main branch with a merge request. Ask Claude Code or a dev to help you.
+
 This takes a while for a big product. If you want a first impression before that, go on with step 4 now: the beginning of a feature works without it.
 
 ### I have no code repo, or may not change it
@@ -60,7 +66,10 @@ This takes a while for a big product. If you want a first impression before that
 - **Works anyway:** `/ideas`, `/interview-me`, `/idea-refine` and `/brainstorming`, so everything up to a clear direction for your feature
 - **Needs a repo the AI may change:** everything after that, from splitting the feature into modules to the spec and the release, and `/onboard-docs`. The pipeline keeps what it knows about the product there
 
-The AI changes the repo only on branches of its own. Nothing gets into your product before somebody merges it. If that is a worry in your team, show them this sentence.
+Is your team worried about giving the AI a repo it may change? This is what happens there:
+
+- When the AI builds or releases a feature, it works on a branch of its own. Nothing gets into the product before a person merges it
+- `/onboard-docs` writes its description into your own copy of the repo. Nobody else sees it before it is committed and pushed
 
 ## 4. Start your first feature
 

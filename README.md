@@ -22,7 +22,7 @@ You can ask any AI to write a spec. You get a text that sounds right, about a pr
 - **The broad idea first:** you settle the problem and choose a direction before any detail. So you don't specify the wrong solution well
 - **Decisions are kept, with their why:** nobody has to remember them or decide them twice, also not a colleague a year later
 - **A spec for a team:** others can review it and build from it, because it says what the product does, why, and what was left out on purpose
-- **Based on known practices:** nothing home-made, but methods product and software teams have used for years, selected for PMs. [Which ones, and where they come from](docs/guides/practices.md)
+- **Based on known practices:** known methods of product and software teams, selected for PMs, instead of something made up from scratch. [Which ones, and where they come from](docs/guides/practices.md)
 
 An extra, not the reason: for your own small projects the AI can also build the feature, with tests and a review.
 

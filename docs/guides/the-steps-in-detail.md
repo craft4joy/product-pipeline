@@ -2,7 +2,7 @@
 
 **What happens in detail?** This guide is for looking things up while you work with the pipeline: every step, what you are asked, and how a build runs. You don't have to read it before you start.
 
-The pipeline's own terms, such as module or docs tree, are defined in the [glossary](../GLOSSARY.md).
+The pipeline's own terms, such as module or docs tree, are defined in the [glossary](../GLOSSARY.md). Words of Claude Code and git, such as branch or merge request, are explained in [Getting started](getting-started.md#a-few-words-first).
 
 ## The whole way
 
