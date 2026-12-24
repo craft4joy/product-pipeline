@@ -1,6 +1,11 @@
 # One source, never a second one kept by hand
 
-Each fact is changed in one place; everything else points to it or is generated from it.
+Each fact is changed in one place, the most general text it holds for; more specific texts point to it. The docs tree may repeat it, with the reason; a rule counts as a reason.
+
+## Comes from
+
+- "the more general rule rules-format has to keep the information that is in a more specific rule rules-on-the-spot (which then in turn does not need the info)" (F-20)
+- "it's okay for duplicates in docs-tree and sth else, as docs-tree should include the reason for the behaviour, and an existing rule is a valid reason" (F-20)
 
 ## Generalises
 
