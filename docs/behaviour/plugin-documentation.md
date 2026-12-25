@@ -45,7 +45,7 @@ The same guide shows how a decision with its why becomes a behaviour in the docs
 Added value: helps to make better, more consistent decisions.
 
 ### DOCS-13 What looks odd is explained with its why
-The same guide explains what is not obvious: why `setup` writes `domain.md` into the workspace, why the spec is never edited by hand, why the docs tree lies in the code repo, why each step stops, why the terms and rules of an open feature wait in its feature folder, why the AI works in a separate copy of the code repo, and what the guards are for. It names a reason where the docs tree states one; elsewhere it says what the thing does and what the PM gets from it. About `domain.md` it says that the file holds the instructions for how each step reads the product glossary, the docs tree and the rules, that `setup` copies it because a pointer into the plugin breaks with every plugin version, and that a reminder says when a newer one is there.
+The same guide explains what is not obvious: why `setup` writes `domain.md` into the workspace, why the spec is never edited by hand, why the docs tree lies in the code repo, why each step stops, why the terms and rules of an open feature wait in its feature folder, why the AI works in a separate copy of the code repo, and what the guards are for. It names a reason where the docs tree states one; elsewhere it says what the thing does and what the PM gets from it. About `domain.md` it says that the file holds the instructions for how each step reads the product glossary, the docs tree and the rules, that `setup` copies it because a pointer into the plugin breaks with every plugin version, that the workspace updates it by itself, and that a file the PM changed stays the PM's. The guides also say when `setup` is still needed.
 
 ### DOCS-14 The details in a guide of their own
 What the steps, the skills, ideas, choices, rules, questions and the build do in detail stands in one guide, not in the README.
@@ -56,7 +56,7 @@ Reason: it's important to show that this is not some homebrew thing, but based o
 Added value: the difference is that this one is curated for PMs.
 
 ### DOCS-16 The whole setup is explained
-The guide on starting covers what the PM meets in `setup`: the two questions, the draft that needs a yes, and the offer about auto mode at the end. It says what auto mode is, that the offer can be declined, and that a beginner can take what `setup` suggests: only the pipeline's entries.
+The guide on starting covers what the PM meets in `setup`: the questions about code repos and external sources, the protections with the recommended set, the overview that needs a yes, and the offer about auto mode at the end. It says what auto mode is, that the offer can be declined, and that a beginner can take what `setup` suggests: only the pipeline's entries.
 
 ### DOCS-17 One place for each fact
 Among the README and the guides, each fact stands in one place, and the others link to it; so the install commands stand only in the README.

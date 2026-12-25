@@ -21,8 +21,9 @@ Offer the PM entries that tell Claude Code's auto mode about pipeline workspaces
 
 Say first:
 
+- What the entries do: auto mode's check learns what a pipeline workspace is, what is routine in it and what needs the PM's yes. Without them, it can stop a build at a routine step, or let something through that the PM would have wanted to be asked about
 - The entries go into the PM's user settings, which every project on the machine reads; the guards among them are worded for pipeline workspaces only
-- They instruct auto mode's judgement and are not a firm guard; the hooks stay as they are
+- They instruct auto mode's judgement and are not a firm guard. They are the same whatever protections the PM took, because they hold for every pipeline workspace on the computer
 - When the PM has saved them from another workspace before, the general entries may already be there, and only this workspace's "Trusted repo" lines are missing
 
 Then ask which one the PM wants:

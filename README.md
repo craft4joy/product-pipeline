@@ -67,9 +67,8 @@ New to Claude Code, or something doesn't work? [Getting started](docs/guides/get
 
 ## Requirements
 
-- Node 24.2 or later: the change check, the merge in the docs tree and rules check, writing a feature's terms and rules onto its branch, the hooks, the idea backlog, the reminder to run `/setup` again (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
+- Node 24.2 or later: the change check, the merge in the docs tree and rules check, writing a feature's terms and rules onto its branch, the hooks, the idea backlog, the update of the workspace at the start of a session (without Node, Claude Code may show an error line at the start of a session), the visual companion of `/brainstorming`, `npm test`
 - git: cloning the repos of a workspace, and the build
-- `bubblewrap` and `socat`, on Linux and WSL2: Claude Code's sandbox, which `/setup` turns on; without them, the guards still work. macOS needs no extra tool; Windows without WSL2 has no sandbox
 - bash: the build, which does not work without it, and the visual companion; without bash, `/brainstorming` works without visuals
 - GitHub CLI (`gh`), optional: the build and `/close-feature` create the merge request with it; without it, you may get a link to create it yourself
 

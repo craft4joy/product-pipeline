@@ -52,7 +52,7 @@ After the first generation of the spec the next step is the AI review. After an 
 When the spec is generated again in the plan step, at the end of the build, in a round of changes, at the release or after a build was thrown away, the feature does not go back to the AI review; its next step stays the one it had.
 
 ### NEXT-14 Setup is named when the workspace needs it
-`ask-product-pipeline` names `setup` when the reminder at the start of a session applies, not whenever a new plugin version is installed. It is named in addition to the feature's next step, not in place of it. A workspace that is not set up yet still gets `setup` as its next step.
+`ask-product-pipeline` names `setup` when something in the workspace waits for the PM's decision or the workspace has no checksums, not whenever a new plugin version is installed and not after an update that is done. It is named in addition to the feature's next step, not in place of it. A workspace that is not set up yet still gets `setup` as its next step.
 
 ### NEXT-15 Several steps with one number
 Where several steps can follow each other without the PM, the step that ends offers them as numbered choices. The PM answers with a number, and the AI runs the chosen steps one after the other until it needs the PM. Nothing runs that the PM did not choose. The choices come at two places only: after the last module and after the AI review.

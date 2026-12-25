@@ -1,21 +1,19 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { appendFileSync, cpSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
+import { cpSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { describe, test } from "node:test"
 import { pathToFileURL } from "node:url"
-import { checksum, parts, savedParts, withParts } from "../skills/setup/scripts/parts.mjs"
+import {
+  checksum, holds, isOldFormat, parts, PROTECTIONS, ranBefore, registered, savedParts, savedProtections, withoutProtection, withParts, withProtection, withProtections,
+} from "../skills/setup/scripts/parts.mjs"
 
 const ROOT = join(import.meta.dirname, "..")
 const WORDS = {
-  "folder-boundary": "the folder boundary",
-  "git-guardrails": "the git guardrails",
-  "secrets-guard": "the secrets guard",
-  settings: "the settings",
-  "domain-rules": "the domain rules",
-  block: "the block of instructions for the AI",
-  "pipeline-yaml": "the format of `pipeline.yaml`",
+  "files-settings": "the settings for files outside the workspace",
+  "git-history-settings": "the settings for the git history",
+  "secrets-settings": "the settings for secrets",
   "auto-mode": "the auto mode entries",
 }
 type Parts = Record<string, { words: string; checksum: string }>
@@ -41,7 +39,6 @@ function changedBy(change: (plugin: string) => void): string[] {
   const after = partsOf(plugin)
   return Object.keys(before).filter((key) => before[key].checksum !== after[key].checksum)
 }
-const appendTo = (path: string) => changedBy((plugin) => appendFileSync(join(plugin, path), "\nchanged\n"))
 
 describe("the parts setup writes", () => {
   test("every part has its words and a checksum", () => {
@@ -51,20 +48,7 @@ describe("the parts setup writes", () => {
     for (const [key, part] of Object.entries(all)) assert.match(part.checksum, /^[0-9a-f]{12}$/, key)
   })
 
-  test("a change of one hook changes only its part; a change of hook-tools changes all three", () => {
-    const hooks = ["folder-boundary", "git-guardrails", "secrets-guard"]
-
-    for (const hook of hooks) assert.deepEqual(appendTo(`skills/setup/hooks/${hook}.mjs`), [hook])
-    assert.deepEqual(appendTo("skills/setup/hooks/hook-tools.mjs"), hooks)
-  })
-
-  test("a change of the domain rules or of a template changes only its part", () => {
-    assert.deepEqual(appendTo("references/domain.md"), ["domain-rules"])
-    assert.deepEqual(appendTo("skills/setup/templates/agent-skills-block.md"), ["block"])
-    assert.deepEqual(appendTo("skills/setup/templates/pipeline.yaml"), ["pipeline-yaml"])
-  })
-
-  test("a change of what goes into the settings or into .gitignore changes only the settings", () => {
+  test("a change of a rule changes only its protection", () => {
     const replaceIn = (from: string, to: string) =>
       changedBy((plugin) => {
         const path = join(plugin, "skills/setup/scripts/parts.mjs")
@@ -73,8 +57,8 @@ describe("the parts setup writes", () => {
         writeFileSync(path, text.replace(from, to))
       })
 
-    assert.deepEqual(replaceIn("Bash(git push -f *)", "Bash(git push -x *)"), ["settings"])
-    assert.deepEqual(replaceIn('"repos/"', '"other/"'), ["settings"])
+    assert.deepEqual(replaceIn("Bash(git push -f *)", "Bash(git push -x *)"), ["git-history-settings"])
+    assert.deepEqual(replaceIn("Read(./.env.local)", "Read(./.env.test)"), ["secrets-settings"])
   })
 
   test("the checksums do not depend on the machine: another temp folder gives the same ones", () => {
@@ -91,6 +75,50 @@ describe("the parts setup writes", () => {
     }
 
     assert.deepEqual(partsOf(plugin), parts())
+  })
+})
+
+describe("the protections", () => {
+  test("each has its words, its hook and its rules, and none turns on the sandbox", () => {
+    assert.deepEqual(Object.keys(PROTECTIONS), ["files", "git-history", "secrets"])
+    for (const [name, { words, hook, settings }] of Object.entries(PROTECTIONS)) {
+      assert.ok(words, name)
+      assert.ok(settings.hooks.some((entry) => entry.file === hook), name)
+      assert.doesNotMatch(JSON.stringify(settings), /sandbox/)
+    }
+  })
+
+  test("a protection is put in once and taken out again, and the settings around it stay", () => {
+    const mine = { model: "opus", permissions: { allow: ["Bash(ls)"], deny: ["WebSearch"] } }
+    for (const [name, { settings }] of Object.entries(PROTECTIONS)) {
+      const once = withProtection(mine, settings)
+
+      assert.deepEqual(withProtection(once, settings), once)
+      assert.ok(holds(once, settings) && registered(once, name), name)
+      assert.ok(!holds(mine, settings) && !registered(mine, name), name)
+      assert.deepEqual(withoutProtection(once, settings), mine)
+    }
+  })
+
+  test("the choices are read and written, also with Windows line ends", () => {
+    const choices = { files: "taken", "git-history": "declined" }
+    for (const yaml of ["repos: []\n", "repos: []\r\n"]) {
+      assert.equal(savedProtections(yaml), undefined)
+      const text = withProtections(yaml, choices)
+      assert.deepEqual(savedProtections(text), choices)
+      assert.equal(withProtections(text, choices), text)
+      assert.equal(text.includes("\r\n"), yaml.includes("\r\n"))
+    }
+  })
+
+  test("a workspace is known by checksums of now or of the version before", () => {
+    assert.ok(ranBefore("setup:\n  secrets-settings: aaa111\n"))
+    assert.ok(ranBefore("setup:\n  domain-rules: aaa111\n"))
+    assert.ok(!ranBefore("setup:\n  image: abc\n"))
+    assert.ok(!ranBefore("repos: []\n"))
+    assert.ok(isOldFormat("setup:\n  domain-rules: aaa111\n"))
+    assert.ok(isOldFormat("plugin-version: 0.6.0\nprotections:\n  files: taken\n"))
+    assert.ok(!isOldFormat("protections:\n  files: taken\n"))
   })
 })
 

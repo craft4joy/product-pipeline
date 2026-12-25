@@ -14,7 +14,7 @@ You only read; you write no file. Everything the PM reads follows [refer-by-name
 `<plugin>` below is the folder of this plugin.
 
 - Check only whether the file is there: with no `pipeline.yaml` in the workspace, `/setup` is the next step, whatever the PM asks
-- With the file there, run `node <plugin>/hooks/setup-reminder.mjs --check .`
+- With the file there, run `node <plugin>/hooks/workspace-update.mjs --check .`
 - When it prints a line, name `/setup` in addition to the next step, and say why in the line's words
 
 ## Where a feature stands

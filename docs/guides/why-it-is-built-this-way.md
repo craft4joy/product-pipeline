@@ -61,7 +61,9 @@ You don't have to wait for the second case either: say "make this a rule" while 
 
 It is written into your workspace because the AI needs a place that stays where it is. The plugin's own folder changes its path with every version, and a pointer into it would break. So `/setup` puts a copy into your workspace, and `CLAUDE.md`, the file Claude Code reads at the start of each session, points to that copy.
 
-You don't have to care for it. When a newer one exists, a reminder at the start of a session tells you to run `/setup` again. You may change the file; then `/setup` shows you both versions and you choose.
+You don't have to care for it. When a newer version of the plugin brings a new one, the workspace updates it by itself at the start of a session, and one line says so. The same goes for the guards, the settings and the block in `CLAUDE.md`. You may change the file; then it stays yours, and no update touches it. To get the plugin's version back, tell `/setup`, for example "take the new domain rules".
+
+You still need `/setup` when you want to change something, or when the line at the start of a session says that something waits for your decision, such as a new protection.
 
 ### Why can't I edit the spec by hand?
 
@@ -85,7 +87,7 @@ When the AI builds a feature, it works in a second copy of the repo on a branch 
 
 ### What are the guards for?
 
-`/setup` puts three guards into your workspace. They protect against accidents:
+They protect against accidents. You choose in `/setup` which ones you want, and can turn each on or off later:
 
 - **Folder boundary:** the AI's file tools stay inside your workspace and the folders you add
 - **Git guardrails:** commands that destroy work in a repo are blocked, such as overwriting what others have pushed, which can't be brought back
