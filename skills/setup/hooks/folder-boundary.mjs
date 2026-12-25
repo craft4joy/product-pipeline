@@ -1,5 +1,5 @@
 // Folder boundary: the file tools stay inside the workspace, the temp folder and the folders the PM added.
-// Checks exact paths only. It never reads the text of a shell command; those are the sandbox's job.
+// Checks exact paths only. It never reads the text of a shell command; those are not covered.
 // Also runs when a folder is added with /add-dir, to remember it for that session.
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs"
 import { homedir, tmpdir } from "node:os"
