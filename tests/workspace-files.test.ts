@@ -296,6 +296,20 @@ describe("a later run of setup", () => {
     assert.equal(json(root, ".claude/settings.json").permissions.deny.length, 3)
   })
 
+  test("a changed entry of a hook is reported, and is the plugin's again only when the PM chooses", () => {
+    const root = setUp("git-history")
+    const wanted = json(root, ".claude/settings.json")
+    const settings = structuredClone(wanted)
+    settings.hooks.PreToolUse[0].matcher = "Bash"
+    put(root, ".claude/settings.json", JSON.stringify(settings))
+
+    assert.match(run("write", root).out, /^changed by the PM: settings:git-history$/m)
+    assert.deepEqual(json(root, ".claude/settings.json"), settings)
+
+    run("write", root, "--replace", "settings:git-history")
+    assert.deepEqual(json(root, ".claude/settings.json"), wanted)
+  })
+
   test("in a workspace without checksums an installed protection keeps what the PM took out of it", () => {
     const root = workspaceWith({ "pipeline.yaml": "repos: []\n" })
     writeAll(root)

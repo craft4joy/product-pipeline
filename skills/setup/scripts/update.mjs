@@ -2,7 +2,7 @@
 //
 // The mark in a file, or the settings of an earlier version, say whether the PM left a part unchanged; where that can't be told, the part stays.
 // Plain JavaScript on purpose, like parts.mjs.
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   checksum, domainRules, holds, hookText, isOldFormat, parts, PROTECTIONS, ranBefore, savedParts, savedProtections, settingsChecksum, settingsKey,
@@ -124,7 +124,11 @@ function updateHooks(root, taken, { part, refresh }) {
     shared = refresh(hookPath(TOOLS), hookText(TOOLS))
   })
   if (!ready) return
-  for (const [, { hook, hookWords }] of taken) part(hookWords, () => refresh(hookPath(hook), hookText(hook)) || (shared && existsSync(join(root, hookPath(hook)))))
+  for (const [, { hook, hookWords }] of taken) {
+    const path = hookPath(hook)
+    const isUnchanged = () => stateOf(readIfThere(join(root, path)), hookText(hook)) === "unchanged"
+    part(hookWords, () => refresh(path, hookText(hook)) || (shared && isUnchanged()))
+  }
 }
 
 /** Exchanges the plugin's earlier wordings; everything else in the block is the PM's. */

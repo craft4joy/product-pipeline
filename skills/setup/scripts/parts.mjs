@@ -89,6 +89,7 @@ export const domainRules = () => pluginFile("references", "domain.md")
 
 // --- the settings of a protection
 
+const commandOf = (file) => `node "$CLAUDE_PROJECT_DIR"/.claude/hooks/${file}`
 const runs = (entry, file) => entry.hooks?.some((hook) => hook.command?.includes(`/.claude/hooks/${file}`))
 
 /** The settings with the rules of a protection; what is there already stays as it is. */
@@ -102,8 +103,7 @@ export function withProtection(settings, { hooks, deny, blockReads }) {
   for (const { event, matcher, file } of hooks) {
     const entries = ((result.hooks ??= {})[event] ??= [])
     if (entries.some((entry) => runs(entry, file))) continue
-    const command = `node "$CLAUDE_PROJECT_DIR"/.claude/hooks/${file}`
-    entries.push({ ...(matcher && { matcher }), hooks: [{ type: "command", command }] })
+    entries.push({ ...(matcher && { matcher }), hooks: [{ type: "command", command: commandOf(file) }] })
   }
   return result
 }
@@ -133,8 +133,13 @@ export function withoutProtection(settings, { hooks, deny, blockReads }) {
   return result
 }
 
-/** Whether every rule of a protection is there. */
-export const holds = (settings, rules) => JSON.stringify(withProtection(settings, rules)) === JSON.stringify(settings)
+/** Whether every rule of a protection is there, and each entry of its hook as setup writes it. */
+export const holds = (settings, rules) =>
+  JSON.stringify(withProtection(settings, rules)) === JSON.stringify(settings) &&
+  rules.hooks.every(({ event, matcher, file }) => {
+    const hook = JSON.stringify({ type: "command", command: commandOf(file) })
+    return settings.hooks[event].some((entry) => entry.matcher === matcher && entry.hooks?.some((one) => JSON.stringify(one) === hook))
+  })
 
 /** Whether an entry of the settings runs the hook of the protection. */
 export const registered = (settings, name) =>

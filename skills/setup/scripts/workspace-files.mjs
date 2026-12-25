@@ -136,7 +136,7 @@ function workspaceFiles(root, { write = false, replace = [], named } = {}) {
       if (!wasTaken) settings = withProtection(settings, rules)
       else if (!holds(settings, rules)) {
         report.push(`changed by the PM: settings:${name}`)
-        if (replace.includes(`settings:${name}`)) settings = withProtection(settings, rules)
+        if (replace.includes(`settings:${name}`)) settings = withProtection(withoutProtection(settings, rules), rules)
       }
     } else if (wasTaken || replace.includes(path)) {
       for (const old of [...earlier, rules]) settings = withoutProtection(settings, old)

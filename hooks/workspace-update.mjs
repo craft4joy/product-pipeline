@@ -3,6 +3,7 @@
 // plain JavaScript, built-in modules without `node:`, and the plugin's scripts loaded where an error can be caught.
 //
 // Usage: as a SessionStart hook, with the call on stdin, or
+//        node workspace-update.mjs --update <workspace>  the same, at the start of /setup; prints the line as text
 //        node workspace-update.mjs --check <workspace>   writes nothing and prints what waits for the PM as text
 import { existsSync } from "fs"
 import { join } from "path"
@@ -35,8 +36,8 @@ function call() {
 }
 
 async function main([option, folder]) {
-  if (option === "--check") {
-    const line = await lineOf(folder, { check: true })
+  if (option === "--check" || option === "--update") {
+    const line = await lineOf(folder, { check: option === "--check" })
     if (line) console.log(line)
     return
   }

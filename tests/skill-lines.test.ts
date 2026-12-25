@@ -173,6 +173,13 @@ describe("setup", () => {
     for (const words of ["Ask nothing about", "folder in `repos/` that `pipeline.yaml` does not list", "asks once", "turn off secrets", "take the new domain rules"]) assert.ok(later.includes(words), words)
   })
 
+  test("a later run writes the temp folder on a second computer, and brings back what the PM turns on", () => {
+    const later = step("## A later run", "## Red Flags")
+
+    assert.match(later, /`new: \.claude\/settings\.local\.json`[^\n]*workspace-files\.mjs write \.`/)
+    assert.match(later, /Turning on[^\n]*"removed by the PM"[^\n]*`--replace/)
+  })
+
   test("setup offers no sandbox; it only knows the one of an earlier setup", () => {
     for (const line of text.split("\n").filter((line) => /sandbox/i.test(line))) assert.match(line, /earlier/)
   })

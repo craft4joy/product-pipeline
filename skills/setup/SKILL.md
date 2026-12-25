@@ -25,6 +25,8 @@ What was decided once stays decided. Between two runs the workspace updates itse
 
 First run `node <plugin>/scripts/check-node.mjs`. If it names a problem, tell the PM the needed version and stop; if `node` is not there at all, tell the PM that Node 24.2 or later is needed and stop. Nothing has been written then.
 
+Then run `node <plugin>/hooks/workspace-update.mjs --update .`: it brings a workspace of an earlier version up to date, as every session start does. Tell the PM the line it prints; what it leaves open comes up in the steps below.
+
 Look at the current workspace to understand its starting state. Read whatever exists; don't assume:
 
 - `pipeline.yaml` and `repos.txt`: which repos are named already? Which sections does `pipeline.yaml` have?
@@ -131,7 +133,7 @@ Setup belongs to no feature, so it writes no progress line. Do not commit; the P
 
 Ask nothing about what `pipeline.yaml` already holds: the repos, the external sources, the protections, the choice about auto mode. What the PM changed or removed by hand stays, without a question.
 
-1. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs check .` and clone the repos of `pipeline.yaml` that are missing
+1. Run `node <plugin>/skills/setup/scripts/workspace-files.mjs check .` and clone the repos of `pipeline.yaml` that are missing. When the check names `new: .claude/settings.local.json`, as on a second computer, run `node <plugin>/skills/setup/scripts/workspace-files.mjs write .`
 2. **The PM said what to change,** with the command or as the answer below: go to "One change"
 3. **Something is new:** ask only about it, as in step 2 of the process
    - A protection the check marks "not decided": show its line of the table and ask whether the PM wants it
@@ -147,7 +149,7 @@ Show only this change and ask for one yes, then write it. Where the request can 
 | The PM says, for example | Do |
 |---|---|
 | "add a repo", "add a source" | Change `pipeline.yaml`, clone the repo, add its test command to the block |
-| "turn off secrets", "turn on secrets" | `write` and `checksums`, each with `--protections` and all names the PM has then. Turning off a protection whose hook the check marks "changed by the PM": say before the yes that the PM's changes go too, and add `--replace <that file>` |
+| "turn off secrets", "turn on secrets" | `write` and `checksums`, each with `--protections` and all names the PM has then. Turning off a protection whose hook the check marks "changed by the PM": say before the yes that the PM's changes go too, and add `--replace <that file>`. Turning on a protection of which the check marks something "removed by the PM" or "changed by the PM": name it before the yes, and add `--replace <what the check names>` |
 | "take the new domain rules" | `node <plugin>/skills/setup/scripts/workspace-files.mjs write . --replace <what the check names>` |
 | "change a boundary", "change a command" | Change that line of the block in place |
 

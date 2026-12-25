@@ -81,6 +81,17 @@ function pluginWith(path: string, from: string, to: string): string {
   return plugin
 }
 const PARTS = "skills/setup/scripts/parts.mjs"
+const [first] = PROTECTIONS["git-history"].settings.deny
+const next = first.replace("--force", "--mirror")
+/** A later version of the plugin in which one rule of the git history changed. */
+function pluginWithNewSettings(): string {
+  const earlier = JSON.stringify([PROTECTIONS["git-history"].settings])
+  const plugin = pluginWith(PARTS, JSON.stringify(first), JSON.stringify(next))
+  const text = read(plugin, PARTS)
+  const at = text.indexOf("earlier: []", text.indexOf('"git-history": {'))
+  put(plugin, PARTS, `${text.slice(0, at)}earlier: ${earlier}${text.slice(at + "earlier: []".length)}`)
+  return plugin
+}
 
 function snapshot(folder: string): string[] {
   const names = readdirSync(folder, { recursive: true }) as string[]
@@ -127,13 +138,7 @@ describe("the update of the workspace: what it changes", () => {
   })
 
   test("changed rules of a protection replace the earlier ones, next to the PM's own", () => {
-    const [first] = PROTECTIONS["git-history"].settings.deny
-    const next = first.replace("--force", "--mirror")
-    const earlier = JSON.stringify([PROTECTIONS["git-history"].settings])
-    const plugin = pluginWith(PARTS, JSON.stringify(first), JSON.stringify(next))
-    const text = read(plugin, PARTS)
-    const at = text.indexOf("earlier: []", text.indexOf('"git-history": {'))
-    put(plugin, PARTS, `${text.slice(0, at)}earlier: ${earlier}${text.slice(at + "earlier: []".length)}`)
+    const plugin = pluginWithNewSettings()
     const root = setUp()
     put(root, SETTINGS, JSON.stringify({ ...json(root, SETTINGS), model: "opus" }))
     const changed = setUp()
@@ -154,6 +159,28 @@ describe("the update of the workspace: what it changes", () => {
 })
 
 describe("the update of the workspace: what the PM changed", () => {
+  test("a guard the PM changed is not named when the file all hooks share is updated", () => {
+    const root = setUp()
+    older(root, ".claude/hooks/hook-tools.mjs")
+    put(root, SECRETS, `${read(root, SECRETS)}// mine\n`)
+
+    assert.equal(start(root), updated("the folder boundary and the git guardrails"))
+    assert.match(read(root, SECRETS), /mine/)
+  })
+
+  test("a changed entry of a hook keeps the settings of its protection as they are", () => {
+    const plugin = pluginWithNewSettings()
+    const root = setUp()
+    const settings = json(root, SETTINGS)
+    const entry = settings.hooks.PreToolUse.find((one: { hooks: { command: string }[] }) => one.hooks[0].command.includes("git-guardrails"))
+    entry.matcher = "Bash|Read"
+    entry.hooks[0].timeout = 30
+    put(root, SETTINGS, JSON.stringify(settings))
+
+    assert.equal(start(root, plugin), "")
+    assert.deepEqual(json(root, SETTINGS), settings)
+  })
+
   test("a changed, replaced or removed file stays as it is, without a line", () => {
     const root = setUp()
     older(root, SECRETS)
@@ -330,6 +357,35 @@ describe("the update of the workspace: what waits for the PM", () => {
     assert.deepEqual(run(["--check", onlyUpdate]), SILENT)
     assert.deepEqual(run(["--check", workspace("repos: []\n")]), { ...SILENT, stdout: `${EARLIER}\n` })
     assert.deepEqual([snapshot(due), snapshot(onlyUpdate)], before)
+  })
+})
+
+describe("the update of the workspace: at the start of /setup", () => {
+  test("--update does the same as a session start and prints the line as text", () => {
+    const root = setUpBefore()
+
+    assert.deepEqual(run(["--update", root]), { ...SILENT, stdout: `${updated("the sandbox (now off) and the format of `pipeline.yaml`")}\n` })
+    assert.equal(json(root, SETTINGS).sandbox, undefined)
+    assert.deepEqual(run(["--update", "."], { cwd: root }), SILENT)
+  })
+
+  test("new settings of the plugin arrive when /setup runs before a new session", () => {
+    const plugin = pluginWithNewSettings()
+    const root = setUp()
+
+    run(["--update", root], { plugin })
+    const script = join(plugin, "skills/setup/scripts/workspace-files.mjs")
+    const { stdout } = spawnSync(process.execPath, [script, "check", root], { encoding: "utf8" })
+
+    assert.doesNotMatch(stdout, /changed by the PM/)
+    assert.ok(json(root, SETTINGS).permissions.deny.includes(next))
+  })
+
+  test("setup runs it before it reads the workspace", () => {
+    const text = read(ROOT, "skills/setup/SKILL.md")
+    const at = text.indexOf("`node <plugin>/hooks/workspace-update.mjs --update .`")
+
+    assert.ok(at > text.indexOf("check-node.mjs`") && at < text.indexOf("Look at the current workspace"))
   })
 })
 
