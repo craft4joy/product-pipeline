@@ -128,9 +128,60 @@ describe("setup", () => {
     assert.ok(text.indexOf("scripts/check-node.mjs") < text.indexOf("workspace-files.mjs write"))
   })
 
-  test("it writes only after the draft", () => {
-    assert.ok(text.indexOf("### 3. Show the draft") < text.indexOf("### 4. Write"))
+  const step = (from: string, to: string) => {
+    assert.ok(text.includes(`${from}\n`) && text.indexOf(to) > text.indexOf(from), from)
+    return text.slice(text.indexOf(from), text.indexOf(to))
+  }
+
+  test("it writes only after the overview", () => {
+    assert.ok(text.indexOf("### 3. Show the overview") < text.indexOf("### 4. Write"))
     assert.ok(text.indexOf("### 4. Write") < text.indexOf("workspace-files.mjs write"))
+  })
+
+  test("the first run asks three questions in this order, each explained", () => {
+    const ask = step("### 2. Ask", "### 3. Show the overview")
+    const questions = [...ask.matchAll(/^\*\*Question (\d): (.+)\*\*/gm)].map((match) => match[2])
+
+    assert.equal(questions.length, 3)
+    assert.match(questions[0], /code repos/)
+    assert.match(questions[1], /external sources/)
+    assert.match(questions[2], /protections/)
+    assert.match(ask, /what the thing is for and why you ask/)
+  })
+
+  test("each protection says what it does and what can happen without it, before the choice", () => {
+    const ask = step("### 2. Ask", "### 3. Show the overview")
+    const rows = ask.split("\n").filter((line) => /^\| `/.test(line))
+
+    assert.deepEqual(rows.map((row) => row.match(/^\| `([\w-]+)`/)?.[1]), ["files", "git-history", "secrets"])
+    for (const row of rows) assert.equal(row.split("|").slice(1, -1).filter((cell) => cell.trim()).length, 4, row)
+    assert.match(rows[0], /commands the AI runs in the shell are not covered/)
+    assert.ok(ask.indexOf("| `secrets`") < ask.indexOf("recommended set"))
+    assert.match(ask, /`AskUserQuestion`[^\n]*multiSelect/)
+    assert.match(ask, /none ticked/i)
+  })
+
+  test("the overview is short, can be changed, and shows the files on request", () => {
+    const overview = step("### 3. Show the overview", "### 4. Write")
+
+    for (const words of ["show me the files", "one yes", "The domain rules", "The block", "`pipeline.yaml`", "Commands", "Boundaries"]) assert.ok(overview.includes(words), words)
+  })
+
+  test("a later run asks nothing that was decided, and one question when nothing is new", () => {
+    const later = step("## A later run", "## Red Flags")
+
+    for (const words of ["Ask nothing about", "folder in `repos/` that `pipeline.yaml` does not list", "asks once", "turn off secrets", "take the new domain rules"]) assert.ok(later.includes(words), words)
+  })
+
+  test("setup offers no sandbox; it only knows the one of an earlier setup", () => {
+    for (const line of text.split("\n").filter((line) => /sandbox/i.test(line))) assert.match(line, /earlier/)
+  })
+
+  test("auto mode is explained like the protections, and is the same whatever the PM took", () => {
+    const autoMode = readFileSync(join(ROOT, "skills", "setup", "auto-mode.md"), "utf8")
+
+    assert.match(autoMode, /Without them,/)
+    assert.match(autoMode, /the same whatever protections the PM took/)
   })
 
   test("the template of pipeline.yaml has the three roles and one docs home", () => {
@@ -152,32 +203,29 @@ describe("setup", () => {
     const yaml = template("pipeline.yaml")
 
     assert.doesNotMatch(yaml, /plugin-version/)
-    for (const key of ["auto-mode", "setup"]) assert.match(yaml, new RegExp(`^# ${key}: .*written by setup`, "m"))
+    for (const key of ["auto-mode", "protections", "setup"]) assert.match(yaml, new RegExp(`^# ${key}: .*written by setup`, "m"))
     assert.match(yaml, /^# setup:[^\n]*\n#   <part>: <checksum>$/m) // a section, not one line
     assert.ok(text.includes("Leave out an old `plugin-version`"))
   })
 
   test("setup keeps the sections of pipeline.yaml that scripts write", () => {
-    assert.ok(text.includes("Scripts write the sections `auto-mode:` and `setup:`: keep those that are there exactly as they are"))
+    assert.ok(text.includes("Scripts write the sections `auto-mode:`, `protections:` and `setup:`: keep those that are there exactly as they are"))
   })
 
-  test("the draft names the backstop rules, the boundary on links and a removed plugin version", () => {
-    const draft = text.slice(text.indexOf("### 3. Show the draft"), text.indexOf("### 4. Write"))
+  test("the overview names the boundary on links and a removed plugin version", () => {
+    const overview = step("### 3. Show the overview", "### 4. Write")
 
-    for (const words of ["no force push, no hard reset, no access to `.env` and `.env.local`", "The boundary on links", "An old `plugin-version` that goes"]) {
-      assert.ok(draft.includes(words), words)
-    }
+    for (const words of ["opening a link is asked first", "An old `plugin-version` that goes"]) assert.ok(overview.includes(words), words)
   })
 
-  test("the draft keeps what the PM changed in a block that is there already", () => {
-    const draft = text.slice(text.indexOf("### 3. Show the draft"), text.indexOf("### 4. Write"))
-
-    assert.ok(draft.includes("Keep in the draft, without asking, what the section holds beyond the template"))
+  test("a block that is there already keeps what the PM added", () => {
+    assert.ok(text.includes("Keep, without asking, what the section holds beyond the template"))
+    assert.ok(text.includes("`EARLIER_WORDINGS`"))
   })
 
-  test("setup runs again when the reminder says so, not after each plugin version", () => {
-    assert.match(frontmatter(text).description, /until the reminder says that it has to run again/)
-    assert.doesNotMatch(text, /once per workspace|after a new plugin version/i)
+  test("setup runs again for a change or a decision, not after each plugin version", () => {
+    assert.match(frontmatter(text).description, /change something or a line at the start of a session names it/)
+    assert.doesNotMatch(text, /once per workspace|after a new plugin version|reminder/i)
   })
 
   test("the boundaries ask before a push and do not forbid commits", () => {
