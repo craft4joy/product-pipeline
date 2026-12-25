@@ -8,7 +8,7 @@ The pipeline's own terms, such as module or docs tree, are defined in the [gloss
 
 ```mermaid
 flowchart LR
-    S["/setup, again only when the reminder says so"] --> A
+    S["/setup, again only to change something or when a line at the start says so"] --> A
     N["/ideas<br/>note, sort, pick"] -.->|a feature can start from ideas| A
     A["/interview-me → /idea-refine<br/>or /brainstorming"] --> B["/spec-driven-development<br/>capability map, then one module after the other"]
     B -->|1 or 2| C[/spec-generate/]
@@ -34,7 +34,7 @@ Lost? `/ask-product-pipeline` says where you are and which one fits.
 
 | Skill | What it does |
 |---|---|
-| `/setup` | Prepares a workspace: its repos, the instructions for the AI and three guards. At the end you choose whether to add entries for auto mode. A line at the start of a session reminds you when it has to run again |
+| `/setup` | Prepares a workspace: its repos, the instructions for the AI and the protections you choose. At the end you choose whether to add entries for auto mode. Afterwards the workspace updates itself, and one line at the start of a session says what changed. Run it again to change something, for example `/setup turn off secrets`, or when that line says that something waits for your decision |
 | `/onboard-docs` | Builds the docs tree of an existing product from its code, once |
 | `/ideas` | Your idea backlog: note an idea in one sentence in any step, sort the new ones, list them as you need them |
 | `/interview-me` | Finds out what you really want: one question at a time, each with a guess. Its result is the intent |
@@ -102,7 +102,7 @@ You can have the AI build the feature instead of handing the spec to the devs. T
 - **Docs tree:** before the push, the decisions a user would notice, and what was not built, go into the spec. Then the docs tree and rules check merges the spec into the docs tree on the feature's branch and looks for new rules. Code and docs tree go into one merge request; when the docs tree lives in another repo than the changed code, it gets a merge request of its own there, which you merge too
 - **Round of changes:** name what you want changed, with the choices or later as feedback on the merge request. The AI checks it, asks only what is unclear, and starts after one yes: the spec first, then only the new tasks. Then you choose again
 - **Interrupted:** a build goes on when you start it again
-- **Old workspace:** in a workspace set up with an earlier version, run `/setup` again first. Its old instructions forbid the AI to commit, so the build does not start
+- **Old workspace:** when a line at the start of a session says that the workspace was set up with an earlier version, run `/setup` once first. Its old instructions can forbid the AI to commit, and then the build does not start
 
 ## The release
 

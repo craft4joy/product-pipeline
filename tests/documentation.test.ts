@@ -100,10 +100,10 @@ describe("the guide on starting", () => {
     for (const step of steps) assert.equal(step.match(/^\*\*It worked when\*\*/gm)?.length, 1, step.split("\n")[0])
   })
 
-  test("it explains the words, the draft, the offer, both ways in and what works without a code repo", () => {
+  test("it explains the words, the protections, the overview, the offer, both ways in and what works without a code repo", () => {
     const text = guide(NAME)
     for (const word of ["Plugin", "Workspace", "Code repo", "Skill"]) assert.match(text, new RegExp(`^\\| \\*\\*${word}\\*\\* \\|`, "m"), word)
-    for (const phrase of ["draft", "auto mode", "Only the pipeline's entries", "/onboard-docs", "/brainstorming", "/close-feature"]) assert.ok(text.includes(phrase), phrase)
+    for (const phrase of ["The recommended set", "one by one", "short overview", "show me the files", "Files outside the workspace", "Git history", "Secrets", "auto mode", "Only the pipeline's entries", "/onboard-docs", "/brainstorming", "/close-feature"]) assert.ok(text.includes(phrase), phrase)
     assert.match(text, /^### .*no code repo/im)
   })
 
@@ -138,9 +138,9 @@ describe("the guide on why it is built this way", () => {
     }
   })
 
-  test("about domain.md it names what it holds, why it is a copy, and the reminder", () => {
+  test("about domain.md it names what it holds, why it is a copy, and that it updates itself", () => {
     const domain = section(/`domain\.md`/)
-    for (const word of [/glossary/, /copy/, /every (new )?version/, /reminder/]) assert.match(domain, word)
+    for (const word of [/glossary/, /copy/, /every (new )?version/, /updates it by itself/, /stays yours/, /still need `\/setup`/]) assert.match(domain, word)
   })
 })
 
@@ -255,5 +255,12 @@ describe("what a new reader would stumble over", () => {
 
   test("the guide on the steps leads to the explained words", () => {
     assert.match(guide("the-steps-in-detail.md").split("## ")[0], /getting-started\.md#a-few-words-first/)
+  })
+})
+
+describe("the README and the guides know how setup works now", () => {
+  test("none names the sandbox or the reminder to run setup again", () => {
+    const texts = [join(ROOT, "README.md"), ...readdirSync(join(ROOT, "docs", "guides")).map((file) => join(ROOT, "docs", "guides", file))]
+    for (const path of texts) assert.doesNotMatch(readFileSync(path, "utf8"), /sandbox|bubblewrap|reminder|reminds you/i, path)
   })
 })

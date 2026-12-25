@@ -39,7 +39,7 @@ describe("plugin skeleton", () => {
     const read = (path: string) => readFileSync(join(ROOT, path), "utf8")
     for (const skill of ["/writing-plans", "/subagent-driven-development", "/executing-plans"]) assert.ok(read("docs/guides/the-steps-in-detail.md").includes(skill), skill)
     assert.doesNotMatch(read(".claude-plugin/marketplace.json"), /No code is written/)
-    assert.equal(JSON.parse(read("package.json")).version, "0.11.0")
+    assert.equal(JSON.parse(read("package.json")).version, "0.12.0")
   })
 
   test("the guide on the steps knows the idea backlog, the choices and the out-of-scope list", () => {

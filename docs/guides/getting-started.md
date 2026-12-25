@@ -44,14 +44,19 @@ Type `/setup`. This is what comes:
 
 1. **Which code repos belong to the product?** Give the address. For each one you say whether the AI may change it (code-writing) or only read it. The pipeline keeps its description of your product in one of those it may change. No repo yet? Say so: `/setup` finishes without one, and you run it again when you have one
 2. **Are there external sources?** For example the documentation of a system you connect to. "None" is a good answer; you can add some later
-3. **A draft** of everything it will write. Nothing has been written until now. Read it, change what you want, then agree
-4. **An offer about auto mode.** The offer gives auto mode's check some knowledge about your workspace
+3. **Which protections do you want?** They keep the AI from accidents. `/setup` says about each what it does and what can happen without it:
+   - **Files outside the workspace:** the AI's file tools stay in this folder and the folders you add; commands the AI runs in the shell are not covered
+   - **Git history:** commands that destroy work in a repo are blocked
+   - **Secrets:** files with passwords and keys are off limits
+   - If you are unsure, take "The recommended set", which is all three. Or choose one by one, also none
+4. **A short overview** of what it will write, in plain words. Nothing has been written until now. Change what you want, or say "show me the files" for the full text, then agree
+5. **An offer about auto mode.** The offer gives auto mode's check some knowledge about your workspace
    - If you are unsure, take what `/setup` suggests: "Only the pipeline's entries"
    - You can also decline; nothing breaks
    - `/setup` doesn't save this itself: it asks what it needs to know and gives you a line to paste. What you save lies in your personal settings, which every project on your computer reads; the guards in it are worded for workspaces like this one only
    - You need auto mode itself only when the AI builds a feature for you
 
-**It worked when** there is a file `pipeline.yaml` in your workspace, and `/setup` ends by naming your next step. Then start a new session, because the guards it wrote apply only from the next session on. What all these files are for: [Why it is built this way](why-it-is-built-this-way.md).
+**It worked when** there is a file `pipeline.yaml` in your workspace, and `/setup` ends by naming your next step. Then start a new session, because the protections apply only from the next session on. You don't have to run it again after an update of the plugin: the workspace updates itself. What all these files are for: [Why it is built this way](why-it-is-built-this-way.md).
 
 ### My product already exists
 
