@@ -1,0 +1,47 @@
+# Product Pipeline: runs all tests on a fresh copy, for every merge request and on <base>.
+# left out: <test> — <why it can't run here>
+name: product-pipeline-tests
+on:
+  pull_request:
+  push:
+    branches: [<base>]
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # what the repo needs: its language in the version it names, its packages, a free database with test data
+      - run: <the command for the unit tests>
+  functional:
+    name: functional tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      # what the repo needs, as above
+      - run: <the command for the functional tests>
+  # GitHub's computers are slow: these tests get twice their time here, and block no merge
+  performance:
+    name: performance tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PERFORMANCE_FACTOR: 2
+    steps:
+      - uses: actions/checkout@v7
+      # what the repo needs, as above
+      - run: <the command for the performance tests>
+  # The one check that counts. It passes when every bucket named under needs has passed
+  product-pipeline-tests:
+    needs: [unit, functional]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RESULTS: ${{ join(needs.*.result, ' ') }}
+    steps:
+      - run: for result in $RESULTS; do [ "$result" = success ] || exit 1; done

@@ -1,0 +1,39 @@
+# Product Pipeline: runs all tests on a fresh copy, for every merge request and on main.
+name: product-pipeline-tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  unit:
+    name: unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm run test:unit
+  functional:
+    name: functional tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: npm run test:functional
+  # The one check that counts. It passes when every bucket named under needs has passed
+  product-pipeline-tests:
+    needs: [unit, functional]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      RESULTS: ${{ join(needs.*.result, ' ') }}
+    steps:
+      - run: for result in $RESULTS; do [ "$result" = success ] || exit 1; done

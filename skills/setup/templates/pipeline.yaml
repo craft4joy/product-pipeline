@@ -1,0 +1,24 @@
+repos:
+  - name: <name; also its folder under repos/ when it has no folder: line>
+    url: <clone URL; left out for a folder without a git of its own>
+    role: code-writing        # or read-only, external-source
+    docs-home: true           # on exactly one code-writing repo
+  - name: <name>
+    url: <clone URL>
+    folder: <only for a repo outside the workspace: absolute, relative to the workspace, or from ~>
+    role: external-source
+    for: <one line on what it is for>
+global-constitution: <name of its repo in the list above, or none; left out until the PM was asked>
+links:
+  - name: <name>
+    url: <address>
+    for: <one line on what it is for>
+# auto-mode: <the choice about auto mode>, written by setup
+# protections: # what the PM took or declined, written by setup
+#   <protection>: <taken or declined>
+# test-runs: # the test run in GitHub: taken, declined, or own with the names of the repo's own checks; written by setup
+#   <repo>: <taken, declined or own ["<check>"]>
+# locks: # the lock on the main branch in GitHub, written by setup
+#   <repo>: <taken, declined or private>
+# setup: # checksums, written by setup
+#   <part>: <checksum>

@@ -1,0 +1,21 @@
+{
+  "name": "product-pipeline",
+  "version": "0.16.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Code plugin for the Product Pipeline: from the broad picture of a feature to a spec stored as a change to the docs tree, and a solo build from that spec.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/craft4joy/product-pipeline.git"
+  },
+  "engines": {
+    "node": ">=24.2"
+  },
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:unit": "node --test \"tests/*.test.ts\"",
+    "test:functional": "node --test \"tests/functional/**/*.test.ts\"",
+    "test:performance": "node --test \"tests/performance/**/*.test.ts\""
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "manifestVersion": 3,
+  "name": "Harbor",
+  "components": [
+    { "name": "Button", "group": "Actions", "summary": "Starts an action." },
+    { "name": "Notice", "group": "Messages", "summary": "Says what happened." }
+  ]
+}

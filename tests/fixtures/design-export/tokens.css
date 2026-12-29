@@ -1,0 +1,33 @@
+/* Harbor — generated from tokens.json */
+:root, [data-theme="day"] {
+  --action: #1f5fa8; /* The one main action of a view. */
+  --line: rgba(10,30,50,0.10); /* Between rows. */
+  --shadow-overlay: 0 2px 6px rgba(10,30,50,0.08), 0 18px 48px rgba(10,30,50,0.18); /* Dialogs. */
+}
+[data-theme="night"] {
+  --action: #9cc4f0;
+  --line: rgba(255,255,255,0.09);
+  --shadow-overlay: 0 2px 6px rgba(0,0,0,0.40);
+}
+:root {
+  --space-1: 4px; /* Icon to text. */
+  --measure: 64ch; /* Longest line of text. */
+  --tempo-fast: 120ms; /* Hover. */
+  --font-sans: "Harbor Sans", system-ui, sans-serif;
+  --text-type-body: 400 16px/24px var(--font-sans); /* Running text. */
+}
+.type-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+@font-face {
+  font-family: "Harbor Sans";
+  src: url("fonts/Harbor-Latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+20-7E;
+}

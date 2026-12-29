@@ -1,0 +1,60 @@
+# Tests: Knowledge and rules
+
+### KNOW-1 Inside recon before asking
+> Before a step that touches the domain suggests or asks anything, it reads in layers: always the glossary, the core principles and the interaction principles of the constitution, on every level; then the docs tree with its reasons and added values, and the other parts of the constitution the step needs; the code only after the PM agrees, except in onboarding, which builds the docs tree from the code, in the plan step and the build, in the constitution check, and in the checks against the spec and the creating of missing tests, where the PM's start is the yes. A layer that does not exist is skipped without a word. It does not read past feature folders, because what they decided is in the docs tree.
+
+- **KNOW-1-1** Start the check of a build → the glossary, principles and documentation are read and the code is read without a further question
+- **KNOW-1-2** Start a module session → the code is not read without the PM's yes
+- **KNOW-1-3** Start the check of a build in a product without a documentation of its behaviours → that layer is skipped without a word
+- **KNOW-1-4** Create missing tests → no earlier feature folder is read
+
+### KNOW-3 Asked before reading the code
+> A step before the plan does not read the code on its own: a question the docs tree does not answer goes to the PM, with the suggestion to look it up in the code; the code is read only after the PM agrees. Onboarding, the plan step and the build read the code without asking. For the check of a finished build, for creating missing tests and for checking existing tests again, the PM's start or yes covers it. So does the quick check, which only looks at the places its script found; for the thorough check, starting the constitution alignment is the PM's yes.
+
+- **KNOW-3-1** Ask a module session something only the code answers → the AI asks before it reads the code
+- **KNOW-3-2** Start the check of a build or the checking of existing tests → the code is read without a separate question
+- **KNOW-3-3** Say yes to creating missing tests → the code is read without a separate question
+- **KNOW-3-4** Run onboarding, the plan step or a build → the code is read without asking
+
+### KNOW-13 Reminded in each step that touches the domain
+> Each step that touches the domain is told again to use the glossary's terms and to respect the docs tree and the constitution. These steps are `interview-me`, `idea-refine`, `brainstorming`, `spec-driven-development`, `spec-generate`, `spec-ai-review`, the plan step, the build, `close-feature`, `onboard-docs`, `backlog`, the check of a finished build, the creating of missing tests and checking existing tests again; not `ask-product-pipeline` and `wait-what`.
+
+- **KNOW-13-1** Start the check of a build, the creating of missing tests and the checking of existing tests → in each the AI uses the glossary's terms and respects documentation and constitution
+- **KNOW-13-2** Ask `ask-product-pipeline` where a feature stands → it is not reminded of the glossary and constitution as a step that touches the domain is
+
+### KNOW-15 Asked on the spot about a constitution entry
+> When the PM says something about the product or how it is made that clearly reaches beyond the current feature, the AI asks in its next message whether it should go into the constitution, next to what that message says or asks anyway, and the step goes on. This holds for every part: a general statement about code can become a coding standard, one about a colour an entry of the design system. The question shows the entry as it would be written: its part, its name, its statement and what the PM said. This holds in every step in which the PM talks with the AI about a feature, from the interview to the changes after the build; the running build asks nothing about entries, and neither does a round of changes between the PM's yes that starts it and the choices; a general statement made in that time is asked about when the choices come. `ask-product-pipeline` does not ask, because it writes nothing. A statement reaches beyond the feature when it says how the product should be or be made in general, for features that do not exist yet; a statement about one case is a decision of this feature. When it is not clear whether a statement reaches beyond the feature, it is a decision of this feature, without a question; when an existing entry says the same, the AI follows it without a question. When the PM does not answer, nothing is saved and nothing is held up, and the AI does not ask about it again in this session.
+
+- **KNOW-15-1** During a check of a feature, answer a gap with a statement that holds for all features → the AI asks whether it should go into the constitution and goes on
+
+### KNOW-20 Four kinds of points
+> Every step named in "Where the four kinds hold" sorts its points into four kinds, by whether something already answers a point and by how much a different answer would be noticed. Assumptions: a constitution entry, the docs tree or an earlier result answers it, for example one list instead of two because of the core principle "One source, never a second one kept by hand". AI's call: nothing answers it, but hardly anyone would notice a different answer; it is only marked in the step's file, for example that an empty backlog is reported in one line. Calls that matter most: the AI has a clear favourite, but a different answer would be noticed in use, something is deleted or closed, or it differs from what the PM once said, for example that naming an idea is the PM's yes to moving it. Questions: it clearly changes the result or its daily use, more than one answer makes sense, and the AI has no clear favourite, for example whether "ok" starts the next step; they are asked one at a time, except after the spec generation, in the AI review and in the checks against the spec, each with a suggestion; the question whether a statement should be a constitution entry, and the one about a decision that goes against a new entry, can stand next to one. Both kinds of calls carry the mark "AI's call" in the file. A clear favourite is a call and never a question, also when it differs from what the PM decided in this feature; the two exceptions are what the PM wants in the interview or in the problem part of `brainstorming`, and the choice of the direction. An approval, and the PM's agreement to a deviation from a constitution entry, are none of the four kinds. How the product works today is not such a point; it stays with "Asked before reading the code".
+
+- **KNOW-20-1** Get several questions from a check against the spec → they come in one message, each with a suggestion
+- **KNOW-20-2** Get several questions after a spec generation → they come in one message, not one at a time
+- **KNOW-20-3** Get two questions in a module session → they are asked one at a time
+- **KNOW-20-4** A point that the constitution already answers in a check → it is stated as an assumption, not asked
+- **KNOW-20-5** A point in a check or generation where the AI has a clear favourite that would be noticed in use → it is shown as a call that matters most, not asked
+
+### KNOW-24 "You decide" makes a call
+> When the PM leaves a question to the AI, the AI takes its suggestion and marks it as its call. The interview is the exception: there only the PM can say what the PM wants, so the interview, like the problem part of `brainstorming`, asks again with two concrete answers to choose from. As the answer to the choice of the direction, it chooses the AI's recommendation. It never confirms a constitution entry: the question about it stays open, and nothing is saved.
+
+- **KNOW-24-1** (decided by the build) Answer a gap of a check with "you decide" → The AI takes its suggestion as its call
+
+### KNOW-25 Where the four kinds hold
+> The four kinds hold in both ways of the broad step, the capability map, the module sessions, the spec generation for what the test engineer finds, the AI review, the checks against the spec, the creating of missing tests, the plan step and a round of changes after the build, and nowhere else. Each step applies them to its own kind of question: the interview to the problem and the intent, `idea-refine` to the solution, a module session to the overall behaviour. In the interview, what the PM wants is never the AI's call: a point about the problem or the intent is an assumption when something already answers it, else a question with its guess, also when the AI is sure of the guess. The same holds for the problem part of `brainstorming`. The PM always chooses the direction: `idea-refine` and `brainstorming` show the directions and wait for the choice, also when the AI has a clear favourite, which stands there as the recommendation. The spec generation and the AI review send all their questions in one message, and the review's summary shows every call, also the small ones. The PM's approvals stay: the intent, the one-pager or design doc, the capability map, each module, the spec and the plan; so does a yes that a behaviour asks for elsewhere, for example before an idea is deleted, and a choice a step always offers, such as the way to build. A deviation from a constitution entry still needs the PM's agreement, also when the AI has a clear favourite. The running build decides open points itself.
+
+- **KNOW-25-1** Generate a spec where the test engineer's point has a clear favourite → it is settled as a call of the AI and not asked
+- **KNOW-25-2** Create missing tests with a point that no one would notice differently → it is settled as a call without a question, as far as the documentation already says what is expected
+- **KNOW-25-3** Ask a point about what the PM wants in the interview, with a clear guess → it is asked all the same
+- **KNOW-25-4** Let the AI have a clear favourite for a deviation from a constitution entry → the PM's agreement is still asked
+
+### KNOW-26 New entries stay with their feature
+> New, changed and removed constitution entries of every part, and rejected candidates, live in the feature folder, saved right after the PM's answer, until they are written onto the feature's branch. Those the knowledge scan brings up after a build are saved there too, and are written onto the branch and committed in the same check. Every step of the feature reads them together with the product and the global constitution. The reviewers of the AI review get them among the files named to them. When the branch already holds a newer version from a merged feature, both changes are carried over, and the PM is asked only when they contradict each other. A build thrown away loses none of them. A feature that is never built takes them along, unless the PM brings them forward. When an entry was replaced or removed, the behaviours that named it, as followed or in an exception, name the new one where it still applies, else the line goes; the docs tree check does this, and its message names them. It does the same for a global entry that was renamed or removed, and when the connection to the global constitution ended, also for the exceptions for places in the code; until then the exceptions of a renamed entry stay valid. A line goes only when the entry was in the global constitution before and is gone from its newest merged state, or when the connection ended; never when the entry waits for its merge or the folder can't be read.
+
+- **KNOW-26-1** Generate the spec of a feature with a new entry of its own that settles an expected result → the test expects what that entry says
+
+### KNOW-27 No entry outside a feature
+> Making, replacing or removing a constitution entry needs a feature. Outside one, the AI says so and offers to note it as an idea. The exceptions are the migration, moving entries up through `setup`, the terms of the onboarding, and what the PM changes by hand.
+
+- **KNOW-27-1** During a run of missing tests, say "make this a core principle" → the AI says it needs a feature and offers to note it as an idea
